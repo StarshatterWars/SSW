@@ -1886,6 +1886,7 @@ Ship::SetRegion(SimRegion* rgn)
 
 		if (TerrainObj) {
 			Loc.Y = TerrainObj->Height(Loc.X, Loc.Z);
+            if (NumFlightDecks()>0) TerrainObj->RegisterRunway(Loc);
 			MoveTo(Loc);
 		}
 	}
@@ -5075,6 +5076,7 @@ Ship::StatFrame(double Seconds)
 
 		if (TerrainObj) {
 			Loc.Y = TerrainObj->Height(Loc.X, Loc.Z);
+            if (NumFlightDecks()>0) TerrainObj->RegisterRunway(Loc);
 			MoveTo(Loc);
 		}
 	}

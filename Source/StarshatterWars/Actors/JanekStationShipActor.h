@@ -14,7 +14,7 @@ class STARSHATTERWARS_API AJanekStationShipActor : public AStationActor
     GENERATED_BODY()
 public:
     AJanekStationShipActor();
-    bool InstallGroundAirbase(GroundAirfield::EMark Mark = GroundAirfield::EMark::Alliance);
+    bool InstallGroundAirbase(GroundAirfield::EMark Mark = GroundAirfield::EMark::Alliance, FName Site = NAME_None);
     bool UpdateDeparture(Ship& Craft, const FVector& Spot, double Seconds, double& Clearance, bool bReturning=false);
     bool CanTaxiHome(const Ship& Craft) const;
     bool IsParkedForRecovery(const Ship& Craft) const;

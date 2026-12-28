@@ -228,7 +228,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             Model->Height(Observer.X, Observer.Z + GradientStep) - SurfaceElevationMetres);
         const FName Previous=bNewRegion || !LastSection.IsNone() ? NAME_None : Climate.Biome;
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
-            SurfaceElevationMetres, Gradient.Size() / GradientStep);
+            SurfaceElevationMetres, Gradient.Size() / GradientStep, Model->BakedCell(Observer.X,Observer.Z));
         LastSection=PilotArea.Biome;
         ApplyWeatherBiome(Climate,Previous,LastSection);
         if (Live && Live->SurfaceClimateTable &&

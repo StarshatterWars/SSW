@@ -237,7 +237,7 @@ HyperPlanetClimate::FSolarYear HyperPlanetClimate::SolarYear(const OrbitalBody* 
 
 FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView Body, FStringView Site,
     const FVector2D& SurfaceMetres, double ElevationMetres, double Slope,
-    double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody)
+    double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody, const FAirfieldBake::FCell* Bake)
 {
     const FCatalog& Catalog = GetClimateCatalog();
     static const FClimate Barren;
@@ -275,31 +275,43 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
         SinLat * SinDec + CosLat * CosDec * Meridian);
     const double Daylight = FMath::Clamp((Result.DirectionToSun.Z + .04) / .24, 0., 1.);
     Result.Sunlight = Daylight * Daylight * (3. - 2. * Daylight);
-    double Best = -1.;
-    double Second = -1.;
-    const FBiome* FirstBiome = &HyperBiomes::Definitions()[0];
-    const FBiome* SecondBiome = FirstBiome;
-    for (const FBiome* Definition:Profile->Profiles)
+    if (Bake)
     {
-        const auto& Biome=*Definition;
-        const double Score = FMath::Exp(-3.5 * FVector::DistSquared(Input, Biome.Climate));
-        if (Score > Best)
-        {
-            Second = Best;
-            SecondBiome = FirstBiome;
-            Best = Score;
-            FirstBiome = &Biome;
-        }
-        else if (Score > Second)
-        {
-            Second = Score;
-            SecondBiome = &Biome;
-        }
+        const auto& A=HyperBiomes::Definitions()[Bake->Primary];
+        const auto& B=HyperBiomes::Definitions()[Bake->Secondary];
+        Result.Biome=A.Name;
+        Result.NeighborBiome=B.Name;
+        Result.NeighborWeight=Bake->Blend/255.;
+        Result.GroundTint=FMath::Lerp(A.Tint,B.Tint,Result.NeighborWeight);
     }
-    Result.Biome = FName(FirstBiome->Name);
-    Result.NeighborBiome = Second > 0. ? FName(SecondBiome->Name) : Result.Biome;
-    Result.NeighborWeight = Second > 0. ? Second / (Best + Second) : 0.;
-    Result.GroundTint = FMath::Lerp(FirstBiome->Tint, SecondBiome->Tint, Result.NeighborWeight);
+    else
+    {
+        double Best = -1.;
+        double Second = -1.;
+        const FBiome* FirstBiome = &HyperBiomes::Definitions()[0];
+        const FBiome* SecondBiome = FirstBiome;
+        for (const FBiome* Definition:Profile->Profiles)
+        {
+            const auto& Biome=*Definition;
+            const double Score = FMath::Exp(-3.5 * FVector::DistSquared(Input, Biome.Climate));
+            if (Score > Best)
+            {
+                Second = Best;
+                SecondBiome = FirstBiome;
+                Best = Score;
+                FirstBiome = &Biome;
+            }
+            else if (Score > Second)
+            {
+                Second = Score;
+                SecondBiome = &Biome;
+            }
+        }
+        Result.Biome = FName(FirstBiome->Name);
+        Result.NeighborBiome = Second > 0. ? FName(SecondBiome->Name) : Result.Biome;
+        Result.NeighborWeight = Second > 0. ? Second / (Best + Second) : 0.;
+        Result.GroundTint = FMath::Lerp(FirstBiome->Tint, SecondBiome->Tint, Result.NeighborWeight);
+    }
 
     // Hyper's biome controllers keep climate, seasons, and active weather
     // distinct. The simulation weather remains authoritative for visibility.
@@ -342,7 +354,7 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
 }
 
 FPlanetClimateSample HyperPlanetClimate::Sample(const TerrainRegion& Region, const FVector2D& SurfaceMetres,
-    double ElevationMetres, double Slope)
+    double ElevationMetres, double Slope, const FAirfieldBake::FCell* Bake)
 {
     const Orbital* Parent = Region.Primary();
     const StarSystem* System = Region.System();
@@ -351,5 +363,5 @@ FPlanetClimateSample HyperPlanetClimate::Sample(const TerrainRegion& Region, con
         ? static_cast<const OrbitalBody*>(Parent) : nullptr;
     return Sample(System ? UTF8_TO_TCHAR(System->GetName()) : TEXT(""),
         Parent ? UTF8_TO_TCHAR(Parent->GetName()) : TEXT(""), UTF8_TO_TCHAR(Region.GetName()),
-        SurfaceMetres, ElevationMetres, Slope, Region.DayPhase(), StarSystem::GetStardate(), Region.GetWeather().State(),Body);
+        SurfaceMetres, ElevationMetres, Slope, Region.DayPhase(), StarSystem::GetStardate(), Region.GetWeather().State(),Body,Bake);
 }

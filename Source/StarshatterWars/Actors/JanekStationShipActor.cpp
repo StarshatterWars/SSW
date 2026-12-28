@@ -81,6 +81,99 @@ namespace
             Equipment(TEXT("/Game/Models/Orion/Equipment/MachineShop/SM_OrionFabricationCabinet"),MoveTemp(Tools));
     }
 
+    // The service precinct is north of the taxi and approach lanes. Reuse
+    // already loaded material batches and keep the shared maintenance bays.
+    void FitServicePrecinct(TArray<FJanekBuildingGroup>& Groups,FName Site,GroundAirfield::EMark Mark)
+    {
+        using GroundAirfield::EMark;
+        if (Site.IsNone() || Site==TEXT("Janek Station")) return;
+        const auto Place=[&](FName Name,double X,double Y,double Z,double Yaw=0.,FVector Scale=FVector::OneVector)
+        {
+            for (auto& G:Groups)
+                if (G.Mesh->GetFName()==Name)
+                {
+                    G.Instances.Emplace(FRotator(0.,Yaw,0.),FVector(X,Y,Z)*100.,Scale);
+                    return;
+                }
+        };
+        const auto Hall=[&](int X,int Y,int W,int D,int H)
+        {
+            const int Left=X-W/2,Right=X+W/2,Front=Y-D/2,Back=Y+D/2;
+            for (int U=Left+2;U<Right;U+=4)
+            {
+                for (int V=Front+2;V<Back;V+=4)
+                {
+                    Place(TEXT("SM_Roof_A_4x4m"),U,V,H);
+                    Place(TEXT("SM_Floor_A_4x4m"),U,V,-.52);
+                }
+                for (int Z=0;Z<H;Z+=4)
+                {
+                    const bool Door=Z==0 && U==X;
+                    const bool Glass=Z==H-4 && FMath::Abs(U-X)>4 && Mark!=EMark::Marakan;
+                    Place(Door ? TEXT("SM_Gate_A_4x4m") : Glass ? TEXT("SM_Wall_B_4x4m_Window") : TEXT("SM_Wall_A_4x4m"),U,Front,Z);
+                    Place(TEXT("SM_Wall_A_4x4m"),U,Back,Z,180.);
+                }
+            }
+            for (int V=Front+2;V<Back;V+=4)
+                for (int Z=0;Z<H;Z+=4)
+                {
+                    Place(TEXT("SM_Wall_A_4x4m"),Left,V,Z,-90.);
+                    Place(TEXT("SM_Wall_A_4x4m"),Right,V,Z,90.);
+                }
+            if (Mark!=EMark::Civilian)
+                Place(TEXT("SM_JanekAllianceMark"),X,Front-.24,6.,0.,FVector(2.75));
+        };
+        if (Site==TEXT("Foothill Base"))
+        {
+            // Paired Dantari solar operations halls.
+            for (int X:{-94,-52})
+            {
+                Hall(X,92,28,16,8);
+                for (int U=-8;U<=8;U+=8) Place(TEXT("SM_SolarPanel"),X+U,92,8.,180.);
+            }
+        }
+        else if (Site==TEXT("Tanis Base"))
+        {
+            // Dantari highland observatory and low auxiliary wings.
+            Hall(-76,105,20,24,20);
+            Place(TEXT("SM_Antenna_A"),-76,105,20);
+            for (int X:{-108,-44}) Hall(X,88,20,16,8);
+        }
+        else if (Site==TEXT("Lovo Base"))
+        {
+            // Marakan fuel depot with two guarded tank rows.
+            Hall(-52,94,28,24,12);
+            for (int X:{-116,-100,-84}) for (int Y:{84,104})
+                Place(TEXT("SM_Tank"),X,Y,0.,0.,FVector(1.5,1.5,1.25));
+        }
+        else if (Site==TEXT("Tiger Base"))
+        {
+            // Paired Marakan watch towers flanking a recessed command post.
+            for (int X:{-112,-40})
+            {
+                Hall(X,86,12,16,20);
+                Place(TEXT("SM_RTower"),X,86,20.,90.);
+            }
+            Hall(-76,111,36,16,12);
+        }
+        else if (Site==TEXT("Radix Base"))
+        {
+            // Stepped communications battery.
+            for (int I=0;I<3;++I)
+            {
+                const int X=-48-36*I,Y=82+17*I,H=8+8*I;
+                Hall(X,Y,20,20,H);
+                Place(TEXT("SM_Antenna_A"),X,Y,H);
+            }
+        }
+        else if (Site==TEXT("Telmera Starport"))
+        {
+            Hall(-80,115,68,16,8);
+            for (int X=-112;X<=-48;X+=16)
+                for (int Y:{76,92}) Place(TEXT("SM_Container"),X,Y,0.);
+        }
+    }
+
     bool ReadJanekBuildingGroups(TArray<FJanekBuildingGroup>& Groups)
     {
         FString Text;
@@ -187,7 +280,7 @@ AJanekStationShipActor::AJanekStationShipActor()
     NavLightDefs.Reset();
 }
 
-bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark)
+bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FName Site)
 {
     if (bGroundAirbaseInstalled)
         return true;
@@ -217,6 +310,7 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark)
         if (!Generator || (Mark!=EMark::Civilian && !Seal)) return false;
     }
 
+    FitServicePrecinct(Groups,Site,Mark);
     // The sequence contains a camera template. Load after engine registries exist.
     RecoveryShot=LoadObject<ULevelSequence>(nullptr,
         TEXT("/Game/Assets/Ground/JanekAirbase/LS_JanekRecovery.LS_JanekRecovery"));

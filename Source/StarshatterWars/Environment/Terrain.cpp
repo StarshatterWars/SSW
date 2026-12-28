@@ -99,6 +99,16 @@ Terrain::Terrain(TerrainRegion* Trgn)
             LoadJanekGrid(TEXT("JanekLakeside.f32"), LakesideHeights);
             LoadJanekGrid(TEXT("JanekSurroundings.f32"), JanekSurroundingHeights);
         }
+        for (const auto& Site:FAirfieldBake::Sites)
+        {
+            if (FCString::Stricmp(UTF8_TO_TCHAR(region->GetName()),Site.Region)) continue;
+            FAirfieldBake Bake;
+            if (Bake.Load(Site))
+            {
+                UE_LOG(LogTemp,Display,TEXT("[AirfieldBake] Loaded %s"),Site.Name);
+                Airfields.Add(MoveTemp(Bake));
+            }
+        }
 		scale = region->LateralScale();
 		mtnscale = region->MountainScale();
 
@@ -600,6 +610,23 @@ Terrain::SelectDetail(SimProjector* projector)
 
 // +--------------------------------------------------------------------+
 
+const FAirfieldBake::FCell* Terrain::BakedCell(double X,double Z) const
+{
+    for (const auto& Field:Airfields)
+        if (const auto* Cell=Field.Find(X,Z)) return Cell;
+    return nullptr;
+}
+
+void Terrain::RegisterRunway(const FVector& Base)
+{
+    // Preserve the surveyed base elevation. Never use a graded sample to
+    // move the datum on a later re-entry to the same region.
+    if (Base.ContainsNaN() || (region && FCStringAnsi::Stricmp(region->GetName(),"Janek Station")==0)) return;
+    for (const FVector& Datum : RunwayDatums)
+        if (FMath::Abs(Base.X-Datum.X)<1. && FMath::Abs(Base.Z-Datum.Z)<1.) return;
+    RunwayDatums.Add(Base);
+}
+
 void Terrain::SetLiveSurface(AWorldScapeRoot* Globe, const FVector& RegionOrigin)
 {
     LiveSurface = Globe;
@@ -609,6 +636,33 @@ void Terrain::SetLiveSurface(AWorldScapeRoot* Globe, const FVector& RegionOrigin
 double
 Terrain::Height(double x, double y) const
 {
+    // Live WorldScape displacement owns collision whenever present.
+    // Feather the cached rim into native samples over the final cell.
+    const FAirfieldBake* Rim=nullptr;
+    double RimWeight=0.;
+    if (!LiveSurface.IsValid() && patches)
+    {
+        for (const auto& Tile:Airfields)
+        {
+            if (!Tile.Find(x,y)) continue;
+            const double Distance=FMath::Max(FMath::Abs(x-Tile.Site->X),FMath::Abs(y-Tile.Site->Z));
+            if (Distance<=FAirfieldBake::Radius-FAirfieldBake::Step) return Tile.Interpolate(x,y);
+            Rim=&Tile;
+            RimWeight=FMath::SmoothStep(0.,double(FAirfieldBake::Step),FAirfieldBake::Radius-Distance);
+            break;
+        }
+    }
+    // Sample the nearest prepared field. Outside its blend band the native
+    // terrain is left intact. The upper surface carries the gear, not the soil.
+    const FVector* Field=nullptr;
+    double Best=JanekSurfaceGrade::HalfWidth;
+    for (const FVector& Datum : RunwayDatums)
+    {
+        const double D=FMath::Max(FMath::Abs(x-Datum.X),FMath::Abs(y-Datum.Z));
+        if (D<Best) { Best=D; Field=&Datum; }
+    }
+    if (Field && Best<=JanekSurfaceGrade::HalfWidth*(1.-2.*JanekSurfaceGrade::EdgeFraction))
+        return Field->Y;
     if (AWorldScapeRoot* Globe = LiveSurface.Get())
     {
         const FVector Center = Globe->GetActorLocation();
@@ -674,7 +728,12 @@ Terrain::Height(double x, double y) const
         const FVector Station = TerrainRegion::JanekStationLocalPosition();
         h = JanekSurfaceGrade::Apply(h,x-Station.X,y-Station.Z);
     }
-	return h;
+    else if (Field)
+    {
+        const double Datum=Field->Y-JanekSurfaceGrade::SoilHeight;
+        h=Datum+JanekSurfaceGrade::Apply(h-Datum,x-Field->X,y-Field->Z);
+    }
+    return Rim ? FMath::Lerp(h,Rim->Interpolate(x,y),RimWeight) : h;
 }
 
 // +--------------------------------------------------------------------+

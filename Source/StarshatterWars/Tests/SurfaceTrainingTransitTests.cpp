@@ -191,17 +191,31 @@ bool FJanekApronTest::RunTest(const FString&)
         {TEXT("Radix Base"),TEXT("Airbase2"),EMark::Marakan,TEXT("Marakan")},
         {TEXT("Telmera Starport"),TEXT("Airbase1"),EMark::Civilian,TEXT("Civilian")}
     };
+    TSet<int32> RoofCounts;
     for (const auto& Site:Sites)
     {
         const auto Mark=GroundAirfield::DefaultMark(FName(Site.Station),FName(Site.Design));
         TestTrue(Site.Station,GroundAirfield::UsesApron(FName(Site.Design)) && Mark==Site.Mark);
         auto* Field=World->SpawnActor<AJanekStationShipActor>();
-        if (!TestNotNull(Site.Station,Field) || !TestTrue(Site.Station,Field->InstallGroundAirbase(Mark))) continue;
+        if (!TestNotNull(Site.Station,Field) || !TestTrue(Site.Station,Field->InstallGroundAirbase(Mark,FName(Site.Station)))) continue;
         bool bMarked=false,bGenerator=false;
         for (auto* Part:TInlineComponentArray<UInstancedStaticMeshComponent*>(Field))
         {
             if (!Part->GetStaticMesh() || !Part->GetMaterial(0)) continue;
             const FName Mesh=Part->GetStaticMesh()->GetFName();
+            if (Mesh==TEXT("SM_Roof_A_4x4m"))
+            {
+                RoofCounts.Add(Part->GetInstanceCount());
+                for (int32 I=0; I<Part->GetInstanceCount(); ++I)
+                {
+                    FTransform Tile;
+                    Part->GetInstanceTransform(I,Tile);
+                    const FVector Centre=Tile.GetLocation()/100.;
+                    if (Centre.Y>70.)
+                        TestTrue(TEXT("Service precinct inside apron beyond taxi lanes"),
+                            Centre.X > -480. && Centre.X < -20. && Centre.Y < 390.);
+                }
+            }
             if (Mesh==TEXT("SM_JanekAllianceMark"))
             {
                 bMarked=true;
@@ -215,6 +229,7 @@ bool FJanekApronTest::RunTest(const FString&)
         TestTrue(Site.Station,bGenerator && bMarked==(Mark!=EMark::Civilian));
         Field->Destroy();
     }
+    TestEqual(TEXT("Seven distinct airfield footprints"),RoofCounts.Num(),7);
     TMap<FName,int32> Counts;
     TArray<FBox> Equipment;
     for (auto* Component:Base->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("JanekAirbaseBuildings")))
@@ -557,6 +572,14 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  const auto* Player=T4.Element.FindByPredicate([](const auto& E){return E.Player==1;});
  if(!TestNotNull(TEXT("T4 route available"),Player))return false;
  Terrain Ground(nullptr);
+ Terrain Elevated(nullptr);
+ const FVector Field(56000.,10517.5,-49000.);
+ Elevated.RegisterRunway(Field);
+ Elevated.RegisterRunway(Field+FVector(0.,600.,0.));
+ for (double D : {-6000.,-2400.,0.,2400.,6000.})
+    TestEqual(TEXT("Runway approach and departure keep the original datum"),Elevated.Height(Field.X+D,Field.Z-D),Field.Y);
+ TestEqual(TEXT("Native terrain resumes outside the runway"),Elevated.Height(Field.X+13000.,Field.Z),0.);
+ TestTrue(TEXT("Runway shoulder blends to native terrain"),FMath::IsNearlyEqual(Elevated.Height(Field.X+10200.,Field.Z),Field.Y*.5,.01));
  Ground.SetLiveSurface(Globe,Site+FVector(0,25000,0));
  SimRegion Region(nullptr,"Janek Station",SimRegion::REAL_SPACE);
  FVector Previous(25000,0,24);

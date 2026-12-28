@@ -1619,7 +1619,7 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
     // Bind measures navigation/collision bounds in simulation metres.
     ShipActor->BindRuntimeShip(RuntimeShip);
     auto* Janek = bGroundAirfield ? Cast<AJanekStationShipActor>(ShipActor) : nullptr;
-    if (bGroundAirfield && ShipActor->HullMesh && (!Janek || !Janek->InstallGroundAirbase(Mark)))
+    if (bGroundAirfield && ShipActor->HullMesh && (!Janek || !Janek->InstallGroundAirbase(Mark,FName(ANSI_TO_TCHAR(RuntimeShip->GetName())))))
     {
         if (UStaticMesh* Runway = LoadObject<UStaticMesh>(nullptr,
             TEXT("/Game/Assets/Ground/Airbases/Base1.Base1")))

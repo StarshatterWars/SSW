@@ -18,6 +18,7 @@
 #pragma once
 
 #include "Types.h"
+#include "AirfieldBake.h"
 #include "Graphic.h"
 #include "Geometry.h"
 #include "Bitmap.h"
@@ -62,6 +63,8 @@ public:
 	virtual void      ExecFrame(double seconds);
 
 	double            Height(double x, double y) const;
+    const FAirfieldBake::FCell* BakedCell(double X,double Z) const;
+    void RegisterRunway(const FVector& Base);
     double NativeSampleSpacing() const {return scale;}
     bool HasHeightfield() const { return patches != nullptr; }
     void SetLiveSurface(class AWorldScapeRoot* Globe, const FVector& RegionOrigin);
@@ -89,6 +92,8 @@ public:
 
 protected:
     TWeakObjectPtr<class AWorldScapeRoot> LiveSurface;
+    TArray<FAirfieldBake> Airfields;
+    TArray<FVector> RunwayDatums;
     FVector LiveSurfaceOrigin = FVector::ZeroVector;
 	TArray<float> LakesideHeights;
 	TArray<float> JanekSurroundingHeights;

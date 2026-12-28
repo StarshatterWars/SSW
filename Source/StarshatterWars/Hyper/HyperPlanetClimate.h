@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Weather.h"
+#include "AirfieldBake.h"
 #include "HyperClimateData.h"
 
 class TerrainRegion;
@@ -49,8 +50,8 @@ namespace HyperPlanetClimate
     TOptional<FVector> PredictContact(const FVector& Location, const FVector& Velocity, double CellWidth, double Altitude);
 
     FPlanetClimateSample Sample(const TerrainRegion& Region, const FVector2D& SurfaceMetres,
-        double ElevationMetres, double Slope);
+        double ElevationMetres, double Slope, const FAirfieldBake::FCell* Bake=nullptr);
     FPlanetClimateSample Sample(FStringView System, FStringView Body, FStringView Site,
         const FVector2D& SurfaceMetres, double ElevationMetres, double Slope,
-        double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody=nullptr);
+        double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody=nullptr, const FAirfieldBake::FCell* Bake=nullptr);
 }
