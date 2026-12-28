@@ -1,4 +1,5 @@
 #include "ShipRefueling.h"
+#include "../Mission/AirfieldOperations.h"
 #include "EconomyRuntime.h"
 #include "Engine/GameInstance.h"
 #include "FlightDeck.h"
@@ -143,6 +144,7 @@ double ShipRefueling::PrepareFighter(Ship& Carrier, Ship& Fighter)
 {
     auto* Simulation = Sim::GetSim();
     if (!Simulation || !Simulation->HasSimulationAuthority() || ServiceFor(Fighter) != EShipFuelService::Aviation ||
+        AirfieldOperations::Denial(Carrier,Fighter.GetIFF(),true,false) ||
         !FriendlyPair(Carrier, Fighter) || !OnDeck(Fighter, Carrier))
         return 0.0;
     auto& State = Simulation->GetEconomy();
@@ -172,6 +174,8 @@ FText ShipRefueling::Request(UGameInstance* Instance, bool bReplenishAviation)
         BunkerCapacity(*Other, Requested) <= 0.0);
     auto* Supplier = bSupplying ? Pilot : Other;
     auto* Craft = bSupplying ? Other : Pilot;
+    if (const auto* Reason=AirfieldOperations::Denial(*Supplier,Craft->GetIFF(),true,false))
+        return FText::FromString(Reason);
     const auto Service = bReplenishAviation ? Requested : ServiceFor(*Craft);
     if (BunkerCapacity(*Supplier, Service) <= 0.0 || (bReplenishAviation && DesignId(*Craft) != TEXT("Orion")))
         return INVTEXT("These ships have no compatible supply for the requested service.");

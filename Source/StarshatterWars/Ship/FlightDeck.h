@@ -170,7 +170,10 @@ public:
 	double         TimeRemaining(int index)   const;
 	int            State(int index)           const;
 	int            Sequence(int index)        const;
-	const Ship* GetCarrier()               const { return carrier; }
+	// One shared condition per base, held on its primary deck.
+    uint8 FacilityDamage=0;
+    bool bFacilityChanged=false;
+    const Ship* GetCarrier()               const { return carrier; }
 	int            GetIndex()                 const { return index; }
 	Ship* GetShip(int index)         const;
 	int            NumHoops()                 const { return num_hoops; }

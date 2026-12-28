@@ -16,6 +16,7 @@
 */
 
 #include "FlightDeck.h"
+#include "../Mission/AirfieldOperations.h"
 #include "Algo/AnyOf.h"
 #include "OrdnanceMagazine.h"
 #include "ShipRefueling.h"
@@ -415,6 +416,9 @@ FlightDeck::ExecFrame(double Seconds)
 
         AJanekStationShipActor* Ground = SlotShip && SimInst && SimInst->GetPlayerShip()==SlotShip &&
             IsLaunchDeck() && carrier->IsGroundUnit() ? Cast<AJanekStationShipActor>(carrier->GetNativePresentation()) : nullptr;
+        if (SlotShip && (Slot->state==READY || Slot->state==QUEUED) && IsLaunchDeck() &&
+            carrier->IsGroundUnit() && AirfieldOperations::Denial(*carrier,SlotShip->GetIFF(),false,false))
+            continue;
         if (Ground && Slot->state==READY && Ground->UpdateDeparture(*SlotShip,Slot->spot_loc,Seconds,Slot->clearance))
         {
             Slot->time=0.;
@@ -1237,6 +1241,7 @@ FlightDeck::Launch(int slotIndex)
 	if (slot->ship == nullptr || slot->state != READY)
 		return false;
 
+    if (AirfieldOperations::Denial(*carrier,slot->ship->GetIFF(),false,false)) return false;
     if (const auto* Orion = Cast<AOrionShipActor>(carrier->GetNativePresentation());
         Orion && Orion->HoldsBoardingLaunch(*slot->ship))
         return false;

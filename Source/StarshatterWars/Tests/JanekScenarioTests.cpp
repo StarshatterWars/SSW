@@ -2,6 +2,14 @@
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "../Mission/JanekOperations.h"
+#include "../Mission/AirfieldOperations.h"
+#include "CampaignSave.h"
+#include "Sim.h"
+#include "MissionEvent.h"
+#include "Kismet/GameplayStatics.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
+#include "OrbitalRegion.h"
 #include "../Mission/JanekDeparture.h"
 #include "ShipDesign.h"
 #include "Computer.h"
@@ -214,6 +222,65 @@ bool FJanekTowSurvey::RunTest(const FString&)
         auto* Out=Base.GetFlightDeck(0);
         auto* In=Base.GetFlightDeck(1);
         if (!TestTrue(Key,Base.IsGroundUnit() && Out && In)) continue;
+        if (FString(Key)==TEXT("JanekStation"))
+        {
+            using namespace AirfieldOperations;
+            StarSystem System("Janus",FVector::ZeroVector);
+            OrbitalRegion Sector(&System,"Janek",0,1,1);
+            TUniquePtr<Sim> Owned;
+            if (!Sim::GetSim()) Owned=MakeUnique<Sim>(nullptr);
+            auto* WorldSim=Sim::GetSim();
+            SimRegion Region(WorldSim,&Sector);
+            WorldSim->GetRegions().append(&Region);
+            Region.GetShips().append(&Base);
+            ON_SCOPE_EXIT { Region.GetShips().remove(&Base); WorldSim->GetRegions().remove(&Region); };
+            auto Dispatch=[&Base](int Type,int Value,int Side)
+            {
+                MissionEvent Event;
+                Event.SetEvent(Type);
+                Event.SetEventShip(Base.GetName());
+                Event.SetEventMessage("Airfield");
+                const int Params[]={Value,Side};
+                Event.SetEventParams(Params,Type==MissionEvent::IFF ? 1 : 2);
+                Event.Execute(true);
+            };
+            Base.SetRegion(&Region);
+            ON_SCOPE_EXIT { Base.SetRegion(nullptr); };
+            for (int32 Side : {1,2})
+            {
+                TestFalse(TEXT("Invalid facility mask"),Change(Base,16,0));
+                const double HullBefore=Base.GetIntegrity();
+                Dispatch(MissionEvent::DAMAGE,15,0);
+                TestEqual(TEXT("Facility event preserves hull"),double(Base.GetIntegrity()),HullBefore);
+                Dispatch(MissionEvent::IFF,Side,0);
+                TestEqual(TEXT("Transfer station control"),Base.GetIFF(),Side);
+                TestFalse(TEXT("Enemy repair rejected"),Change(Base,15,3-Side));
+                TestNotNull(TEXT("New owner inherits closed strip"),Denial(Base,Side,false,false));
+                Dispatch(MissionEvent::DAMAGE,1,Side);
+                TestEqual(TEXT("Only runway restored"),int32(Out->FacilityDamage),14);
+                TestNotNull(TEXT("Still needs power"),Denial(Base,Side,false,false));
+                auto* State=NewObject<UCampaignSave>();
+                AirfieldOperations::Save(State->Fleet,Base);
+                TArray<uint8> Bytes;
+                if(!UGameplayStatics::SaveGameToMemory(State,Bytes))return false;
+                auto* Loaded=Cast<UCampaignSave>(UGameplayStatics::LoadGameFromMemory(Bytes));
+                if(!TestNotNull(TEXT("Campaign reload"),Loaded))return false;
+                Ship Copy("Runway survey","",Design,3-Side,0,nullptr,false);
+                Copy.SetRegion(&Region);
+                ON_SCOPE_EXIT { Copy.SetRegion(nullptr); };
+                Restore(Loaded->Fleet,Copy);
+                TestEqual(TEXT("Station owner persists"),Copy.GetIFF(),Side);
+                TestTrue(TEXT("Restored power"),Change(Copy,2,Side));
+                TestNull(TEXT("Ready aircraft may launch"),Denial(Copy,Side,false,false));
+                TestNotNull(TEXT("Fuel still disabled"),Denial(Copy,Side,true,false));
+                TestTrue(TEXT("Restore fuel"),Change(Copy,4,Side));
+                TestNotNull(TEXT("Magazine still disabled"),Denial(Copy,Side,false,true));
+                TestTrue(TEXT("Restore ammunition"),Change(Copy,8,Side));
+                TestNull(TEXT("Full service"),Denial(Copy,Side,true,true));
+                TestNotNull(TEXT("Former owner blocked"),Denial(Copy,3-Side,false,false));
+                Change(Base,15,Side);
+            }
+        }
         Out->Orient(&Base);
         In->Orient(&Base);
         const auto WorldPoint=[&Base](double X,double Y,double Z) {

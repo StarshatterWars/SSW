@@ -1,4 +1,5 @@
 #include "ShipInsuranceSubsystem.h"
+#include "../Mission/AirfieldOperations.h"
 #include "FlightEditAccess.h"
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
@@ -552,6 +553,8 @@ void UShipInsuranceSubsystem::ProvisionMissionMagazine()
         Craft->SetMagazineIssue(true);return;
     }
     const auto Before=Pilot;
+    if(const auto* Why=AirfieldOperations::Denial(*Craft->GetCarrier(),Craft->GetIFF(),false,true))
+    {LastLoadoutReason=FText::FromString(Why);return;}
     const FName Magazine=OrdnanceMagazine::Ensure(Pilot.Economy,*Craft->GetCarrier(),LastLoadoutReason);
     TMap<FName,int32> Wanted;
     if(Magazine.IsNone() || !OrdnanceMagazine::Required(*Craft,CurrentStations(*Craft),Wanted,LastLoadoutReason) ||
@@ -572,6 +575,9 @@ bool UShipInsuranceSubsystem::ApplyStoredLoadout(const TArray<int32>& Choices,co
     auto* Craft=Simulation?Simulation->GetPlayerShip():nullptr;
     if(!P || !Craft || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() || !CanModifyHull(P->GetPlayerInfo().AssignedHangarHull))
     {Reason=INVTEXT("Dock with the active assigned fighter to change missile stores.");LastLoadoutReason=Reason;return false;}
+    if(Craft->GetCarrier())
+        if(const auto* Why=AirfieldOperations::Denial(*Craft->GetCarrier(),Craft->GetIFF(),false,true))
+        {Reason=FText::FromString(Why);LastLoadoutReason=Reason;return false;}
     auto& Pilot=P->GetMutablePlayerInfo();const auto Before=Pilot;const auto PreviousStations=CurrentStations(*Craft);
     FPlayerHangarShip PreviousCondition;FOwnedHullCondition::Capture(*Craft,PreviousCondition);
     const bool Issued=Simulation->GetMission() && !Simulation->GetMission()->IsFreeFlight();

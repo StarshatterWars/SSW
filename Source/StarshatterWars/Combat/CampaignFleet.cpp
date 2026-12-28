@@ -1,4 +1,5 @@
 #include "CampaignFleet.h"
+#include "../Mission/AirfieldOperations.h"
 #include "Game.h"
 #include "Campaign.h"
 #include "Combatant.h"
@@ -182,6 +183,8 @@ void FCampaignFleet::Capture(Campaign& Story,Sim& Simulation)
  for(int32 R=0;R<Simulation.GetRegions().size();++R)
  {
   auto& Ships=Simulation.GetRegions()[R]->GetShips();
+  for(int32 I=0;I<Ships.size();++I)
+   if(const auto* Site=Ships[I];Site && Site->NumFlightDecks()) AirfieldOperations::Save(Fleet,*Site);
   for(int32 I=0;I<Ships.size();++I)if(auto* Vessel=Ships[I])if(auto* Row=Fleet.Hulls.Find(Vessel->GetHullId()))
   {
    if(Row->bDestroyed)continue;

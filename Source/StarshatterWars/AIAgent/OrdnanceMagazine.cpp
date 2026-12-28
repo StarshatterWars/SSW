@@ -1,4 +1,5 @@
 #include "OrdnanceMagazine.h"
+#include "../Mission/AirfieldOperations.h"
 #include "ShipStoreAI.h"
 #include "Ship.h"
 #include "ShipDesign.h"
@@ -198,6 +199,7 @@ int32 OrdnanceMagazine::ReplenishCount(FEconomyState& State,FName Magazine,FName
 
 void OrdnanceMagazine::ReplenishAI(Ship& Base,Ship& Craft)
 {
+    if (AirfieldOperations::Denial(Base,Craft.GetIFF(),false,true)) return;
     auto* Simulation=Sim::GetSim();if(!Simulation || !Simulation->HasSimulationAuthority() || &Craft==Simulation->GetPlayerShip())return;
     auto& State=Simulation->GetEconomy();FScopedSimDataChangeBatch Batch(State);FText Reason;
     const FName Magazine=Ensure(State,Base,Reason);TMap<FName,int32> Wanted;

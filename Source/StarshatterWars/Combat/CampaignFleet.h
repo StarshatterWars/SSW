@@ -38,6 +38,14 @@ struct FCampaignFleetUnitSlots
  UPROPERTY(SaveGame) TArray<FGuid> HullIds;
 };
 USTRUCT()
+struct FCampaignAirfield
+{
+ GENERATED_BODY()
+ UPROPERTY(SaveGame) int32 Owner=0;
+ UPROPERTY(SaveGame) uint8 Damage=0;
+};
+
+USTRUCT()
 struct FCampaignFleetState
 {
  GENERATED_BODY()
@@ -49,6 +57,7 @@ struct FCampaignFleetState
  UPROPERTY(SaveGame) bool bHeroLost=false;
  UPROPERTY(SaveGame) TMap<FGuid,FCampaignFleetHull> Hulls;
  UPROPERTY(SaveGame) TMap<FString,FCampaignFleetUnitSlots> Units;
+ UPROPERTY(SaveGame) TMap<FString,FCampaignAirfield> Airfields;
  UPROPERTY(SaveGame) TSet<FString> ClearedMinefields;
  UPROPERTY(SaveGame) TMap<FString,int32> LastAppliedUnavailable;
 };

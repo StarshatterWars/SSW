@@ -13,6 +13,7 @@
 */
 
 #include "Sim.h"
+#include "../Mission/AirfieldOperations.h"
 #include "JanekStationShipActor.h"
 #include "TrafficThreat.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -1904,6 +1905,9 @@ Sim::CreateElements(const char* SpawnName)
 						}
 
                         if(FleetBound)FCampaignFleet::Apply(*FleetCampaign,*NewShip);
+                        if(NewShip->NumFlightDecks() && NewShip->IsGroundUnit() && HasSimulationAuthority() &&
+                           FleetCampaign && FleetCampaign->OwnsMission(mission))
+                            AirfieldOperations::Restore(FleetCampaign->GetPersistentFleet(),*NewShip);
                         if (Element->Doctrine.InitialEMCON>=1 && Element->Doctrine.InitialEMCON<=3)
                             NewShip->SetEMCON(Element->Doctrine.InitialEMCON);
 						Shield* ShieldPtr = NewShip->GetShield();

@@ -15,6 +15,8 @@
 */
 
 #include "MissionEvent.h"
+#include "../Mission/AirfieldOperations.h"
+#include "RadioView.h"
 #include "SimContact.h"
 #include "Shield.h"
 #include "SimSystem.h"
@@ -521,7 +523,21 @@ MissionEvent::Execute(bool silent)
         break;
 
 	case IFF:
-		if (elem) {
+        if (ship && ship->IsGroundUnit() && ship->NumFlightDecks() && event_param[0]>0)
+        {
+            if (!sim->HasSimulationAuthority()) break;
+            const int Count=elem ? elem->GetNumShips() : 1;
+            for (int I=1; I<=Count; ++I)
+            {
+                Ship* Site=elem ? elem->GetShip(I) : ship;
+                if (!Site) continue;
+                if (!Site->IsGroundUnit() || !Site->NumFlightDecks()) Site->SetIFF(event_param[0]);
+                else if (AirfieldOperations::Capture(*Site,event_param[0]) && !silent)
+                    RadioView::Message("Airfield captured. Check runway and service availability.");
+            }
+            break;
+        }
+        if (elem) {
 			elem->SetIFF(event_param[0]);
 		}
 		else if (ship) {
@@ -530,7 +546,19 @@ MissionEvent::Execute(bool silent)
 		break;
 
 	case DAMAGE:
-		if (ship) {
+        // Explicit facility event. Ordinary hull damage retains its original units.
+        if (event_message == "Airfield")
+        {
+            if (!ship || !event_ship.length() || !sim->HasSimulationAuthority() || event_nparams!=2) break;
+            if (AirfieldOperations::Change(*ship,event_param[0],event_param[1]) && !silent)
+            {
+                const TCHAR* Status=AirfieldOperations::Denial(*ship,ship->GetIFF(),true,true);
+                const FString Report=FString::Printf(TEXT("%hs: %s"),ship->GetName(),Status ? Status : TEXT("All flight services restored"));
+                RadioView::Message(TCHAR_TO_UTF8(*Report));
+            }
+            break;
+        }
+        if (ship) {
             if (event_message == "Hull Impact")
             {
                 PlayScriptedHullImpact(*sim, *ship, event_point, static_cast<float>(event_param[1]));
