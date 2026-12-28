@@ -165,7 +165,7 @@ try {
     try {
         Run-NativeStep '1 Build Editor' $buildTool @('StarshatterWarsEditor','Win64','Development',('-Project='+$projectFile),'-WaitMutex','-NoHotReloadFromIDE','-DisableAdaptiveUnity')
         # Use ordinary GPU Scene buffers for the many short-lived preview worlds in this test process.
-        Run-NativeStep '2 Automated tests' $EditorCommand @($projectFile,'-unattended','-nop4','-nosplash','-nosound','-RenderOffscreen','-DisablePlugins=NeoStackAI','-ddc=InstalledNoZenLocalFallback','-ini:Engine:[ConsoleVariables]:r.GPUScene.UseReservedResources=0','-ini:EditorSettings:[/Script/UnrealEd.AnalyticsPrivacySettings]:bSendUsageData=False','-ExecCmds=Automation RunTests Starshatter','-TestExit=Automation Test Queue Empty',('-ReportExportPath='+$report),('-abslog='+(Join-Path $logRoot 'GameTests.log')))
+        Run-NativeStep '2 Automated tests' $EditorCommand @($projectFile,'-unattended','-UDPMESSAGING_TRANSPORT_ENABLE=false','-nop4','-nosplash','-nosound','-RenderOffscreen','-DisablePlugins=NeoStackAI','-ddc=InstalledNoZenLocalFallback','-ini:Engine:[ConsoleVariables]:r.GPUScene.UseReservedResources=0','-ini:EditorSettings:[/Script/UnrealEd.AnalyticsPrivacySettings]:bSendUsageData=False','-ExecCmds=Automation RunTests Starshatter','-TestExit=Automation Test Queue Empty',('-ReportExportPath='+$report),('-abslog='+(Join-Path $logRoot 'GameTests.log')))
         $testFile=Join-Path $report 'index.json'
         if(!(Test-Path -LiteralPath $testFile)){throw 'Tests did not produce a report. Cooking and deployment were stopped.'}
         $tests=Get-Content -LiteralPath $testFile -Raw|ConvertFrom-Json

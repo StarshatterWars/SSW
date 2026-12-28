@@ -7,6 +7,7 @@
 #include "Camera.h"
 #include "GameStructs.h"
 #include "FlightFacilityCatalog.h"
+#include "JanekStationShipActor.h"
 #include "JsonObjectConverter.h"
 #include "Engine/World.h"
 #include "Components/StaticMeshComponent.h"
@@ -33,16 +34,28 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
     auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false);
     UWorld* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);if(!TestNotNull(TEXT("Temporary geometry world"),World))return false;
     FScopedSSWTestWorldContext Context(World);ON_SCOPE_EXIT{World->DestroyWorld(false);};
+    const auto* Shared=Designs.FindByPredicate([](const auto& Entry){
+        return Entry->AsObject()->GetStringField(TEXT("Row"))==TEXT("JanekStation");
+    });
+    if (!TestTrue(TEXT("Shared runway catalog"),Shared!=nullptr)) return false;
     TArray<TSharedPtr<FJsonValue>> Report;
     for(const auto& V:Designs)
     {
         const auto O=V->AsObject();const FString Kind=O->GetStringField(TEXT("ShipClass"));
         if(!Kind.Equals(TEXT("Carrier"),ESearchCase::IgnoreCase) && !Kind.Equals(TEXT("Station"),ESearchCase::IgnoreCase) && !Kind.Equals(TEXT("Starbase"),ESearchCase::IgnoreCase))continue;
-        const FString Name=O->GetStringField(TEXT("Row"));UClass* Class=ShipVisualCatalog::Resolve(Name,O->GetStringField(TEXT("Model")));
+        const FString Name=O->GetStringField(TEXT("Row"));const bool Field=GroundAirfield::UsesApron(FName(*Name));
+        UClass* Class=Field ? ShipVisualCatalog::Resolve(TEXT("Airbase1"),TEXT("Base1")) :
+            ShipVisualCatalog::Resolve(Name,O->GetStringField(TEXT("Model")));
         if(!TestNotNull(*FString::Printf(TEXT("Facility Blueprint: %s"),*Name),Class))continue;
         auto* Actor=World->SpawnActorDeferred<AShipActor>(Class,FTransform::Identity,nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if(!TestNotNull(TEXT("Facility preview actor"),Actor))continue;
         Actor->bAutoRebuildGeneratedComponents=false;Actor->FinishSpawning(FTransform::Identity);
+        if (Field)
+        {
+            Actor->SetActorScale3D(FVector(O->GetNumberField(TEXT("Scale"))));
+            auto* Airfield=Cast<AJanekStationShipActor>(Actor);
+            if (!TestTrue(*Name,Airfield && Airfield->InstallGroundAirbase())) return false;
+        }
         if(Name==TEXT("Asteroid Base") || Name==TEXT("Mining Station") || Name==TEXT("Processing Facility") || Name==TEXT("Shipyard"))Actor->SetActorScale3D(FVector(O->GetNumberField(TEXT("Scale"))));
         if(Name==TEXT("Asteroid Base"))
         {
@@ -78,7 +91,8 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
             }
         }
         Camera Pose;FNativeShipGeometry Geometry;TArray<TSharedPtr<FJsonValue>> Decks;int32 Index=0;
-        for(const auto& D:O->GetArrayField(TEXT("FlightDeck")))
+        const auto Layout=Field ? (*Shared)->AsObject() : O;
+        for(const auto& D:Layout->GetArrayField(TEXT("FlightDeck")))
         {
             FShipFlightDeck Resolved;if(!FJsonObjectConverter::JsonObjectToUStruct(D->AsObject().ToSharedRef(),&Resolved))return false;
             if(!FlightFacilityCatalog::ResolveDeck(FName(*Name),Index,Resolved)){++Index;continue;}
