@@ -112,6 +112,8 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
 - [ ] Verify the sheltered ground departure sequence with each Alliance fighter, attack craft and LCA. Tow the uncrewed aircraft to the apron, uncouple, board, taxi automatically to the original hold and wait for Launch.
 - [ ] Verify the Janek recovery shot. Taxi clear under aircraft power, stop for pickup, couple, tow into the original stand, disconnect and only then allow recovery and debrief. Check the camera through each hangar doorway.
+- [x] Win64 Editor 20261228-221519, headless 19/19 (janek-20261228-221719, peak 46 C). Solus / Broken Circuit provisions a Falcon and one friendly Relay1 after the blockade. Solus / Last Mile independently tests timed cargo transfer, save/restore, loss, diversion and proportional payment. Cargo is mission-local.
+- [ ] Fly Broken Circuit and Last Mile through the launcher. Verify relay approach, signal confirmation, return, actual courier navigation under attack and debrief. Broken Circuit still needs recorded VO.
 - [ ] Connect the tested JanekOperations rules to live mission events and persistence. Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
 - [ ] Verify rain, heat, cold and illness overlays under the appropriate player conditions.
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.

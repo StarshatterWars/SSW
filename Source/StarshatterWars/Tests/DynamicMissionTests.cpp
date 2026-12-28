@@ -6,6 +6,7 @@
 #include "Engine/DataTable.h"
 #include "StarshatterShipDesignSubsystem.h"
 #include "ShipDesignRegistry.h"
+#include "WeaponDesignRegistry.h"
 #include "Kismet/GameplayStatics.h"
 #include "LocalGameStateSave.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDynamicMissionOfferTest,"Starshatter.Agents.IndependentJobsHangarAndPersistence",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -42,6 +43,16 @@ bool FDynamicMissionOfferTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIndependentSurveyFlowTest,"Starshatter.Agents.IndependentSurveyAcceptRestartComplete",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FIndependentSurveyFlowTest::RunTest(const FString&)
 {
+    const auto PriorWeapons=WeaponDesignRegistry::GetAll();
+    ON_SCOPE_EXIT
+    {
+        WeaponDesignRegistry::Clear();
+        for(const auto& Pair:PriorWeapons)WeaponDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);
+    };
+    auto* Weapons=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_WeaponDesign.DT_WeaponDesign"));
+    if(!TestNotNull(TEXT("Weapons for flight participants"),Weapons))return false;
+    for(const auto& Pair:Weapons->GetRowMap())
+        WeaponDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FWeaponDesign*>(Pair.Value));
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  FShipDesign D;D.ShipName=TEXT("Falcon");D.ShipType=2;D.Category=EShipCategory::Fighter;D.ShipEmpire=EShipEmpire::All;D.BaseCost=100;D.CargoCapacity.Tonnes=1;D.Integrity=1000;D.Mass=20;D.Scale=1;ShipDesignRegistry::RegisterDesign(FName(TEXT("Falcon")),D);
 
@@ -51,6 +62,12 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
  auto* Satellite=Rows->FindRow<FShipDesign>(TEXT("Relay1"),TEXT("Relay contract"));
  if(!TestNotNull(TEXT("Relay ship definition"),Satellite))return false;
  ShipDesignRegistry::RegisterDesign(FName(TEXT("Relay1")),*Satellite);
+ for(const FName Key:{FName(TEXT("Courier")),FName(TEXT("Cutlass"))})
+ {
+  auto* Design=Rows->FindRow<FShipDesign>(Key,TEXT("Escort participant"));
+  if(!TestNotNull(TEXT("Escort participant"),Design))return false;
+  ShipDesignRegistry::RegisterDesign(Key,*Design);
+ }
     TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  // Check the chapter pools and their faction-specific unlocks.
@@ -82,7 +99,8 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
   if(!TestNotNull(TEXT("Watch fighter"),Fighter))return false;
   Local->SetPlayerShip(Fighter);
   Fighter->SetFlightPhase(EOPSMode::ACTIVE);
-  const int32 Expected=Case.Faction==EEMPIRE_NAME::Terellian && Case.Chapter==2 ? 3 : 2;
+  const int32 Expected=Case.Faction==EEMPIRE_NAME::Terellian && Case.Chapter==2 ? 6 : 2;
+  int32 SupplyTrial=0;
   TSet<FString> Seen;
   for(int32 Trial=0; Trial<256 && Seen.Num()<Expected; ++Trial)
   {
@@ -115,9 +133,12 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    const int32 Job=ListOfJobs[0];
    if(!TestTrue(TEXT("Route briefing"),DynamicMissionAI::Preview(PilotInfo,Job,Brief)))return false;
    const bool RepairJob=Brief.Objective.Contains(TEXT("Remote repair"));
-   if(!RepairJob && !Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
-   if(Seen.Contains(Brief.MissionName))continue;
-   Seen.Add(Brief.MissionName);
+   const bool SupplyJob=Brief.Objective.Contains(TEXT("Supply escort:"));
+   if(!SupplyJob && !RepairJob && !Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
+   if(SupplyJob && SupplyTrial>=3)continue;
+   const FString Outcome=SupplyJob ? Brief.MissionName+FString::FromInt(++SupplyTrial) : Brief.MissionName;
+   if(Seen.Contains(Outcome))continue;
+   Seen.Add(Outcome);
    TestTrue(TEXT("Risk and payout disclosed"),Brief.Objective.Contains(TEXT("Risk")) && Brief.Objective.Contains(TEXT("cr base")));
    TestEqual(TEXT("Chapter"),int32(Brief.NarrativeCampaignId),Case.Chapter);
    const FName Key(TEXT("Watch pilot"));
@@ -126,6 +147,53 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    Logbook.Accept(Key,Job);
    Fighter->MoveTo(FVector::ZeroVector);
    if(!TestTrue(TEXT("Begin route"),DynamicMissionAI::Start(Universe,PilotInfo,Logbook,Key,Job,Why)))return false;
+   if(SupplyJob)
+   {
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    const FString Name=FString::Printf(TEXT("Job%d-Ward"),Job);
+    Ship* Courier=Universe.FindShip(TCHAR_TO_UTF8(*Name));
+    if(!TestNotNull(TEXT("Relief transport spawned"),Courier))return false;
+    const FVector Relief(25000,1000,7000);
+    Courier->MoveTo(Relief);
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,6.);
+    TestFalse(TEXT("No unattended unloading"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("unloadedKg")));
+    Fighter->MoveTo(Relief+FVector(1000,0,0));
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,12.);
+    TestTrue(TEXT("Two crates transferred"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("200/1000 kg")));
+    State->Pilot.AgentJournalJson=Logbook.SaveJournal();
+    TArray<uint8> Mid;
+    if(!UGameplayStatics::SaveGameToMemory(State,Mid))return false;
+    auto* Resumed=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Mid));
+    if(!TestNotNull(TEXT("Restore partial unloading"),Resumed))return false;
+    PilotInfo=Resumed->Pilot;
+    if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,3.);
+    TestTrue(TEXT("Partial crate progress preserved"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("300/1000 kg")));
+    const auto Reward=DynamicMissionAI::Reward(PilotInfo,Job);
+    TestEqual(TEXT("No early reward"),TransactionAI::Balance(PilotInfo.Economy),int64(50000));
+    if(SupplyTrial==2)
+    {
+     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,35.);
+     TestTrue(TEXT("Full consignment completed"),Logbook.IsCompleted(Key,Job));
+     TestEqual(TEXT("Full reward"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward));
+     continue;
+    }
+    if(SupplyTrial==3)
+    {
+     TestTrue(TEXT("Courier destroyed"),DynamicMissionAI::RecordLoss(PilotInfo,Name));
+     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+     TestTrue(TEXT("Loss reported"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("300 kg delivered, 700 kg lost, 0 kg diverted")));
+     TestEqual(TEXT("Credit delivered crates only"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward*3/10));
+     continue;
+    }
+    Fighter->MoveTo(FVector::ZeroVector);
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,600.);
+    TestTrue(TEXT("Partial success at deadline"),Logbook.IsCompleted(Key,Job));
+    TestTrue(TEXT("Diversion reported"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("300 kg delivered, 0 kg lost, 700 kg diverted")));
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    TestEqual(TEXT("Three crates paid once"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward*3/10));
+    continue;
+   }
    if(RepairJob)
    {
     Fighter->SetEMCON(3);

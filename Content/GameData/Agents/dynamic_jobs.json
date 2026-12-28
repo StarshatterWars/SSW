@@ -2201,6 +2201,34 @@
       "Briefing": "A communications satellite has gone dark. Relief flights are crossing Meridian without a traffic picture. Reset the relay remotely, confirm the return signal and bring the link report home."
     },
     {
+      "Id": "AllianceWatch2SupplyEscort",
+      "Pool": "AllianceWatch2",
+      "Kind": "SupplyEscort",
+      "Title": "Solus / Last Mile",
+      "HullRole": "fighter",
+      "CargoTonnes": 0,
+      "MinimumRank": 1,
+      "MinimumAgentLevel": 1,
+      "Weight": 12,
+      "Repeatable": true,
+      "RepeatChance": 0.8,
+      "CooldownSeconds": 1800,
+      "OfferExpirySeconds": 7200,
+      "TimeLimitSeconds": 600,
+      "BaseCredits": 5000,
+      "LevelCreditMultiplier": 0.75,
+      "CompletionScore": 20,
+      "TimeBonusCredits": 0,
+      "TimeBonusSeconds": 0,
+      "RecoveryBonusCredits": 0,
+      "Empire": "Terellian",
+      "Systems": [
+        "Solus"
+      ],
+      "NarrativeCampaignId": 2,
+      "Briefing": "The Meridian relief depot is running short of field supplies. Keep the courier alive and stay close during transfer. Every crate delivered before the relief window closes counts."
+    },
+    {
       "Id": "AllianceWatch2SignalTrace",
       "Pool": "AllianceWatch2",
       "Kind": "SignalTrace",
