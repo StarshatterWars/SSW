@@ -1,4 +1,7 @@
 #include "DynamicMissionAI.h"
+#include "Computer.h"
+#include "Sensor.h"
+#include "Power.h"
 #include "PatrolRoute.h"
 #include "Camera.h"
 #include "AgentAI.h"
@@ -74,7 +77,7 @@ FGuid Receipt(int32 Id){FGuid G;FGuid::ParseExact(FMD5::HashAnsiString(*FString:
 FName Package(int32 Id){return FName(*FString::Printf(TEXT("Dynamic courier %d"),Id));}
 bool IsWatchRoute(const FString& Kind)
 {
- return Kind==TEXT("RelayCalibration") || Kind==TEXT("SignalTrace");
+ return Kind==TEXT("RelayRepair") || Kind==TEXT("RelayCalibration") || Kind==TEXT("SignalTrace");
 }
 
 bool RequiresLocalRoute(const FString& Kind)
@@ -100,6 +103,7 @@ bool HasWarrantKill(const Ship& PilotShip, const FString& Target)
 FString ContractRoute(const FString& Kind)
 {
  if(Kind==TEXT("Patrol"))return TEXT("Fly CAP points 1-4 in order within 2.5 km. Defeat the raiders and return at WP5 to the launch dock or airborne departure fix.");
+ if(Kind==TEXT("RelayRepair"))return TEXT("Remote repair: hold within 1 km of the satellite hull for 5 s with communications on, verify the signal for 3 s, then return to your launch dock or departure fix.");
  if(Kind==TEXT("RelayCalibration"))return TEXT("Three relay holds, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("SignalTrace"))return TEXT("Two bearings, transmitter, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("Bounty"))return TEXT("Intercept the marked outlaw. Confirm a personal gun or missile kill, then return to the launch dock or departure fix.");
@@ -576,6 +580,97 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     J->SetNumberField(TEXT("navStage"),-1);
     J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume."));
    }
+   else if(Kind==TEXT("RelayRepair") && Stage!=3)
+   {
+    // Use the journal key for encounter ownership and restore the same fault on reload.
+    const FString Target=Prefix+TEXT("Relay");
+    Ship* Satellite=S.FindShip(TCHAR_TO_UTF8(*Target));
+    if(Satellite && (Satellite->IsDead() || Satellite->IsDying()))
+    {
+     FailContract(TEXT("Relay destroyed. Remote service is no longer possible."));
+     continue;
+    }
+    if(Craft->GetFlightPhase()<=EOPSMode::ALERT)
+    {
+     J->SetNumberField(TEXT("hold"),0.);
+     J->SetStringField(TEXT("status"),TEXT("Launch to service the relay."));
+     continue;
+    }
+    if(!Satellite)
+    {
+     auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Relay1")));
+     if(!Design){FailContract(TEXT("Relay equipment unavailable."));continue;}
+     Satellite=S.CreateShip(TCHAR_TO_UTF8(*Target),"",Design,Region->GetName(),
+        OtherHand(Origin+FVector(18000,2000,10000)),Craft->GetIFF());
+     if(!Satellite)continue;
+     Satellite->SetEMCON(3);
+     J->SetNumberField(TEXT("hold"),0.);
+     J->SetNumberField(TEXT("navStage"),-1);
+    }
+    if(Satellite->GetRegion()!=Region || Satellite->GetIFF()!=Craft->GetIFF() ||
+       !Satellite->GetSensor() || Satellite->GetReactors().size()!=1 ||
+       Satellite->GetComputers().size()!=1 ||
+       Satellite->GetComputers()[0]->GetComputerType()!=EComputerType::COMMUNICATIONS)
+    {
+     FailContract(TEXT("Relay equipment mismatch."));
+     continue;
+    }
+    auto* Radio=Satellite->GetComputers()[0];
+    auto* Radar=Satellite->GetSensor();
+    auto* Source=Satellite->GetReactors()[0];
+    const FVector Center=Satellite->GetLocation();
+    const double Hull=Satellite->GetRadius()+Craft->GetRadius();
+    const FVector ServicePoint=Center+(Origin-Center).GetSafeNormal()*(Hull+500.);
+    int32 Shown=-1;
+    J->TryGetNumberField(TEXT("navStage"),Shown);
+    if(Shown!=0 || !Craft->GetFlightPlan().size())
+    {
+     Craft->SetAutoNav(false);
+     Craft->ClearFlightPlan();
+     auto* Nav=new Instruction(Region,OtherHand(ServicePoint));
+     Nav->SetSpeed(30);
+     Nav->SetWeaponsFree(0);
+     Craft->AddNavPoint(Nav);
+     J->SetNumberField(TEXT("navStage"),0);
+    }
+    const double Gap=FVector::Distance(Here,Center)-Hull;
+    const bool Near=Gap>=0. && Gap<=1000.;
+    const bool PilotLink=Craft->CanShareTracks();
+    double Clock=0.;
+    J->TryGetNumberField(TEXT("hold"),Clock);
+    if(Stage==0)
+    {
+     Radio->SetPowerOff();
+     Clock=Near && PilotLink ? Clock+Seconds : 0.;
+     J->SetStringField(TEXT("status"),!PilotLink ? TEXT("Enable the data link to repair the relay.") :
+       FString::Printf(TEXT("Relay clearance %.0f m. Remote reset %.1f/5 s."),Gap,Clock));
+     if(Clock>=5.)
+     {
+      Radio->SetPowerOn();
+      J->SetNumberField(TEXT("stage"),1);
+      Clock=0.;
+     }
+    }
+    else
+    {
+     const bool Signal=PilotLink && Satellite->CanShareTracks() && Source->IsPowerOn() &&
+       Source->GetRatedOutput()>0. && Radar->IsPowerOn() && Radar->GetOperatingAvailability()>0. &&
+       Radar->GetBeamRange()>0.;
+     Clock=Near && Signal ? Clock+Seconds : 0.;
+     J->SetStringField(TEXT("status"),!Near ? TEXT("Return within 1 km of the relay.") :
+       !Signal ? TEXT("No return signal. Check sensor power and radio links.") :
+       FString::Printf(TEXT("Verifying relay signal %.1f/3 s."),Clock));
+     if(Clock>=3.)
+     {
+      Craft->SetAutoNav(false);
+      Craft->ClearFlightPlan();
+      J->SetNumberField(TEXT("stage"),3);
+      J->SetStringField(TEXT("status"),TEXT("Signal confirmed. Return to the departure point."));
+      Clock=0.;
+     }
+    }
+    J->SetNumberField(TEXT("hold"),Clock);
+   }
    else if(Bounty && Stage!=3)
    {
     // A missing actor after a reload is never proof of a kill.
@@ -665,7 +760,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     const TCHAR* Label=Stage==3 ? TEXT("Departure fix") : Relay ? TEXT("Relay") :
         Stage==2 ? TEXT("Transmitter") : TEXT("Bearing");
     FString Progress=FString::Printf(TEXT("%s %d/4, %.2f km"),Label,Stage+1,Range/1000.);
-    if((Bounty || Salvage) && Stage==3)Progress=FString::Printf(TEXT("Departure fix, %.2f km"),Range/1000.);
+    if((Bounty || Salvage || Kind==TEXT("RelayRepair")) && Stage==3)Progress=FString::Printf(TEXT("Departure fix, %.2f km"),Range/1000.);
     if(Relay && Stage<3)Progress+=FString::Printf(TEXT("  Hold %.1f/5 s"),Hold);
     J->SetStringField(TEXT("status"),Progress);
     if(Inside && (Stage==3 || !Relay || Hold>=5.))
@@ -750,7 +845,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    if(!Journal.Resolve(Pilot,Id,true))continue;P.Economy=MoveTemp(Candidate);Craft->ApplyCargoInventoryToManifest(P.Economy);J->SetNumberField(TEXT("state"),2);P.MarkMissionCompleted(Campaign::SINGLE_MISSIONS,Id);
    if(auto* Character=PlayerCharacter::GetCurrentPlayer();Character && AgentAI::PilotKey(*Character)==Pilot){Character->AddPoints(J->GetIntegerField(TEXT("score")));P.PlayerPoints=Character->GetPoints();P.Rank=Character->GetRank();}else P.PlayerPoints=int32(FMath::Clamp(int64(P.PlayerPoints)+J->GetIntegerField(TEXT("score")),0LL,int64(MAX_int32)));
    Release();
-   const FString Completion = Watch ? FString::Printf(TEXT("%d/3 transports saved. %lld credits awarded."),Survivors,Base) : Kind == TEXT("Rescue")
+   const FString Completion = Kind==TEXT("RelayRepair") ? TEXT("Completed. Relay link verified and service report returned. Credits and score recorded.") : Watch ? FString::Printf(TEXT("%d/3 transports saved. %lld credits awarded."),Survivors,Base) : Kind == TEXT("Rescue")
        ? FString::Printf(TEXT("Rescue delivered to %s. Headcount unknown. Credits and score recorded."), *J->GetStringField(TEXT("destination")))
        : FString(TEXT("Completed. Credits and score recorded."));
    J->SetStringField(TEXT("status"),Completion);Critical=true;

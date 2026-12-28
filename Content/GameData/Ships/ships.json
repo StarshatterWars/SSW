@@ -63103,7 +63103,29 @@
       "Y": 0,
       "Z": 0
     },
-    "Power": [],
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 75,
+        "Fuel": 0,
+        "Size": 10,
+        "Hull": 0.5,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
     "Drive": [],
     "Quantum": [],
     "Farcaster": [],
@@ -63114,9 +63136,47 @@
     "Weapon": [],
     "Hardpoint": [],
     "Loadout": [],
-    "Sensor": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          25000,
+          50000,
+          75000,
+          100000
+        ],
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 30
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
     "NavSys": [],
-    "Computer": [],
+    "Computer": [
+      {
+        "Name": "Communications Computer",
+        "Abbrev": "Comm",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 18,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
     "Shield": [],
     "Squadron": [],
     "DeathSpiral": [

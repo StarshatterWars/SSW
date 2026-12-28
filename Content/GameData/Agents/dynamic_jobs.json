@@ -2173,6 +2173,34 @@
       "Briefing": "Meridian relief flights need a reliable approach. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home."
     },
     {
+      "Id": "AllianceWatch2RelayRepair",
+      "Pool": "AllianceWatch2",
+      "Kind": "RelayRepair",
+      "Title": "Solus / Broken Circuit",
+      "HullRole": "fighter",
+      "CargoTonnes": 0,
+      "MinimumRank": 1,
+      "MinimumAgentLevel": 1,
+      "Weight": 12,
+      "Repeatable": true,
+      "RepeatChance": 0.8,
+      "CooldownSeconds": 1800,
+      "OfferExpirySeconds": 7200,
+      "TimeLimitSeconds": 3600,
+      "BaseCredits": 3600,
+      "LevelCreditMultiplier": 0.75,
+      "CompletionScore": 16,
+      "TimeBonusCredits": 600,
+      "TimeBonusSeconds": 1200,
+      "RecoveryBonusCredits": 180,
+      "Empire": "Terellian",
+      "Systems": [
+        "Solus"
+      ],
+      "NarrativeCampaignId": 2,
+      "Briefing": "A communications satellite has gone dark. Relief flights are crossing Meridian without a traffic picture. Reset the relay remotely, confirm the return signal and bring the link report home."
+    },
+    {
       "Id": "AllianceWatch2SignalTrace",
       "Pool": "AllianceWatch2",
       "Kind": "SignalTrace",

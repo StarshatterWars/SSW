@@ -5,6 +5,8 @@
 #include "../Mission/JanekDeparture.h"
 #include "ShipDesign.h"
 #include "Computer.h"
+#include "Power.h"
+#include "Sensor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DataTable.h"
 #include "Engine/StaticMesh.h"
@@ -174,6 +176,34 @@ bool FJanekTowSurvey::RunTest(const FString&)
         return false;
     for (const auto& Pair : Designs->GetRowMap())
         ShipDesignRegistry::RegisterDesign(Pair.Key, *reinterpret_cast<const FShipDesign*>(Pair.Value));
+
+    auto* RelayDesign=ShipDesignRegistry::FindLegacy(FName(TEXT("Relay1")));
+    if (!TestNotNull(TEXT("Relay1 loaded from flight catalog"),RelayDesign)) return false;
+    for (int Side : {1,2})
+    {
+        Ship Relay("Network relay","",RelayDesign,Side,0,nullptr,false);
+        if (!TestTrue(TEXT("Relay has one source, sensor and radio"),
+            Relay.GetReactors().size()==1 && Relay.GetSensor() && Relay.GetComputers().size()==1)) return false;
+        auto* Source=Relay.GetReactors()[0];
+        auto* Radar=Relay.GetSensor();
+        auto* Radio=Relay.GetComputers()[0];
+        TestTrue(TEXT("Powered instruments on relay bus"),Source->Clients().contains(Radar) &&
+            Source->Clients().contains(Radio) && Radio->GetComputerType()==EComputerType::COMMUNICATIONS);
+        double Load=0.;
+        for (int I=0; I<Source->Clients().size(); ++I) Load+=Source->Clients()[I]->GetRatedDemand();
+        AddInfo(FString::Printf(TEXT("Relay1 side %d rated output %.2f demand %.2f range %.0f"),Side,
+            Source->GetRatedOutput(),Load,Radar->GetBeamRange()));
+        TestTrue(TEXT("Relay power budget and selected sensor range"),Source->GetRatedOutput()>0. &&
+            Source->GetRatedOutput()>=Load && Radar->GetBeamRange()>0.);
+        Relay.SetEMCON(3);
+        TestTrue(TEXT("Operational relay shares at EMCON 3"),Relay.CanShareTracks());
+        Radio->SetPowerOff();
+        TestFalse(TEXT("Failed relay radio breaks link"),Relay.CanShareTracks());
+        Radio->SetPowerOn();
+        TestTrue(TEXT("Restored relay radio can share again"),Relay.CanShareTracks());
+        Relay.SetEMCON(1);
+        TestFalse(TEXT("Silent relay does not share"),Relay.CanShareTracks());
+    }
 
     for (const TCHAR* Key : {TEXT("JanekStation"),TEXT("Airbase1"),TEXT("Airbase2"),
         TEXT("Airbase3"),TEXT("FoothillBase"),TEXT("RadixBase")})

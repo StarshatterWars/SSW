@@ -2,6 +2,9 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "DynamicMissionAI.h"
+#include "Sensor.h"
+#include "Engine/DataTable.h"
+#include "StarshatterShipDesignSubsystem.h"
 #include "ShipDesignRegistry.h"
 #include "Kismet/GameplayStatics.h"
 #include "LocalGameStateSave.h"
@@ -42,6 +45,12 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  FShipDesign D;D.ShipName=TEXT("Falcon");D.ShipType=2;D.Category=EShipCategory::Fighter;D.ShipEmpire=EShipEmpire::All;D.BaseCost=100;D.CargoCapacity.Tonnes=1;D.Integrity=1000;D.Mass=20;D.Scale=1;ShipDesignRegistry::RegisterDesign(FName(TEXT("Falcon")),D);
 
+ auto* Rows=NewObject<UDataTable>();
+ Rows->RowStruct=FShipDesign::StaticStruct();
+ if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Rows,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json")))return false;
+ auto* Satellite=Rows->FindRow<FShipDesign>(TEXT("Relay1"),TEXT("Relay contract"));
+ if(!TestNotNull(TEXT("Relay ship definition"),Satellite))return false;
+ ShipDesignRegistry::RegisterDesign(FName(TEXT("Relay1")),*Satellite);
     TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  // Check the chapter pools and their faction-specific unlocks.
@@ -73,8 +82,9 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
   if(!TestNotNull(TEXT("Watch fighter"),Fighter))return false;
   Local->SetPlayerShip(Fighter);
   Fighter->SetFlightPhase(EOPSMode::ACTIVE);
+  const int32 Expected=Case.Faction==EEMPIRE_NAME::Terellian && Case.Chapter==2 ? 3 : 2;
   TSet<FString> Seen;
-  for(int32 Trial=0; Trial<256 && Seen.Num()<2; ++Trial)
+  for(int32 Trial=0; Trial<256 && Seen.Num()<Expected; ++Trial)
   {
    auto* State=NewObject<ULocalPilotState>();
    auto& PilotInfo=State->Pilot;
@@ -104,7 +114,8 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    FS_CampaignMission Brief;
    const int32 Job=ListOfJobs[0];
    if(!TestTrue(TEXT("Route briefing"),DynamicMissionAI::Preview(PilotInfo,Job,Brief)))return false;
-   if(!Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
+   const bool RepairJob=Brief.Objective.Contains(TEXT("Remote repair"));
+   if(!RepairJob && !Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
    if(Seen.Contains(Brief.MissionName))continue;
    Seen.Add(Brief.MissionName);
    TestTrue(TEXT("Risk and payout disclosed"),Brief.Objective.Contains(TEXT("Risk")) && Brief.Objective.Contains(TEXT("cr base")));
@@ -115,11 +126,53 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    Logbook.Accept(Key,Job);
    Fighter->MoveTo(FVector::ZeroVector);
    if(!TestTrue(TEXT("Begin route"),DynamicMissionAI::Start(Universe,PilotInfo,Logbook,Key,Job,Why)))return false;
-   const FVector Fixes[]={FVector(18000,2000,0),FVector(-9000,2750,15588),FVector(-9000,3500,-15588)};
-   for(const auto& Fix:Fixes)
+   if(RepairJob)
    {
-    Fighter->MoveTo(Fix);
-    for(int32 Tick=0;Tick<5;++Tick)DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    Fighter->SetEMCON(3);
+    const auto Step=[&](int32 Count)
+    {
+     for(int32 I=0;I<Count;++I) DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    };
+    Step(1);
+    const FString Target=FString::Printf(TEXT("Job%d-Relay"),Job);
+    Ship* Relay=Universe.FindShip(TCHAR_TO_UTF8(*Target));
+    if(!TestNotNull(TEXT("Service target spawned"),Relay)) return false;
+    TestFalse(TEXT("Outage begins with no data link"),Relay->CanShareTracks());
+    const FVector Near=Relay->GetLocation()-FVector(Relay->GetRadius()+Fighter->GetRadius()+500.,0.,0.);
+    Fighter->MoveTo(Near);
+    Step(4);
+    Fighter->MoveTo(FVector::ZeroVector);
+    Step(1);
+    Fighter->MoveTo(Near);
+    Step(1);
+    TestFalse(TEXT("Interrupted reset does not count"),Relay->CanShareTracks());
+    Step(4);
+    TestTrue(TEXT("Remote reset restores link"),Relay->CanShareTracks());
+    State->Pilot.AgentJournalJson=Logbook.SaveJournal();
+    TArray<uint8> Mid;
+    if(!UGameplayStatics::SaveGameToMemory(State,Mid))return false;
+    auto* Resumed=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Mid));
+    if(!TestNotNull(TEXT("Reload before verification"),Resumed))return false;
+    PilotInfo=Resumed->Pilot;
+    if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    Relay->GetSensor()->SetPowerOff();
+    Step(4);
+    Fighter->MoveTo(FVector::ZeroVector);
+    Step(1);
+    TestFalse(TEXT("No home credit with offline sensor"),Logbook.IsCompleted(Key,Job));
+    Fighter->MoveTo(Near);
+    Relay->GetSensor()->SetPowerOn();
+    Step(3);
+    TestTrue(TEXT("Verified signal requests return"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("Signal confirmed")));
+   }
+   else
+   {
+    const FVector Fixes[]={FVector(18000,2000,0),FVector(-9000,2750,15588),FVector(-9000,3500,-15588)};
+    for(const auto& Fix:Fixes)
+    {
+     Fighter->MoveTo(Fix);
+     for(int32 Tick=0;Tick<5;++Tick)DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    }
    }
    TestEqual(TEXT("No pay until return"),TransactionAI::Balance(PilotInfo.Economy),int64(50000));
    Fighter->MoveTo(FVector::ZeroVector);
@@ -138,7 +191,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    TestEqual(TEXT("No duplicate payout"),TransactionAI::Balance(Restored->Pilot.Economy),Final);
    TestTrue(TEXT("Debrief"),DynamicMissionAI::Preview(Restored->Pilot,Job,Brief) && Brief.Objective.Contains(TEXT("Completed.")));
   }
-  TestEqual(TEXT("Both signals and relays"),Seen.Num(),2);
+  TestEqual(TEXT("All chapter signal and relay jobs"),Seen.Num(),Expected);
  }
  auto& S=*Sim::GetSim();auto* Previous=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;
  Mission Free(Mission::FreeFlightId);Free.SetName("Independent fixture");StarSystem System("Independent Janus",FVector::ZeroVector);OrbitalRegion Orbit(&System,"Independent Janek",0,1,1);auto* Region=new SimRegion(&S,&Orbit);S.regions.append(Region);S.mission=&Free;S.active_region=Region;S.star_system=&System;
