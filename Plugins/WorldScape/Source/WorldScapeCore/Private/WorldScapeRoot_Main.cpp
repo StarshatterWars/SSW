@@ -313,7 +313,10 @@ void AWorldScapeRoot::OnConstruction(const FTransform& Transform)
 	}
 	if (bGenerateWorldScape)
 	{
-		if (WorldScapeLod.Num() == 0 || CheckForRegenerate())
+		// BeginPlay clears construction components. Let the first active tick build
+		// the runtime mesh after the surface grade and planet settings are ready.
+		const bool bBeforePlay = GetWorld() && GetWorld()->IsGameWorld() && !HasActorBegunPlay();
+		if (!bBeforePlay && (WorldScapeLod.Num() == 0 || CheckForRegenerate()))
 		{
 			GenerateBaseMesh();
 		}
@@ -475,12 +478,7 @@ void AWorldScapeRoot::Tick(float DeltaTime) {
 		{
 			if (WorldScapeLodInGeneration.Num() == 0)LastGenerationNormal = Normal;
 
-			if (!init) {
-				GenerateBaseMesh();
-				init = true;
-			}
-
-			if (WorldScapeLod.Num() == 0 || CheckForRegenerate())
+			if (!init || WorldScapeLod.Num() == 0 || CheckForRegenerate())
 			{
 				GenerateBaseMesh();
 			}
@@ -847,12 +845,63 @@ void AWorldScapeRoot::CleanComponents()
 	CollisionLods.Empty();
 }
 // ----------------------------------------------------------------------------
+void AWorldScapeRoot::CacheBaseMeshSettings()
+{
+	Prev_NoiseOffset = NoiseOffset;
+	Prev_LodResolution = LodResolution;
+	Prev_MaxLoD = MaxLod;
+	Prev_PlanetScale = PlanetScale;
+	Prev_NoiseIntensity = NoiseIntensity;
+	Prev_NoiseScale = NoiseScale;
+	Prev_Seed = Seed;
+	Prev_PlanetTransform = GetTransform();
+	Prev_LattitudeRotation = LattitudeRotation;
+	Prev_TriangleSize = TriangleSize;
+	Prev_Ocean = bOcean;
+	Prev_HeightAnchor = HeightAnchor;
+	Prev_OceanMaxLoD = OceanMaxLod;
+	Prev_OceanLodResolution = OceanLodResolution;
+	Prev_OceanTriangleSize = OceanTriangleSize;
+	Prev_OceanHeight = OceanHeight;
+	Prev_WorldScapeNoise = WorldScapeNoise;
+
+	Prev_bUsePlanetaryHeightMap = bUsePlanetaryHeightMap;
+	Prev_PlanetaryBlendAlpha = PlanetaryBlendAlpha;
+	Prev_bPlanetaryInvertMapBlend = bPlanetaryInvertMapBlend;
+	Prev_bPlanetaryHeight = bPlanetaryHeight;
+	Prev_PlanetaryMapHeight = PlanetaryMapHeight;
+	Prev_PlanetaryAltitude = PlanetaryAltitude;
+	Prev_bPlanetaryTemperature = bPlanetaryTemperature;
+	Prev_PlanetaryMaxTemperature = PlanetaryMaxTemperature;
+	Prev_PlanetaryMinTemperature = PlanetaryMinTemperature;
+	Prev_bPlanetaryHumidity = bPlanetaryHumidity;
+	Prev_PlanetaryMaxHumidity = PlanetaryMaxHumidity;
+	Prev_PlanetaryMinHumidity = PlanetaryMinHumidity;
+	Prev_bPlanetaryHeightAlpha = bPlanetaryHeightAlpha;
+	Prev_bPlanetaryOceanHeight = bPlanetaryOceanHeight;
+	Prev_PlanetaryMaxOceanHeight = PlanetaryMaxOceanHeight;
+	Prev_PlanetaryMinOceanHeight = PlanetaryMinOceanHeight;
+	Prev_bPlanetaryOceanHeightAlpha = bPlanetaryOceanHeightAlpha;
+	Prev_PlanetaryHeightMapBlend = PlanetaryHeightMapBlend;
+	Prev_SamplingMethod = SamplingMethod;
+
+	Prev_HeightBlendAlpha = HeightBlendAlpha;
+	Prev_TemperatureBlendAlpha = TemperatureBlendAlpha;
+	Prev_HumidityBlendAlpha = HumidityBlendAlpha;
+	Prev_bContactShadow = bContactShadow;
+}
+
 void AWorldScapeRoot::GenerateBaseMesh()
 {
 	Prev_HeightMult = -1;
 	if (MaxLod < 1)
 		MaxLod = 1;
 
+	// Empty LODs bypass the change detector. Seed it from the normalized build inputs.
+	CacheBaseMeshSettings();
+	ForceRegenerate = false;
+	init = true;
+	UE_LOG(LogWorldScapeCore, Log, TEXT("Building terrain base mesh %s"), *GetName());
 	PlanetNoise.SetSeed(Seed);
 
 	CleanComponents();
@@ -1352,48 +1401,8 @@ bool AWorldScapeRoot::CheckForRegenerate(const bool bUpdate)
 
 	if (bUpdate)
 	{
-		Prev_NoiseOffset = NoiseOffset;
-		Prev_LodResolution = LodResolution;
-		Prev_MaxLoD = MaxLod;
-		Prev_PlanetScale = PlanetScale;
-		Prev_NoiseIntensity = NoiseIntensity;
-		Prev_NoiseScale = NoiseScale;
-		Prev_Seed = Seed;
-		Prev_PlanetTransform = GetTransform();
-		Prev_LattitudeRotation = LattitudeRotation;
-		Prev_TriangleSize = TriangleSize;
-		Prev_Ocean = bOcean;
-		Prev_HeightAnchor = HeightAnchor;
-		Prev_OceanMaxLoD = OceanMaxLod;
-		Prev_OceanLodResolution = OceanLodResolution;
-		Prev_OceanTriangleSize = OceanTriangleSize;
-		Prev_OceanHeight = OceanHeight;
-		Prev_WorldScapeNoise = WorldScapeNoise;
-		
-		Prev_bUsePlanetaryHeightMap = bUsePlanetaryHeightMap;
-		Prev_PlanetaryBlendAlpha = PlanetaryBlendAlpha;
-		Prev_bPlanetaryInvertMapBlend = bPlanetaryInvertMapBlend;
-		Prev_bPlanetaryHeight = bPlanetaryHeight;
-		Prev_PlanetaryMapHeight = PlanetaryMapHeight;
-		Prev_PlanetaryAltitude = PlanetaryAltitude;
-		Prev_bPlanetaryTemperature = bPlanetaryTemperature;
-		Prev_PlanetaryMaxTemperature = PlanetaryMaxTemperature;
-		Prev_PlanetaryMinTemperature = PlanetaryMinTemperature;
-		Prev_bPlanetaryHumidity = bPlanetaryHumidity;
-		Prev_PlanetaryMaxHumidity = PlanetaryMaxHumidity;
-		Prev_PlanetaryMinHumidity = PlanetaryMinHumidity;
-		Prev_bPlanetaryHeightAlpha = bPlanetaryHeightAlpha;
-		Prev_bPlanetaryOceanHeight = bPlanetaryOceanHeight;
-		Prev_PlanetaryMaxOceanHeight = PlanetaryMaxOceanHeight;
-		Prev_PlanetaryMinOceanHeight = PlanetaryMinOceanHeight;
-		Prev_bPlanetaryOceanHeightAlpha = bPlanetaryOceanHeightAlpha;
-		Prev_PlanetaryHeightMapBlend = PlanetaryHeightMapBlend;
-		Prev_SamplingMethod = SamplingMethod;
+		CacheBaseMeshSettings();
 
-		Prev_HeightBlendAlpha = HeightBlendAlpha;
-		Prev_TemperatureBlendAlpha = TemperatureBlendAlpha;
-		Prev_HumidityBlendAlpha = HumidityBlendAlpha;
-		
 		if (TerrainMaterial != Prev_TerrainMaterial)
 		{
 			UpdateTerrainMaterial(TerrainMaterial);

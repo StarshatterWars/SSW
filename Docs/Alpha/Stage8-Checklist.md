@@ -1,6 +1,6 @@
 # Stage 8 â€” Ground base build-out
 
-Release reviewed 27 December 2026. Scope follows Launcher/roadmap.json. A checked automation item records the specified test only.
+Release reviewed 28 December 2026. Scope follows Launcher/roadmap.json. A checked automation item records the specified test only.
 
 ## Released and verified
 
@@ -82,14 +82,36 @@ Initial packaged walks passed on default buffers. One additional ground crew lau
 - Across successive launcher Editor runs at Janek, Falcon, Eagle, Zodiac, Stormhawk, Thunderbolt, medical, Prospector, cargo, SWACS and crew variants reached launch and verified parking after a staged return. The harness advances to the runway exit after takeoff. This leaves continuous touchdown, manual controls and packaged performance open.
 - Shared runway geometry checked for six design rows. Apron automation checked markings for Janek Station, Foothill, Tanis, Lovo, Tiger, Radix and civilian Telmera Starport. Verify each on its own terrain with live assignments and check runway grading and clearance. IFF does not identify a navy.
 
+## Airfield circuits on 28 December 2026
+
+- [x] Fly continuous Falcon circuits with the packaged 20261228-063415Z client at Janek (123802) and Foothill (141345). The release passed 585 automated tests. The packaged Tanis flight exposed terrain regeneration and clearance problems.
+- [x] Repeat launch, autoland and confirmed parking through the isolated launcher using Editor game builds at all seven sites. Evidence lives under Saved/Automation/REA8-play/janek-20261228- followed by the local run ID.
+
+| Site | Run | Peak RTX temperature |
+| --- | --- | --- |
+| Tanis | 174523 | 52°C |
+| Lovo | 175604 | 51°C |
+| Tiger | 182911 | 51°C |
+| Radix | 184229 | 54°C |
+| Telmera | 191538 | 51°C |
+| Foothill | 192501 | 52°C |
+| Janek | 193716 | 51°C |
+
+The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185309) and a separate thermal stop (190531). Its successful retry, Foothill and Janek used reduced rendering settings. These are functional checks only. Investigate the timeout and measure performance on the next package. ATIS reported a storm over Janek with cloud base at 500–501 m AGL.
+
+## WorldScape second pass
+
+- [x] Editor build 20261228-203224 passed 13/13 automation checks (203425). The Tanis launcher circuit (203510) recorded one base mesh build, zero regeneration requests, accepted autoland and verified Falcon parking. Peak GPU was 52°C. The earlier cache-only run (201838) recorded two mesh builds because BeginPlay cleared the construction mesh.
+- [x] Reviewed Foothill and Janek departure and pickup stills. They show a tug, runway exit and return to the hangar. A still cannot verify continuous camera clearance.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
 - [ ] Verify the sheltered ground departure sequence with each Alliance fighter, attack craft and LCA. Tow the uncrewed aircraft to the apron, uncouple, board, taxi automatically to the original hold and wait for Launch.
 - [ ] Verify the Janek recovery shot. Taxi clear under aircraft power, stop for pickup, couple, tow into the original stand, disconnect and only then allow recovery and debrief. Check the camera through each hangar doorway.
-- [ ] Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
+- [ ] Connect the tested JanekOperations rules to live mission events and persistence. Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
 - [ ] Verify rain, heat, cold and illness overlays under the appropriate player conditions.
-- [ ] Fly a continuous launch, approach, touchdown and recovery in the packaged client.
+- [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
 - [ ] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.

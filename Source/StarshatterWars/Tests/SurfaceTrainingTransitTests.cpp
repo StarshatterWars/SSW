@@ -456,6 +456,14 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  const float OriginalScale=Globe->NoiseScale,OriginalIntensity=Globe->NoiseIntensity;
  Globe->NoiseScale=800.25f;
  Globe->NoiseIntensity=12500.5f;
+ const bool InitialShadows=Globe->bContactShadow;
+ Globe->bContactShadow=true;
+ Globe->GenerateBaseMesh();
+ TestFalse(TEXT("First mesh primes settings including contact shadows"),Globe->CheckForRegenerate(false));
+ Globe->bContactShadow=false;
+ TestTrue(TEXT("Contact shadow edit detected"),Globe->CheckForRegenerate());
+ TestFalse(TEXT("Contact shadow change is consumed once"),Globe->CheckForRegenerate());
+ Globe->bContactShadow=InitialShadows;
  Globe->CheckForRegenerate();
  TestFalse(TEXT("Stable fractional terrain settings reuse the surface"),Globe->CheckForRegenerate());
  Globe->NoiseIntensity+=.125f;

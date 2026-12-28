@@ -1923,6 +1923,7 @@ public:
 	/**
 	* Generate the Base Mesh, used when Check for Regenerate is true
 	*/
+	void CacheBaseMeshSettings();
 	void GenerateBaseMesh();
 	/**
 	* Delete all chunks and mesh instances
