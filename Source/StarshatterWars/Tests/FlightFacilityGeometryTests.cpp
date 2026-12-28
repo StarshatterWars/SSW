@@ -101,11 +101,16 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
             Camera Rail;Rail.Yaw(Az);FVector Start,Direction;double Length=0;
             if(Recovery){Start=Resolved.StartPoint;const FVector End=Resolved.EndPoint;Direction=(End-Start).GetSafeNormal();Length=FVector::Distance(Start,End);}
             else if(!Resolved.Slots.IsEmpty()){Start=Resolved.Slots[0].Location;Direction=Rail.vpn();Length=FMath::Max(500.0,FVector::Distance(Start,Resolved.EndPoint));}
+            // The slot is the pavement contact point. Its exact plane intersects
+            // the paint and inset lights (up to 0.171 m). Check just above those
+            // fixtures, well below the Falcon's 2.5 m rolling centerline.
+            const FVector RollingOffset=Field && !Recovery ? FVector(0,.25,0) : FVector::ZeroVector;
+            Start+=RollingOffset;
             FVector Hit;Weapon* HitWeapon=nullptr;const int32 Result=Geometry.Ray(*Actor,Pose,Start,Direction,FMath::Max(0.0,Length-.1),Hit,HitWeapon);
             TestEqual(*FString::Printf(TEXT("Native bay centerline clear: %s/%d"),*Name,Index-1),Result,0);
             if(!Recovery)for(int32 SlotIndex=1;SlotIndex<Resolved.Slots.Num();++SlotIndex)
             {
-                const FVector SlotStart=Resolved.Slots[SlotIndex].Location;FVector SlotHit;Weapon* SlotWeapon=nullptr;
+                const FVector SlotStart=Resolved.Slots[SlotIndex].Location+RollingOffset;FVector SlotHit;Weapon* SlotWeapon=nullptr;
                 const double SlotLength=FMath::Max(500.0,FVector::Distance(SlotStart,Resolved.EndPoint));
                 TestEqual(*FString::Printf(TEXT("Native launch slot clear: %s/%d/%d"),*Name,Index-1,SlotIndex),Geometry.Ray(*Actor,Pose,SlotStart,Direction,SlotLength-.1,SlotHit,SlotWeapon),0);
             }
