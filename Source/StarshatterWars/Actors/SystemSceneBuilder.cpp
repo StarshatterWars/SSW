@@ -24,6 +24,7 @@
 #include "JanekRunwayClearanceComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "WorldScapeRoot.h"
+#include "Containers/Ticker.h"
 #include "WSClimateTable.h"
 #include "PlanetSettlements.h"
 #include "HyperForest.h"
@@ -1373,6 +1374,21 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
             UE_LOG(LogTemp, Error, TEXT("WorldScape Janek cloud material unavailable. Enable the Volumetrics plugin."));
         }
         SetJanekPresentationRadius(*Spawned, SafeRadius, bMissionSpace);
+        // A direct mission entry spawns the system map and selects the physical
+        // radius in the same frame. Skip that transient map mesh. Surface setup
+        // unfreezes the globe after grading, otherwise resume on the next frame.
+        if (auto* Globe = Cast<AWorldScapeRoot>(Spawned);
+            Globe && !bMissionSpace && GetWorld()->IsGameWorld() && !Globe->bFreezeGeneration)
+        {
+            Globe->bFreezeGeneration = true;
+            FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(Globe,
+                [Globe, SpawnFrame = GFrameCounter](float)
+                {
+                    if (GFrameCounter == SpawnFrame) return true;
+                    Globe->bFreezeGeneration = false;
+                    return false;
+                }));
+        }
     }
     else if (AGasGiantActor* GasGiant = Cast<AGasGiantActor>(Spawned))
     {

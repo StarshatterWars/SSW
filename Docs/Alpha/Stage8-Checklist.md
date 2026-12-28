@@ -104,6 +104,9 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Editor build 20261228-203224 passed 13/13 automation checks (203425). The Tanis launcher circuit (203510) recorded one base mesh build, zero regeneration requests, accepted autoland and verified Falcon parking. Peak GPU was 52°C. The earlier cache-only run (201838) recorded two mesh builds because BeginPlay cleared the construction mesh.
 - [x] Reviewed Foothill and Janek departure and pickup stills. They show a tug, runway exit and return to the hangar. A still cannot verify continuous camera clearance.
 
+- [x] Janek 211757 completed in rain with virtual shadows on, one terrain build and verified parking at 52°C. Defer the transient system map radius for the initial frame. The launcher enforces 100% screen percentage and the runs used a 15 FPS cap.
+- [ ] Deferred Telmera GPU investigation. Runs 205611 and 211310 timed out during virtual shadow rendering at 50–51°C. Removing terrain casting alone failed and was reverted. The isolated virtual-shadows-off comparison has not run.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
