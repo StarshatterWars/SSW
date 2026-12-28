@@ -119,7 +119,8 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
   - [ ] Validate a playable capture scenario with queued and serviced aircraft, operations messages, follow-on mission and debrief.
 - [ ] Connect the tested JanekOperations rules to live mission events and persistence. Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
 - [x] Win64 Editor 20261228-230149, headless 20/20 (janek-20261228-230350, peak 47 C). Verified condition calculations, rain and shelter gating, swimming, snow, illness and the four overlay texture loads.
-- [ ] Inspect rain, heat, cold and illness overlays visually through the launcher, including a wet pilot walking into shelter.
+- [x] Packaged 20261228-203444Z via launcher 1.0.45, janek-20261229-015510. Checked six controlled 1920x1080 viewport captures after the loading fade. Rain droplets cleared under simulated shelter. Heat produced sweat, cold produced frost and illness produced green speckling. Peak 61 C, exit 0.
+- [ ] Walk a wet pilot across a real shelter boundary to verify automatic area detection and condition transitions during play.
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
 - [ ] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
