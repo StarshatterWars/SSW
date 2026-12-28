@@ -18,6 +18,8 @@
 #include "Sim.h"
 #include "Ship.h"
 #include "FlightDeck.h"
+#include "RadioTraffic.h"
+#include "RadioMessage.h"
 #include "SSWGameInstance.h"
 #include "PlayerCharacter.h"
 #include "../Mission/FreeFlightAssignment.h"
@@ -31,7 +33,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
         if (!FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) ||
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
+            [Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
              Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
@@ -66,7 +68,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 if (!Previous) Previous=Now;
                 // Slow cold loads can consume the entire taxi budget. Give asset
                 // loading its own deadline, then bound each observed phase.
-                if (Now-Previous>(Leg==0 ? 300. : 155.))
+                if (Now-Previous>(Leg==0 ? 300. : Start>0. ? 420. : 155.))
                 {
                     UE_LOG(LogTemp,Error,TEXT("JanekDeparture timed out"));
                     FPlatformMisc::RequestExit(false);
@@ -110,22 +112,30 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 }
                 if (Player->GetFlightPhase()==EOPSMode::TAKEOFF || Player->GetFlightPhase()==EOPSMode::LAUNCH)
                 {
-                    if (!Start) Start=Now;
-                    }
-                if (Start>0. && Player->GetFlightPhase()==EOPSMode::ACTIVE)
+                    if (!Start) { Start=Now; Previous=Now; }
+                }
+                if (Start>0. && Now-Start>5.)
                 {
-                    Ship* Station=S->FindShip("Janek Station");
-                    auto* In=Station ? Station->GetFlightDeck(1) : nullptr;
-                    if (!In) return true;
-                    UE_LOG(LogTemp,Display,TEXT("JanekDeparture airborne design=%hs. Positioning at runway exit for taxi test"),Player->DesignName());
-                    Player->LowerGear();
-                    Player->MoveTo(In->EndPoint());
-                    Player->SetVelocity(FVector::ZeroVector);
-                    auto* Arrival=new InboundSlot(Player,In,0,0);
-                    In->Inbound(Arrival);
-                    Arrival->Clear();
-                    if (!In->Dock(Player)) UE_LOG(LogTemp,Error,TEXT("JanekDeparture clearance rejected"));
-                    Start=-1.;
+                    if (!Returning && Player->CanAutoLand())
+                    {
+                        Returning=Player->SetAutoLand(true);
+                        UE_LOG(LogTemp,Display,TEXT("SurfaceCircuit autoland accepted=%d"),Returning);
+                    }
+                    else if (!Returning && Now>=NextRadio && Player->GetFlightPhase()==EOPSMode::ACTIVE)
+                    {
+                        NextRadio=Now+10.;
+                        auto* Arrival=Player->GetInbound();
+                        auto* Home=Player->GetController();
+                        if (!Home) Home=Player->GetCarrier();
+                        if (Home && Home->IsGroundUnit())
+                        {
+                            const auto Call=Arrival ? RadioMessageAction::REQUEST_LANDING_CLEARANCE : RadioMessageAction::CALL_INBOUND;
+                            UE_LOG(LogTemp,Display,TEXT("SurfaceCircuit station=%hs inbound=%d cleared=%d"),Home->GetName(),Arrival!=nullptr,Arrival && Arrival->Cleared());
+                            RadioTraffic::Transmit(new RadioMessage(Home,Player,Call));
+                        }
+                        else UE_LOG(LogTemp,Warning,TEXT("SurfaceCircuit no ground controller"));
+                    }
+                    if (Returning && Leg>=6) Start=-1.;
                 }
                 // Free Flight can restage in the same simulation tick as NotifyPlayerDocked.
                 if (Start<0. && (Player->GetFlightPhase()==EOPSMode::DOCKED || Player->GetFlightPhase()==EOPSMode::ALERT))

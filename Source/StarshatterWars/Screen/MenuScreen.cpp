@@ -1,5 +1,6 @@
 
 #include "MenuScreen.h"
+#include "../Mission/JanekDeparture.h"
 #include "HUDView.h"
 #include "RuntimeFeaturePolicy.h"
 #include "OfflineCutsceneExport.h"
@@ -632,6 +633,36 @@ void UMenuScreen::StartFreeFlight()
                     Row.Element[Index].Carrier = Row.Element[Index].Squadron.IsEmpty() ? Base->Name : FString();
             }
         }
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+        if (Loaded && SurfaceEntry && JanekOperations::ProbeDesign() && !Row.Element.IsEmpty())
+        {
+            // Isolated free-flight survey. Keep the player's friendly mission side
+            // and the station's national identity independent.
+            struct FField { const TCHAR* Name; const TCHAR* System; const TCHAR* Region; const TCHAR* Design; FVector Site; };
+            const FField Sites[]={
+                {TEXT("Foothill Base"),TEXT("Solus"),TEXT("Telmera"),TEXT("Airbase2"),{56000,-49000,0}},
+                {TEXT("Tanis Base"),TEXT("Korius"),TEXT("Tanis"),TEXT("Airbase3"),{-54000,5000,0}},
+                {TEXT("Lovo Base"),TEXT("Kolchev"),TEXT("Lovo"),TEXT("Airbase2"),{25000,25000,0}},
+                {TEXT("Tiger Base"),TEXT("Isham"),TEXT("Tiger Bay"),TEXT("Airbase2"),{55000,-8000,0}},
+                {TEXT("Radix Base"),TEXT("Radix"),TEXT("Shadow Canyon"),TEXT("Airbase2"),{-40000,-90000,0}},
+                {TEXT("Telmera Starport"),TEXT("Solus"),TEXT("Telmera"),TEXT("Airbase1"),{-55000,22000,0}}
+            };
+            const FString Requested=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_GROUND_TEST_SITE"));
+            for (const auto& Site:Sites)
+            {
+                if (Requested!=Site.Name) continue;
+                Row.MissionSystem=Site.System;
+                Row.MissionRegion=Site.Region;
+                auto& Field=Row.Element[0];
+                Field.Name=Site.Name;
+                Field.Design=Site.Design;
+                Field.Location=Site.Site;
+                for (auto& Flight:Row.Element)
+                    if (Flight.Carrier==TEXT("Janek Station")) Flight.Carrier=Site.Name;
+                UE_LOG(LogTemp,Display,TEXT("SurfaceCircuit selected %s in %s"),Site.Name,Site.Region);
+            }
+        }
+#endif
         Loaded = Loaded && Model->LoadFromCampaignMissionData(Row) && Model->GetPlayer();
         if (!Loaded)
         { UE_LOG(LogTemp, Error, TEXT("Career entry could not load %s"), SurfaceEntry ? TEXT("Janek Station") : TEXT("Orion")); return; }
