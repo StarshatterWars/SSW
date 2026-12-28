@@ -72,7 +72,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         auto*& Group=Groups.FindOrAdd(Model);
         if (!Group)
         {
-            const FString Path=FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
+            const FString Path=Model==3 ? FString(TEXT("/Game/Assets/Ground/Thrale/SM_ThralePort.SM_ThralePort")) : FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
             auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
             if (!Mesh) return false;
             Group=NewObject<UInstancedStaticMeshComponent>(&Globe);
@@ -110,6 +110,8 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         const auto Project=[&](double A,double B){return (Point+X*A+Y*B).GetSafeNormal()*Radius;};
         // Only the authored core can override unsuitable terrain. Fit a plane
         // to each new district and reject lots with uneven foundations.
+        // One detailed freight quarter per major city, subject to the same runway and terrain tests.
+        bool bPortPending=Large;
         const auto Lot=[&](const FVector& P,bool Small)
         {
             const double Half=Small ? 460. : 1900.;
@@ -145,7 +147,11 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
                 if (FMath::Abs(H[I]-DX*(I%3-1)-DY*(I/3-1))>(Small ? 5. : 8.)) return false;
             const FVector Vertical=(Up-(Right*DX+Forward*DY)/Half).GetSafeNormal();
             const bool Dense=Habitat.Meadow+Habitat.Forest*Habitat.Clearing>.45f;
-            if (!Place(Small ? 0 : Dense ? 2 : 1,Up,C.Height,Small ? 1. : Dense ? 1.3 : 1.5,Vertical,Right)) return false;
+            const bool bPort=!Small && bPortPending;
+            const int32 Model=Small ? 0 : bPort ? 3 : Dense ? 2 : 1;
+            const double Scale=(Small || bPort) ? 1. : Dense ? 1.3 : 1.5;
+            if (!Place(Model,Up,C.Height,Scale,Vertical,Right)) return false;
+            if (bPort) bPortPending=false;
             if (bPublish) Mask->Cover(P,Small ? 660. : 2600.);
             return true;
         };

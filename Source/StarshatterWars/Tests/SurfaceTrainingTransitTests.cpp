@@ -466,7 +466,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  TestTrue(TEXT("Janek Station protected"),Table.IsProtected(Runway));
  for (int32 Pass=0;Pass<2;++Pass)
     PlanetSettlements::Place(*Globe,Sites,5400000.,Runway);
- int32 CityCount=0,TownCount=0,CoreCount=0;
+ int32 CityCount=0,TownCount=0,CoreCount=0,PortCount=0;
  for (auto* Item:Globe->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")))
  {
     auto* Group=CastChecked<UInstancedStaticMeshComponent>(Item);
@@ -482,11 +482,18 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
         else
         {
             ++CityCount;
+            if (Group->GetStaticMesh()->GetName()==TEXT("SM_ThralePort"))
+            {
+                ++PortCount;
+                TestTrue(TEXT("Thrale district maintains metre scale"),Pose.GetScale3D().Equals(FVector::OneVector));
+                TestTrue(TEXT("Thrale district uses full colour finish"),Group->GetMaterial(0) && Group->GetMaterial(0)->GetName()==TEXT("M_ThralePort"));
+            }
             CoreCount+=FVector::Distance(Point,PlanetSettlements::ToLocal(Port.Position).GetSafeNormal()*5400000.)<350.;
         }
     }
  }
  TestEqual(TEXT("One port after repeated setup"),CoreCount,1);
+ TestEqual(TEXT("One detailed freight district"),PortCount,1);
  TestTrue(TEXT("Janek has outer districts"),CityCount>4);
  TestTrue(TEXT("Janek has a satellite town"),TownCount>1);
  AddInfo(FString::Printf(TEXT("Janek preview placed %d city districts and %d town districts"),CityCount,TownCount));
