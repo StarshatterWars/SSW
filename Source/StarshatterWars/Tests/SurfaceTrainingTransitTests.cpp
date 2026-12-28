@@ -430,6 +430,17 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  // Test T4's authored route against the live planet, not only an analytic hill.
  const auto* Defaults=Class->GetDefaultObject<AWorldScapeRoot>();
  Globe->NoiseIntensity=Defaults->NoiseIntensity * Globe->PlanetScale / Defaults->PlanetScale;
+ const float OriginalScale=Globe->NoiseScale,OriginalIntensity=Globe->NoiseIntensity;
+ Globe->NoiseScale=800.25f;
+ Globe->NoiseIntensity=12500.5f;
+ Globe->CheckForRegenerate();
+ TestFalse(TEXT("Stable fractional terrain settings reuse the surface"),Globe->CheckForRegenerate());
+ Globe->NoiseIntensity+=.125f;
+ TestTrue(TEXT("Fractional intensity edits rebuild once"),Globe->CheckForRegenerate());
+ TestFalse(TEXT("No further rebuild after intensity edit"),Globe->CheckForRegenerate());
+ Globe->NoiseScale=OriginalScale;
+ Globe->NoiseIntensity=OriginalIntensity;
+ Globe->CheckForRegenerate();
  FString CacheReport;
  TestTrue(TEXT("Moving WorldScape mesh preserves positions and colours with reuse"),WSCompareTerrainReuse(*Globe,CacheReport));
  AddInfo(CacheReport);
@@ -470,7 +481,9 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  for (auto* Item:Globe->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")))
  {
     auto* Group=CastChecked<UInstancedStaticMeshComponent>(Item);
-    const bool bTown=Group->GetStaticMesh()->GetName()==TEXT("SM_City00");
+    const bool bTown=Group->ComponentHasTag(TEXT("SatelliteTown"));
+    if (Group->GetStaticMesh()->GetName().StartsWith(TEXT("SM_ThraleTile")))
+        TestTrue(TEXT("District blocks share the Thrale finish"),Group->GetMaterial(0) && Group->GetMaterial(0)->GetName()==TEXT("M_ThralePort"));
     for (int32 Instance=0;Instance<Group->GetInstanceCount();++Instance)
     {
         FTransform Pose;
@@ -494,7 +507,20 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  }
  TestEqual(TEXT("One port after repeated setup"),CoreCount,1);
  TestEqual(TEXT("One detailed freight district"),PortCount,1);
+ TestEqual(TEXT("Each urban district has 25 blocks"),(CityCount-1-PortCount)%25,0);
+ TestEqual(TEXT("Each satellite has four blocks"),TownCount%4,0);
+ CityCount=1+PortCount+(CityCount-1-PortCount)/25;
+ TownCount/=4;
  TestTrue(TEXT("Janek has outer districts"),CityCount>4);
+ TSet<FString> Plans;
+ for (int32 Address=0;Address<289;++Address)
+ {
+    const PlanetSettlements::FDistrictPlan Plan{HashCombine(FCrc::StrCrc32(*Port.Name)^Table.Rules.Seed,GetTypeHash(Address)),false};
+    FString Pattern;
+    for (int32 I=0;I<25;++I) Pattern.AppendChar(TCHAR('A'+4*Plan.Tile(I)+Plan.Turn(I)));
+    Plans.Add(Pattern);
+ }
+ TestEqual(TEXT("Distinct urban layouts at all candidate addresses"),Plans.Num(),289);
  TestTrue(TEXT("Janek has a satellite town"),TownCount>1);
  AddInfo(FString::Printf(TEXT("Janek preview placed %d city districts and %d town districts"),CityCount,TownCount));
  const auto PortSector=FWSPlanetSector::Locate(Table.PortCentre,5400000.);

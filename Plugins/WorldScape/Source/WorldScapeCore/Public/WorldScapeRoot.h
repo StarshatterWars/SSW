@@ -2007,8 +2007,9 @@ public:
 	bool Prev_Ocean;
 	FTransform Prev_PlanetTransform;
 	TArray<FWorldScapeFoliagesCollectionData> Prev_Foliages;
-	int32 Prev_NoiseScale;
-	int32 Prev_NoiseIntensity;
+	// Match the live settings exactly. Truncating fractional planet values forced a rebuild every tick.
+	float Prev_NoiseScale;
+	float Prev_NoiseIntensity;
 	int32 Prev_Seed;
 	FVector Prev_NoiseOffset;
 	FRotator Prev_LattitudeRotation;

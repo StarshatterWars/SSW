@@ -58,6 +58,25 @@ struct FAirfieldClearance
     }
 };
 
+// Each address has its own street plan, independent of the order in which
+// terrain or neighbouring lots become available. Keep industry out of villages.
+struct FDistrictPlan
+{
+    uint32 Seed;
+    bool bSmall;
+    int32 Width() const { return bSmall ? 2 : 5; }
+    int32 Tile(int32 Index) const
+    {
+        const uint32 Pick=HashCombine(Seed,GetTypeHash(Index+1));
+        constexpr int32 Rural[]={0,2,3,5};
+        if (bSmall) return Rural[(Index==0 ? Seed : Pick>>8)%4];
+        const int32 Theme=Seed%8;
+        if (Index==12 || (Pick>>16)%3==0) return Theme;
+        return (Pick>>8)%8;
+    }
+    int32 Turn(int32 Index) const { return (Seed >> (2*(Index%16))) & 3; }
+};
+
 // One bounded search per populated city when the surface is created. No economy records or ticks.
 inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Sites, double Radius,
     const FVector& Runway=FVector::ZeroVector)
@@ -72,11 +91,13 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         auto*& Group=Groups.FindOrAdd(Model);
         if (!Group)
         {
-            const FString Path=Model==3 ? FString(TEXT("/Game/Assets/Ground/Thrale/SM_ThralePort.SM_ThralePort")) : FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
+            const FString Path=Model>=4 ? FString::Printf(TEXT("/Game/Assets/Ground/Thrale/SM_ThraleTile%d.SM_ThraleTile%d"),(Model-4)%8,(Model-4)%8) :
+                Model==3 ? FString(TEXT("/Game/Assets/Ground/Thrale/SM_ThralePort.SM_ThralePort")) : FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
             auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
             if (!Mesh) return false;
             Group=NewObject<UInstancedStaticMeshComponent>(&Globe);
             Group->ComponentTags.Add(Tag);
+            if (Model>=12) Group->ComponentTags.Add(TEXT("SatelliteTown"));
             Group->SetStaticMesh(Mesh);
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCastShadow(false);
@@ -112,7 +133,8 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         // to each new district and reject lots with uneven foundations.
         // One detailed freight quarter per major city, subject to the same runway and terrain tests.
         bool bPortPending=Large;
-        const auto Lot=[&](const FVector& P,bool Small)
+        const uint32 CitySeed=FCrc::StrCrc32(*Site.Name)^Climate->Rules.Seed;
+        const auto Lot=[&](const FVector& P,bool Small,int32 Address)
         {
             const double Half=Small ? 460. : 1900.;
             if (!Airfields.Allows(P,Half)) return false;
@@ -146,19 +168,32 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
             for (int32 I=0; I<9; ++I)
                 if (FMath::Abs(H[I]-DX*(I%3-1)-DY*(I/3-1))>(Small ? 5. : 8.)) return false;
             const FVector Vertical=(Up-(Right*DX+Forward*DY)/Half).GetSafeNormal();
-            const bool Dense=Habitat.Meadow+Habitat.Forest*Habitat.Clearing>.45f;
-            const bool bPort=!Small && bPortPending;
-            const int32 Model=Small ? 0 : bPort ? 3 : Dense ? 2 : 1;
-            const double Scale=(Small || bPort) ? 1. : Dense ? 1.3 : 1.5;
-            if (!Place(Model,Up,C.Height,Scale,Vertical,Right)) return false;
-            if (bPort) bPortPending=false;
+            if (!Small && bPortPending)
+            {
+                if (!Place(3,Up,C.Height,1.,Vertical,Right)) return false;
+                bPortPending=false;
+            }
+            else
+            {
+                const FDistrictPlan Plan{HashCombine(CitySeed,GetTypeHash(Address)),Small};
+                const int32 Width=Plan.Width();
+                const FQuat Frame=FRotationMatrix::MakeFromZX(Vertical,Right).ToQuat();
+                const FVector Centre=Up*(Radius+C.Height);
+                for (int32 I=0; I<Width*Width; ++I)
+                {
+                    const double Mid=(Width-1)*.5;
+                    const FVector Pos=Centre+Frame.RotateVector(FVector(I%Width-Mid,I/Width-Mid,0.)*400.);
+                    const FVector Heading=Frame.RotateVector(FRotator(0.,90.*Plan.Turn(I),0.).Vector());
+                    if (!Place((Small ? 12 : 4)+Plan.Tile(I),Pos.GetSafeNormal(),Pos.Size()-Radius,1.,Vertical,Heading)) return false;
+                }
+            }
             if (bPublish) Mask->Cover(P,Small ? 660. : 2600.);
             return true;
         };
         for (int32 A=-Rings;A<=Rings;++A)
         for (int32 B=-Rings;B<=Rings;++B)
             if ((A || B) && A*A+B*B<=Rings*Rings)
-                Lot(Project(A*Pitch,B*Pitch),false);
+                Lot(Project(A*Pitch,B*Pitch),false,(A+8)*17+B+8);
         // Search nearby satellite sectors, then grow around the first usable centre.
         const double Phase=FWSBiomeRules::Cell(FIntVector::ZeroValue,FCrc::StrCrc32(*Site.Name)^Climate->Rules.Seed)*2.*UE_PI;
         for (int32 I=0; I<32; ++I)
@@ -166,10 +201,10 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
             const double Angle=Phase+I*2.399963;
             const double Distance=(Rings+2+I%5)*Pitch;
             const double A=FMath::Cos(Angle)*Distance, B=FMath::Sin(Angle)*Distance;
-            if (!Lot(Project(A,B),true)) continue;
+            if (!Lot(Project(A,B),true,300+I*9+4)) continue;
             for (int32 J=-1;J<=1;++J)
             for (int32 K=-1;K<=1;++K)
-                if (J || K) Lot(Project(A+J*1000.,B+K*1000.),true);
+                if (J || K) Lot(Project(A+J*1000.,B+K*1000.),true,300+I*9+(J+1)*3+K+1);
             break;
         }
     }
