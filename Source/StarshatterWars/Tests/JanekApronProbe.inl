@@ -2,6 +2,7 @@
 #include "../Actors/JanekStationShipActor.h"
 #include "AirfieldATIS.h"
 #include "../Display/MenuDlg.h"
+#include "../Mission/MissionBriefingDlg.h"
 #include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "WeatherController.h"
@@ -169,6 +170,10 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             }
             if (!Camera.IsValid())
             {
+                // The survey overrides the camera cache. Wait for normal flight
+                // camera stabilisation and the loading fade before doing so.
+                for (TObjectIterator<UMissionBriefingDlg> It; It; ++It)
+                    if (It->GetWorld()==W && It->IsMissionSceneCovered()) return true;
                 auto* Runtime=W->GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
                 if (!Runtime) return true;
                 Runtime->SetPaused(false);

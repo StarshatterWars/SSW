@@ -66,6 +66,7 @@ class STARSHATTERWARS_API UMissionBriefingDlg : public UBaseScreen
     GENERATED_BODY()
 
 public:
+    bool IsMissionSceneCovered() const { return MissionSceneCover.IsValid(); }
     UMissionWeaponDlg* GetOrionLoadoutEditor() const { return MissionWepPanel; }
     bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen, class AOrionReadyRoomTerminal* Terminal = nullptr);
     bool OpenOrionWardrobe(class AStarshatterWarsCharacter& Character);
