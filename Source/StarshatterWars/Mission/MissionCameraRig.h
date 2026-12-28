@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Util/SSWColorGrade.h"
+#include "../Actors/JanekStationShipActor.h"
 
 #include "CoreMinimal.h"
 #include "Camera/CameraActor.h"
@@ -404,6 +405,7 @@ struct FMissionCameraRig
                 Fighter->CockpitComponent->GetChildActor())
                 Eye = Fighter->CockpitComponent->GetComponentLocation();
         FQuat Rotation = ShipRotation;
+        bool bJanekShot=false;
         if (bDock)
         {
             // Deck camera is in simulation space; rebase into the displayed ship frame.
@@ -412,7 +414,20 @@ struct FMissionCameraRig
             const Ship* Carrier = ActiveDeck->GetCarrier();
             USSWRuntimeSubsystem* Runtime = PC->GetGameInstance()
                 ? PC->GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
-            if (ActiveDeck->IsLaunchDeck() && Carrier && Carrier->IsGroundUnit())
+            const auto* Airfield=Carrier ? Cast<AJanekStationShipActor>(Carrier->GetNativePresentation()) : nullptr;
+            FVector GroundEye,GroundTarget;
+            if (Airfield && Airfield->DepartureCamera(*Player,GroundEye,GroundTarget))
+            {
+                const FVector Offset=GroundEye-GroundTarget;
+                const auto& Frame=Player->GetCam();
+                const FVector Local(Offset.Dot(Frame.vpn()),Offset.Dot(Frame.vrt()),Offset.Dot(Frame.vup()));
+                bJanekShot=true;
+                bLaunchExitBlendActive=false;
+                const FVector Centre=Visual->HullMesh ? Visual->HullMesh->Bounds.Origin : Pose.GetLocation();
+                Eye=Centre+Pose.TransformVectorNoScale(Local)*Visual->GetPresentationUnitsPerMeter();
+                Rotation=Aim(Centre-Eye,Up,ShipRotation);
+            }
+            else if (ActiveDeck->IsLaunchDeck() && Carrier && Carrier->IsGroundUnit())
             {
                 const FVector GroundUp = FVector::UpVector;
                 FVector GroundForward = FVector::VectorPlaneProject(Forward, GroundUp).GetSafeNormal();
@@ -617,8 +632,8 @@ struct FMissionCameraRig
         // The actor updates every rendered frame; the old 60 Hz timer left the camera
         // behind on intervening frames (a large offset at fighter speeds).
         // The cockpit and chase cameras must follow the rendered hull between updates.
-        const bool FollowHull = (Mode == Chase || Mode == Cockpit) &&
-            !bDock && !bTransition && !bLaunchExitBlendActive;
+        const bool FollowHull = bJanekShot || ((Mode == Chase || Mode == Cockpit) &&
+            !bDock && !bTransition && !bLaunchExitBlendActive);
         if (FollowHull) {
             if (CameraActor->GetAttachParentActor() != Visual)
                 CameraActor->AttachToActor(Visual, FAttachmentTransformRules::KeepWorldTransform);

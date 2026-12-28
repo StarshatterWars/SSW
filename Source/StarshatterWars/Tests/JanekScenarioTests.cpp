@@ -2,6 +2,7 @@
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "../Mission/JanekOperations.h"
+#include "../Mission/JanekDeparture.h"
 #include "ShipDesign.h"
 #include "Computer.h"
 #include "Components/StaticMeshComponent.h"
@@ -193,6 +194,30 @@ bool FJanekTowSurvey::RunTest(const FString&)
             TestTrue(TEXT("Roof clears bare hull"),Route->Height>Dimensions.Z);
             TestTrue(TEXT("Starts in shelter"),Route->TowPosition(0.).Equals(Route->Stand));
             TestTrue(TEXT("Stops on tarmac"),Route->TowPosition(1.).Equals(Route->Boarding));
+            for (double StripY:{-40.,120.})
+            {
+                JanekOperations::FTaxiLane Lane;
+                const FVector Spot(-480.,StripY,0.);
+                Lane.Build(Route->Boarding,Spot,{0.,-1.,0.});
+                FVector P=Route->Boarding,H;
+                bool Done=false,Continuous=true;
+                for(int I=0;I<2500 && !Done;++I)
+                {
+                    const FVector Previous=P;
+                    Done=Lane.Advance(.05,P,H);
+                    Continuous &= (P-Previous).Size()<=.451 && H.IsNormalized();
+                }
+                TestTrue(TEXT("Auto taxi stays continuous"),Continuous);
+                TestTrue(TEXT("Holds at original launch slot"),Done && P.Equals(Spot) && H.Equals(FVector(0.,-1.,0.)) && Lane.Speed==0.);
+            }
+            JanekOperations::FTaxiLane Return;
+            FVector Home(-644.,-1720.,0.),Nose;
+            Return.BuildReturn(Home,Route->Boarding);
+            bool Stopped=false;
+            for (int Tick=0; Tick<6500 && !Stopped; ++Tick)
+                Stopped=Return.Advance(.05,Home,Nose);
+            TestTrue(TEXT("Stops clear for pickup"),Stopped && Home.Equals(Route->Boarding) && Return.Speed==0.);
+            TestTrue(TEXT("Tow ends inside original stand"),Route->TowPosition(0.).Equals(Route->Stand));
             AddInfo(FString::Printf(TEXT("Janek hull %s %s lane %.0f"),Design,*Dimensions.ToString(),Route->LaneWidth));
         }
         Visual->Destroy();

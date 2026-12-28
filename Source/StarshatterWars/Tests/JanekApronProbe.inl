@@ -15,6 +15,12 @@
 #include "Misc/FileHelper.h"
 #include "UnrealClient.h"
 #include "RenderTimer.h"
+#include "Sim.h"
+#include "Ship.h"
+#include "FlightDeck.h"
+#include "SSWGameInstance.h"
+#include "PlayerCharacter.h"
+#include "../Mission/FreeFlightAssignment.h"
 
 // Isolated launcher QA. Follow the live station coordinate frame even if the
 // terrain origin shifts. Keep captures and travel between stops out of timing.
@@ -50,6 +56,81 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     UE_LOG(LogTemp,Display,TEXT("JanekWalk entering surface free flight"));
                     It->ProcessEvent(It->FindFunctionChecked(TEXT("OnStart")),nullptr);
                     break;
+                }
+                return true;
+            }
+            if (JanekOperations::ProbeDesign())
+            {
+                auto* S=Sim::GetSim();
+                auto* Player=S ? S->GetPlayerShip() : nullptr;
+                if (!Previous) Previous=Now;
+                if (Now-Previous>155.)
+                {
+                    UE_LOG(LogTemp,Error,TEXT("JanekDeparture timed out"));
+                    FPlatformMisc::RequestExit(false);
+                    return false;
+                }
+                if (!Player) return true;
+                if (auto* Base=Player->GetCarrier() ? Cast<AJanekStationShipActor>(Player->GetCarrier()->GetNativePresentation()) : nullptr)
+                {
+                    if (Leg==0)
+                    {
+                        if (auto* Character=PlayerCharacter::GetCurrentPlayer())
+                        {
+                            auto& State=W->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>()->GetMutablePlayerInfo();
+                            for (int Lesson=101;Lesson<=104;++Lesson) State.MarkMissionCompleted(1,Lesson);
+                            Character->CompleteFlightTraining();
+                            auto& Journal=CastChecked<USSWGameInstance>(W->GetGameInstance())->GetTrainingAgent();
+                            const auto Key=AgentAI::PilotKey(*Character);
+                            Journal.QueueFreeFlight(Key,FName(TEXT("Janek")));
+                            Journal.Start(Key,FreeFlightAssignment::Id);
+                            UE_LOG(LogTemp,Display,TEXT("JanekDeparture pilot clearance=%d"),S->CanRequestPlayerCarrierLaunch());
+                        }
+                    }
+                    const FString Prompt=Base->DeparturePrompt(*Player);
+                    const int32 Step=Prompt.StartsWith(TEXT("SHELTER")) ? 1 : Prompt.Contains(TEXT("Towing")) ? 2 :
+                        Prompt.StartsWith(TEXT("APRON")) ? 3 : Prompt.StartsWith(TEXT("AUTO TAXI")) ? 4 :
+                        Prompt.StartsWith(TEXT("HOLD SHORT")) ? 5 : Prompt.StartsWith(TEXT("TAXI IN")) ? 6 :
+                        Prompt.StartsWith(TEXT("PICKUP")) ? 7 : Prompt.StartsWith(TEXT("PUSHBACK")) ? 8 :
+                        Prompt.StartsWith(TEXT("PARKED")) ? 9 : 0;
+                    if (Step>Leg)
+                    {
+                        Leg=Step;
+                        Ramp=Now;
+                    }
+                    if (Step && Ramp>0. && Now-Ramp>(Step==6 ? 3. : .55) && !FScreenshotRequest::IsScreenshotRequested())
+                    {
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                            FString::Printf(TEXT("Departure_%d.png"),Step)),true,false);
+                        Ramp=0.;
+                    }
+                }
+                if (Player->GetFlightPhase()==EOPSMode::TAKEOFF || Player->GetFlightPhase()==EOPSMode::LAUNCH)
+                {
+                    if (!Start) Start=Now;
+                    }
+                if (Start>0. && Player->GetFlightPhase()==EOPSMode::ACTIVE)
+                {
+                    Ship* Station=S->FindShip("Janek Station");
+                    auto* In=Station ? Station->GetFlightDeck(1) : nullptr;
+                    if (!In) return true;
+                    UE_LOG(LogTemp,Display,TEXT("JanekDeparture airborne design=%hs. Positioning at runway exit for taxi test"),Player->DesignName());
+                    Player->LowerGear();
+                    Player->MoveTo(In->EndPoint());
+                    Player->SetVelocity(FVector::ZeroVector);
+                    auto* Arrival=new InboundSlot(Player,In,0,0);
+                    In->Inbound(Arrival);
+                    Arrival->Clear();
+                    if (!In->Dock(Player)) UE_LOG(LogTemp,Error,TEXT("JanekDeparture clearance rejected"));
+                    Start=-1.;
+                }
+                // Free Flight can restage in the same simulation tick as NotifyPlayerDocked.
+                if (Start<0. && (Player->GetFlightPhase()==EOPSMode::DOCKED || Player->GetFlightPhase()==EOPSMode::ALERT))
+                {
+                    if (Leg!=9) { UE_LOG(LogTemp,Error,TEXT("JanekDeparture premature recovery step=%d"),Leg); }
+                    else { UE_LOG(LogTemp,Display,TEXT("JanekDeparture verified parked design=%hs"),Player->DesignName()); }
+                    FPlatformMisc::RequestExit(false);
+                    return false;
                 }
                 return true;
             }

@@ -21,6 +21,7 @@
 #include "ShipRefueling.h"
 #include "Power.h"
 #include "OrionShipActor.h"
+#include "JanekStationShipActor.h"
 #include "OrionTransferShutter.h"
 
 #include "Math/Vector.h"
@@ -101,6 +102,7 @@ public:
     FVector           recovery_start = FVector::ZeroVector;
     FVector           recovery_heading = FVector::ForwardVector;
     bool              recovery_transfer = false;
+    bool              taxi_home = false;
 	double            clearance;
 	DWORD             filter;
 };
@@ -411,7 +413,16 @@ FlightDeck::ExecFrame(double Seconds)
 			SlotShip->SetThrottle(0);
 		}
 
-		switch (Slot->state)
+        AJanekStationShipActor* Ground = SlotShip && SimInst && SimInst->GetPlayerShip()==SlotShip &&
+            IsLaunchDeck() && carrier->IsGroundUnit() ? Cast<AJanekStationShipActor>(carrier->GetNativePresentation()) : nullptr;
+        if (Ground && Slot->state==READY && Ground->UpdateDeparture(*SlotShip,Slot->spot_loc,Seconds,Slot->clearance))
+        {
+            Slot->time=0.;
+            continue;
+        }
+        if (Ground && Slot->state==QUEUED && Ground->WaitingForRunway(*SlotShip))
+            Ground->FinishDeparture();
+        switch (Slot->state)
 		{
 		case CLEAR:
 			if (Slot->time > 0)
@@ -443,7 +454,7 @@ FlightDeck::ExecFrame(double Seconds)
 		}
 		break;
 
-		case QUEUED:
+        case QUEUED:
             if (Orion && Slot->sequence == 1 && Slot->time <= 0.0 &&
                 Slot->transfer_elapsed < OrionTransferSeconds)
             {
@@ -508,7 +519,7 @@ FlightDeck::ExecFrame(double Seconds)
 			}
 			break;
 
-		case LOCKED:
+        case LOCKED:
             if (IsSharedShuttleBay() && SlotShip && Slot->time > 0)
             {
                 Slot->time -= Seconds;
@@ -643,6 +654,15 @@ FlightDeck::ExecFrame(double Seconds)
 			break;
 
 		case DOCKING:
+            if (Slot->taxi_home && SlotShip && !SlotShip->IsDead() && !SlotShip->IsDying())
+            {
+                auto* Airfield=Cast<AJanekStationShipActor>(carrier->GetNativePresentation());
+                if (!Airfield || !IsInGameThread()) break;
+                Airfield->UpdateDeparture(*SlotShip,SlotShip->GetLocation(),Seconds,Slot->clearance,true);
+                if (!Airfield->IsParkedForRecovery(*SlotShip)) break;
+                Slot->time=0.;
+                UE_LOG(LogFlightDeck,Display,TEXT("JanekDeparture recovery released after parking"));
+            }
 			if (SlotShip && !SlotShip->IsAirborne())
 			{
 				// do arresting gear stuff:
@@ -1168,6 +1188,12 @@ FlightDeck::Clear(int slotIndex)
 		return false;
 
 	Ship* s = slots[slotIndex].ship;
+    if (slots[slotIndex].taxi_home)
+    {
+        if (auto* Airfield=Cast<AJanekStationShipActor>(carrier ? carrier->GetNativePresentation() : nullptr))
+            Airfield->FinishDeparture();
+        slots[slotIndex].taxi_home=false;
+    }
     if (slots[slotIndex].recovery_transfer)
     {
         if (auto* CarrierActor = Cast<ACarrierActor>(carrier ? carrier->GetNativePresentation() : nullptr))
@@ -1402,8 +1428,10 @@ FlightDeck::Dock(Ship* s)
         }
 	}
 
-	if (s->GetMainDrive())
-		s->GetMainDrive()->SetPowerOff();
+	auto* Airfield=Cast<AJanekStationShipActor>(carrier->GetNativePresentation());
+    slots[slotIndex].taxi_home=Airfield && Airfield->CanTaxiHome(*s);
+    if (!slots[slotIndex].taxi_home && s->GetMainDrive())
+        s->GetMainDrive()->SetPowerOff();
 
 	slots[slotIndex].state = DOCKING;
 	slots[slotIndex].time = IsSharedShuttleBay() ? SharedBayDockingSeconds : (s->IsAirborne() ? 7.5 : 5.0);
@@ -1488,7 +1516,7 @@ bool FlightDeck::IsRecoveryTransferring(const Ship* Fighter) const
     return IsRecoveryDeck() && slots && num_slots > 0 && Fighter && !Fighter->IsDead() && !Fighter->IsDying() &&
         Algo::AnyOf(MakeArrayView(slots, num_slots), [Fighter](const FlightDeckSlot& Slot)
         {
-            return Slot.ship == Fighter && Slot.state == DOCKING && Slot.recovery_transfer;
+            return Slot.ship == Fighter && Slot.state == DOCKING && (Slot.recovery_transfer || Slot.taxi_home);
         });
 }
 

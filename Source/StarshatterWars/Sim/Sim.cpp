@@ -13,6 +13,7 @@
 */
 
 #include "Sim.h"
+#include "JanekStationShipActor.h"
 #include "TrafficThreat.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "NativeSimulationWorker.h"
@@ -1200,6 +1201,17 @@ Sim::CreateElements(const char* SpawnName)
             if (EntryPass==SpawnPass) OrderedElements.Add(Entry);
         }
     }
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+    if (const TCHAR* QA=JanekOperations::ProbeDesign(); QA && mission->IsFreeFlight())
+        if (const auto* Design=ShipDesignRegistry::Find(FName(QA)))
+            for (auto* Entry:OrderedElements)
+                if (Entry && Entry->GetIFF()==1 && FCStringAnsi::Stricmp(Entry->GetCarrier().data(),"Janek Station")==0 &&
+                    (Entry->IsSquadron() || Entry->GetPlayerIndex()>0))
+                {
+                    Entry->SetShipDesign(Design);
+                    Entry->SetPath(TCHAR_TO_ANSI(QA));
+                }
+#endif
     for (MissionElement* MissionElem : OrderedElements) {
 		if (!MissionElem)
 			continue;
@@ -2759,6 +2771,9 @@ bool Sim::RequestPlayerCarrierLaunch()
         OrionTrainingLeaderHoldSeconds = 0.01;
         return true;
     }
+
+    if (auto* Site=Carrier ? Cast<AJanekStationShipActor>(Carrier->GetNativePresentation()) : nullptr)
+        if (Site->HandleLaunchButton(*Player)) return true;
 
     // Only this command starts the player's launch/deck timer.
     if (!CarrierHangar->Launch(Squadron, Slot))

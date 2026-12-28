@@ -1,7 +1,10 @@
 #pragma once
 #include "CapitalShipActor.h"
 #include "StationActor.h"
+#include "../Mission/JanekDeparture.h"
 #include "JanekStationShipActor.generated.h"
+
+class FlightDeck;
 
 /** Presentation class for JanekStation.def. Simulation remains data-driven. */
 UCLASS(Blueprintable)
@@ -11,10 +14,28 @@ class STARSHATTERWARS_API AJanekStationShipActor : public AStationActor
 public:
     AJanekStationShipActor();
     bool InstallGroundAirbase();
+    bool UpdateDeparture(Ship& Craft, const FVector& Spot, double Seconds, double& Clearance, bool bReturning=false);
+    bool CanTaxiHome(const Ship& Craft) const;
+    bool IsParkedForRecovery(const Ship& Craft) const;
+    bool HandleLaunchButton(Ship& Craft);
+    bool WaitingForRunway(const Ship& Craft) const;
+    FString DeparturePrompt(const Ship& Craft) const;
+    bool DepartureCamera(const Ship& Craft,FVector& Eye,FVector& Focus) const;
+    void FinishDeparture();
 
 private:
     void EndPlay(const EEndPlayReason::Type Reason) override;
     void RefreshGroundCrew();
+    void ChangePhase(JanekOperations::EGroundPhase Next);
+    bool CoupleTractor(AShipActor& Visual);
+    UPROPERTY() TObjectPtr<class ULevelSequence> RecoveryShot;
+    TWeakObjectPtr<AShipActor> Outbound;
+    TWeakObjectPtr<class UOrionTowComponent> Tractor;
+    JanekOperations::EGroundPhase Phase=JanekOperations::EGroundPhase::Idle;
+    JanekOperations::FTaxiLane Taxi;
+    FVector Stand,BoardPoint,Position,Heading,HullCenter,HullSize;
+    double PhaseTime=0.,TowSeconds=0.,RideHeight=0.;
+    bool bCommand=false;
     FTimerHandle GroundCrewTimer;
     TWeakObjectPtr<USceneComponent> ApronFrame;
     TWeakObjectPtr<USkeletalMeshComponent> Directors[3];

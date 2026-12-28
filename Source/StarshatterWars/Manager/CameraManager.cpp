@@ -26,6 +26,7 @@
 #include "ShipDesign.h"
 #include "SimContact.h"
 #include "Sim.h"
+#include "JanekStationShipActor.h"
 #include "StarSystem.h"
 #include "Terrain.h"
 #include "HUDView.h"
@@ -907,6 +908,15 @@ CameraManager::LaunchBayChase(double seconds)
     if (!Carrier && bCarrierLaunchCameraHeld)
         Carrier = LaunchBayAnchorCarrier;
 
+    if (const auto* Base=Carrier ? Cast<AJanekStationShipActor>(Carrier->GetNativePresentation()) : nullptr)
+    {
+        FVector Eye,Target;
+        if (Base->DepartureCamera(*ship,Eye,Target))
+        {
+            camera.LookAt(Target,Eye,Carrier->GetCam().vup());
+            return;
+        }
+    }
     // Same presentation converter as the 3D carrier/fighter. Do not alter
     // authored coordinates or translate/rotate the fighter itself.
     FVector Focus = ship->GetLocation();
@@ -1198,7 +1208,17 @@ CameraManager::Docking(double seconds)
 		return;
 	}
 
-	// If you still have legacy sim/scene/color plumbing, keep it.
+	if (auto* Host=dock->GetCarrier())
+        if (const auto* Base=Cast<AJanekStationShipActor>(Host->GetNativePresentation()))
+        {
+            FVector Eye,Focus;
+            if (Base->DepartureCamera(*ship,Eye,Focus))
+            {
+                camera.LookAt(Focus,Eye,Host->GetCam().vup());
+                return;
+            }
+        }
+    // If you still have legacy sim/scene/color plumbing, keep it.
 	// Otherwise, replace with your UE scene/PPV/lighting pipeline later.
 	if (ship && !ship->IsAirborne() && sim && sim->GetScene()) {
 		sim->GetScene()->SetAmbient(FColor(120, 130, 140));

@@ -1,4 +1,11 @@
 #include "JanekStationShipActor.h"
+#include "../Mission/JanekOperations.h"
+#include "FighterActor.h"
+#include "FighterLandingGearComponent.h"
+#include "OrionTowComponent.h"
+#include "ZodiacShipActor.h"
+#include "Sim.h"
+#include "InputCoreTypes.h"
 #include "Components/SpotLightComponent.h"
 #include "WeatherController.h"
 #include "OrionDutyCrew.h"
@@ -169,6 +176,9 @@ namespace
     }
 }
 
+#include "LevelSequence.h"
+#include "UObject/ConstructorHelpers.h"
+
 AJanekStationShipActor::AJanekStationShipActor()
 {
     SetActorScale3D(FVector(4.0f));
@@ -182,19 +192,22 @@ bool AJanekStationShipActor::InstallGroundAirbase()
         return true;
 
     static const TSoftObjectPtr<UStaticMesh> Pavement(FSoftObjectPath(
-        TEXT("/Game/Assets/Ground/JanekAirbase/SM_JanekRunwayAndApron.SM_JanekRunwayAndApron")));
+        TEXT("/Game/Assets/Ground/JanekAirbase/SM_JanekFlightLine.SM_JanekFlightLine")));
     UStaticMesh* Runway = Pavement.LoadSynchronous();
     TArray<FJanekBuildingGroup> Groups;
     if (!HullMesh || !Runway || !ReadJanekBuildingGroups(Groups))
         return false;
 
+    // The sequence contains a camera template. Load after engine registries exist.
+    RecoveryShot=LoadObject<ULevelSequence>(nullptr,
+        TEXT("/Game/Assets/Ground/JanekAirbase/LS_JanekRecovery.LS_JanekRecovery"));
     SetHullMesh(Runway);
     HullMesh->EmptyOverrideMaterials();
     // The original Base1 flight deck uses the same local pavement axes.
     HullMesh->SetWorldLocationAndRotation(GetActorLocation(), GetActorQuat() * FQuat(FVector::UpVector, HALF_PI));
 
     // The compound occupies the extended apron east of the original parking area.
-    const FVector ApronOrigin(150., -610., 3.96);
+    const FVector ApronOrigin(150., 610., 4.);
     const double MeshToSite = GetPresentationUnitsPerMeter() / (100. * HullMesh->GetComponentScale().GetAbsMax());
     for (const FJanekBuildingGroup& Group : Groups)
     {
@@ -381,8 +394,11 @@ void AJanekStationShipActor::RefreshGroundCrew()
 
 void AJanekStationShipActor::EndPlay(const EEndPlayReason::Type Reason)
 {
+    FinishDeparture();
     GetWorld()->GetTimerManager().ClearTimer(GroundCrewTimer);
     for (auto& Driver:Directors)
         if (Driver.IsValid()) Driver->GetOwner()->Destroy();
     Super::EndPlay(Reason);
 }
+
+#include "JanekDeparture.inl"

@@ -26,6 +26,7 @@
 #include "ShipDesign.h"
 #include "ShipDesignRegistry.h"
 #include "Sim.h"
+#include "JanekStationShipActor.h"
 #include "Mission.h"
 #include "SimRegion.h"
 #include "SimContact.h"
@@ -1201,6 +1202,19 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         // Render exactly like the existing GEAR DOWN popup, rather than
         // stretching TAC_button artwork to a non-native aspect ratio.
         const FLinearColor Border = InstrumentColor;
+        if (HUDPlayer && HUDPlayer->GetCarrier())
+            if (auto* Site=Cast<AJanekStationShipActor>(HUDPlayer->GetCarrier()->GetNativePresentation()))
+            {
+                const FString Prompt=Site->DeparturePrompt(*HUDPlayer);
+                if (!Prompt.IsEmpty())
+                {
+                    const FVector2D D=FVector2D(444,30)*Scale;
+                    const FVector2D P((Size.X-D.X)*.5,Size.Y*.72);
+                    Box(P,D,FLinearColor(0,.015f,.03f,.9f));
+                    FSlateDrawElement::MakeText(E,L+3,G.ToPaintGeometry(FVector2f(D),FSlateLayoutTransform(FVector2f(P+FVector2D(10,5)*Scale))),
+                        Prompt,FCoreStyle::GetDefaultFontStyle("Bold",FMath::Max(9,int(11*Scale))),ESlateDrawEffect::None,Border);
+                }
+            }
         Box(TopLeft, Dimensions, FLinearColor(0, 0.015f, 0.03f, 0.75f));
         Box(TopLeft, FVector2D(Dimensions.X, Scale), Border);
         Box(TopLeft + FVector2D(0, Dimensions.Y - Scale), FVector2D(Dimensions.X, Scale), Border);
