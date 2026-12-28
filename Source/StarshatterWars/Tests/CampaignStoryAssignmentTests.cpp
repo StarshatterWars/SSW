@@ -1,8 +1,18 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "CampaignStoryRules.h"
+#include "Misc/ScopeExit.h"
+#include "ShipDesignRegistry.h"
+#include "WeaponDesignRegistry.h"
+#include "StarshatterShipDesignSubsystem.h"
+#include "Engine/DataTable.h"
 #include "Campaign.h"
 #include "MissionInfo.h"
+#include "Mission.h"
+#include "MissionElement.h"
+#include "JsonObjectConverter.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 
 namespace
 {
@@ -57,6 +67,54 @@ bool FStoryAssignmentRegistryTest::RunTest(const FString&)
     TestEqual(TEXT("Companion ID unchanged"),Runtime.GetStoryMissionList()[0]->id,2201);
     Runtime.Clear();
     TestEqual(TEXT("Full campaign clear releases companion metadata"),Runtime.GetStoryMissionList().size(),0);
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBrokenCircuitStory,"Starshatter.Campaign.StoryAssignmentBrokenCircuit",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBrokenCircuitStory::RunTest(const FString&)
+{
+    FString Json;
+    FS_CampaignMission Row;
+    const auto Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/02/Story/BrokenCircuit.json");
+    if(!TestTrue(TEXT("Service assignment loads"),FFileHelper::LoadFileToString(Json,*Path) &&
+        FJsonObjectConverter::JsonObjectStringToUStruct(Json,&Row)))return false;
+    TestFalse(TEXT("No premature offer"),CampaignStoryRules::IsUnlocked(Row,2,false));
+    TestTrue(TEXT("Available after blockade"),CampaignStoryRules::IsUnlocked(Row,2,true) &&
+        Row.StoryUnlockScene==TEXT("03-Blockade-Broken") && Row.RequiredEmpire==EEMPIRE_NAME::Terellian);
+    const auto PriorWeapons=WeaponDesignRegistry::GetAll();
+    ON_SCOPE_EXIT
+    {
+        WeaponDesignRegistry::Clear();
+        for(const auto& Pair:PriorWeapons)WeaponDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);
+    };
+    auto* Weapons=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_WeaponDesign.DT_WeaponDesign"));
+    if(!TestNotNull(TEXT("Weapons for flight participants"),Weapons))return false;
+    for(const auto& Pair:Weapons->GetRowMap())
+        WeaponDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FWeaponDesign*>(Pair.Value));
+    const auto Previous=ShipDesignRegistry::GetAll();
+    ON_SCOPE_EXIT
+    {
+        ShipDesignRegistry::Clear();
+        for(const auto& Entry:Previous) ShipDesignRegistry::RegisterDesign(Entry.Key,Entry.Value);
+    };
+    auto* Designs=NewObject<UDataTable>();
+    Designs->RowStruct=FShipDesign::StaticStruct();
+    if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Designs,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json")))return false;
+    for(const auto& Element:Row.Element)
+    {
+        const FName Key(*Element.Design);
+        const auto* Design=Designs->FindRow<FShipDesign>(Key,TEXT("Story ship"));
+        if(!TestNotNull(TEXT("Campaign ship design"),Design))return false;
+        ShipDesignRegistry::RegisterDesign(Key,*Design);
+    }
+    Mission Model(Row.Id);
+    if(!TestTrue(TEXT("Mission provisions"),Model.LoadFromCampaignMissionData(Row)))return false;
+    if(!TestNotNull(TEXT("Falcon pilot"),Model.GetPlayer()))return false;
+    TestEqual(TEXT("Sim route id"),Model.GetIdentity(),2206);
+    TestEqual(TEXT("Solus campaign"),Model.GetBriefingCampaignId(),2);
+    TestEqual(TEXT("Reset, verify, return"),int32(Model.GetPlayer()->GetObjectives().size()),3);
+    TestTrue(TEXT("Named satellite"),Row.Element.ContainsByPredicate([](const FS_MissionElement& E)
+       {return E.Name==TEXT("Meridian Link") && E.Design==TEXT("Relay1") && E.Count==1 && E.IFFCode==1;}));
     return true;
 }
 #endif

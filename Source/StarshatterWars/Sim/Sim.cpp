@@ -70,6 +70,7 @@
 #include "ShipDesign.h"
 #include "SimElement.h"
 #include "Instruction.h"
+#include "Computer.h"
 #include "RadioTraffic.h"
 #include "SimShot.h"
 #include "WeaponDesignRegistry.h"
@@ -3368,6 +3369,64 @@ Sim::ExecFrame(double DeltaSeconds)
 	while (++ElementIter)
 		if (!ElementIter->IsSquadron())
 			ElementIter->ExecFrame(DeltaSeconds);
+
+    // Campaign companion. Keep progress on the flight objectives so debrief
+    // reads the same evidence that controlled the repair and return.
+    if (mission && mission->GetIdentity()==2206 && mission->GetBriefingCampaignId()==2 &&
+        !mission->IsComplete() && DeltaSeconds>0.)
+    {
+        Ship* Pilot=GetPlayerShip();
+        SimElement* Flight=Pilot ? Pilot->GetElement() : nullptr;
+        SimElement* Node=FindElement("Meridian Link");
+        Ship* Relay=Node ? Node->GetShip(1) : nullptr;
+        if (Flight && Flight->NumObjectives()==3 && !Pilot->IsDead() && !Pilot->IsDying())
+        {
+            Instruction* Reset=Flight->GetObjective(0);
+            Instruction* Verify=Flight->GetObjective(1);
+            Instruction* Return=Flight->GetObjective(2);
+            if (!Relay || Relay->IsDead() || Relay->IsDying() || !Relay->GetSensor() ||
+                Relay->GetReactors().size()!=1 || Relay->GetComputers().size()!=1)
+            {
+                Return->SetStatus(INSTRUCTION_STATUS::FAILED);
+                RadioView::Message("Meridian relay lost. Service aborted.");
+                mission->SetComplete(true);
+            }
+            else if (Verify->GetStatus()==INSTRUCTION_STATUS::COMPLETE)
+            {
+                if (Pilot->GetRegion()==Relay->GetRegion() &&
+                    FVector::DistSquared(Pilot->GetLocation(),OtherHand(Return->GetLocation()))<=1000000.)
+                {
+                    Return->SetStatus(INSTRUCTION_STATUS::COMPLETE);
+                    mission->SetComplete(true);
+                }
+            }
+            else
+            {
+                auto* Radio=Relay->GetComputers()[0];
+                const bool Resetting=Reset->GetStatus()!=INSTRUCTION_STATUS::COMPLETE;
+                if (Resetting) Radio->SetPowerOff();
+                const double Gap=FVector::Distance(Pilot->GetLocation(),Relay->GetLocation())-
+                    Pilot->GetRadius()-Relay->GetRadius();
+                const bool Near=Pilot->GetRegion()==Relay->GetRegion() && Gap>=0. && Gap<=1000.;
+                const bool Linked=Pilot->CanShareTracks() && (Resetting ||
+                    (Relay->CanShareTracks() && Relay->GetReactors()[0]->IsPowerOn() &&
+                     Relay->GetSensor()->IsPowerOn() && Relay->GetSensor()->GetOperatingAvailability()>0.));
+                Instruction* Step=Resetting ? Reset : Verify;
+                Step->SetHoldTime(Near && Linked ? Step->GetHoldTime()+DeltaSeconds : 0.);
+                if (Step->GetHoldTime()>=(Resetting ? 5. : 3.))
+                {
+                    Step->SetStatus(INSTRUCTION_STATUS::COMPLETE);
+                    if (Resetting)
+                    {
+                        Relay->SetEMCON(3);
+                        Radio->SetPowerOn();
+                        RadioView::Message("Relay reset. Hold for signal verification.");
+                    }
+                    else RadioView::Message("Meridian signal confirmed. Return to the departure fix.");
+                }
+            }
+        }
+    }
 
     // Keep pilot regions at the authoritative simulation rate without changing
     // the global scene, camera, star system or the first pilot's active region.

@@ -86,6 +86,19 @@ static UDataTable* ApplyAuthoredStoryMissions(UDataTable& Source, UObject* Owner
 
     auto* RuntimeTable = DuplicateObject<UDataTable>(&Source, Owner);
     RuntimeTable->SetFlags(RF_Transient);
+    // New fully authored companions may ship before the original data table is recooked.
+    // Keep legacy briefing-only rows out of the playable mission list.
+    for (const auto& Pair : Briefings)
+    {
+        const auto& Row = Pair.Value;
+        if (CampaignStoryRules::IsPlayable(Row, Row.StoryCampaignId) &&
+            !RuntimeTable->GetRowMap().Contains(Row.RowName) &&
+            !RuntimeTable->GetRowNames().ContainsByPredicate([&](FName Name)
+            {
+                return RuntimeTable->FindRow<FS_CampaignMission>(Name, TEXT("Story import"))->Id == Row.Id;
+            }))
+            RuntimeTable->AddRow(Row.RowName, Row);
+    }
     int32 Linked = 0;
     for (const auto& Entry : RuntimeTable->GetRowMap())
     {
