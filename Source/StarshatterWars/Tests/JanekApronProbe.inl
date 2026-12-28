@@ -7,6 +7,9 @@
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "WeatherController.h"
 #include "Engine/LocalPlayer.h"
+#include "../StarshatterWarsCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
 TSharedPtr<SWidget> JanekConditionLayers(ULocalPlayer* Player,int32 Step);
 #include "../Util/PerformanceCapture.h"
 #include "Camera/CameraActor.h"
@@ -37,7 +40,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
         if (!FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) ||
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
+            [Walker=TWeakObjectPtr<AStarshatterWarsCharacter>{}, LastLog=0., Hold=0., Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
              Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
@@ -191,6 +194,89 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     POV.PerspectiveNearClipPlane=.05f;
                     Controller->PlayerCameraManager->SetCameraCachePOV(POV);
                 });
+            }
+            static const bool RainWalk=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_JANEK_RAIN_WALK"))==TEXT("1");
+            if (RainWalk)
+            {
+                auto* Weather=W->GetSubsystem<UWeatherController>();
+                auto* Runtime=W->GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
+                if (!Weather || !Runtime) return true;
+                const FTransform Basis=Frame->GetComponentTransform();
+                const double Units=Basis.GetScale3D().GetAbsMax()*100.;
+                const FVector Forward=-Basis.GetUnitAxis(EAxis::X);
+                if (!Start)
+                {
+                    PC->ConsoleCommand(TEXT("t.MaxFPS 24"));
+                    Start=Now;
+                    auto* Class=LoadClass<AStarshatterWarsCharacter>(nullptr,TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
+                    if (!Class) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    FActorSpawnParameters Params;
+                    Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                    const FTransform Pose(Forward.Rotation(),Basis.TransformPosition(FVector(-16500,-21200,320)),FVector(Units/100.));
+                    Walker=W->SpawnActor<AStarshatterWarsCharacter>(Class,Pose,Params);
+                    if (!Walker.IsValid()) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    PC->Possess(Walker.Get());
+                    PC->SetControlRotation(Forward.Rotation());
+                    auto* Motion=Walker->GetCharacterMovement();
+                    Motion->MaxStepHeight=.35*Units;
+                    Motion->GravityScale=Units/100.;
+                    Motion->SetMovementMode(MOVE_Walking);
+                    UE_LOG(LogTemp,Display,TEXT("RainWalk spawned %s units %.3f"),*Walker->GetName(),Units);
+                }
+                if (!Walker.IsValid() || PC->GetPawn()!=Walker.Get() || Now-Start>55.)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("RainWalk failed at step %d"),Leg);
+                    PC->ConsoleCommand(TEXT("quit")); return false;
+                }
+                auto* Pilot=Walker.Get();
+                auto* Motion=Pilot->GetCharacterMovement();
+                const FVector Pos=Pilot->GetActorLocation();
+                const FVector Feet=Basis.InverseTransformPosition(Pos)/100.;
+                const FVector Eye=Pos-Forward*2.8*Units+FVector::UpVector*.82*Units;
+                Camera->SetActorLocationAndRotation(Eye,(Forward-FVector::UpVector*.12).Rotation());
+                Weather->ProbeEye=Eye;
+                const auto Zone=Weather->At(Pos);
+                const auto* Climate=Runtime->GetActiveGroundClimate();
+                const float Wet=Climate ? Climate->RainExposure() : -1.f;
+                const bool Walking=Motion->IsMovingOnGround();
+                if (Now-LastLog>.5)
+                {
+                    LastLog=Now;
+                    UE_LOG(LogTemp,Display,TEXT("RainWalk step=%d local=%s ground=%d base=%s area=%s cover=%d eye=%d rain=%.2f"),
+                        Leg,*Feet.ToString(),Walking,*GetNameSafe(Pilot->GetMovementBase()),*Zone.Area.ToString(),Zone.bSheltered,Weather->At(Eye).bSheltered,Wet);
+                }
+                if (Shot)
+                {
+                    if (FScreenshotRequest::IsScreenshotRequested()) return true;
+                    Shot=false; Hold=0.;
+                    if (++Leg==3)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("RainWalk complete"));
+                        PC->ConsoleCommand(TEXT("quit")); return false;
+                    }
+                }
+                const bool Inside=Leg==1;
+                const bool AtMark=Leg==0 || (Inside ? Feet.X<=-179. : Feet.X>=-166.);
+                if (!AtMark)
+                {
+                    Motion->MinAnalogWalkSpeed=0.f;
+                    const float Input=FMath::Min(1.f,float(1.6*Units)/FMath::Max(Motion->GetMaxSpeed(),.1f));
+                    Pilot->AddMovementInput(Inside ? Forward : -Forward,Input,true);
+                    Hold=0.;
+                }
+                else if (Walking && Zone.bSheltered==Inside && Weather->At(Eye).bSheltered==Inside &&
+                         (Inside ? Wet==0.f : Wet>0.f))
+                {
+                    if (!Hold) Hold=Now;
+                    if (Now-Hold>3.)
+                    {
+                        Shot=true;
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                            FString::Printf(TEXT("RainWalk_%d.png"),Leg)),true,false);
+                    }
+                }
+                else Hold=0.;
+                return true;
             }
             struct FStop {const TCHAR* Name; FVector From,To,Look;};
             static const FStop Stops[]={

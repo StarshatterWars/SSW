@@ -1,4 +1,5 @@
 #include "JanekStationShipActor.h"
+#include "Components/BoxComponent.h"
 #include "../Mission/JanekOperations.h"
 #include "FighterActor.h"
 #include "FighterLandingGearComponent.h"
@@ -352,6 +353,24 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         Building->ComponentTags.Add(TEXT("JanekAirbaseBuildings"));
         Building->AddInstances(Group.Instances, false, false, false);
         Building->RegisterComponent();
+        if (Panel==TEXT("SM_Floor_A_4x4m") && Group.Instances.ContainsByPredicate([](const FTransform& T)
+            { return T.GetLocation().Equals(FVector(-29600,-25600,-52),.1); }))
+        {
+            // Continuous slab through the open east entrance. Only pedestrians
+            // use this surface. Flight, taxi and tug clearance stay unchanged.
+            auto* Slab=NewObject<UBoxComponent>(this);
+            AddInstanceComponent(Slab);
+            Slab->SetupAttachment(Building);
+            Slab->SetRelativeLocation(FVector(-22800,-21200,-25));
+            Slab->SetBoxExtent(FVector(7200,4800,25));
+            Slab->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Slab->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Slab->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+            Slab->SetGenerateOverlapEvents(false);
+            Slab->SetCanEverAffectNavigation(false);
+            Slab->ComponentTags.Add(TEXT("JanekHangarFloor"));
+            Slab->RegisterComponent();
+        }
         if (Panel==TEXT("SM_GrandTower1") && Group.Instances.Num() && GetNetMode()!=NM_DedicatedServer)
         {
             const FBox Roof=Group.Mesh->GetBoundingBox().TransformBy(Group.Instances[0]);

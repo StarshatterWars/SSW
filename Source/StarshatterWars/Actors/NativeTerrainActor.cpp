@@ -210,12 +210,16 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     auto* Controller=GetWorld()->GetSubsystem<UWeatherController>();
     FVector Player=RegionOrigin+FVector(Observer.Z,Observer.X,Observer.Y);
     FVector Eye=Player;
+    bool OnFoot=false;
     if (auto* PC=GetWorld()->GetFirstPlayerController())
     {
         FRotator Rotation;
         PC->GetPlayerViewPoint(Eye,Rotation);
         if (auto* Walker=Cast<AStarshatterWarsCharacter>(PC->GetPawn()))
+        {
+            OnFoot=true;
             Player=Walker->GetActorLocation();
+        }
     }
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
     if (Controller && Controller->ProbeEye.IsSet()) Eye=Controller->ProbeEye.GetValue();
@@ -247,6 +251,16 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         const auto Local=UWeatherController::LocalState(Climate,Region->GetWeather(),
             StarSystem::GetStardate(),FCrc::StrCrc32(UTF8_TO_TCHAR(Region->GetName())));
         UWeatherController::ApplyState(Local,Climate);
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+        static const bool RainWalk=FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) &&
+            FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_JANEK_RAIN_WALK"))==TEXT("1");
+        if (RainWalk && Controller && Controller->ProbeEye.IsSet() && GetNetMode()==NM_Standalone)
+        {
+            Climate.TemperatureCelsius=17.;
+            Climate.Humidity=.95;
+            UWeatherController::ApplyState(EHyperWeatherState::ThunderstormHeavyRain,Climate);
+        }
+#endif
         BindGroundSky(Live ? Live->FindComponentByClass<USkyAtmosphereComponent>() : SurfaceAtmosphere.Get());
 
         auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : SurfaceClouds.Get();
@@ -322,8 +336,9 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     const double PilotAGL=FMath::Max(0.,Player.Z-RegionOrigin.Z-SurfaceElevationMetres);
     PlayerClimate.TemperatureCelsius=AltitudeWeather::OutsideAir(Climate.TemperatureCelsius,PilotAGL);
     PilotArea.Apply(PlayerClimate);
-    const bool Changed=bInside!=ViewArea.bSheltered || bNewRegion;
-    bInside=ViewArea.bSheltered;
+    const bool Sheltered=ViewArea.bSheltered || (OnFoot && PilotArea.bSheltered);
+    const bool Changed=bInside!=Sheltered || bNewRegion;
+    bInside=Sheltered;
     Exposure=bInside ? 0.f : (bNewRegion ? 1.f : FMath::FInterpConstantTo(Exposure,1.f,float(Seconds),1.f));
     SurfaceSunDirection = FMath::Lerp(SurfaceSunDirection, Climate.DirectionToSun, Alpha).GetSafeNormal();
     SunlightMultiplier = FMath::Lerp(SunlightMultiplier, static_cast<float>(Climate.Sunlight), static_cast<float>(Alpha));
