@@ -11,7 +11,7 @@ using JanekOperations::EGroundPhase;
 bool AJanekStationShipActor::CanTaxiHome(const Ship& Craft) const
 {
     if (!IsInGameThread() || !bGroundAirbaseInstalled || !ApronFrame.IsValid() ||
-        GetNetMode()!=NM_Standalone || Craft.GetIFF()!=1 || !Sim::GetSim() ||
+        GetNetMode()!=NM_Standalone || (!GetRuntimeShip() || Craft.GetIFF()!=GetRuntimeShip()->GetIFF()) || !Sim::GetSim() ||
         Sim::GetSim()->GetPlayerShip()!=&Craft) return false;
     auto* Visual=Craft.GetNativePresentation();
     return IsValid(Visual) && Visual->HullMesh && Visual->HullMesh->GetStaticMesh() &&
@@ -40,7 +40,7 @@ bool AJanekStationShipActor::WaitingForRunway(const Ship& Craft) const
 
 bool AJanekStationShipActor::HandleLaunchButton(Ship& Craft)
 {
-    if (!bGroundAirbaseInstalled || Craft.GetIFF()!=1 || !Outbound.IsValid() ||
+    if (!bGroundAirbaseInstalled || (!GetRuntimeShip() || Craft.GetIFF()!=GetRuntimeShip()->GetIFF()) || !Outbound.IsValid() ||
         Outbound->GetRuntimeShip()!=&Craft || WaitingForRunway(Craft)) return false;
     if (Phase==EGroundPhase::Shelter || Phase==EGroundPhase::Board) bCommand=true;
     return true;
@@ -169,7 +169,7 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
     auto* Visual=Craft.GetNativePresentation();
     auto* Base=GetRuntimeShip();
     if (!Base || !ApronFrame.IsValid() || !IsValid(Visual) || !Visual->HullMesh ||
-        !Visual->HullMesh->GetStaticMesh() || Craft.GetIFF()!=1 || Craft.IsDead() || GetNetMode()!=NM_Standalone) return false;
+        !Visual->HullMesh->GetStaticMesh() || Craft.GetIFF()!=Base->GetIFF() || Craft.IsDead() || GetNetMode()!=NM_Standalone) return false;
     if (!IsInGameThread()) return false;
     const auto* Probe=JanekOperations::ProbeDesign();
     auto* PC=GetWorld()->GetFirstPlayerController();

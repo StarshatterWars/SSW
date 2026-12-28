@@ -146,7 +146,10 @@ void UBoltVisualPoolSubsystem::Release(AActor* Actor)
         return;
     }
     if (auto* Missile = Cast<AMissileActor>(Actor))
+    {
         Missile->SetSimulationExhaust(false, false, 1.f);
+        Missile->SelectFlightBody(nullptr,1.);
+    }
     if (auto* Flash = Cast<AExplosionActor>(Actor))
     {
         Flash->SetPresentationClock(false, 1.f);

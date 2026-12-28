@@ -180,6 +180,41 @@ bool FJanekApronTest::RunTest(const FString&)
     auto* Base=World->SpawnActor<AJanekStationShipActor>();
     if (!TestNotNull(TEXT("Janek station"),Base) || !TestTrue(TEXT("Install apron"),Base->InstallGroundAirbase())) return false;
     Base->InstallGroundAirbase();
+    using GroundAirfield::EMark;
+    struct FSite { const TCHAR* Station; const TCHAR* Design; EMark Mark; const TCHAR* Paint; };
+    const FSite Sites[]={
+        {TEXT("Janek Station"),TEXT("Airbase1"),EMark::Alliance,TEXT("Janek")},
+        {TEXT("Foothill Base"),TEXT("Airbase2"),EMark::Dantari,TEXT("Dantari")},
+        {TEXT("Tanis Base"),TEXT("Airbase3"),EMark::Dantari,TEXT("Dantari")},
+        {TEXT("Lovo Base"),TEXT("Airbase2"),EMark::Marakan,TEXT("Marakan")},
+        {TEXT("Tiger Base"),TEXT("Airbase2"),EMark::Marakan,TEXT("Marakan")},
+        {TEXT("Radix Base"),TEXT("Airbase2"),EMark::Marakan,TEXT("Marakan")},
+        {TEXT("Telmera Starport"),TEXT("Airbase1"),EMark::Civilian,TEXT("Civilian")}
+    };
+    for (const auto& Site:Sites)
+    {
+        const auto Mark=GroundAirfield::DefaultMark(FName(Site.Station),FName(Site.Design));
+        TestTrue(Site.Station,GroundAirfield::UsesApron(FName(Site.Design)) && Mark==Site.Mark);
+        auto* Field=World->SpawnActor<AJanekStationShipActor>();
+        if (!TestNotNull(Site.Station,Field) || !TestTrue(Site.Station,Field->InstallGroundAirbase(Mark))) continue;
+        bool bMarked=false,bGenerator=false;
+        for (auto* Part:TInlineComponentArray<UInstancedStaticMeshComponent*>(Field))
+        {
+            if (!Part->GetStaticMesh() || !Part->GetMaterial(0)) continue;
+            const FName Mesh=Part->GetStaticMesh()->GetFName();
+            if (Mesh==TEXT("SM_JanekAllianceMark"))
+            {
+                bMarked=true;
+                const FString Expected=Mark==EMark::Alliance ? TEXT("M_JanekAllianceMark") :
+                    FString::Printf(TEXT("M_%sMark"),Site.Paint);
+                TestEqual(Site.Station,Part->GetMaterial(0)->GetName(),Expected);
+            }
+            if (Mesh==TEXT("SM_JanekGenerator"))
+                bGenerator=Part->GetMaterial(0)->GetName()==FString::Printf(TEXT("M_%sGenerator"),Site.Paint);
+        }
+        TestTrue(Site.Station,bGenerator && bMarked==(Mark!=EMark::Civilian));
+        Field->Destroy();
+    }
     TMap<FName,int32> Counts;
     TArray<FBox> Equipment;
     for (auto* Component:Base->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("JanekAirbaseBuildings")))

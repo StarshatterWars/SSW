@@ -14,6 +14,13 @@
 #include "ScopedTestWorldContext.h"
 #include "Ship.h"
 #include "ShipActor.h"
+#include "EagleShipActor.h"
+#include "MissileActor.h"
+#include "FlightDeck.h"
+#include "FlightFacilityCatalog.h"
+#include "FighterLandingGearComponent.h"
+#include "ShipWeaponMountComponent.h"
+#include "WeaponBlueprintResolver.h"
 #include "ShipDesignRegistry.h"
 #include "ShipVisualCatalog.h"
 #include "StarshatterShipDesignSubsystem.h"
@@ -168,6 +175,32 @@ bool FJanekTowSurvey::RunTest(const FString&)
     for (const auto& Pair : Designs->GetRowMap())
         ShipDesignRegistry::RegisterDesign(Pair.Key, *reinterpret_cast<const FShipDesign*>(Pair.Value));
 
+    for (const TCHAR* Key : {TEXT("JanekStation"),TEXT("Airbase1"),TEXT("Airbase2"),
+        TEXT("Airbase3"),TEXT("FoothillBase"),TEXT("RadixBase")})
+    {
+        auto* Design=ShipDesignRegistry::FindLegacy(FName(Key));
+        if (!TestNotNull(Key,Design)) continue;
+        Ship Base("Runway survey","",Design,2,0,nullptr,false);
+        auto* Out=Base.GetFlightDeck(0);
+        auto* In=Base.GetFlightDeck(1);
+        if (!TestTrue(Key,Base.IsGroundUnit() && Out && In)) continue;
+        Out->Orient(&Base);
+        In->Orient(&Base);
+        const auto WorldPoint=[&Base](double X,double Y,double Z) {
+            return Base.GetLocation()+Base.GetCam().vrt().GetSafeNormal()*X+
+                Base.GetCam().vup().GetSafeNormal()*Y+Base.GetCam().vpn().GetSafeNormal()*Z;
+        };
+        TestTrue(Key,Out->IsLaunchDeck() && Out->StartPoint().Equals(WorldPoint(0,16,-2320)));
+        TestTrue(Key,In->IsRecoveryDeck() && In->EndPoint().Equals(WorldPoint(-44,16,-720)));
+        // World runway points are populated only after entering a terrain region.
+        const auto* BaseRow=Designs->FindRow<FShipDesign>(FName(Key),TEXT("Ground runway"));
+        if (!TestTrue(Key,BaseRow && BaseRow->FlightDeck.Num()==2)) continue;
+        auto Approach=BaseRow->FlightDeck[1];
+        TestTrue(Key,FlightFacilityCatalog::ResolveDeck(FName(Key),1,Approach) &&
+            Approach.RunwayPoints.Num()==2 &&
+            Approach.RunwayPoints[0].Equals(FVector(1224,16,-1992)) &&
+            Approach.RunwayPoints[1].Equals(FVector(-2764,16,1996)));
+    }
     auto* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
@@ -185,6 +218,90 @@ bool FJanekTowSurvey::RunTest(const FString&)
         Visual->BindRuntimeShip(&Craft);
         const FVector Dimensions=Visual->HullMesh->GetStaticMesh()->GetBoundingBox()
             .TransformBy(Visual->GetSimulationPartTransform(*Visual->HullMesh)).GetSize();
+        if (auto* Eagle=Cast<AEagleShipActor>(Visual))
+        {
+            TArray<FBox> GearSweep;
+            for (auto* Gear : TInlineComponentArray<UFighterLandingGearComponent*>(Eagle))
+            {
+                FBox Sweep(ForceInit);
+                for (float Extension : {0.f,1.f})
+                {
+                    Gear->ApplyDeployment(Extension,true,true);
+                    if (auto* Wheel=Gear->GetChildActor())
+                        for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(Wheel))
+                            if (Part->GetStaticMesh())
+                                Sweep+=Part->GetStaticMesh()->GetBoundingBox().TransformBy(Eagle->GetSimulationPartTransform(*Part));
+                }
+                AddInfo(FString::Printf(TEXT("Eagle gear %s %s"),*Gear->GetName(),*Sweep.ToString()));
+                if (Sweep.IsValid) GearSweep.Add(Sweep);
+            }
+            TestEqual(TEXT("Eagle animated gear assemblies"),GearSweep.Num(),3);
+            TArray<FVector> Rails;
+            for (auto* Mount : TInlineComponentArray<UShipWeaponMountComponent*>(Eagle))
+            {
+                if (!Mount->bLoadoutHardpoint) continue;
+                const FVector Center=Eagle->GetSimulationPartTransform(*Mount).GetLocation();
+                Rails.Add(Center);
+                const FVector Release=Eagle->GetActorTransform().InverseTransformPositionNoScale(Mount->GetMuzzleWorldLocation())
+                    /Eagle->GetPresentationUnitsPerMeter();
+                AddInfo(FString::Printf(TEXT("Eagle rail %s release %s"),*Center.ToString(),*Release.ToString()));
+                TestTrue(TEXT("Release just ahead of rail"),Release.Equals(Center+FVector(0.5,0,0),0.01));
+                for (const TCHAR* Type : {TEXT("Javelin"),TEXT("Vector"),TEXT("Harpoon"),TEXT("Hammer")})
+                {
+                    auto* BP=WeaponBlueprintResolver::Resolve(Type,Type);
+                    if (!TestNotNull(Type,BP)) continue;
+                    auto* Store=World->SpawnActor<AActor>(BP);
+                    if (!TestNotNull(Type,Store)) continue;
+                    Store->AttachToComponent(Mount,FAttachmentTransformRules::SnapToTargetIncludingScale);
+                    Eagle->FitCarriedStore(*Mount,*Store);
+                    bool bFound=false;
+                    for (auto* Body : TInlineComponentArray<UStaticMeshComponent*>(Store))
+                    {
+                        UStaticMesh* Mesh=Body->GetStaticMesh();
+                        if (!Mesh || !Mesh->GetName().StartsWith(TEXT("SM_Eagle_"))) continue;
+                        bFound=true;
+                        const FBox Box=Mesh->GetBoundingBox().TransformBy(Eagle->GetSimulationPartTransform(*Body));
+                        const FVector Size=Box.GetSize();
+                        if (Rails.Num()==1) AddInfo(FString::Printf(TEXT("Eagle fitted %s %s"),Type,*Size.ToString()));
+                        TestTrue(TEXT("Centered along aircraft"),Box.GetCenter().Equals(Center,.01) && Size.X>Size.Y && Size.X>Size.Z);
+                        TestTrue(TEXT("Within station limits"),Size.X<=11.01 && Size.Y<=1.86 && Size.Z<=1.86);
+                        for (const FBox& Sweep : GearSweep)
+                            TestFalse(FString::Printf(TEXT("%s gear conflict %s"),Type,*Box.ToString()),Sweep.ExpandBy(.1).Intersect(Box));
+                    }
+                    TestTrue(Type,bFound);
+                    if (Rails.Num()==1)
+                    {
+                        auto* Flight=World->SpawnActor<AMissileActor>(BP);
+                        if (TestNotNull(Type,Flight))
+                        {
+                            Flight->SelectFlightBody(Eagle,1.);
+                            Flight->BeginSimulationFlight(false);
+                            bool bMatched=false;
+                            for (auto* Part:TInlineComponentArray<UStaticMeshComponent*>(Flight))
+                            {
+                                UStaticMesh* Model=Part->GetStaticMesh();
+                                if (!Model || !Model->GetName().StartsWith(TEXT("SM_Eagle_"))) continue;
+                                for (auto* Carried:TInlineComponentArray<UStaticMeshComponent*>(Store))
+                                    if (Carried->GetStaticMesh()==Model)
+                                        bMatched=Part->GetComponentScale().Equals(Eagle->GetSimulationPartTransform(*Carried).GetScale3D(),.001);
+                            }
+                            TestTrue(TEXT("Flight and rack sizes match"),bMatched);
+                            Flight->SelectFlightBody(nullptr,1.);
+                            for (auto* Part:TInlineComponentArray<UStaticMeshComponent*>(Flight))
+                                if (Part->GetStaticMesh()) TestFalse(TEXT("Pool restores standard body"),
+                                    Part->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Eagle_")));
+                            Flight->Destroy();
+                        }
+                    }
+                    Store->Destroy();
+                }
+            }
+            TestEqual(TEXT("Eagle missile stations"),Rails.Num(),8);
+            for (const FVector& Point : Rails)
+                TestTrue(TEXT("Mirrored pair"),Rails.ContainsByPredicate([&](const FVector& Other){
+                    return Other.Equals(FVector(Point.X,-Point.Y,Point.Z),.01) && FMath::Abs(Point.Y)>1.;
+                }));
+        }
         Visual->BindRuntimeShip(nullptr);
         TestTrue(Design,!Dimensions.ContainsNaN() && Dimensions.GetMin()>0.);
         const auto Route=JanekOperations::FDepartureRoute::Select(Dimensions);

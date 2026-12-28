@@ -246,7 +246,7 @@
       "Mode": "FlightOperations",
       "AzimuthUnit": "Degrees",
       "DeckOverrides": [],
-      "CoordinateScale": 4
+      "CoordinateScale": 1
     },
     {
       "Name": "Station3",
@@ -596,7 +596,7 @@
       "Mode": "FlightOperations",
       "AzimuthUnit": "Degrees",
       "DeckOverrides": [],
-      "CoordinateScale": 4
+      "CoordinateScale": 1
     },
     {
       "Name": "Observatory",
@@ -805,7 +805,7 @@
       "Mode": "FlightOperations",
       "AzimuthUnit": "Degrees",
       "DeckOverrides": [],
-      "CoordinateScale": 4
+      "CoordinateScale": 1
     },
     {
       "Name": "Station4",

@@ -54,6 +54,7 @@
 =============================================================================*/
 
 #include "StarshatterShipDesignSubsystem.h"
+#include "../Mission/GroundAirfield.h"
 #include "DesignTableJson.h"
 #include "FreightManifest.h"
 #include "ShipVisualCatalog.h"
@@ -188,6 +189,20 @@ void UStarshatterShipDesignSubsystem::LoadStagedShipDesignTable(const UDataTable
     LoadShipDesignTable();
 }
 
+namespace
+{
+    void ApplyGroundRunways(UDataTable& Table)
+    {
+        // JanekStation is already in simulation metres. Keep the base's own
+        // hangars, squadrons, defenses, identity and services.
+        const auto* Template=Table.FindRow<FShipDesign>(TEXT("JanekStation"),TEXT("Ground runways"),false);
+        if (!Template || Template->FlightDeck.Num()!=2) return;
+        for (const auto& Pair:Table.GetRowMap())
+            if (Pair.Key!=TEXT("JanekStation") && GroundAirfield::UsesApron(Pair.Key))
+                reinterpret_cast<FShipDesign*>(Pair.Value)->FlightDeck=Template->FlightDeck;
+    }
+}
+
 void UStarshatterShipDesignSubsystem::LoadShipDesignTable()
 {
 	if (!ShipDesignDataTable)
@@ -197,6 +212,7 @@ void UStarshatterShipDesignSubsystem::LoadShipDesignTable()
 		return;
 	}
 
+    ApplyGroundRunways(*ShipDesignDataTable);
     const FName OldMineName(TEXT("Blockade Mine"));
     const FName MineName(TEXT("BlockadeMine"));
     if (const FShipDesign* OldMine = ShipDesignDataTable->FindRow<FShipDesign>(
@@ -350,7 +366,9 @@ void UStarshatterShipDesignSubsystem::LoadAll(bool bFull)
 
 bool UStarshatterShipDesignSubsystem::ImportJsonCatalog(UDataTable& Table, const FString& Path)
 {
-    return DesignTableJson::Import(Table, *FShipDesign::StaticStruct(), Path);
+    if (!DesignTableJson::Import(Table, *FShipDesign::StaticStruct(), Path)) return false;
+    ApplyGroundRunways(Table);
+    return true;
 }
 
 

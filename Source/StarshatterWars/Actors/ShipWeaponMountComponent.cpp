@@ -1,4 +1,5 @@
 #include "ShipWeaponMountComponent.h"
+#include "EagleShipActor.h"
 #include "WeaponBlueprintResolver.h"
 #include "ShipStorePresentation.h"
 #include "Weapon.h"
@@ -210,6 +211,9 @@ void UShipWeaponMountComponent::UpdateRuntimeStore()
     if (Child) Child->SetActorHiddenInGame(!Available);
     if (PresentedRounds!=Rounds || PresentedCapacity!=Capacity || bPresentedAvailable!=Available || PresentedStore.Get()!=Child)
     {
+        if (Child && PresentedStore.Get()!=Child)
+            if (const auto* Eagle=Cast<AEagleShipActor>(GetOwner()))
+                Eagle->FitCarriedStore(*this,*Child);
         PresentedRounds=Rounds; PresentedCapacity=Capacity; bPresentedAvailable=Available; PresentedStore=Child;
         if (Child && Child->GetClass()->ImplementsInterface(UShipStorePresentation::StaticClass()))
             IShipStorePresentation::Execute_UpdateStorePresentation(Child,Rounds,Capacity,Available);

@@ -1,4 +1,5 @@
 #include "MissileActor.h"
+#include "EagleShipActor.h"
 #include "MissileFlightPresentation.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
@@ -77,7 +78,8 @@ void AMissileActor::UpdateThrusterDetail()
         const FString Package = Model->GetOutermost()->GetName();
         if (!Package.StartsWith(TEXT("/Game/Models/Weapons/")) &&
             Package != TEXT("/Game/Models/Ground/Gnd_sam1/SM_sam")) continue;
-        const TCHAR* const* Variant = Variants.Find(Model->GetFName());
+        const FName Key=Body==CompactBody && StandardBody ? StandardBody->GetFName() : Model->GetFName();
+        const TCHAR* const* Variant = Variants.Find(Key);
         if (!Variant) continue;
 
         const FString Name = FString(TEXT("SM_Orion")) + *Variant + TEXT("Thruster");
@@ -134,6 +136,29 @@ void AMissileActor::OnConstruction(const FTransform& Transform)
         TrailComponent->DeactivateImmediate();
         TrailComponent->SetVisibility(false);
         TrailComponent->SetHiddenInGame(true);
+    }
+}
+
+void AMissileActor::SelectFlightBody(const AEagleShipActor* Eagle,double Units)
+{
+    // Flight actors are pooled across aircraft. The pool restores authored scale.
+    if (CompactBody && StandardBody) CompactBody->SetStaticMesh(StandardBody);
+    CompactBody=nullptr;
+    StandardBody=nullptr;
+    if (!Eagle || Units<=0.) return;
+    for (auto* Body:TInlineComponentArray<UStaticMeshComponent*>(this))
+    {
+        UStaticMesh* Original=Body->GetStaticMesh();
+        if (!Original || Body==ThrusterDetail) continue;
+        UStaticMesh* Rack=Eagle->RackModel(Original->GetFName());
+        if (!Rack || !Body->SetStaticMesh(Rack)) continue;
+        StandardBody=Original;
+        CompactBody=Body;
+        const FTransform Frame(GetActorQuat(),GetActorLocation(),FVector(Units));
+        const auto Local=Body->GetComponentTransform().GetRelativeTransform(Frame);
+        const FVector Size=Rack->GetBoundingBox().TransformBy(Local).GetSize();
+        SetActorScale3D(GetActorScale3D()*AEagleShipActor::FitScale(Size));
+        return;
     }
 }
 

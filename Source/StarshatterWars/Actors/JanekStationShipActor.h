@@ -2,6 +2,7 @@
 #include "CapitalShipActor.h"
 #include "StationActor.h"
 #include "../Mission/JanekDeparture.h"
+#include "../Mission/GroundAirfield.h"
 #include "JanekStationShipActor.generated.h"
 
 class FlightDeck;
@@ -13,7 +14,7 @@ class STARSHATTERWARS_API AJanekStationShipActor : public AStationActor
     GENERATED_BODY()
 public:
     AJanekStationShipActor();
-    bool InstallGroundAirbase();
+    bool InstallGroundAirbase(GroundAirfield::EMark Mark = GroundAirfield::EMark::Alliance);
     bool UpdateDeparture(Ship& Craft, const FVector& Spot, double Seconds, double& Clearance, bool bReturning=false);
     bool CanTaxiHome(const Ship& Craft) const;
     bool IsParkedForRecovery(const Ship& Craft) const;

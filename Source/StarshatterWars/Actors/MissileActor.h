@@ -19,6 +19,11 @@ public:
     UFUNCTION(BlueprintCallable, Category="Missile")
     void BeginSimulationFlight(bool bIgnited = true);
     void IgniteSimulationTrail();
+    void SelectFlightBody(const class AEagleShipActor* Eagle,double UnitsPerMeter);
+private:
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> StandardBody;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> CompactBody;
+public:
     void SetSimulationExhaust(bool bBurning,bool bPaused,float TimeDilation);
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category="Missile")

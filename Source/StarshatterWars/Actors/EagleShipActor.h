@@ -11,6 +11,15 @@ class STARSHATTERWARS_API AEagleShipActor : public AFighterActor
     GENERATED_BODY()
 public:
     AEagleShipActor();
+    UStaticMesh* RackModel(FName Name) const { return RackModels.FindRef(Name).Get(); }
+    static double FitScale(const FVector& Size)
+    {
+        return Size.GetMin()>UE_SMALL_NUMBER ? FMath::Min3(1.,11./Size.X,1.85/FMath::Max(Size.Y,Size.Z)) : 1.;
+    }
+    void FitCarriedStore(USceneComponent& Rail,AActor& Store) const;
+private:
+    UPROPERTY() TMap<FName,TObjectPtr<UStaticMesh>> RackModels;
+public:
     virtual void OnConstruction(const FTransform& Transform) override;
 protected:
     void ApplyEagleDefaults();

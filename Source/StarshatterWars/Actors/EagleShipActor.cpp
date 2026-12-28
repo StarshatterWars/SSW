@@ -1,6 +1,10 @@
 // Structural defaults from Eagle.def; simulation remains data-driven.
 #include "EagleShipActor.h"
 #include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "FighterLandingGearComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 
 AEagleShipActor::AEagleShipActor()
 {
@@ -30,11 +34,17 @@ AEagleShipActor::AEagleShipActor()
         FVector(-2.09, 111.11, 11.77),
         FVector(9.91, 111.05, 11.89),
     };
+    for (const TCHAR* Model : {TEXT("Javelin"),TEXT("Vector"),TEXT("Harpoon"),TEXT("Hammer")})
+    {
+        ConstructorHelpers::FObjectFinder<UStaticMesh> Mesh(*FString::Printf(
+            TEXT("/Game/Models/Weapons/Eagle/SM_Eagle_%s.SM_Eagle_%s"),Model,Model));
+        if (Mesh.Succeeded()) RackModels.Add(FName(Model),Mesh.Object);
+    }
     ApplyEagleDefaults();
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Eagle"));
     InitializeNativeFighterAttachments(TEXT("EaglePit"), 0.020000f, FVector(23.000000f, 0.000000f, 102.000000f), {
-        FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(100.000000f, 0.000000f, -18.000000f), FVector(130.000000f, 0.000000f, -38.000000f)),
+        FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(100.000000f, 0.000000f, -18.000000f), FVector(130.000000f, 0.000000f, -50.000000f)),
         FFighterLandingGearDefinition(TEXT("GearLeft1"), FVector(-74.000000f, -20.000000f, -20.000000f), FVector(-70.000000f, -40.000000f, -50.000000f)),
         FFighterLandingGearDefinition(TEXT("GearRight1"), FVector(-74.000000f, 20.000000f, -20.000000f), FVector(-70.000000f, 40.000000f, -50.000000f)),
     });
@@ -45,7 +55,33 @@ void AEagleShipActor::OnConstruction(const FTransform& Transform)
     ApplyEagleDefaults();
     Super::OnConstruction(Transform);
     ApplyEagleFixedPoints();
+    // Existing Blueprint component templates retained the short nose strut.
+    if (LandingGearActors.Num() && LandingGearActors[0])
+        LandingGearActors[0]->ExtendedPosition.Z=-50.;
 }
+void AEagleShipActor::FitCarriedStore(USceneComponent& Rail,AActor& Store) const
+{
+    // A carried missile inherits the Eagle scale. Fit the visual only, never the
+    // mount transform (also used to resolve the actual projectile launch point).
+    for (auto* Body:TInlineComponentArray<UStaticMeshComponent*>(&Store))
+    {
+        UStaticMesh* Original=Body->GetStaticMesh();
+        if (!Original) continue;
+        const auto* Compact=RackModels.Find(Original->GetFName());
+        if (!Compact || !Compact->Get() || !Body->SetStaticMesh(Compact->Get())) continue;
+        const auto Bounds=[&]() {
+            return Body->GetStaticMesh()->GetBoundingBox().TransformBy(GetSimulationPartTransform(*Body));
+        };
+        const FVector Size=Bounds().GetSize();
+        if (Size.GetMin()<=UE_SMALL_NUMBER) return;
+        const double Fit=FitScale(Size);
+        Store.SetActorScale3D(Store.GetActorScale3D()*Fit);
+        const FVector Offset=GetSimulationPartTransform(Rail).GetLocation()-Bounds().GetCenter();
+        Store.AddActorWorldOffset(GetActorQuat().RotateVector(Offset*GetPresentationUnitsPerMeter()));
+        return;
+    }
+}
+
 void AEagleShipActor::ApplyEagleDefaults()
 {
     bAutoRebuildGeneratedComponents = true;
@@ -81,56 +117,56 @@ void AEagleShipActor::ApplyEagleDefaults()
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-1_2");
-        Point.LocalOffset = FVector(-60.000000f, -69.000000f, -22.000000f);
+        Point.LocalOffset = FVector(-60.000000f, -72.000000f, -25.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-2_3");
-        Point.LocalOffset = FVector(-60.000000f, -48.000000f, -17.000000f);
+        Point.LocalOffset = FVector(-60.000000f, -56.000000f, -20.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-3_4");
-        Point.LocalOffset = FVector(-15.000000f, -20.000000f, -13.000000f);
+        Point.LocalOffset = FVector(-15.000000f, -25.000000f, -16.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-4_5");
-        Point.LocalOffset = FVector(60.000000f, -14.000000f, -14.000000f);
+        Point.LocalOffset = FVector(48.000000f, -20.000000f, -15.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-5_6");
-        Point.LocalOffset = FVector(60.000000f, 15.000000f, -14.000000f);
+        Point.LocalOffset = FVector(48.000000f, 20.000000f, -15.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-6_7");
-        Point.LocalOffset = FVector(-15.000000f, 20.000000f, -13.000000f);
+        Point.LocalOffset = FVector(-15.000000f, 25.000000f, -16.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-7_8");
-        Point.LocalOffset = FVector(-60.000000f, 48.000000f, -17.000000f);
+        Point.LocalOffset = FVector(-60.000000f, 56.000000f, -20.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("STA-8_9");
-        Point.LocalOffset = FVector(-60.000000f, 70.000000f, -22.000000f);
+        Point.LocalOffset = FVector(-60.000000f, 72.000000f, -25.000000f);
         Point.LocalRotation = FRotator(0.0f,0.000000f,0.0f);
         WeaponMountPointDefs.Add(Point);
     }
@@ -166,35 +202,35 @@ void AEagleShipActor::ApplyAuthoredAttachmentDefaults()
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-1");
-      Point.LocalOffset = FVector(-60.000000f, -69.000000f, -22.000000f);
+      Point.LocalOffset = FVector(-60.000000f, -72.000000f, -25.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-2");
-      Point.LocalOffset = FVector(-60.000000f, -48.000000f, -17.000000f);
+      Point.LocalOffset = FVector(-60.000000f, -56.000000f, -20.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-3");
-      Point.LocalOffset = FVector(-15.000000f, -20.000000f, -13.000000f);
+      Point.LocalOffset = FVector(-15.000000f, -25.000000f, -16.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-4");
-      Point.LocalOffset = FVector(60.000000f, -14.000000f, -14.000000f);
+      Point.LocalOffset = FVector(48.000000f, -20.000000f, -15.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-5");
-      Point.LocalOffset = FVector(60.000000f, 15.000000f, -14.000000f);
+      Point.LocalOffset = FVector(48.000000f, 20.000000f, -15.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-6");
-      Point.LocalOffset = FVector(-15.000000f, 20.000000f, -13.000000f);
+      Point.LocalOffset = FVector(-15.000000f, 25.000000f, -16.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-7");
-      Point.LocalOffset = FVector(-60.000000f, 48.000000f, -17.000000f);
+      Point.LocalOffset = FVector(-60.000000f, 56.000000f, -20.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     { FShipPointDef Point; Point.PointName = TEXT("STA-8");
-      Point.LocalOffset = FVector(-60.000000f, 70.000000f, -22.000000f);
+      Point.LocalOffset = FVector(-60.000000f, 72.000000f, -25.000000f);
       Point.LocalRotation = FRotator(0.000000f, 0.000000f, 0.0f);
       WeaponMountPointDefs.Add(Point); }
     SyncShipAttachmentCounts();

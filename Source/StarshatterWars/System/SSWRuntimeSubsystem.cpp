@@ -21,6 +21,7 @@
 #include "MissionElement.h"
 #include "ShipVisualCatalog.h"
 #include "JanekStationShipActor.h"
+#include "EagleShipActor.h"
 #include "MissileFlightPresentation.h"
 #include "MissileActor.h"
 #include "GameFramework/MovementComponent.h"
@@ -1521,14 +1522,22 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
         return nullptr;
     }
 
-    const SimRegion* ShipRegion = RuntimeShip->GetRegion();
-    const bool bJanekAirbase = ShipRegion &&
-        FCStringAnsi::Stricmp(ShipRegion->GetName(), "Janek Station") == 0 &&
-        FCStringAnsi::Stricmp(RuntimeShip->GetName(), "Janek Station") == 0 &&
-        (DesignName.Equals(TEXT("Airbase1"), ESearchCase::IgnoreCase) ||
-         DesignName.Equals(TEXT("JanekStation"), ESearchCase::IgnoreCase));
+    const bool bGroundAirfield = RuntimeShip->IsGroundUnit() && GroundAirfield::UsesApron(FName(*DesignName));
+    auto Mark=GroundAirfield::DefaultMark(FName(ANSI_TO_TCHAR(RuntimeShip->GetName())),FName(*DesignName));
+    if (bGroundAirfield)
+    {
+        if (const auto* Unit=RuntimeShip->GetCombatUnit())
+            if (const auto* Group=Unit->GetCombatGroup())
+                switch (Group->GetEmpire())
+                {
+                case EEMPIRE_NAME::Marakan: Mark=GroundAirfield::EMark::Marakan; break;
+                case EEMPIRE_NAME::Dantari: Mark=GroundAirfield::EMark::Dantari; break;
+                case EEMPIRE_NAME::Terellian: Mark=GroundAirfield::EMark::Alliance; break;
+                default: Mark=GroundAirfield::EMark::Civilian; break;
+                }
+    }
     UClass* BPClass = nullptr;
-    if (bJanekAirbase)
+    if (bGroundAirfield)
         BPClass = ShipVisualCatalog::Resolve(TEXT("Airbase1"), TEXT("Base1"));
     else
     {
@@ -1609,8 +1618,8 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
     ShipActor->SetPresentationUnitsPerMeter(UnitsPerMeter);
     // Bind measures navigation/collision bounds in simulation metres.
     ShipActor->BindRuntimeShip(RuntimeShip);
-    auto* Janek = bJanekAirbase ? Cast<AJanekStationShipActor>(ShipActor) : nullptr;
-    if (bJanekAirbase && ShipActor->HullMesh && (!Janek || !Janek->InstallGroundAirbase()))
+    auto* Janek = bGroundAirfield ? Cast<AJanekStationShipActor>(ShipActor) : nullptr;
+    if (bGroundAirfield && ShipActor->HullMesh && (!Janek || !Janek->InstallGroundAirbase(Mark)))
     {
         if (UStaticMesh* Runway = LoadObject<UStaticMesh>(nullptr,
             TEXT("/Game/Assets/Ground/Airbases/Base1.Base1")))
@@ -2409,7 +2418,10 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(double Seconds, bool bPresent
                     // Visual only: legacy SimShot controls flight, impacts and lifetime.
                     ExistingVisual->SetActorScale3D(ExistingVisual->GetActorScale3D() * UnitsPerMeter);
                     if (auto* Missile = Cast<AMissileActor>(ExistingVisual))
+                    {
+                        Missile->SelectFlightBody(Owner ? Cast<AEagleShipActor>(Owner->GetNativePresentation()) : nullptr,UnitsPerMeter);
                         Missile->BeginSimulationFlight(!Shot->IsReleasingFromRack());
+                    }
                     else
                         MissileFlightPresentation::Release(ExistingVisual);
                     ProjectileVisuals.Add(Shot, ExistingVisual);

@@ -194,60 +194,18 @@ void FighterWeaponMountCatalog::Get(FName ShipDef, TArray<FNativeWeaponMountDef>
           M.Types.Add(TEXT("Delta Cannon"));
           Out.Add(M); }
         { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-1"); M.bLoadout=true; M.Location=FVector(-69.000000,-22.000000,-60.000000);
-          M.Muzzle=FVector(-69.000000,-22.000000,-75.000000);
-          M.Muzzles.Add(FVector(-69.000000,-22.000000,-75.000000));
+          M.Name=TEXT("STA-1"); M.bLoadout=true; M.Location=FVector(-72.000000,-25.000000,-60.000000);
+          M.Muzzle=FVector(-72.000000,-25.000000,-58.000000);
+          M.Muzzles.Add(FVector(-72.000000,-25.000000,-58.000000));
           M.Types.Add(TEXT("Javelin"));
           M.Types.Add(TEXT("Vector"));
           M.Types.Add(TEXT("Harpoon"));
           M.Types.Add(TEXT("Hammer"));
           Out.Add(M); }
         { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-2"); M.bLoadout=true; M.Location=FVector(-48.000000,-17.000000,-60.000000);
-          M.Muzzle=FVector(-48.000000,-17.000000,-75.000000);
-          M.Muzzles.Add(FVector(-48.000000,-17.000000,-75.000000));
-          M.Types.Add(TEXT("Javelin"));
-          M.Types.Add(TEXT("Vector"));
-          M.Types.Add(TEXT("Harpoon"));
-          M.Types.Add(TEXT("Hammer"));
-          M.Types.Add(TEXT("Rockets"));
-          Out.Add(M); }
-        { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-3"); M.bLoadout=true; M.Location=FVector(-20.000000,-13.000000,-15.000000);
-          M.Muzzle=FVector(-20.000000,-13.000000,-25.000000);
-          M.Muzzles.Add(FVector(-20.000000,-13.000000,-25.000000));
-          M.Types.Add(TEXT("Javelin"));
-          M.Types.Add(TEXT("Vector"));
-          M.Types.Add(TEXT("Harpoon"));
-          Out.Add(M); }
-        { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-4"); M.bLoadout=true; M.Location=FVector(-14.000000,-14.000000,60.000000);
-          M.Muzzle=FVector(-14.000000,-14.000000,52.000000);
-          M.Muzzles.Add(FVector(-14.000000,-14.000000,52.000000));
-          M.Types.Add(TEXT("Javelin"));
-          M.Types.Add(TEXT("Vector"));
-          M.Types.Add(TEXT("Harpoon"));
-          Out.Add(M); }
-        { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-5"); M.bLoadout=true; M.Location=FVector(15.000000,-14.000000,60.000000);
-          M.Muzzle=FVector(15.000000,-14.000000,52.000000);
-          M.Muzzles.Add(FVector(15.000000,-14.000000,52.000000));
-          M.Types.Add(TEXT("Javelin"));
-          M.Types.Add(TEXT("Vector"));
-          M.Types.Add(TEXT("Harpoon"));
-          Out.Add(M); }
-        { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-6"); M.bLoadout=true; M.Location=FVector(20.000000,-13.000000,-15.000000);
-          M.Muzzle=FVector(20.000000,-13.000000,-25.000000);
-          M.Muzzles.Add(FVector(20.000000,-13.000000,-25.000000));
-          M.Types.Add(TEXT("Javelin"));
-          M.Types.Add(TEXT("Vector"));
-          M.Types.Add(TEXT("Harpoon"));
-          Out.Add(M); }
-        { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-7"); M.bLoadout=true; M.Location=FVector(48.000000,-17.000000,-60.000000);
-          M.Muzzle=FVector(48.000000,-17.000000,-75.000000);
-          M.Muzzles.Add(FVector(48.000000,-17.000000,-75.000000));
+          M.Name=TEXT("STA-2"); M.bLoadout=true; M.Location=FVector(-56.000000,-20.000000,-60.000000);
+          M.Muzzle=FVector(-56.000000,-20.000000,-58.000000);
+          M.Muzzles.Add(FVector(-56.000000,-20.000000,-58.000000));
           M.Types.Add(TEXT("Javelin"));
           M.Types.Add(TEXT("Vector"));
           M.Types.Add(TEXT("Harpoon"));
@@ -255,9 +213,51 @@ void FighterWeaponMountCatalog::Get(FName ShipDef, TArray<FNativeWeaponMountDef>
           M.Types.Add(TEXT("Rockets"));
           Out.Add(M); }
         { FNativeWeaponMountDef M;
-          M.Name=TEXT("STA-8"); M.bLoadout=true; M.Location=FVector(70.000000,-22.000000,-60.000000);
-          M.Muzzle=FVector(70.000000,-22.000000,-75.000000);
-          M.Muzzles.Add(FVector(70.000000,-22.000000,-75.000000));
+          M.Name=TEXT("STA-3"); M.bLoadout=true; M.Location=FVector(-25.000000,-16.000000,-15.000000);
+          M.Muzzle=FVector(-25.000000,-16.000000,-13.000000);
+          M.Muzzles.Add(FVector(-25.000000,-16.000000,-13.000000));
+          M.Types.Add(TEXT("Javelin"));
+          M.Types.Add(TEXT("Vector"));
+          M.Types.Add(TEXT("Harpoon"));
+          Out.Add(M); }
+        { FNativeWeaponMountDef M;
+          M.Name=TEXT("STA-4"); M.bLoadout=true; M.Location=FVector(-20.000000,-15.000000,48.000000);
+          M.Muzzle=FVector(-20.000000,-15.000000,50.000000);
+          M.Muzzles.Add(FVector(-20.000000,-15.000000,50.000000));
+          M.Types.Add(TEXT("Javelin"));
+          M.Types.Add(TEXT("Vector"));
+          M.Types.Add(TEXT("Harpoon"));
+          Out.Add(M); }
+        { FNativeWeaponMountDef M;
+          M.Name=TEXT("STA-5"); M.bLoadout=true; M.Location=FVector(20.000000,-15.000000,48.000000);
+          M.Muzzle=FVector(20.000000,-15.000000,50.000000);
+          M.Muzzles.Add(FVector(20.000000,-15.000000,50.000000));
+          M.Types.Add(TEXT("Javelin"));
+          M.Types.Add(TEXT("Vector"));
+          M.Types.Add(TEXT("Harpoon"));
+          Out.Add(M); }
+        { FNativeWeaponMountDef M;
+          M.Name=TEXT("STA-6"); M.bLoadout=true; M.Location=FVector(25.000000,-16.000000,-15.000000);
+          M.Muzzle=FVector(25.000000,-16.000000,-13.000000);
+          M.Muzzles.Add(FVector(25.000000,-16.000000,-13.000000));
+          M.Types.Add(TEXT("Javelin"));
+          M.Types.Add(TEXT("Vector"));
+          M.Types.Add(TEXT("Harpoon"));
+          Out.Add(M); }
+        { FNativeWeaponMountDef M;
+          M.Name=TEXT("STA-7"); M.bLoadout=true; M.Location=FVector(56.000000,-20.000000,-60.000000);
+          M.Muzzle=FVector(56.000000,-20.000000,-58.000000);
+          M.Muzzles.Add(FVector(56.000000,-20.000000,-58.000000));
+          M.Types.Add(TEXT("Javelin"));
+          M.Types.Add(TEXT("Vector"));
+          M.Types.Add(TEXT("Harpoon"));
+          M.Types.Add(TEXT("Hammer"));
+          M.Types.Add(TEXT("Rockets"));
+          Out.Add(M); }
+        { FNativeWeaponMountDef M;
+          M.Name=TEXT("STA-8"); M.bLoadout=true; M.Location=FVector(72.000000,-25.000000,-60.000000);
+          M.Muzzle=FVector(72.000000,-25.000000,-58.000000);
+          M.Muzzles.Add(FVector(72.000000,-25.000000,-58.000000));
           M.Types.Add(TEXT("Javelin"));
           M.Types.Add(TEXT("Vector"));
           M.Types.Add(TEXT("Harpoon"));

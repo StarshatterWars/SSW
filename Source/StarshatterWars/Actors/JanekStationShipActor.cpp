@@ -19,6 +19,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -186,7 +187,7 @@ AJanekStationShipActor::AJanekStationShipActor()
     NavLightDefs.Reset();
 }
 
-bool AJanekStationShipActor::InstallGroundAirbase()
+bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark)
 {
     if (bGroundAirbaseInstalled)
         return true;
@@ -197,6 +198,24 @@ bool AJanekStationShipActor::InstallGroundAirbase()
     TArray<FJanekBuildingGroup> Groups;
     if (!HullMesh || !Runway || !ReadJanekBuildingGroups(Groups))
         return false;
+
+    using GroundAirfield::EMark;
+    UMaterialInterface* Seal=nullptr;
+    UMaterialInterface* Generator=nullptr;
+    if (Mark!=EMark::Alliance)
+    {
+        const TCHAR* Prefix=Mark==EMark::Marakan ? TEXT("Marakan") :
+            Mark==EMark::Dantari ? TEXT("Dantari") : TEXT("Civilian");
+        const auto LoadPaint=[Prefix](const TCHAR* Part)
+        {
+            const FString Name=FString::Printf(TEXT("M_%s%s"),Prefix,Part);
+            return LoadObject<UMaterialInterface>(nullptr,
+                *(TEXT("/Game/Assets/Ground/JanekAirbase/")+Name+TEXT(".")+Name));
+        };
+        if (Mark!=EMark::Civilian) Seal=LoadPaint(TEXT("Mark"));
+        Generator=LoadPaint(TEXT("Generator"));
+        if (!Generator || (Mark!=EMark::Civilian && !Seal)) return false;
+    }
 
     // The sequence contains a camera template. Load after engine registries exist.
     RecoveryShot=LoadObject<ULevelSequence>(nullptr,
@@ -216,6 +235,13 @@ bool AJanekStationShipActor::InstallGroundAirbase()
         Building->SetupAttachment(HullMesh);
         Building->SetMobility(EComponentMobility::Movable);
         Building->SetStaticMesh(Group.Mesh);
+        if (Group.Mesh->GetFName()==TEXT("SM_JanekAllianceMark"))
+        {
+            if (Mark==EMark::Civilian) { Building->DestroyComponent(); continue; }
+            if (Seal) Building->SetMaterial(0,Seal);
+        }
+        if (Generator && Group.Mesh->GetFName()==TEXT("SM_JanekGenerator"))
+            Building->SetMaterial(0,Generator);
         // These panels are rigid even when the station reference frame moves.
         // Transform changes still invalidate cached virtual shadow pages.
         const FName Panel=Group.Mesh->GetFName();
