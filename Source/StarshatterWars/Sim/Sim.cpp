@@ -1205,12 +1205,19 @@ Sim::CreateElements(const char* SpawnName)
     if (const TCHAR* QA=JanekOperations::ProbeDesign(); QA && mission->IsFreeFlight())
         if (const auto* Design=ShipDesignRegistry::Find(FName(QA)))
             for (auto* Entry:OrderedElements)
-                if (Entry && Entry->GetIFF()==1 && FCStringAnsi::Stricmp(Entry->GetCarrier().data(),"Janek Station")==0 &&
-                    (Entry->IsSquadron() || Entry->GetPlayerIndex()>0))
+            {
+                if (!Entry || Entry->GetIFF()!=1 || Entry->GetPlayerIndex()<=0) continue;
+                // Alpha inherits the airfield from its squadron. Use the same
+                // test airframe on both sides of the inventory reservation.
+                auto* Squadron=mission->FindElement(Entry->GetSquadron());
+                if (!Squadron || !Squadron->IsSquadron() ||
+                    FCStringAnsi::Stricmp(Squadron->GetCarrier().data(),"Janek Station")!=0) continue;
+                for (auto* Item : {Squadron,Entry})
                 {
-                    Entry->SetShipDesign(Design);
-                    Entry->SetPath(TCHAR_TO_ANSI(QA));
+                    Item->SetShipDesign(Design);
+                    Item->SetPath(TCHAR_TO_ANSI(QA));
                 }
+            }
 #endif
     for (MissionElement* MissionElem : OrderedElements) {
 		if (!MissionElem)
