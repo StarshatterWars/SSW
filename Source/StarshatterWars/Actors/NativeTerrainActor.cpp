@@ -1,6 +1,7 @@
 #include "NativeTerrainActor.h"
 #include "WeatherController.h"
 #include "HyperCloudController.h"
+#include "AltitudeWeather.h"
 #include "Engine/Texture2D.h"
 #include "../StarshatterWarsCharacter.h"
 #include "StarshatterAudioSubsystem.h"
@@ -181,6 +182,8 @@ static void ApplyWeatherBiome(FPlanetClimateSample& Sample, FName Previous, FNam
     }
 }
 
+#include "NativeSurfaceIce.inl"
+
 void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
     const FVector& RegionOrigin, double Seconds, AWorldScapeRoot* Live)
 {
@@ -190,6 +193,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         ReleaseMissionCloud();
         BindGroundSky(nullptr);
         StopLocalEffects();
+        if (IceBand>=0) ClearIce();
         ClimateRegion = nullptr;
         ClimateRefresh = 0.;
         Climate = FPlanetClimateSample();
@@ -295,12 +299,28 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
                 Layer->SetViewSampleCountScale(OriginalSamples*Sky.SampleScale);
             }
         }
+        // Estimate retained moisture on arrival. Evolve in simulation time while resident.
+        const double Now=StarSystem::GetStardate();
+        if (bNewRegion || Now<SnowTime)
+            SnowPack=FMath::SmoothStep(.08,.55,Climate.Humidity)*(Region->GetWeather().IsDust() ? .32 : .96);
+        else
+            SnowPack=AltitudeWeather::Accumulate(SnowPack,Climate.Humidity,Climate.TemperatureCelsius,
+                Climate.Precipitation==ESurfacePrecipitation::Snow,Now-SnowTime);
+        SnowTime=Now;
+        if (bNewRegion && IceBand>=0) ClearIce();
+        UpdateIce(*Model,Live,Player,RegionOrigin,Now);
         if (GroundMaterial)
+        {
             GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
+            GroundMaterial->SetScalarParameterValue(TEXT("SnowLine"),AltitudeWeather::SnowLine(Climate.TemperatureCelsius,SurfaceElevationMetres));
+            GroundMaterial->SetScalarParameterValue(TEXT("SnowPack"),SnowPack);
+        }
     }
 
     const double Alpha = bNewRegion ? 1.0 : 1.0 - FMath::Exp(-FMath::Clamp(Seconds, 0.0, .5) / 2.0);
     PlayerClimate=Climate;
+    const double PilotAGL=FMath::Max(0.,Player.Z-RegionOrigin.Z-SurfaceElevationMetres);
+    PlayerClimate.TemperatureCelsius=AltitudeWeather::OutsideAir(Climate.TemperatureCelsius,PilotAGL);
     PilotArea.Apply(PlayerClimate);
     const bool Changed=bInside!=ViewArea.bSheltered || bNewRegion;
     bInside=ViewArea.bSheltered;
@@ -334,7 +354,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     const auto SkyColumn=ForecastClouds::ForSite(Climate,Region->GetWeather());
     const auto Desired=bInside ? ESurfacePrecipitation::None : ForecastClouds::AtAltitude(Climate,SkyColumn,AboveGround);
     PlayerClimate.Precipitation=PilotArea.bSheltered ? ESurfacePrecipitation::None :
-        ForecastClouds::AtAltitude(PlayerClimate,SkyColumn,Player.Z-RegionOrigin.Z-SurfaceElevationMetres);
+        ForecastClouds::AtAltitude(Climate,SkyColumn,PilotAGL);
     if (GetNetMode()!=NM_DedicatedServer)
     {
         if (CloudDriver) CloudDriver->UpdateStorm(Seconds,AboveGround,!bInside && WeatherClouds && Climate.WeatherState==Weather::STORM &&
@@ -342,8 +362,12 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             AboveGround<SkyColumn.Top+1500.);
         const FVector Wind=ForecastClouds::WindUE(Region->GetWeather(),AboveGround);
         UpdateLocalEffects(Eye,Wind,Desired);
-        if (Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain)
-            UpdateRain(Eye,Wind,Seconds);
+        const bool Wet=Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain;
+        const double FrozenFraction=AltitudeWeather::SnowFraction(AltitudeWeather::OutsideAir(Climate.TemperatureCelsius,AboveGround));
+        const bool Mixed=Desired==ESurfacePrecipitation::Snow && FrozenFraction<1. && Climate.Precipitation!=ESurfacePrecipitation::Snow;
+        if (Wet || Mixed)
+            UpdateRain(Eye,Wind,Seconds,1.-FrozenFraction);
+        else if (RainMesh && RainMesh->IsVisible()) RainMesh->SetVisibility(false);
     }
     if (Changed)
         UE_LOG(LogTemp,Display,TEXT("[HyperWeather] shelter=%d fog=%d particles=%d lens=%d audio=%d eye=%s"),
@@ -354,7 +378,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
 
 // World-anchored rain in metres. Wrap the field around the eye without
 // moving individual drops with the camera. Keep one section and one draw.
-void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,double Seconds)
+void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,double Seconds,double Liquid)
 {
     constexpr int32 Count=640;
     constexpr double Span=18.;
@@ -394,7 +418,7 @@ void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,doub
         RainVertices[N+1]=P+Side;
         RainVertices[N+2]=P+Tail+Side*.25;
         RainVertices[N+3]=P+Tail-Side*.25;
-        const uint8 Opacity=uint8(Fade*Exposure*(Heavy ? 83. : I%3==0 ? 59. : 0.));
+        const uint8 Opacity=uint8(Fade*Exposure*Liquid*(Heavy ? 83. : I%3==0 ? 59. : 0.));
         RainColors[N]=RainColors[N+1]=FColor(139,162,180,Opacity);
         RainColors[N+2]=RainColors[N+3]=FColor(139,162,180,0);
     }
@@ -535,10 +559,15 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
         const TCHAR* MaterialPath = Region && FCStringAnsi::Stricmp(Region->GetName(), "Janek Station") == 0
             ? TEXT("/Game/Maps/Ground/M_JanekGround.M_JanekGround")
             : TEXT("/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial");
-        if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Region && !Region->SurfaceMaterial().IsEmpty() ? *Region->SurfaceMaterial() : MaterialPath))
+        FString Selected=Region && !Region->SurfaceMaterial().IsEmpty() ? Region->SurfaceMaterial() : MaterialPath;
+        if (Selected==TEXT("/Game/Maps/Ground/M_JanekGround.M_JanekGround"))
+            Selected=TEXT("/Game/Maps/Ground/M_AirfieldGround.M_AirfieldGround");
+        if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr,*Selected))
         {
             GroundMaterial = UMaterialInstanceDynamic::Create(Material, this);
             GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
+            GroundMaterial->SetScalarParameterValue(TEXT("SnowLine"),AltitudeWeather::SnowLine(Climate.TemperatureCelsius,SurfaceElevationMetres));
+            GroundMaterial->SetScalarParameterValue(TEXT("SnowPack"),SnowPack);
             Mesh->SetMaterial(0, GroundMaterial);
         }
     }
@@ -561,7 +590,18 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
         const FVector DZ=V[FMath::Min(Z+1,N-1)*N+X]-V[FMath::Max(Z-1,0)*N+X];
         Normals[Z*N+X]=FVector::CrossProduct(DZ,DX).GetSafeNormal();Tangents[Z*N+X]=FProcMeshTangent(DZ.GetSafeNormal(),false);
     }
-    Mesh->CreateMeshSection(0,V,Tri,Normals,UV,TArray<FColor>(),Tangents,true);
+    TArray<FColor> Snow;
+    Snow.Reserve(V.Num());
+    for (int32 K=0;K<V.Num();++K)
+    {
+        const FVector Point=V[K]+FVector(Center.Z,Center.X,0.);
+        const auto* CellData=Model->BakedCell(Point.Y,Point.X);
+        const double Moisture=CellData ? HyperBiomes::Definitions()[CellData->Primary].Climate.Y : .55;
+        const double Noise=FMath::PerlinNoise2D(FVector2D(Point.X,Point.Y)/3700.);
+        const double Retain=AltitudeWeather::Retention(Normals[K].Z,Moisture)*FMath::Clamp(.86+.32*Noise,.4,1.);
+        Snow.Emplace(uint8(Retain*255.),uint8(AltitudeWeather::Encode(Point.Z+Noise*420.)*255.),0,255);
+    }
+    Mesh->CreateMeshSection(0,V,Tri,Normals,UV,Snow,Tangents,true);
 }
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR

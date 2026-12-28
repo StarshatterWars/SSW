@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "HyperPlanetClimate.h"
+#include "SurfaceIce.h"
 #include "NativeTerrainActor.generated.h"
 class UProceduralMeshComponent;
 class Terrain;
@@ -46,7 +47,7 @@ private:
     TArray<FVector> DropSeeds, RainVertices;
     TArray<FColor> RainColors;
     FVector RainTravel = FVector::ZeroVector;
-    void UpdateRain(const FVector& Eye, const FVector& Wind, double Seconds);
+    void UpdateRain(const FVector& Eye, const FVector& Wind, double Seconds, double Liquid);
     void StopLocalEffects();
     void UpdateLocalEffects(const FVector& Eye, const FVector& Wind, ESurfacePrecipitation Desired);
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
@@ -66,6 +67,14 @@ private:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     double ClimateRefresh = 0.;
     double SurfaceElevationMetres = 0.;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> IceMesh;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> IceMaterial;
+    TMap<FString,SurfaceIce::FState> IceHistory;
+    FIntPoint IceCell=FIntPoint(MAX_int32,MAX_int32);
+    int32 IceBand=-1;
+    void ClearIce();
+    void UpdateIce(Terrain& Model,AWorldScapeRoot* Globe,const FVector& Player,const FVector& Origin,double Now);
+    double SnowPack=0.,SnowTime=0.;
     FVector SurfaceSunDirection = FVector(1., 0., 1.).GetSafeNormal();
     float SunlightMultiplier = 1.f;
     float FogDensity = 0.f;

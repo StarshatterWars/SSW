@@ -38,6 +38,7 @@
 #include "Instruction.h"
 #include "Game.h"
 #include "SSWRuntimeSubsystem.h"
+#include "HyperPlanetClimate.h"
 #include "StarSystem.h"
 #include "StarshatterInputBindings.h"
 #include "Weapon.h"
@@ -1168,7 +1169,14 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
                 MiniText(366,80,FString::Printf(TEXT("SPD %d m/s"), Waypoint->GetSpeed()),8,Muted,138);
         }
         if (HUDPlayer && HUDPlayer->IsAirborne())
+        {
             MiniText(120,AttitudeReadoutY,FString::Printf(TEXT("MSL %.0f m"),HUDPlayer->GetAltitudeMSL()),10,Muted);
+            if (const auto* Craft=HUDPlayer->GetNativePresentation())
+                if (auto* GameInstance=Craft->GetGameInstance())
+                    if (auto* Runtime=GameInstance->GetSubsystem<USSWRuntimeSubsystem>())
+                        if (const auto* Air=Runtime->GetActiveGroundClimate())
+                            MiniText(366,AttitudeReadoutY,FString::Printf(TEXT("OAT %.1f C"),Air->TemperatureCelsius),8,Muted,138);
+        }
         if (bShowWeapons && !bCapitalWeapons)
         {
             MiniText(244,14,TEXT("WEAPONS"),10,Muted);

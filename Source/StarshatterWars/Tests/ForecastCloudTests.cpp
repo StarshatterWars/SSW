@@ -2,6 +2,7 @@
 #include "Misc/AutomationTest.h"
 #include "HyperCloudController.h"
 #include "PlanetFront.h"
+#include "SurfaceIce.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForecastColumnTest,"Starshatter.Terrain.CloudColumn",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FForecastColumnTest::RunTest(const FString&)
@@ -34,6 +35,25 @@ bool FForecastColumnTest::RunTest(const FString&)
     const auto Low=UHyperCloudController::WindControls(W,Generate(Weather::FOG,.5,.8,0.,0.));
     const auto High=UHyperCloudController::WindControls(W,Generate(Weather::HIGH_CLOUDS,.5,.4,.28,0.));
     TestTrue(TEXT("Material wind follows height"),Low.R<0 && Low.G>0 && High.R>0 && High.G<0);
+    TestEqual(TEXT("Air at runway"),AltitudeWeather::OutsideAir(-8.,0.),-8.);
+    TestEqual(TEXT("Two kilometres above runway"),AltitudeWeather::OutsideAir(20.,2000.),7.);
+    TestTrue(TEXT("Warm valley below snowline"),AltitudeWeather::Encode(200.)<AltitudeWeather::SnowLine(14.,200.));
+    TestTrue(TEXT("Cold ridge above snowline"),AltitudeWeather::Encode(4200.)>AltitudeWeather::SnowLine(14.,200.));
+    TestTrue(TEXT("Rock faces and arid ground shed snow"),AltitudeWeather::Retention(.2,1.)==0. && AltitudeWeather::Retention(1.,.05)==0.);
+    TestTrue(TEXT("Snow persists then melts"),AltitudeWeather::Accumulate(.5,.7,-4.,true,3600.)>.5 &&
+        AltitudeWeather::Accumulate(.5,.7,10.,false,3600.)<.5);
+    SurfaceIce::FState Fresh,Sea;
+    Fresh.Update(0.,-1.,false);
+    Sea.Update(0.,-1.,true);
+    Fresh.Update(86400.,-1.,false);
+    Sea.Update(86400.,-1.,true);
+    TestTrue(TEXT("Thin fresh ice, liquid sea"),Fresh.Thickness>0 && !Fresh.Solid && Sea.Thickness==0.);
+    Fresh.Update(4.*86400.,-12.,false);
+    TestTrue(TEXT("Sustained cold solidifies ice"),Fresh.Solid);
+    Fresh.Update(10.*86400.,12.,false);
+    TestTrue(TEXT("Thaw removes support"),!Fresh.Solid && Fresh.Thickness==0.);
+    TestTrue(TEXT("Exclude shore and dry ground"),SurfaceIce::Wet(24.,30.,false) && !SurfaceIce::Wet(31.,30.,false)
+        && SurfaceIce::Wet(30.,30.,true) && !SurfaceIce::Wet(32.,30.,true));
     return true;
 }
 #endif

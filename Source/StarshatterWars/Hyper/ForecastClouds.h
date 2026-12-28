@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "HyperPlanetClimate.h"
+#include "AltitudeWeather.h"
 
 namespace ForecastClouds
 {
@@ -86,7 +87,8 @@ namespace ForecastClouds
             const auto& Cloud=Sky.Layers[I];
             if (Cloud.Type==EType::Cirrus || Cloud.Type==EType::Altostratus) continue;
             if (AGL>=Cloud.BaseAGL+.9*Cloud.Depth) return P::None;
-            return Climate.TemperatureCelsius-.0065*FMath::Max(0.,AGL)<=1. ? P::Snow : Source;
+            const double Cold=AltitudeWeather::SnowFraction(AltitudeWeather::OutsideAir(Climate.TemperatureCelsius,AGL));
+            return Cold>=.5 ? P::Snow : Source;
         }
         return P::None;
     }
