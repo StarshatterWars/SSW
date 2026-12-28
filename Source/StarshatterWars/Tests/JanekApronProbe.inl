@@ -64,7 +64,9 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 auto* S=Sim::GetSim();
                 auto* Player=S ? S->GetPlayerShip() : nullptr;
                 if (!Previous) Previous=Now;
-                if (Now-Previous>155.)
+                // Slow cold loads can consume the entire taxi budget. Give asset
+                // loading its own deadline, then bound each observed phase.
+                if (Now-Previous>(Leg==0 ? 300. : 155.))
                 {
                     UE_LOG(LogTemp,Error,TEXT("JanekDeparture timed out"));
                     FPlatformMisc::RequestExit(false);
@@ -95,6 +97,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                         Prompt.StartsWith(TEXT("PARKED")) ? 9 : 0;
                     if (Step>Leg)
                     {
+                        Previous=Now;
                         Leg=Step;
                         Ramp=Now;
                     }
