@@ -2,6 +2,7 @@
 #include "../OrionCharacterMovement.h"
 #include "../System/SSWRuntimeSubsystem.h"
 #include "HyperPlanetClimate.h"
+#include "PilotExposure.h"
 
 #include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -87,8 +88,8 @@ void AStarshatterWarsCharacter::UpdateOrionVitals()
         - 3.f * OrionWetness * (1.f - Protection);
     // These thresholds and stamina penalties come from Hyper's attribute defaults and state-effect table.
     constexpr float VeryCold = -1.f;
-    constexpr float Cold = 7.f;
-    constexpr float Hot = 28.f;
+    constexpr float Cold = PilotExposure::Cold;
+    constexpr float Hot = PilotExposure::Hot;
     constexpr float VeryHot = 35.f;
     const float ThermalStaminaPenalty = EffectiveCelsius <= VeryCold ? 3.f : EffectiveCelsius <= Cold ? 1.f
         : EffectiveCelsius >= VeryHot ? 4.f : EffectiveCelsius >= Hot ? 2.f : 0.f;
@@ -108,16 +109,10 @@ void AStarshatterWarsCharacter::UpdateOrionVitals()
 
     Profile.PilotFood = FMath::Max(0.f, Profile.PilotFood - .003f - .004f * Exertion);
     Profile.PilotHydration = FMath::Max(0.f, Profile.PilotHydration - .004f - .008f * Exertion);
-    const float Exposure = EffectiveCelsius < Cold ? (Cold - EffectiveCelsius) * .08f : -.4f;
-    Profile.PilotColdExposure = FMath::Clamp(Profile.PilotColdExposure + Exposure, 0.f, 100.f);
+    PilotExposure::ThermalStep(EffectiveCelsius,Profile.PilotColdExposure,OrionHeat);
     OrionLocalCold = Profile.PilotColdExposure * .01f;
-    const float HeatRate = EffectiveCelsius > Hot ? (EffectiveCelsius - Hot) * .0008f : -.015f;
-    OrionHeat = FMath::Clamp(OrionHeat + HeatRate, 0.f, 1.f);
-    OrionSickness = FMath::Max(FMath::Max(0.f, OrionSickness - .005f),
-        FMath::Clamp((15.f - FMath::Min(Profile.PilotFood, Profile.PilotHydration)) / 15.f, 0.f, 1.f));
     Profile.PilotStimLoad = FMath::Max(0.f, Profile.PilotStimLoad - 1.f / 180.f);
-    const float StimStress = FMath::Clamp(Profile.PilotStimLoad - 1.f, 0.f, 1.f);
-    OrionSickness = FMath::Max(OrionSickness, StimStress);
+    OrionSickness=PilotExposure::IllnessStep(OrionSickness,Profile.PilotFood,Profile.PilotHydration,Profile.PilotStimLoad);
     if (HasAuthority())
     {
         if (Profile.PilotStimLoad >= 2.f)

@@ -118,7 +118,8 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
   - Target the named base with an IFF event to transfer control. A Damage event with message `Airfield` takes two parameters. Combine runway (1), power (2), fuel (4) and magazine (8) in the first parameter. Use 0 in the second to disable, or the owning IFF to repair. For example, [15,0] disables all services and [3,1] restores the runway and power for side 1. Other damage events retain their normal hull effects.
   - [ ] Validate a playable capture scenario with queued and serviced aircraft, operations messages, follow-on mission and debrief.
 - [ ] Connect the tested JanekOperations rules to live mission events and persistence. Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
-- [ ] Verify rain, heat, cold and illness overlays under the appropriate player conditions.
+- [x] Win64 Editor 20261228-230149, headless 20/20 (janek-20261228-230350, peak 47 C). Verified condition calculations, rain and shelter gating, swimming, snow, illness and the four overlay texture loads.
+- [ ] Inspect rain, heat, cold and illness overlays visually through the launcher, including a wet pilot walking into shelter.
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
 - [ ] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.

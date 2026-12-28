@@ -5,6 +5,10 @@
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "HyperHealthComponent.h"
+#include "PilotExposure.h"
+#include "../System/SSWRuntimeSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/SOverlay.h"
@@ -23,11 +27,17 @@ float AStarshatterWarsCharacter::GetHyperOverlayOpacity(int32 Layer) const
 {
     switch (Layer)
     {
-    case 0: return HyperHealth->GetRecentDamage() * .60f;
-    case 1: return OrionSickness * .40f;
-    case 2: return OrionWetness * .48f;
-    case 3: return OrionLocalCold * .50f;
-    case 4: return OrionHeat * .30f;
+    case 0: return PilotExposure::Opacity(Layer,HyperHealth->GetRecentDamage());
+    case 1: return PilotExposure::Opacity(Layer,OrionSickness);
+    case 2:
+    {
+        if (OrionWetness<=0.f) return 0.f;
+        const auto* Runtime=GetGameInstance() ? GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+        const auto* Sample=Runtime ? Runtime->GetActiveGroundClimate() : nullptr;
+        return PilotExposure::Opacity(Layer,PilotExposure::Droplets(OrionWetness,Sample,GetCharacterMovement()->IsSwimming()));
+    }
+    case 3: return PilotExposure::Opacity(Layer,OrionLocalCold);
+    case 4: return PilotExposure::Opacity(Layer,OrionHeat);
     default: return 0.f;
     }
 }
@@ -76,3 +86,44 @@ void AStarshatterWarsCharacter::HideHyperConditionOverlay()
     HyperOverlay.Reset();
     HyperOverlayPlayer.Reset();
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "WeatherController.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPilotConditionTest,"Starshatter.Terrain.PlayerConditions",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPilotConditionTest::RunTest(const FString&)
+{
+    using namespace PilotExposure;
+    FPlanetClimateSample Sample;
+    Sample.Precipitation=ESurfacePrecipitation::HeavyRain;
+    const float Wet=Sample.RainExposure();
+    TestEqual(TEXT("Heavy rain"),Opacity(2,Droplets(Wet,&Sample,false)),.48f);
+    Sample.Precipitation=ESurfacePrecipitation::Rain;
+    TestTrue(TEXT("Lighter rain"),FMath::IsNearlyEqual(Opacity(2,Droplets(Wet,&Sample,false)),.216f,1.e-6f));
+    FWeatherExposure Shelter;
+    Shelter.bSheltered=true;
+    Shelter.Apply(Sample);
+    TestEqual(TEXT("Damp pilot enters cover"),Droplets(Wet,&Sample,false),0.f);
+    TestEqual(TEXT("Swimming still wets the view"),Droplets(Wet,&Sample,true),1.f);
+    Sample.Precipitation=ESurfacePrecipitation::Snow;
+    TestEqual(TEXT("Snow is not rain"),Droplets(Wet,&Sample,false),0.f);
+    float Chill=0.f, Sweat=0.f;
+    ThermalStep(21.f,Chill,Sweat);
+    TestEqual(TEXT("No thermal effect at rest"),Chill+Sweat,0.f);
+    for (int I=0;I<30;++I) ThermalStep(-12.f,Chill,Sweat);
+    TestTrue(TEXT("Ice without sweat"),Opacity(3,Chill*.01f)>.005f && Sweat==0.f);
+    for (int I=0;I<150;++I) ThermalStep(40.f,Chill,Sweat);
+    TestTrue(TEXT("Sweat after warming"),Opacity(4,Sweat)>.005f && Chill==0.f);
+    TestEqual(TEXT("Healthy pilot"),IllnessStep(0,80,80,0),0.f);
+    TestEqual(TEXT("Dehydration"),Opacity(1,IllnessStep(0,80,0,0)),.4f);
+    TestEqual(TEXT("Stimulant overload"),Opacity(1,IllnessStep(0,80,80,2)),.4f);
+    TestTrue(TEXT("Recovery fades"),IllnessStep(.6f,80,80,0)<.6f);
+    for (const TCHAR* Name : {TEXT("T_water_splatter"),TEXT("T_Ice_Screen"),TEXT("T_sweat_screen"),TEXT("T_Poison_Splatter")})
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Hyper/ResourcePack/UI_Elements/Screen_Effects/%s.%s"),Name,Name);
+        TestNotNull(Name,LoadObject<UTexture2D>(nullptr,*Path));
+    }
+    return true;
+}
+#endif
