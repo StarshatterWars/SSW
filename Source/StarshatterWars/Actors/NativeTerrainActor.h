@@ -59,6 +59,7 @@ private:
     };
     FSkyProfile OriginalSky{};
     void BindGroundSky(USkyAtmosphereComponent* Sky);
+    UPROPERTY(Transient) TObjectPtr<class UHyperCloudController> CloudDriver;
     float OriginalBase = 0, OriginalDepth = 0, OriginalSamples = 1;
     bool bOriginalVisible = false;
     void ReleaseMissionCloud();
@@ -68,6 +69,10 @@ private:
     FVector SurfaceSunDirection = FVector(1., 0., 1.).GetSafeNormal();
     float SunlightMultiplier = 1.f;
     float FogDensity = 0.f;
+    UPROPERTY(Transient) TArray<TObjectPtr<class UInstancedStaticMeshComponent>> CoverLayers;
+    FIntPoint CoverCell=FIntPoint(MAX_int32,MAX_int32);
+    FVector CoverCenter=FVector::ZeroVector;
+    void StreamGroundCover(Terrain* Model,const FVector& Observer,const FVector& Center);
     Terrain* LastModel=nullptr;
     FIntPoint LastCell=FIntPoint(MAX_int32,MAX_int32);
 };

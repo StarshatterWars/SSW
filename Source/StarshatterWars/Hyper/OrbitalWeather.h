@@ -1,5 +1,6 @@
 #pragma once
 #include "PlanetFront.h"
+#include "ForecastClouds.h"
 #include "Engine/Texture2D.h"
 
 namespace OrbitalWeather
@@ -29,8 +30,18 @@ namespace OrbitalWeather
                 const double Weight=Sample.WesterlyWeight;
                 const double Detail=Weight<=0. ? Texture(Sample.Parcel) : Weight>=1. ? Texture(Sample.WesterlyParcel) :
                     FMath::Lerp(Texture(Sample.Parcel),Texture(Sample.WesterlyParcel),Weight);
-                const double Density = .60*Sample.Cloud + .12*Sample.Strength + .23*Sample.Spiral +
-                    (Input.bDust ? 0. : .24*Sample.Cirrus) + Detail*(1.-.43*Sample.Spiral);
+                const auto Column=ForecastClouds::Generate(Sample.State,Sample.Cloud,Sample.Humidity,
+                    Sample.Cirrus,Sample.Strength);
+                double Transmittance=1.;
+                for (int32 K=0;K<Column.Count;++K)
+                {
+                    const auto& Band=Column.Layers[K];
+                    const double OpticalDepth=FMath::Clamp(Band.Depth/3800.,.18,.95);
+                    Transmittance*=1.-OpticalDepth*Band.Coverage;
+                }
+                const double Density = .48*Sample.Cloud + .12*Sample.Strength + .23*Sample.Spiral +
+                    (Input.bDust ? .12*Sample.Cloud : .29*(1.-Transmittance)+.16*Sample.Cirrus) +
+                    Detail*(1.-.43*Sample.Spiral);
                 const double Opacity = FMath::SmoothStep(.32,.88,Density);
                 const uint8 Value = uint8(255.*FMath::Sqrt(Opacity*(Input.bDust ? .39 : .86)));
                 uint8* Dest = Pixels.GetData()+4*(Y*Width+X);

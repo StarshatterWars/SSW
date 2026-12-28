@@ -1,0 +1,39 @@
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "HyperCloudController.h"
+#include "PlanetFront.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForecastColumnTest,"Starshatter.Terrain.CloudColumn",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FForecastColumnTest::RunTest(const FString&)
+{
+    using namespace ForecastClouds;
+    using P=ESurfacePrecipitation;
+    const auto C=Generate(Weather::OVERCAST,.78,.85,.5,.66);
+    TestEqual(TEXT("Low, middle and high layers"),C.Count,3);
+    for (int32 I=0;I<C.Count;++I)
+    {
+        const auto& L=C.Layers[I];
+        TestTrue(TEXT("Cloud interior"),C.Density(L.BaseAGL+.4f*L.Depth)>0.f);
+        if (I>0) TestTrue(TEXT("Clear between decks"),C.Density(L.BaseAGL-100.f)==0.f);
+    }
+    const auto Storm=Generate(Weather::STORM,.92,.94,.4,.9);
+    FPlanetClimateSample S;
+    S.Precipitation=P::HeavyRain;
+    S.TemperatureCelsius=20.;
+    TestTrue(TEXT("Rain in flight"),AtAltitude(S,Storm,1650.)==P::HeavyRain);
+    TestTrue(TEXT("Cold layer above freezing level"),AtAltitude(S,Storm,4800.)==P::Snow);
+    TestTrue(TEXT("Dry above storm"),AtAltitude(S,Storm,Storm.Top+100.)==P::None);
+    TestTrue(TEXT("Cirrus does not rain"),AtAltitude(S,Generate(Weather::HIGH_CLOUDS,.2,.3,.6,0.),200.)==P::None);
+    PlanetFront::FSample Sample;
+    Sample.WindMps=FVector(6.,0.,-2.);
+    Sample.UpperWindMps=FVector(-10.,0.,35.);
+    Weather W;
+    W.ApplyForecast(Sample,false);
+    TestTrue(TEXT("Surface east/north axes"),WindUE(W,0.).Equals(FVector(-2.,6.,0.)));
+    TestTrue(TEXT("Winds can reverse at altitude"),WindUE(W,11000.).Equals(FVector(35.,-10.,0.)));
+    const auto Low=UHyperCloudController::WindControls(W,Generate(Weather::FOG,.5,.8,0.,0.));
+    const auto High=UHyperCloudController::WindControls(W,Generate(Weather::HIGH_CLOUDS,.5,.4,.28,0.));
+    TestTrue(TEXT("Material wind follows height"),Low.R<0 && Low.G>0 && High.R>0 && High.G<0);
+    return true;
+}
+#endif

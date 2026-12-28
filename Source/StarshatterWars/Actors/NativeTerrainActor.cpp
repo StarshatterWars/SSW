@@ -1,5 +1,7 @@
 #include "NativeTerrainActor.h"
 #include "WeatherController.h"
+#include "HyperCloudController.h"
+#include "Engine/Texture2D.h"
 #include "../StarshatterWarsCharacter.h"
 #include "StarshatterAudioSubsystem.h"
 #include "Engine/World.h"
@@ -130,6 +132,7 @@ namespace
 
 void ANativeTerrainActor::ReleaseMissionCloud()
 {
+    if (CloudDriver) CloudDriver->ResetStorm();
     if (WeatherClouds) SetGroundCloudSampling(this,false);
     if (auto* Layer=MissionCloud.Get())
     {
@@ -267,7 +270,15 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         }
         if (Layer)
         {
-            const auto Sky=HyperSurfaceWeather::SurfaceLayer(Climate,Region->GetWeather(),SurfaceElevationMetres);
+            auto Sky=HyperSurfaceWeather::SurfaceLayer(Climate,Region->GetWeather(),SurfaceElevationMetres);
+            const auto Column=ForecastClouds::ForSite(Climate,Region->GetWeather());
+            if (Sky.bVisible && WeatherClouds && Column.Count)
+            {
+                if (!CloudDriver) CloudDriver=NewObject<UHyperCloudController>(this);
+                CloudDriver->Configure(WeatherClouds,Region->GetWeather(),Column);
+                Sky.BaseMetres=FMath::Max(1.f,float(SurfaceElevationMetres)+Column.Base);
+                Sky.DepthMetres=Column.Top-Column.Base;
+            }
             Layer->SetVisibility(bOriginalVisible && Sky.bVisible);
             if (Sky.bVisible)
             {
@@ -320,10 +331,16 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     // The donor emitters are authored in centimetres. Ground simulation
     // and its weather volume use one Unreal unit per metre.
     const double AboveGround=Eye.Z-RegionOrigin.Z-SurfaceElevationMetres;
-    const ESurfacePrecipitation Desired=!bInside && AboveGround<1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
+    const auto SkyColumn=ForecastClouds::ForSite(Climate,Region->GetWeather());
+    const auto Desired=bInside ? ESurfacePrecipitation::None : ForecastClouds::AtAltitude(Climate,SkyColumn,AboveGround);
+    PlayerClimate.Precipitation=PilotArea.bSheltered ? ESurfacePrecipitation::None :
+        ForecastClouds::AtAltitude(PlayerClimate,SkyColumn,Player.Z-RegionOrigin.Z-SurfaceElevationMetres);
     if (GetNetMode()!=NM_DedicatedServer)
     {
-        const FVector Wind=Region->GetWeather().WindAtHeight(AboveGround);
+        if (CloudDriver) CloudDriver->UpdateStorm(Seconds,AboveGround,!bInside && WeatherClouds && Climate.WeatherState==Weather::STORM &&
+            !Region->GetWeather().IsDust() && Climate.Precipitation!=ESurfacePrecipitation::Sand &&
+            AboveGround<SkyColumn.Top+1500.);
+        const FVector Wind=ForecastClouds::WindUE(Region->GetWeather(),AboveGround);
         UpdateLocalEffects(Eye,Wind,Desired);
         if (Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain)
             UpdateRain(Eye,Wind,Seconds);
@@ -360,7 +377,7 @@ void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,doub
         RainColors.SetNumUninitialized(Count*4);
     }
     RainMesh->SetWorldLocation(Eye);
-    const FVector Velocity=FVector(Wind.Z,Wind.X,0.).GetClampedToMaxSize(6.) + FVector(0.,0.,-8.);
+    const FVector Velocity=Wind.GetClampedToMaxSize(6.) + FVector(0.,0.,-8.);
     RainTravel+=Velocity*Seconds;
     const bool Heavy=ActivePrecipitation==ESurfacePrecipitation::HeavyRain;
     const FVector Tail=Velocity.GetSafeNormal()*(Heavy ? .105 : .072);
@@ -477,9 +494,11 @@ void ANativeTerrainActor::UpdateLocalEffects(const FVector& Eye,const FVector& W
     if (Precipitation && Precipitation->IsActive())
     {
         // Terrain axes are north/up/east. Place the emitter slightly upwind.
-        Precipitation->SetWorldLocation(Eye - FVector(.35*Wind.Z,.35*Wind.X,0.));
+        Precipitation->SetWorldLocationAndRotation(Eye - .35*Wind.GetClampedToMaxSize(12.),Wind.Rotation());
     }
 }
+
+#include "NativeGroundCover.inl"
 
 void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin)
 {
@@ -490,6 +509,7 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
         Mesh->SetVisibility(false);
         SetActorHiddenInGame(!bSurfaceLit);
         Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        StreamGroundCover(nullptr,Observer,FVector::ZeroVector);
         LastModel=nullptr;
         return;
     }
@@ -507,6 +527,7 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
         if (!SurfaceAtmosphere->GetComponentLocation().Equals(Site))
             SurfaceAtmosphere->SetWorldLocation(Site);
     }
+    StreamGroundCover(Model,Observer,Center);
     if(Model==LastModel&&Cell==LastCell)return;
     if (Model != LastModel)
     {

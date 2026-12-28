@@ -163,7 +163,12 @@ namespace PlanetFront
         const FVector High=Backtrack(66.).RotateVector(Point);
         const double Wave=FMath::Sin(4.*High.X+3.*High.Y+Drift);
         const auto Air=BandsAt(Latitude,4.*Wave,Declination,RotationRate);
-        Out.UpperWindMps=EastAt(Point)*Air.UpperEast;
+        const FVector East=EastAt(Point);
+        const FVector North=FVector::CrossProduct(East,Point);
+        // Let the jet follow the travelling meander, with zero polar drift.
+        const double Crosswind=Direction*FMath::Cos(Latitude)*(2.+9.*Air.Jet)*
+            FMath::Cos(4.*High.X+3.*High.Y+Drift);
+        Out.UpperWindMps=East*Air.UpperEast+North*Crosswind;
         const FQuat Trades=Backtrack(-12.), West=Backtrack(21.);
         FVector Wind;
         const FVector P=Upstream(Point,Radius,Phase,Drift,Air.SurfaceEast,RotationRate,Wind);
