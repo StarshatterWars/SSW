@@ -20,6 +20,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -351,6 +352,58 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         Building->ComponentTags.Add(TEXT("JanekAirbaseBuildings"));
         Building->AddInstances(Group.Instances, false, false, false);
         Building->RegisterComponent();
+        if (Panel==TEXT("SM_GrandTower1") && Group.Instances.Num() && GetNetMode()!=NM_DedicatedServer)
+        {
+            const FBox Roof=Group.Mesh->GetBoundingBox().TransformBy(Group.Instances[0]);
+            auto* Rotor=NewObject<USceneComponent>(this);
+            AddInstanceComponent(Rotor);
+            Rotor->SetupAttachment(Building);
+            Rotor->SetRelativeLocation(FVector(Roof.GetCenter().X,Roof.GetCenter().Y,Roof.Max.Z+55.));
+            Rotor->ComponentTags.Add(TEXT("AirfieldBeacon"));
+            Rotor->RegisterComponent();
+            auto* Lens=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+            auto* Glow=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive"));
+            for (int32 K=0;K<2;++K)
+            {
+                const FLinearColor Colour=K ? FLinearColor(.055f,1.f,.24f) : FLinearColor::White;
+                auto* Beam=NewObject<USpotLightComponent>(this);
+                AddInstanceComponent(Beam);
+                Beam->SetupAttachment(Rotor);
+                Beam->SetRelativeRotation(FRotator(-4.,180.*K,0.));
+                Beam->SetCastShadows(false);
+                Beam->SetUseInverseSquaredFalloff(false);
+                Beam->SetIntensity(4.f);
+                Beam->SetLightColor(Colour);
+                Beam->SetInnerConeAngle(3.f);
+                Beam->SetOuterConeAngle(8.f);
+                Beam->SetAttenuationRadius(155.f*GetPresentationUnitsPerMeter());
+                Beam->MaxDrawDistance=750.f*GetPresentationUnitsPerMeter();
+                Beam->RegisterComponent();
+                if (Lens && Glow)
+                {
+                    auto* Bulb=NewObject<UStaticMeshComponent>(this);
+                    AddInstanceComponent(Bulb);
+                    Bulb->SetupAttachment(Beam);
+                    Bulb->SetStaticMesh(Lens);
+                    Bulb->SetRelativeLocation(FVector(27.,0.,0.));
+                    Bulb->SetRelativeScale3D(FVector(.23,.55,.48));
+                    Bulb->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Bulb->SetCastShadow(false);
+                    if (auto* MID=Bulb->CreateDynamicMaterialInstance(0,Glow))
+                    {
+                        MID->SetVectorParameterValue(TEXT("GlowColor"),Colour);
+                        MID->SetScalarParameterValue(TEXT("GlowIntensity"),10.f);
+                    }
+                    Bulb->RegisterComponent();
+                }
+            }
+            FTimerHandle Timer;
+            GetWorldTimerManager().SetTimer(Timer,FTimerDelegate::CreateWeakLambda(Rotor,[Rotor]()
+            {
+                const double Yaw=FMath::Fmod(double(Rotor->GetWorld()->GetTimeSeconds()),4.)*90.;
+                Rotor->SetRelativeRotation(FRotator(0.,Yaw,0.));
+            }),.05f,true);
+        }
         // The roof modules already describe the covered footprint. Leave gaps
         // over the apron uncovered, even inside a building group's bounds.
         if (Group.Mesh->GetName()==TEXT("SM_Roof_A_4x4m"))

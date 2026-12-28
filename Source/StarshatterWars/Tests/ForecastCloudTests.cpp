@@ -3,6 +3,7 @@
 #include "HyperCloudController.h"
 #include "PlanetFront.h"
 #include "SurfaceIce.h"
+#include "AirfieldATIS.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForecastColumnTest,"Starshatter.Terrain.CloudColumn",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FForecastColumnTest::RunTest(const FString&)
@@ -54,6 +55,15 @@ bool FForecastColumnTest::RunTest(const FString&)
     TestTrue(TEXT("Thaw removes support"),!Fresh.Solid && Fresh.Thickness==0.);
     TestTrue(TEXT("Exclude shore and dry ground"),SurfaceIce::Wet(24.,30.,false) && !SurfaceIce::Wet(31.,30.,false)
         && SurfaceIce::Wet(30.,30.,true) && !SurfaceIce::Wet(32.,30.,true));
+    TestEqual(TEXT("Southbound air comes from north"),AirfieldATIS::WindLine(FVector(-10.,0.,0.)),FString(TEXT("WIND 360 / 19 KT")));
+    TestEqual(TEXT("Calm report"),AirfieldATIS::WindLine(FVector::ZeroVector),FString(TEXT("WIND CALM")));
+    Sample.State=Weather::STORM;
+    Sample.Cloud=.95;
+    Sample.Humidity=.9;
+    W.ApplyForecast(Sample,false);
+    S.WeatherState=Weather::STORM;
+    const auto Report=AirfieldATIS::Bulletin(W,S);
+    TestTrue(TEXT("Report includes storm base AGL"),Report.Num()>=4 && Report[3].StartsWith(TEXT("CB ")) && Report[3].EndsWith(TEXT(" M AGL")));
     return true;
 }
 #endif

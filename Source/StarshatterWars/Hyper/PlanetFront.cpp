@@ -24,16 +24,22 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     WeatherTime = Now;
     WeatherPosition = NorthEast;
     WeatherElevation = Elevation;
+    if (!ForecastAtSite(NorthEast,Elevation,weather)) weather.Update();
+}
+
+// A remote weather query must not relocate the pilot forecast or advance scripted weather.
+bool TerrainRegion::ForecastAtSite(FVector2D NorthEast,double Elevation,Weather& Out) const
+{
+    const double Now=StarSystem::GetStardate();
     if (weather_profile == TEXT("Clear"))
     {
-        weather.ApplyState(Weather::CLEAR);
-        return;
+        Out.ApplyState(Weather::CLEAR);
+        return true;
     }
     if (!system || !primary || primary->Radius() <= 0. || weather_profile.IsEmpty() ||
         weather_profile == TEXT("Scripted"))
     {
-        weather.Update();
-        return;
+        return false;
     }
 
     FString SystemName(UTF8_TO_TCHAR(system->GetName()));
@@ -42,15 +48,14 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     const auto Survey = UHyperClimateLibrary::GetPlanetSurvey(SystemName, BodyName);
     if (Survey.Classification == EPlanetSurveyClass::Unknown)
     {
-        weather.Update();
-        return;
+        return false;
     }
     const auto Climate = HyperPlanetClimate::Sample(*this, NorthEast, Elevation, 0.);
     if (!HyperBiomes::Match(Climate.Biome).HasSurfaceWeather() ||
         Survey.Classification == EPlanetSurveyClass::D || Survey.Classification == EPlanetSurveyClass::J)
     {
-        weather.ApplyState(Weather::CLEAR);
-        return;
+        Out.ApplyState(Weather::CLEAR);
+        return true;
     }
     // Use the actual WorldScape approach basis when a site is anchored.
     // Unanchored bases have an authored latitude and a zero reference meridian.
@@ -81,5 +86,6 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     };
     Front.WindMps=ToSurface(Front.WindMps);
     Front.UpperWindMps=ToSurface(Front.UpperWindMps);
-    weather.ApplyForecast(Front,Dust);
+    Out.ApplyForecast(Front,Dust);
+    return true;
 }

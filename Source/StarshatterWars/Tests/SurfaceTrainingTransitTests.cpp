@@ -198,6 +198,14 @@ bool FJanekApronTest::RunTest(const FString&)
         TestTrue(Site.Station,GroundAirfield::UsesApron(FName(Site.Design)) && Mark==Site.Mark);
         auto* Field=World->SpawnActor<AJanekStationShipActor>();
         if (!TestNotNull(Site.Station,Field) || !TestTrue(Site.Station,Field->InstallGroundAirbase(Mark,FName(Site.Station)))) continue;
+        const auto Beacons=Field->GetComponentsByTag(USceneComponent::StaticClass(),TEXT("AirfieldBeacon"));
+        TestEqual(Site.Station,Beacons.Num(),1);
+        if (Beacons.Num()==1)
+        {
+            auto* Rotor=CastChecked<USceneComponent>(Beacons[0]);
+            TestEqual(TEXT("Two opposing beacon beams"),Rotor->GetNumChildrenComponents(),2);
+            TestTrue(TEXT("Beacon above tower base"),Rotor->GetRelativeLocation().Z>0.);
+        }
         bool bMarked=false,bGenerator=false;
         for (auto* Part:TInlineComponentArray<UInstancedStaticMeshComponent*>(Field))
         {

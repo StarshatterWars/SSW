@@ -39,6 +39,9 @@
 #include "Game.h"
 #include "SSWRuntimeSubsystem.h"
 #include "HyperPlanetClimate.h"
+#include "AirfieldATIS.h"
+#include "Terrain.h"
+#include "TerrainRegion.h"
 #include "StarSystem.h"
 #include "StarshatterInputBindings.h"
 #include "Weapon.h"
@@ -1482,7 +1485,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         Text(Origin + FVector2D(12, 10) * Scale, Title);
         for (int32 Index = 0; Index < Labels.Num(); ++Index)
             Text(Origin + FVector2D(12, 36 + 24 * Index) * Scale,
-                FString::Printf(TEXT("%d. %s"), Index + 1, *Labels[Index]),
+                RadioPage==9 ? Labels[Index] : FString::Printf(TEXT("%d. %s"), Index + 1, *Labels[Index]),
                 RowEnabled[Index] ? InstrumentColor : FLinearColor(.35f, .45f, .5f));
         Text(Origin + FVector2D(12, 40 + 24 * Labels.Num()) * Scale,
             FString::Printf(TEXT("0 CLOSE    %s 1X"),
@@ -1650,6 +1653,24 @@ Ship* SFighterHUDDetails::GetSelectedRecoveryController(Ship& Player) const
     return nullptr;
 }
 
+Ship* SFighterHUDDetails::ReportStation(Ship& Pilot) const
+{
+    auto* Area=Pilot.GetRegion();
+    if (!Area || !Area->GetTerrain() || !Area->GetTerrain()->GetRegion()) return nullptr;
+    auto Valid=[&](Ship* Station)
+    {
+        return Station && Area->GetShips().contains(Station) && Station->IsGroundUnit() &&
+            Station->NumFlightDecks()>0 && !Station->IsDead() && !Station->IsDying() && !Pilot.IsHostileTo(Station);
+    };
+    if (auto* Selected=GetSelectedRecoveryController(Pilot); Valid(Selected)) return Selected;
+    if (auto* Slot=Pilot.GetInbound(); Slot && Slot->GetDeck())
+        if (auto* Station=const_cast<Ship*>(Slot->GetDeck()->GetCarrier()); Valid(Station)) return Station;
+    if (auto* Home=Pilot.GetCarrier(); Valid(Home)) return Home;
+    if (auto* Station=Pilot.GetController(); Valid(Station)) return Station;
+    if (auto* Element=Pilot.GetElement(); Element && Valid(Element->GetCarrier())) return Element->GetCarrier();
+    return nullptr;
+}
+
 void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& Commands, TArray<bool>& Enabled, FString& Title) const
 {
     if (IsCameraPanelOpen())
@@ -1666,6 +1687,13 @@ void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& 
         Labels = {TEXT("1X"), TEXT("2X"), TEXT("5X"), TEXT("10X"), TEXT("20X")};
         Enabled.Init(!bThreats, Labels.Num());
         Enabled[0] = true;
+        return;
+    }
+    if (RadioPage==9)
+    {
+        Title=TEXT("AIRFIELD ATIS");
+        Labels=AirfieldReport;
+        Enabled.Init(true,Labels.Num());
         return;
     }
     Title = TEXT("RADIO");
@@ -1757,6 +1785,12 @@ void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& 
         Labels.Add(bILSMode ? TEXT("Hide ILS hoops") : TEXT("Show ILS hoops"));
         Commands.Add(10002);
         Enabled.Add(P->IsDropship());
+        if (P->GetRegion() && P->GetRegion()->GetTerrain())
+        {
+            Labels.Add(TEXT("Airfield ATIS"));
+            Commands.Add(10003);
+            Enabled.Add(ReportStation(*P)!=nullptr);
+        }
     }
 }
 void SFighterHUDDetails::RadioSelect(int32 Number)
@@ -1787,6 +1821,19 @@ void SFighterHUDDetails::RadioSelect(int32 Number)
     }
     if (RadioPage==0) { RadioHistory.Add(RadioPage); RadioRecipient=Number; RadioPage=Number==3 ? 7 : 1; return; }
     if (RadioPage==1) { RadioHistory.Add(RadioPage); RadioPage=-Commands[I]; return; }
+    if (Commands[I]==10003)
+    {
+        auto* Station=ReportStation(*P);
+        if (!Station) return;
+        auto* Model=P->GetRegion()->GetTerrain();
+        AirfieldReport=AirfieldATIS::Observe(*Model,Station->GetLocation());
+        AirfieldReport.Insert(FString(UTF8_TO_TCHAR(Station->GetName())),0);
+        if (auto* Deck=Station->GetFlightDeck())
+            AirfieldReport.Insert(FString(UTF8_TO_TCHAR(Deck->GetName())),1);
+        RadioHistory.Add(RadioPage);
+        RadioPage=9;
+        return;
+    }
     if (Commands[I]==10002)
     {
         bILSMode = !bILSMode;

@@ -44,6 +44,7 @@ public:
     FVector PredictLocation(double DeltaSeconds) const override;
     void UpdateWeatherObserver(const FVector& Position, const class Terrain& Ground);
     void RefreshWeather(FVector2D NorthEast, double Elevation);
+    bool ForecastAtSite(FVector2D NorthEast,double Elevation,Weather& Out) const;
     double FrontStrength() const { return weather.FrontStrength(); }
     FVector SurfaceWindMps() const { return weather.WindAtHeight(0.); }
     void SetSurfaceSiteOffset(const FVector& Offset);

@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "../Actors/JanekStationShipActor.h"
+#include "AirfieldATIS.h"
 #include "../Display/MenuDlg.h"
 #include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
@@ -100,6 +101,11 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     if (Step>Leg)
                     {
                         Previous=Now;
+                        if ((Step==1 || Step==5 || Step==9) && Player->GetRegion() && Player->GetRegion()->GetTerrain())
+                        {
+                            const auto Report=AirfieldATIS::Observe(*Player->GetRegion()->GetTerrain(),Player->GetCarrier()->GetLocation());
+                            UE_LOG(LogTemp,Display,TEXT("[AirfieldATIS] %hs phase=%d %s"),Player->GetCarrier()->GetName(),Step,*FString::Join(Report,TEXT(" | ")));
+                        }
                         Leg=Step;
                         Ramp=Now;
                     }
