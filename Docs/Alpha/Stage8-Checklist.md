@@ -122,6 +122,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Packaged 20261228-203444Z via launcher 1.0.45, janek-20261229-015510. Checked six controlled 1920x1080 viewport captures after the loading fade. Rain droplets cleared under simulated shelter. Heat produced sweat, cold produced frost and illness produced green speckling. Peak 61 C, exit 0.
 - [x] Janek large hangar shelter boundary. Launcher development walk 20261229-022927 used a possessed third-person test character under controlled heavy rain at 1.6 m/s. Exposure went from 1 to 0 on entry before the camera crossed, then back to 1 on exit. Three 1080p captures confirmed the overlay transition. Peak 56 C. This checks weather, without validating MetaHuman foot placement or other buildings.
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
+  - 20261228-203444Z packaged Janek Falcon circuit 20261229-023255 passed through the launcher. ATIS reported storm and rain, autoland accepted, stand (-20.75, -75) reached before recovery release. Exit 0, peak 51 C. Functional run capped at 15 FPS. Doorway camera and performance remain ungraded.
 - [ ] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
