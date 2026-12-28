@@ -42,17 +42,11 @@ float AStarshatterWarsCharacter::GetHyperOverlayOpacity(int32 Layer) const
     }
 }
 
-void AStarshatterWarsCharacter::ShowHyperConditionOverlay()
+template<class TAlpha>
+static TSharedRef<SWidget> AddConditionLayers(ULocalPlayer* Player,
+    const TArray<TObjectPtr<UTexture2D>>& HyperOverlayTextures, TAlpha Alpha)
 {
-    if (HyperOverlay)
-        return;
-    const auto* PC = Cast<APlayerController>(GetController());
-    ULocalPlayer* Player = PC ? PC->GetLocalPlayer() : nullptr;
-    if (!Player || !Player->ViewportClient)
-        return;
-
     auto Overlay = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible);
-    const TWeakObjectPtr<AStarshatterWarsCharacter> Character(this);
     for (int32 Layer = 0; Layer < HyperOverlayTextures.Num(); ++Layer)
     {
         const auto Brush = MakeShared<FSlateBrush>();
@@ -62,22 +56,75 @@ void AStarshatterWarsCharacter::ShowHyperConditionOverlay()
         [
             SNew(SImage)
             .Image_Lambda([Brush]() { return &Brush.Get(); })
-            .Visibility_Lambda([Character, Layer]()
+            .Visibility_Lambda([Alpha, Layer]()
             {
-                return Character.IsValid() && Character->GetHyperOverlayOpacity(Layer) > .005f
+                return Alpha(Layer) > .005f
                     ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
             })
-            .ColorAndOpacity_Lambda([Character, Layer]()
+            .ColorAndOpacity_Lambda([Alpha, Layer]()
             {
                 return FSlateColor(FLinearColor(1.f, 1.f, 1.f,
-                    Character.IsValid() ? Character->GetHyperOverlayOpacity(Layer) : 0.f));
+                    Alpha(Layer)));
             })
         ];
     }
-    HyperOverlay = Overlay;
-    HyperOverlayPlayer = Player;
     Player->ViewportClient->AddViewportWidgetForPlayer(Player, Overlay, 80);
+    return Overlay;
 }
+
+void AStarshatterWarsCharacter::ShowHyperConditionOverlay()
+{
+    if (HyperOverlay)
+        return;
+    const auto* PC = Cast<APlayerController>(GetController());
+    ULocalPlayer* Player = PC ? PC->GetLocalPlayer() : nullptr;
+    if (!Player || !Player->ViewportClient)
+        return;
+
+    const TWeakObjectPtr<AStarshatterWarsCharacter> Character(this);
+    HyperOverlayPlayer = Player;
+    HyperOverlay=AddConditionLayers(Player,HyperOverlayTextures,[Character](int32 Layer)
+    {
+        return Character.IsValid() ? Character->GetHyperOverlayOpacity(Layer) : 0.f;
+    });
+}
+
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+#include "WeatherController.h"
+// The isolated apron survey has a camera rather than a possessed ground pawn.
+// Drive the same Slate layers with deterministic samples, without editing a pilot.
+TSharedPtr<SWidget> JanekConditionLayers(ULocalPlayer* Player,int32 Step)
+{
+    TArray<TObjectPtr<UTexture2D>> Textures;
+    for (const TCHAR* Name : {TEXT("T_Blood_Spatter_Top"),TEXT("T_Poison_Splatter"),TEXT("T_water_splatter"),TEXT("T_Ice_Screen"),TEXT("T_sweat_screen")})
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Hyper/ResourcePack/UI_Elements/Screen_Effects/%s.%s"),Name,Name);
+        UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,*Path);
+        if (!Texture) return nullptr;
+        Textures.Add(Texture);
+    }
+    FPlanetClimateSample Sample;
+    Sample.Precipitation=ESurfacePrecipitation::HeavyRain;
+    const float Wet=Sample.RainExposure();
+    if (Step!=1)
+    {
+        FWeatherExposure Shelter;
+        Shelter.bSheltered=true;
+        Shelter.Apply(Sample);
+    }
+    float Chill=0.f, Heat=0.f;
+    for(int32 I=0;I<100;++I)
+        PilotExposure::ThermalStep(Step==3 ? -5.f : Step==4 ? 40.f : 21.f,Chill,Heat);
+    const float Sick=PilotExposure::IllnessStep(0.f,80.f,Step==5 ? 0.f : 80.f,0.f);
+    const float Water=PilotExposure::Droplets(Wet,&Sample,false);
+    UE_LOG(LogTemp,Display,TEXT("Janek condition %d water %.3f cold %.3f heat %.3f illness %.3f"),Step,Water,Chill*.01f,Heat,Sick);
+    return AddConditionLayers(Player,Textures,[Sick,Water,Chill,Heat](int32 Layer)
+    {
+        const float Values[]={0.f,Sick,Water,Chill*.01f,Heat};
+        return PilotExposure::Opacity(Layer,Values[Layer]);
+    });
+}
+#endif
 
 void AStarshatterWarsCharacter::HideHyperConditionOverlay()
 {

@@ -5,6 +5,8 @@
 #include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "WeatherController.h"
+#include "Engine/LocalPlayer.h"
+TSharedPtr<SWidget> JanekConditionLayers(ULocalPlayer* Player,int32 Step);
 #include "../Util/PerformanceCapture.h"
 #include "Camera/CameraActor.h"
 #include "Camera/PlayerCameraManager.h"
@@ -34,7 +36,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
         if (!FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) ||
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
+            [Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
              Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
@@ -227,13 +229,46 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 Previous=Now;
                 return true;
             }
+            static const bool Conditions=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_JANEK_CONDITIONS"))==TEXT("1");
             constexpr double WalkSeconds=7.;
-            const FVector Eye=FMath::Lerp(Stop.From,Stop.To,FMath::Clamp(T/WalkSeconds,0.,1.));
+            const FVector Eye=Conditions ? Stop.To : FMath::Lerp(Stop.From,Stop.To,FMath::Clamp(T/WalkSeconds,0.,1.));
             const auto& Basis=Frame->GetComponentTransform();
             Camera->SetActorLocationAndRotation(Basis.TransformPosition(Eye*100.),FRotationMatrix::MakeFromXZ(
                 Basis.TransformVectorNoScale(Stop.Look-Eye),Basis.GetUnitAxis(EAxis::Z)).Rotator());
             if (auto* WeatherSystem=W->GetSubsystem<UWeatherController>())
                 WeatherSystem->ProbeEye=Camera->GetActorLocation();
+
+            if (Conditions)
+            {
+                auto* Local=PC->GetLocalPlayer();
+                if (!Local || !Local->ViewportClient || T<0.) return true;
+                static const TCHAR* Names[]={TEXT("Clear"),TEXT("Rain"),TEXT("Sheltered"),TEXT("Cold"),TEXT("Heat"),TEXT("Illness")};
+                if (!Panel)
+                {
+                    Panel=JanekConditionLayers(Local,Condition);
+                    if (!Panel) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    Previous=Now;
+                }
+                if (!Shot && Now-Previous>=2.)
+                {
+                    Shot=true;
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                        FString::Printf(TEXT("Janek_%s.png"),Names[Condition])),true,false);
+                }
+                else if (Shot && !FScreenshotRequest::IsScreenshotRequested())
+                {
+                    Local->ViewportClient->RemoveViewportWidgetForPlayer(Local,Panel.ToSharedRef());
+                    Panel.Reset();
+                    Shot=false;
+                    if (++Condition==UE_ARRAY_COUNT(Names))
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("Janek conditions complete"));
+                        PC->ConsoleCommand(TEXT("quit"));
+                        return false;
+                    }
+                }
+                return true;
+            }
             if (T>=0. && !Shot)
             {
                 if (Previous)
