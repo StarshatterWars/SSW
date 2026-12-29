@@ -1151,7 +1151,7 @@ void UGalaxyTrafficSubsystem::RunManagement()
         LastManagementTime = Now;
         auto* Simulation = Sim::GetSim();
         auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
-        const auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
+        auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
         const auto* Director = Starshatter::GetInstance();
         auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
         if (Simulation && Simulation->GetMission() && Simulation->HasSimulationAuthority() &&
@@ -1167,7 +1167,38 @@ void UGalaxyTrafficSubsystem::RunManagement()
                 // management every frame until the remote traffic snapshot arrives.
                 LastMission = Simulation->GetMission();
             }
-            auto& Traffic = Players->GetMutablePlayerInfo().Traffic;
+            auto& Profile = Players->GetMutablePlayerInfo();
+            // Run personal objectives before iterating patrols. A resolved job
+            // can destroy participants and synchronously notify this subsystem.
+            if (!Profile.DynamicAssignmentsJson.IsEmpty() && !IsTransactionPending())
+            {
+                if (bPersistenceBlocked)
+                {
+                    if (Players->SaveActivePlayerProgress())
+                    {
+                        bPersistenceBlocked=false;
+                        CheckpointElapsed=0.;
+                    }
+                }
+                else if (auto* Pilot=PlayerCharacter::GetCurrentPlayer())
+                {
+                    const auto Key=AgentAI::PilotKey(*Pilot);
+                    auto& Journal=Instance->GetTrainingAgent();
+                    const auto* Current=Journal.Find(Key);
+                    const bool Running=Current && DynamicMissionAI::IsDynamic(Current->MissionId) &&
+                        Current->State==AgentAI::EState::InProgress;
+                    if (Running) CheckpointElapsed+=Elapsed;
+                    const bool Critical=DynamicMissionAI::Advance(*Simulation,Profile,Journal,Key,Elapsed,true);
+                    if (Critical || (Running && CheckpointElapsed>=60.))
+                    {
+                        ++EconomyMutationRevision;
+                        bPersistenceBlocked=!Players->SaveActivePlayerProgress();
+                        if (!bPersistenceBlocked) CheckpointElapsed=0.;
+                        else UE_LOG(LogTemp,Warning,TEXT("[Agent] Save pending. Suspending mission progress until retry."));
+                    }
+                }
+            }
+            auto& Traffic = Profile.Traffic;
             for (auto& Journey : Traffic.Journeys)
             {
                 if (!Journey.bPatrol || Journey.IsFinished()) continue;

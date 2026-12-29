@@ -9,6 +9,7 @@
 #include "WeaponDesignRegistry.h"
 #include "Kismet/GameplayStatics.h"
 #include "LocalGameStateSave.h"
+#include "PlayerSaveGame.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDynamicMissionOfferTest,"Starshatter.Agents.IndependentJobsHangarAndPersistence",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FDynamicMissionOfferTest::RunTest(const FString&)
 {
@@ -147,12 +148,36 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    Logbook.Accept(Key,Job);
    Fighter->MoveTo(FVector::ZeroVector);
    if(!TestTrue(TEXT("Begin route"),DynamicMissionAI::Start(Universe,PilotInfo,Logbook,Key,Job,Why)))return false;
+   if(SupplyJob || RepairJob)
+   {
+    TestTrue(TEXT("No debrief for active mission"),DynamicMissionAI::Debrief(PilotInfo,Job).IsEmpty());
+   }
+   const auto ReloadProfile=[&]()
+   {
+    const FString Slot=TEXT("SSW_JobQA_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    auto* Save=NewObject<UPlayerSaveGame>();
+    Save->PlayerInfo=PilotInfo;
+    Save->PlayerInfo.AgentJournalJson=Logbook.SaveJournal();
+    if(!TestTrue(TEXT("Write isolated pilot slot"),UGameplayStatics::SaveGameToSlot(Save,Slot,0)))return false;
+    ON_SCOPE_EXIT { UGameplayStatics::DeleteGameInSlot(Slot,0); };
+    auto* Loaded=Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+    if(!TestNotNull(TEXT("Read isolated pilot slot"),Loaded))return false;
+    PilotInfo=Loaded->PlayerInfo;
+    return TestTrue(TEXT("Restore mission journal"),Logbook.RestoreJournal(PilotInfo.AgentJournalJson));
+   };
    if(SupplyJob)
    {
-    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.,true);
     const FString Name=FString::Printf(TEXT("Job%d-Ward"),Job);
     Ship* Courier=Universe.FindShip(TCHAR_TO_UTF8(*Name));
     if(!TestNotNull(TEXT("Relief transport spawned"),Courier))return false;
+    if (PilotInfo.DynamicAssignmentsJson.Contains(TEXT("AllianceWatch2SupplyEscort")) && Courier->GetIFF()==1)
+    {
+     const FString WingName=FString::Printf(TEXT("Job%d-Wing"),Job);
+     auto* Wing=Universe.FindShip(TCHAR_TO_UTF8(*WingName));
+     if(!TestNotNull(TEXT("Last Mile second Falcon"),Wing))return false;
+     TestTrue(TEXT("Wing protects the courier"),Wing->GetWard()==Courier);
+    }
     const FString ReceiverName=FString::Printf(TEXT("Meridian Relief %d"),Job);
     Ship* Receiver=Universe.FindShip(TCHAR_TO_UTF8(*ReceiverName));
     if(!TestNotNull(TEXT("Receiving freighter spawned"),Receiver))return false;
@@ -176,13 +201,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     Fighter->MoveTo(Relief+FVector(1000,0,0));
     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,12.);
     TestTrue(TEXT("Two crates transferred"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("200/1000 kg")));
-    State->Pilot.AgentJournalJson=Logbook.SaveJournal();
-    TArray<uint8> Mid;
-    if(!UGameplayStatics::SaveGameToMemory(State,Mid))return false;
-    auto* Resumed=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Mid));
-    if(!TestNotNull(TEXT("Restore partial unloading"),Resumed))return false;
-    PilotInfo=Resumed->Pilot;
-    if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    if(!ReloadProfile())return false;
     if (SupplyTrial==1)
     {
      Universe.DestroyShip(Courier);
@@ -206,6 +225,13 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
      DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,35.);
      TestTrue(TEXT("Full consignment completed"),Logbook.IsCompleted(Key,Job));
      TestEqual(TEXT("Full reward"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward));
+     const auto Score=PilotInfo.PlayerPoints;
+     if(!ReloadProfile())return false;
+     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,2.,true);
+     TestTrue(TEXT("Completion persisted"),Logbook.IsCompleted(Key,Job));
+     TestTrue(TEXT("Delivery debrief survived reload"),DynamicMissionAI::Debrief(PilotInfo,Job).Contains(TEXT("1000 kg delivered")));
+     TestEqual(TEXT("No duplicate payout after reload"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward));
+     TestEqual(TEXT("No duplicate score after reload"),PilotInfo.PlayerPoints,Score);
      continue;
     }
     if(SupplyTrial==3)
@@ -232,7 +258,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     Fighter->SetEMCON(3);
     const auto Step=[&](int32 Count)
     {
-     for(int32 I=0;I<Count;++I) DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+     for(int32 I=0;I<Count;++I) DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.,true);
     };
     Step(1);
     const FString Target=FString::Printf(TEXT("Job%d-Relay"),Job);
@@ -249,13 +275,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     TestFalse(TEXT("Interrupted reset does not count"),Relay->CanShareTracks());
     Step(4);
     TestTrue(TEXT("Remote reset restores link"),Relay->CanShareTracks());
-    State->Pilot.AgentJournalJson=Logbook.SaveJournal();
-    TArray<uint8> Mid;
-    if(!UGameplayStatics::SaveGameToMemory(State,Mid))return false;
-    auto* Resumed=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Mid));
-    if(!TestNotNull(TEXT("Reload before verification"),Resumed))return false;
-    PilotInfo=Resumed->Pilot;
-    if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    if(!ReloadProfile())return false;
     Universe.DestroyShip(Relay);
     Step(1);
     Relay=Universe.FindShip(TCHAR_TO_UTF8(*Target));
@@ -286,6 +306,11 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    TestTrue(TEXT("Recovered"),Logbook.IsCompleted(Key,Job));
    const int64 Final=TransactionAI::Balance(PilotInfo.Economy);
    TestTrue(TEXT("Paid"),Final>50000);
+   if (RepairJob)
+   {
+    if (!ReloadProfile())return false;
+    TestTrue(TEXT("Saved relay debrief"),DynamicMissionAI::Debrief(PilotInfo,Job).Contains(TEXT("Relay link verified")));
+   }
    State->Pilot.AgentJournalJson=Logbook.SaveJournal();
    TArray<uint8> Data;
    UGameplayStatics::SaveGameToMemory(State,Data);

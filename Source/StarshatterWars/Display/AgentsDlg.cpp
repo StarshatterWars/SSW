@@ -347,6 +347,14 @@ void UAgentsDlg::RefreshBoard()
         Board->AddSlot().AutoHeight().Padding(8,4)[SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::Format(INVTEXT("{0}  /  {1}"),Catalog->GetMissionTitle(Item.MissionId),FText::FromString(Label))).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(10))]
             + SHorizontalBox::Slot().AutoWidth().Padding(12,0)[SNew(STextBlock).Text(FText::FromString(When)).Font(MissionUIStyle::GetRowFont(10))]];
+        if (DynamicMissionAI::IsDynamic(Item.MissionId))
+            if (const auto* Profile=Game->GetSubsystem<UStarshatterPlayerSubsystem>())
+            {
+                const FString Report=DynamicMissionAI::Debrief(Profile->GetPlayerInfo(),Item.MissionId);
+                if (!Report.IsEmpty())
+                    Board->AddSlot().AutoHeight().Padding(16,0,8,6)
+                        [SNew(STextBlock).Text(FText::FromString(Report)).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(10))];
+            }
     }
     bool bHead = true;
     for (const auto& Mission : Agent.GetQueue(PilotId()))

@@ -152,6 +152,12 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
 
+### 30 December 2026 verification
+
+- [x] Win64 Editor build 20261230-043035, run janek-20261230-043040, 6/6 passed, peak 48 C. Isolated save slots preserved partial transfer progress, completed delivery and relay reports, credits and points without a second payout. Verified second Falcon assigned to guard the courier. Freeverse now advances personal escort and relay objectives with remote traffic enabled. These tests covered disk reload in one process. Packaged restart, live Netherlands integration and visual review of the agent history remain unverified.
+- [x] Janek Zodiac Ambulance launcher circuit janek-20261230-040831 on build 20261230-035857, peak 64 C. All three shutter crossings clear in each direction, recovery reached parked.
+- [x] Janek automated clearance run janek-20261230-043346 on the new editor build, peak 48 C. All ten aircraft passed the geometry check. This does not count as ten rendered flights.
+
 ## Immediately after Phase 8
 
 - [ ] Prepare the Epic Games Store Coming Soon page in the Developer Portal. Check the existing submission and review feedback first. Verify the Early Access FAQ, Fractal Dev Games attribution, USD 19.99 base offer, artwork and wishlist preview before requesting review or publication.

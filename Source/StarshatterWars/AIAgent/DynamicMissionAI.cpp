@@ -167,6 +167,23 @@ bool DynamicMissionAI::CanUse(const FS_PlayerGameInfo& P,int32 Id,FText& Reason)
   if(!Local){Reason=INVTEXT("This assignment is outside its authorized campaign systems.");return false;}
  }
  return Hull(P,R,Reason)!=nullptr;}
+FString DynamicMissionAI::Debrief(const FS_PlayerGameInfo& P, int32 Id)
+{
+    if (!IsDynamic(Id)) return {};
+    const auto Job=Find(Read(P),Id);
+    if (!Job) return {};
+    const int32 State=Job->GetIntegerField(TEXT("state"));
+    if (State!=2 && State!=3) return {};
+    FString Status;
+    Job->TryGetStringField(TEXT("status"),Status);
+    int32 Points=0;
+    if (Job->TryGetNumberField(TEXT("awardedPoints"),Points))
+        Status += FString::Printf(TEXT("  %d points."),Points);
+    const FString Rescue=RescueReport(P,Id);
+    if (!Rescue.IsEmpty()) Status+=TEXT(" ")+Rescue;
+    return Status.TrimStartAndEnd();
+}
+
 FString DynamicMissionAI::RescueReport(const FS_PlayerGameInfo& P, int32 Id)
 {
     if (!IsDynamic(Id)) return {};
@@ -390,13 +407,20 @@ static bool TickRelief(Sim& World,FJsonObject& Job,double Seconds,bool& Critical
  return true;
 }
 
-bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName Pilot,double Seconds)
+bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName Pilot,double Seconds,bool ServiceMode)
 {
  if(!FMath::IsFinite(Seconds) || Seconds<=0 || !S.GetMission() || !S.GetMission()->IsFreeFlight() || S.IsNetworked())return false;
  auto* Craft=S.GetPlayerShip();auto Root=Read(P);if(!Root)return false;bool Changed=false,Critical=false;
  for(const auto& Value:Root->GetArrayField(TEXT("jobs")))
  {
   auto J=Value->AsObject();if(!J)continue;
+  // Only player-owned objectives run beside the remote economy. Shared
+  // stock, freight and market commands remain under service authority.
+  if (ServiceMode)
+  {
+   const FString Type=J->GetStringField(TEXT("kind"));
+   if (Type!=TEXT("SupplyEscort") && Type!=TEXT("RelayRepair")) continue;
+  }
   const bool InTransfer=J->HasField(TEXT("transferStartedAt")) && J->GetIntegerField(TEXT("state"))==1;
   if (J->HasField(TEXT("reliefRemaining")) && !InTransfer) Changed|=TickRelief(S,*J,Seconds,Critical);
   if(J->GetIntegerField(TEXT("state"))!=1)continue;
@@ -1125,9 +1149,11 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    const int32 Points=Supply ? J->GetIntegerField(TEXT("score"))*Delivered/1000 : J->GetIntegerField(TEXT("score"));
    if(auto* Character=PlayerCharacter::GetCurrentPlayer();Character && AgentAI::PilotKey(*Character)==Pilot){Character->AddPoints(Points);P.PlayerPoints=Character->GetPoints();P.Rank=Character->GetRank();}else P.PlayerPoints=int32(FMath::Clamp(int64(P.PlayerPoints)+Points,0LL,int64(MAX_int32)));
    Release();
-   const FString Completion = Supply ? FString::Printf(TEXT("Completed. %s %lld credits awarded."),*SupplyReport,Base) : Kind==TEXT("RelayRepair") ? TEXT("Completed. Relay link verified and service report returned. Credits and score recorded.") : Watch ? FString::Printf(TEXT("%d/3 transports saved. %lld credits awarded."),Survivors,Base) : Kind == TEXT("Rescue")
+   const FString Completion = Supply ? FString::Printf(TEXT("Completed. %s %lld credits awarded."),*SupplyReport,Base+Bonus+Return) : Kind==TEXT("RelayRepair") ? FString::Printf(TEXT("Completed. Relay link verified and service report returned. %lld credits awarded."),Base+Bonus+Return) : Watch ? FString::Printf(TEXT("%d/3 transports saved. %lld credits awarded."),Survivors,Base) : Kind == TEXT("Rescue")
        ? FString::Printf(TEXT("Rescue delivered to %s. Headcount unknown. Credits and score recorded."), *J->GetStringField(TEXT("destination")))
        : FString(TEXT("Completed. Credits and score recorded."));
+   J->SetNumberField(TEXT("awardedPoints"),Points);
+   J->SetNumberField(TEXT("awardedCredits"),double(Base+Bonus+Return));
    J->SetStringField(TEXT("status"),Completion);Critical=true;
   }
   Critical|=OldStage!=J->GetIntegerField(TEXT("stage")) || OldState!=J->GetIntegerField(TEXT("state"));
