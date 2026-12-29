@@ -14,7 +14,7 @@ public:
     UStaticMesh* RackModel(FName Name) const { return RackModels.FindRef(Name).Get(); }
     static double FitScale(const FVector& Size)
     {
-        return Size.GetMin()>UE_SMALL_NUMBER ? FMath::Min3(1.,11./Size.X,1.85/FMath::Max(Size.Y,Size.Z)) : 1.;
+        return Size.GetMin()>UE_SMALL_NUMBER ? FMath::Min3(1.,2.75/Size.X,.4625/FMath::Max(Size.Y,Size.Z)) : 1.;
     }
     void FitCarriedStore(USceneComponent& Rail,AActor& Store) const;
 private:

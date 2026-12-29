@@ -94,9 +94,15 @@ namespace SurfaceFlight
                 if (TravelTime < Seconds) Lo=T;
                 else Hi=T;
                 const double Estimate = Cursor+(T-Cursor)*Seconds/FMath::Max(TravelTime,1.e-12);
-                T = Estimate > Lo && Estimate <= Hi ? Estimate : .5*(Lo+Hi);
+                // Test the endpoint directly when the predicted step would
+                // cross it. Bisection can round to End on the last iteration.
+                if (Hi==End && Estimate>=End && T<End && TravelTime<Seconds)
+                    T=End;
+                else
+                    T = Estimate > Lo && Estimate <= Hi ? Estimate : .5*(Lo+Hi);
             }
-            return {At(T),T,Seconds};
+            const FVector Point=At(T);
+            return {Point,T,T==End ? FMath::Min(Seconds,TimeTo(T,Point)) : Seconds};
         }
     };
 }

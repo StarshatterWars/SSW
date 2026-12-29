@@ -319,6 +319,10 @@ bool FJanekTowSurvey::RunTest(const FString&)
             .TransformBy(Visual->GetSimulationPartTransform(*Visual->HullMesh)).GetSize();
         if (auto* Eagle=Cast<AEagleShipActor>(Visual))
         {
+            TestEqual(TEXT("Eagle cockpit catalog conversion"),Row->CockpitScale,.005f);
+            TestEqual(TEXT("Eagle Blueprint cockpit matches catalog"),Eagle->AuthoredCockpitScale,Row->CockpitScale);
+            TestTrue(TEXT("Eagle span in flight metres"),FMath::IsNearlyEqual(Dimensions.Y,17.269,.02));
+            TestTrue(TEXT("Eagle length in flight metres"),FMath::IsNearlyEqual(Dimensions.X,27.126,.02));
             TArray<FBox> GearSweep;
             for (auto* Gear : TInlineComponentArray<UFighterLandingGearComponent*>(Eagle))
             {
@@ -344,7 +348,7 @@ bool FJanekTowSurvey::RunTest(const FString&)
                 const FVector Release=Eagle->GetActorTransform().InverseTransformPositionNoScale(Mount->GetMuzzleWorldLocation())
                     /Eagle->GetPresentationUnitsPerMeter();
                 AddInfo(FString::Printf(TEXT("Eagle rail %s release %s"),*Center.ToString(),*Release.ToString()));
-                TestTrue(TEXT("Release just ahead of rail"),Release.Equals(Center+FVector(0.5,0,0),0.01));
+                TestTrue(TEXT("Release just ahead of rail"),Release.Equals(Center+FVector(2.*Row->Scale,0,0),0.01));
                 for (const TCHAR* Type : {TEXT("Javelin"),TEXT("Vector"),TEXT("Harpoon"),TEXT("Hammer")})
                 {
                     auto* BP=WeaponBlueprintResolver::Resolve(Type,Type);
@@ -363,7 +367,7 @@ bool FJanekTowSurvey::RunTest(const FString&)
                         const FVector Size=Box.GetSize();
                         if (Rails.Num()==1) AddInfo(FString::Printf(TEXT("Eagle fitted %s %s"),Type,*Size.ToString()));
                         TestTrue(TEXT("Centered along aircraft"),Box.GetCenter().Equals(Center,.01) && Size.X>Size.Y && Size.X>Size.Z);
-                        TestTrue(TEXT("Within station limits"),Size.X<=11.01 && Size.Y<=1.86 && Size.Z<=1.86);
+                        TestTrue(TEXT("Within station limits"),FMath::IsNearlyEqual(Size.X,2.75,.01) && Size.Y<=.47 && Size.Z<=.47);
                         for (const FBox& Sweep : GearSweep)
                             TestFalse(FString::Printf(TEXT("%s gear conflict %s"),Type,*Box.ToString()),Sweep.ExpandBy(.1).Intersect(Box));
                     }

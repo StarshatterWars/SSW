@@ -8,9 +8,7 @@
 
 AEagleShipActor::AEagleShipActor()
 {
-
-    // Native default only: preserve BP and placed-instance scale during construction.
-    SetActorScale3D(FVector(0.250000f));
+    SetActorScale3D(FVector(.25 * SSWFighterScale::LegacyToCarrier));
     bPropulsionPortsInModelUnits = false;
     ThrusterPortHullName = TEXT("Eagle");
     // Hull surface positions in actor axes, ordered as the DEF's RCS ports.
@@ -43,7 +41,7 @@ AEagleShipActor::AEagleShipActor()
     ApplyEagleDefaults();
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Eagle"));
-    InitializeNativeFighterAttachments(TEXT("EaglePit"), 0.020000f, FVector(23.000000f, 0.000000f, 102.000000f), {
+    InitializeNativeFighterAttachments(TEXT("EaglePit"), .02f * SSWFighterScale::LegacyToCarrier, FVector(23.000000f, 0.000000f, 102.000000f), {
         FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(100.000000f, 0.000000f, -18.000000f), FVector(130.000000f, 0.000000f, -50.000000f)),
         FFighterLandingGearDefinition(TEXT("GearLeft1"), FVector(-74.000000f, -20.000000f, -20.000000f), FVector(-70.000000f, -40.000000f, -50.000000f)),
         FFighterLandingGearDefinition(TEXT("GearRight1"), FVector(-74.000000f, 20.000000f, -20.000000f), FVector(-70.000000f, 40.000000f, -50.000000f)),
@@ -52,6 +50,10 @@ AEagleShipActor::AEagleShipActor()
 }
 void AEagleShipActor::OnConstruction(const FTransform& Transform)
 {
+    if (GetActorScale3D().Equals(FVector(.25), .0001))
+        SetActorScale3D(FVector(.25 * SSWFighterScale::LegacyToCarrier));
+    if (FMath::IsNearlyEqual(AuthoredCockpitScale,.02f))
+        AuthoredCockpitScale=.02f * SSWFighterScale::LegacyToCarrier;
     ApplyEagleDefaults();
     Super::OnConstruction(Transform);
     ApplyEagleFixedPoints();

@@ -116,7 +116,21 @@ bool AJanekStationShipActor::DepartureCamera(const Ship& Craft,FVector& Eye,FVec
                             FVector Offset;
                             if (Channels.Num()<3 || !Channels[0]->Evaluate(Time,Offset.X) ||
                                 !Channels[1]->Evaluate(Time,Offset.Y) || !Channels[2]->Evaluate(Time,Offset.Z)) continue;
-                            Eye=Focus+(Frame.vpn()*Offset.X+Frame.vrt()*Offset.Y+Frame.vup()*Offset.Z)*(HullSize.X/2400.);
+                            FVector Shot=Offset*(HullSize.X/2400.);
+                            if (Phase>=EGroundPhase::Pickup)
+                            {
+                                // Follow the hitch at a human scale, then pull back to reveal the stand.
+                                const double Wide=FMath::SmoothStep(32.,65.,HullSize.X);
+                                const double Close=Wide*(1.-FMath::SmoothStep(435.,566.,Key));
+                                const double Nose=HullCenter.X+.39*HullSize.X;
+                                const FVector Hitch(Nose, HullCenter.Y,1.5-RideHeight);
+                                const FVector NearEye=Hitch+Offset*.01;
+                                Shot=FMath::Lerp(Shot,NearEye,Close);
+                                if (auto Route=JanekOperations::FDepartureRoute::Select(HullSize))
+                                    Shot.Z=FMath::Clamp(Shot.Z,1.5-RideHeight,Route->Height-1.5-RideHeight);
+                                Focus+=Close*(Frame.vpn()*Hitch.X+Frame.vrt()*Hitch.Y+Frame.vup()*Hitch.Z);
+                            }
+                            Eye=Craft.GetLocation()+Frame.vpn()*Shot.X+Frame.vrt()*Shot.Y+Frame.vup()*Shot.Z;
                             return true;
                         }
         }
