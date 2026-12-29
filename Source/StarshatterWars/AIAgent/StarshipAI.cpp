@@ -198,6 +198,15 @@ StarshipAI::FindObjective()
     }
 
     //-------------------------------------------------------------
+    // An escorted transport should keep making progress instead of chasing a raider.
+    if (navpt && !farcaster && bNoOrder && (ship->GetClassification()==CLASSIFICATION::COURIER ||
+        ship->GetClassification()==CLASSIFICATION::FREIGHTER || ship->GetClassification()==CLASSIFICATION::CARGO))
+    {
+        FindObjectiveNavPoint();
+        obj_w=ship->GetLocation()+DefendRoute(*ship,obj_w-ship->GetLocation());
+        objective=Transform(obj_w);
+        return;
+    }
     // Tactical state
     //-------------------------------------------------------------
     bool bDirected =

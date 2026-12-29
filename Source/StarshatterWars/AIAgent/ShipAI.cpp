@@ -16,6 +16,7 @@
 */
 
 #include "ShipAI.h"
+#include "TransportDefense.h"
 #include "EscortTactics.h"
 #include "HAL/IConsoleManager.h"
 #include "SimRegion.h"
@@ -1928,4 +1929,78 @@ ShipAI::CheckTarget()
 				target = 0;
 		}
 	}
+}
+
+FVector ShipAI::DefendRoute(Ship& Craft,FVector Route)
+{
+    const auto Type=Craft.GetClassification();
+    if (Type!=CLASSIFICATION::COURIER && Type!=CLASSIFICATION::FREIGHTER && Type!=CLASSIFICATION::CARGO) return Route;
+    auto* World=Sim::GetSim();
+    auto* Director=Craft.GetDirector();
+    if (!World || !Director || !World->HasSimulationAuthority() || World->GetPlayerShip()==&Craft ||
+        Craft.HasNetworkPilot() || Craft.IsAirborne() || Craft.InTransition() || Craft.IsDying() || Craft.IsDead())
+        return Route;
+    const auto Mode=Director->GetType();
+    if (Mode!=ESteerAIType::NAV && Mode!=ESteerAIType::STARSHIP && Mode!=ESteerAIType::FIGHTER) return Route;
+    auto& AI=*static_cast<ShipAI*>(Director);
+    const uint32 Now=Game::GetGameTime();
+    if (!AI.TransportReview || Now-AI.TransportReview>=250)
+    {
+        AI.TransportReview=Now;
+        const bool WasEvading=AI.TransportPressure>0.;
+        AI.TransportPressure=0.;
+        bool Missile=false;
+        FVector Attackers = FVector::ZeroVector;
+        double Earliest = TNumericLimits<double>::Max();
+        for(ListIter<SimContact> It=Craft.GetContactList();++It;)
+        {
+            if (!It->HasFix() || Now-It->ObservationTime()>3000) continue;
+            auto* Attacker=It->GetShip();
+            auto* Shot=It->GetShot();
+            if (Shot)
+            {
+                if (Shot->GetTarget()!=&Craft || Shot->GetLife()<=0 || Shot->GetIFF()==Craft.GetIFF()) continue;
+            }
+            else if (!Attacker || It->GetIFF(&Craft)<=0 || !Craft.IsHostileTo(Attacker) ||
+                Attacker->IsDead() || Attacker->IsDying() ||
+                (Attacker->GetTarget()!=&Craft && !It->Threat(&Craft))) continue;
+            const FVector Relative=It->Location()-Craft.GetLocation();
+            const double Range=Relative.Size();
+            if (Range>18000. || Range<1.) continue;
+            const FVector Approach=It->EstimatedVelocity()-Craft.GetVelocity();
+            const double Closing=-(Relative|Approach)/Range;
+            if (Shot && Closing<0.) continue;
+            const double Arrival = Range/FMath::Max(1.,Closing);
+            const FVector Predicted = Relative + Approach * FMath::Min(Arrival*.5,2.);
+            if (Shot)
+            {
+                if (Arrival >= Earliest) continue;
+                Earliest = Arrival;
+                Missile = true;
+                AI.TransportPressure = 1.;
+                AI.TransportDanger = Predicted;
+            }
+            else if (!Missile)
+            {
+                // Blend attackers rather than reversing the break as their distances swap.
+                const double Score = .65*(1.-Range/18000.);
+                Attackers += Predicted.GetSafeNormal() * Score;
+                if (Score > AI.TransportPressure)
+                {
+                    AI.TransportPressure = Score;
+                    AI.TransportDanger = Predicted;
+                }
+            }
+        }
+        if (!Missile && Attackers.SizeSquared() > .01)
+            AI.TransportDanger = Attackers;
+        if (Missile && Craft.GetDecoy() && (!AI.LastFlare || Now-AI.LastFlare>=3000))
+        {
+            AI.LastFlare=Now;
+            Craft.FireDecoy();
+        }
+        if (!WasEvading && AI.TransportPressure>0.)
+            UE_LOG(LogTemp,Verbose,TEXT("[TransportDefense] %hs avoiding %s"),Craft.GetName(),Missile?TEXT("missile"):TEXT("attacker"));
+    }
+    return TransportDefense::Course(Route,AI.TransportDanger,AI.TransportPressure);
 }

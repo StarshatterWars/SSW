@@ -40,7 +40,11 @@ class ShipAI : public SteerAI
     int32 AssignedSector = -1;
     bool ScreenReviewed = false;
     void ReviewScreen(Ship* Lead);
+    uint32 TransportReview=0, LastFlare=0;
+    FVector TransportDanger=FVector::ZeroVector;
+    double TransportPressure=0.;
 public:
+    static FVector DefendRoute(Ship& Craft, FVector Route);
     void SetScreenInvestigation(const FVector& Offset) { ScreenInvestigation = Offset; }
 
     ShipAI* AsShipAI() override { return this; }

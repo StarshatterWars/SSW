@@ -106,63 +106,66 @@ NavAI::ExecFrame(double s)
     // Do not poll KEY_AUTO_NAV here: the runtime also has a MultiController,
     // and polling a held key can cancel the Enhanced Input Started event.
 
-    static double time_til_change = 0.0;
+    if (Sim::GetSim() && ship == Sim::GetSim()->GetPlayerShip())
+    {
+        static double time_til_change = 0.0;
 
-    if (time_til_change < 0.001) {
-        if (ship->GetShield()) {
-            Shield* shield = ship->GetShield();
-            double  level = shield->GetPowerLevel();
+        if (time_til_change < 0.001) {
+            if (ship->GetShield()) {
+                Shield* shield = ship->GetShield();
+                double  level = shield->GetPowerLevel();
 
-            if (ShipManager::KeyDown(KEY_SHIELDS_FULL)) {
-                HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
-                shield->SetPowerLevel(100);
-                time_til_change = 0.5f;
-            }
+                if (ShipManager::KeyDown(KEY_SHIELDS_FULL)) {
+                    HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
+                    shield->SetPowerLevel(100);
+                    time_til_change = 0.5f;
+                }
 
-            else if (ShipManager::KeyDown(KEY_SHIELDS_ZERO)) {
-                HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
-                shield->SetPowerLevel(0);
-                time_til_change = 0.5f;
-            }
+                else if (ShipManager::KeyDown(KEY_SHIELDS_ZERO)) {
+                    HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
+                    shield->SetPowerLevel(0);
+                    time_til_change = 0.5f;
+                }
 
-            else if (ShipManager::KeyDown(KEY_SHIELDS_UP)) {
-                if (level < 25)      level = 25;
-                else if (level < 50) level = 50;
-                else if (level < 75) level = 75;
-                else                 level = 100;
+                else if (ShipManager::KeyDown(KEY_SHIELDS_UP)) {
+                    if (level < 25)      level = 25;
+                    else if (level < 50) level = 50;
+                    else if (level < 75) level = 75;
+                    else                 level = 100;
 
-                HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
-                shield->SetPowerLevel(level);
-                time_til_change = 0.5f;
-            }
+                    HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
+                    shield->SetPowerLevel(level);
+                    time_til_change = 0.5f;
+                }
 
-            else if (ShipManager::KeyDown(KEY_SHIELDS_DOWN)) {
-                if (level > 75)      level = 75;
-                else if (level > 50) level = 50;
-                else if (level > 25) level = 25;
-                else                 level = 0;
+                else if (ShipManager::KeyDown(KEY_SHIELDS_DOWN)) {
+                    if (level > 75)      level = 75;
+                    else if (level > 50) level = 50;
+                    else if (level > 25) level = 25;
+                    else                 level = 0;
 
-                HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
-                shield->SetPowerLevel(level);
-                time_til_change = 0.5f;
+                    HUDSounds::PlaySound(HUDSounds::SND_SHIELD_LEVEL);
+                    shield->SetPowerLevel(level);
+                    time_til_change = 0.5f;
+                }
             }
         }
+        else {
+            time_til_change -= seconds;
+        }
+
+        if (ShipManager::Toggled(KEY_DECOY))
+            ship->FireDecoy();
+
+        if (ShipManager::Toggled(KEY_LAUNCH_PROBE))
+            ship->LaunchProbe();
+
+        if (ShipManager::Toggled(KEY_GEAR_TOGGLE))
+            ship->ToggleGear();
+
+        if (ShipManager::Toggled(KEY_NAVLIGHT_TOGGLE))
+            ship->ToggleNavlights();
     }
-    else {
-        time_til_change -= seconds;
-    }
-
-    if (ShipManager::Toggled(KEY_DECOY))
-        ship->FireDecoy();
-
-    if (ShipManager::Toggled(KEY_LAUNCH_PROBE))
-        ship->LaunchProbe();
-
-    if (ShipManager::Toggled(KEY_GEAR_TOGGLE))
-        ship->ToggleGear();
-
-    if (ShipManager::Toggled(KEY_NAVLIGHT_TOGGLE))
-        ship->ToggleNavlights();
 
     if (drop_state < 0) {
         ship->DropOrbit();
@@ -275,8 +278,10 @@ void NavAI::FindObjective()
             obj_w = OtherHand(npt);
         }
 
-        // distance from self to navpt:
+        // Keep the real waypoint for arrival and route progression.
         distance = FVector::Dist(obj_w, ship->GetLocation());
+        if (!farcaster)
+            obj_w=ship->GetLocation()+DefendRoute(*ship,obj_w-ship->GetLocation());
 
         // transform into camera coords:
         objective = Transform(obj_w);

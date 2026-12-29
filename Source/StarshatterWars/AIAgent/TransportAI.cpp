@@ -1,4 +1,5 @@
 #include "TransportAI.h"
+#include "ShipAI.h"
 #include "EconomyRuntime.h"
 #include "Engine/DataTable.h"
 
@@ -107,7 +108,8 @@ bool TransportAI::FlyToRegion(Ship& Freighter, SimRegion& Destination, double Se
     const double Distance = Offset.Size();
     if(Position.ContainsNaN() || Target.ContainsNaN() || !FMath::IsFinite(Distance))
     { Freighter.StopScriptedMotion();return false; }
-    const FVector Heading = Distance > 1.0 ? Offset.GetSafeNormal() : Axis;
+    const FVector Steering = Target.Equals(Entry) ? Offset : ShipAI::DefendRoute(Freighter,Offset);
+    const FVector Heading = Distance > 1.0 ? Steering.GetSafeNormal() : Axis;
     Camera Frame = Freighter.GetCam();
     const FVector Forward = Frame.vpn().GetSafeNormal();
     const FQuat Turn = FQuat::FindBetweenNormals(Forward, Heading.IsNearlyZero() ? Forward : Heading);
