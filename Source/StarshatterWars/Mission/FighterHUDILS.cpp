@@ -119,10 +119,12 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
                 Geometry.ToPaintGeometry(FVector2D(240,20),FSlateLayoutTransform(At+FVector2D(9,-8))),
                 Message,FCoreStyle::GetDefaultFontStyle("Regular",10),ESlateDrawEffect::None,ILSColor);
         };
+        InboundSlot* Assigned=Player->GetInbound();
+        const FVector Start=Assigned && Assigned->GetDeck()==Deck ? Assigned->FinalStart() : Deck->StartPoint();
         for(int32 Marker=0;Marker<3;++Marker)
         {
             FVector2D Point;
-            const FVector Position=RecoveryGuidance::Marker(Deck->StartPoint(),Deck->EndPoint(),Marker);
+            const FVector Position=RecoveryGuidance::Marker(Start,Deck->EndPoint(),Marker);
             if(Project(Carrier,Position,Point))
             {
                 ILSOverlay::PaintMarker(Elements,Layer+2,Geometry,Point,
@@ -130,12 +132,11 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
                     ILSColor);
             }
         }
-        InboundSlot* Assigned=Player->GetInbound();
         if(Assigned && Assigned->GetDeck()==Deck)
         {
             const FVector Aim=Assigned->Approach()>0 || !Assigned->Cleared()
                 ? Deck->ApproachPoint(Assigned->Approach())+Assigned->Offset()
-                : Assigned->Final()?Deck->EndPoint():Deck->StartPoint();
+                : Assigned->Final()?Deck->EndPoint():Start;
             FVector2D Point;
             if(Project(Carrier,Aim,Point)) Label(Point,FString::Printf(TEXT("LAND %hs"),Deck->GetName()));
         }
@@ -145,6 +146,10 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
         {
             FVector Corners[4];
             if (!Deck->GetILSHoopCorners(Index, Corners)) continue;
+            const FVector Center = (Corners[0]+Corners[2])*.5;
+            const FVector Target = FMath::Lerp(Deck->EndPoint(),Start,double(Index+1)/Deck->NumHoops());
+            if (Assigned && Assigned->GetDeck()==Deck && Assigned->IsLocalCircuit())
+                for (auto& Corner : Corners) Corner += Target-Center;
             HasHoops = true;
             FVector2D Points[4];
             bool InFront = true;

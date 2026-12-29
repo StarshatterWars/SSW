@@ -84,6 +84,7 @@
 #include "SimEvent.h"
 #include "StarSystem.h"
 #include "TerrainRegion.h"
+#include "SurfaceFlight.h"
 #include "Terrain.h"
 #include "SimSystem.h"
 #include "SimComponent.h"
@@ -4851,6 +4852,7 @@ FlightComputer* Ship::GetFLCS()
 void
 Ship::AeroFrame(double seconds)
 {
+    const double InitialSpeed = inbound ? GetVelocity().Size() : 0.;
 	const float g_save = g_accel;
 
 	if (GetClassification() == CLASSIFICATION::LCA) {
@@ -4942,6 +4944,15 @@ Ship::AeroFrame(double seconds)
 		Physical::AeroFrame(seconds);
 	}
 
+    // On clearance, bleed existing overspeed progressively rather than snapping velocity.
+    if (inbound && !inbound->Final() && GetVelocity().SizeSquared() > FMath::Square(SurfaceFlight::TrafficSpeed)
+        && inbound->RestrictedApproach())
+    {
+        const double Limit = FMath::Max(SurfaceFlight::TrafficSpeed, InitialSpeed - 12.*seconds);
+        const double Ratio = FMath::Min(1., Limit/GetVelocity().Size());
+        velocity *= Ratio;
+        arcade_velocity *= Ratio;
+    }
 	SetGravity(g_save);
 }
 

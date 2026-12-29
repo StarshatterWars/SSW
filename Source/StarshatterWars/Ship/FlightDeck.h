@@ -64,6 +64,9 @@ public:
 	int               Approach() { return approach; }
 	FVector           Offset() { return offset; }
 	double            Distance();
+    FVector FinalStart() const;
+    bool IsLocalCircuit() const { return bLocalCircuit; }
+    bool RestrictedApproach() const;
 
 	void              SetApproach(int a) { approach = a; }
 	void              SetOffset(const FVector& p) { offset = p; }
@@ -85,6 +88,7 @@ private:
 	int               cleared;
 	int               final;
 	bool              bGuidedFinal = false;
+    bool              bLocalCircuit = false;
 	int               approach;
 	FVector           offset;
 };

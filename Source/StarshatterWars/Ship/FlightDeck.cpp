@@ -16,6 +16,8 @@
 */
 
 #include "FlightDeck.h"
+#include "SurfaceFlight.h"
+#include "Terrain.h"
 #include "../Mission/AirfieldOperations.h"
 #include "Algo/AnyOf.h"
 #include "OrdnanceMagazine.h"
@@ -175,8 +177,53 @@ int InboundSlot::operator == (const InboundSlot& that) const
 
 void InboundSlot::Clear(bool c)
 {
-	if (ship)
-		cleared = c;
+    if (!ship || cleared == int(c)) return;
+    if (!c && bLocalCircuit)
+    {
+        bLocalCircuit = false;
+        offset = FVector::ZeroVector;
+    }
+    cleared = c;
+    if (!c || !deck || !deck->GetCarrier() || !deck->GetCarrier()->IsGroundUnit() ||
+        !ship->IsAirborne() || !ship->GetRegion() || final || bLocalCircuit) return;
+    const FVector End = deck->EndPoint();
+    const FVector Here = ship->GetLocation();
+    if (!SurfaceFlight::LocalCircuit(Here, deck->StartPoint(), End)) return;
+    Terrain* Ground = ship->GetRegion()->GetTerrain();
+    if (!Ground) return;
+    const auto [Base,Join] = SurfaceFlight::FPattern::Make(deck->StartPoint(),End,deck->ApproachPoint(1));
+    // Keep the authored pattern when terrain obstructs the shorter circuit.
+    const auto ClearLeg = [Ground](FVector A, FVector B, bool Landing)
+    {
+        for (int i=1; i<64; ++i)
+        {
+            const double T = i/64.;
+            const FVector P = FMath::Lerp(A,B,T);
+            const double Height = Ground->Height(P.X,P.Z);
+            if (!FMath::IsFinite(Height) || P.Y < Height + (Landing ? 150.*(1.-T) : 100.)) return false;
+        }
+        return true;
+    };
+    if (!ClearLeg(Here,Base,false) || !ClearLeg(Base,Join,false) || !ClearLeg(Join,End,true)) return;
+    UE_LOG(LogFlightDeck,Display,TEXT("Local runway circuit %hs base=%s join=%s threshold=%s"),
+        deck->GetCarrier()->GetName(), *Base.ToString(), *Join.ToString(), *End.ToString());
+    bLocalCircuit = true;
+    approach = 1;
+    offset = Base - deck->ApproachPoint(1);
+}
+
+bool InboundSlot::RestrictedApproach() const
+{
+    return cleared && ship && ship->GetClassification() == CLASSIFICATION::FIGHTER &&
+        ship->IsAirborne() && deck && deck->GetCarrier() && deck->GetCarrier()->IsGroundUnit() &&
+        ship->GetAltitudeMSL() < SurfaceFlight::CeilingMSL &&
+        SurfaceFlight::Restricted(ship->GetAltitudeMSL(),ship->IsInCombat());
+}
+
+FVector InboundSlot::FinalStart() const
+{
+    if (!bLocalCircuit) return deck->StartPoint();
+    return SurfaceFlight::FPattern::Make(deck->StartPoint(),deck->EndPoint(),deck->ApproachPoint(1)).Join;
 }
 
 double InboundSlot::Distance()

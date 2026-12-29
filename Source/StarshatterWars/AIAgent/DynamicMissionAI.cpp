@@ -207,6 +207,8 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
  FString Brief,Status;
  if(J->TryGetStringField(TEXT("status"),Status) && !Status.IsEmpty())Out.Objective+=TEXT("\n\n")+Status;
  Out.Sitrep=Policy->TryGetStringField(TEXT("Briefing"),Brief) ? Brief+TEXT("\n\n")+Out.Objective : Out.Objective;
+ // A generic recon recording gives the wrong orders for a remote repair.
+ if(Kind==TEXT("RelayRepair"))Out.BriefingVoiceOver=Brief+TEXT("\n\n")+ContractRoute(Kind);
  Out.MissionType=Kind==TEXT("Salvage")?EMissionType::TRANSPORT:Kind==TEXT("Bounty")?EMissionType::INTERCEPT:IsWatchRoute(Kind) || Kind==TEXT("Recon")?EMissionType::RECON:Kind==TEXT("Survey")?EMissionType::SCOUT:Kind==TEXT("Intercept")?EMissionType::INTERCEPT:(Kind==TEXT("Escort") || Kind==TEXT("SupplyEscort"))?EMissionType::ESCORT_FREIGHT:Kind==TEXT("Defend")?EMissionType::DEFEND:Kind==TEXT("Strike")?EMissionType::ASSAULT:Kind==TEXT("Sweep")?EMissionType::SWEEP:(Kind==TEXT("Freight") || Kind==TEXT("OreDelivery"))?EMissionType::CARGO:(Kind==TEXT("Courier") || Kind==TEXT("Rescue"))?EMissionType::TRANSPORT:EMissionType::PATROL;
  return true;
 }

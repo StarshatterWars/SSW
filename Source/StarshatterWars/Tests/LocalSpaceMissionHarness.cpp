@@ -320,6 +320,20 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         {
             Sim* Simulation = Sim::GetSim();
             Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            if (MissionId == 2206 && Pilot && Simulation->GetMission() &&
+                Simulation->GetMission()->GetIdentity() == MissionId &&
+                FParse::Param(FCommandLine::Get(), TEXT("SSWRelayReview")))
+            {
+                ++Sample;
+                if (Sample == 6 || Sample == 14 || Sample == 26 || Sample % 60 == 0)
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                        FPaths::ProjectSavedDir()/FString::Printf(TEXT("Relay_%04d.png"),Sample)),true,false);
+                if (Sample == 28 && Pilot->GetNextNavPoint()) Pilot->SetAutoNav(true);
+                if (Sample % 10 == 0)
+                    UE_LOG(LogTemp,Display,TEXT("[RelayReview] location=%s speed=%.1f auto=%d complete=%d"),
+                        *Pilot->GetLocation().ToString(), Pilot->GetVelocity().Size(),
+                        Pilot->IsAutoNavEngaged(), Simulation->IsComplete());
+            }
             if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWFighterPaintReview")))
             {
                 if (!PaintCamera) PaintCamera = FSceneViewExtensions::NewExtension<FFighterPaintView>();
@@ -397,7 +411,13 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                 auto* Catalog = Game->GetSubsystem<UAgentCatalogSubsystem>();
                 const bool bTraining = MissionId >= 101 && MissionId <= 107 &&
                     FParse::Param(FCommandLine::Get(), TEXT("SSWMissionSmoke"));
-                if (!Catalog || (!bTraining && !Catalog->GetMission(Mission::RegionalAgentMissionOffset + MissionId)))
+                const bool bStory = MissionId >= 2000 && FParse::Param(FCommandLine::Get(),TEXT("SSWMissionSmoke"));
+                if (bStory)
+                {
+                    const auto* Data = Game->GetSubsystem<UStarshatterGameDataSubsystem>();
+                    if (!Data || !Data->GetStoryMissionsDataTable()) continue;
+                }
+                if (!Catalog || (!bTraining && !bStory && !Catalog->GetMission(Mission::RegionalAgentMissionOffset + MissionId)))
                     continue;
                 StartLocalSpaceMission({FString::FromInt(MissionId)}, World);
                 bLaunched = true;

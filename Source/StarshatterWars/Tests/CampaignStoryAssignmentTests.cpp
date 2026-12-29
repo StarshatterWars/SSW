@@ -111,6 +111,8 @@ bool FBrokenCircuitStory::RunTest(const FString&)
     if(!TestTrue(TEXT("Mission provisions"),Model.LoadFromCampaignMissionData(Row)))return false;
     if(!TestNotNull(TEXT("Falcon pilot"),Model.GetPlayer()))return false;
     TestEqual(TEXT("Sim route id"),Model.GetIdentity(),2206);
+    TestFalse(TEXT("Relay instructions available without recorded VO"),Row.BriefingVoiceOver.IsEmpty());
+    TestEqual(TEXT("Story captions use the authored relay script"),Model.GetBriefingCaptionText(),Row.BriefingVoiceOver);
     TestEqual(TEXT("Solus campaign"),Model.GetBriefingCampaignId(),2);
     TestEqual(TEXT("Reset, verify, return"),int32(Model.GetPlayer()->GetObjectives().size()),3);
     TestTrue(TEXT("Named satellite"),Row.Element.ContainsByPredicate([](const FS_MissionElement& E)

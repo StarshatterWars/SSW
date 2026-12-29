@@ -65,6 +65,11 @@ protected:
 
     virtual double    CalcDefensePerimeter(Ship* starship);
     virtual void      ReturnToBase(Ship* controller);
+    void FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearance);
+    double RunwayEntrySpeed = 0.;
+    FVector RunwayStart = FVector::ZeroVector;
+    FVector RunwayDirection = FVector::ZeroVector;
+    double RunwayElapsed = 0.;
     void FlyOrionFinalApproach(FlightDeck& Deck, double Seconds);
 
     SimShot*            decoy_missile = nullptr;

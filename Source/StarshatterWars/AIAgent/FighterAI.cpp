@@ -17,6 +17,7 @@
 
 
 #include "FighterAI.h"
+#include "SurfaceFlight.h"
 #include "FighterActor.h"
 #include "NpcPilotActor.h"
 #include "AutoSpeedControl.h"
@@ -162,7 +163,7 @@ FighterAI::ExecFrame(double s)
         if (ship->IsAutoLandEngaged() && inbound->Cleared() && inbound->GetDeck())
         {
             FlightDeck* RecoveryDeck = inbound->GetDeck();
-            const double InnerDistance = (RecoveryDeck->StartPoint() - RecoveryDeck->EndPoint()).Size() * 0.25;
+            const double InnerDistance = (inbound->FinalStart() - RecoveryDeck->EndPoint()).Size() * 0.25;
             if (InnerDistance > 1.0 &&
                 FVector::Distance(ship->GetLocation(), RecoveryDeck->EndPoint()) <= InnerDistance)
                 ship->LowerGear();
@@ -176,6 +177,11 @@ FighterAI::ExecFrame(double s)
         if (inbound->Final() && (time_to_dock > 0 || inbound->IsGuidedFinal())) {
             FlightDeck* deck = inbound->GetDeck();
             if (deck) {
+                if (ship->IsAirborne() && deck->GetCarrier()->IsGroundUnit())
+                {
+                    FlyRunwayFinal(*deck, s, RunwayClearance);
+                    return;
+                }
                 if (!ship->IsAirborne() && deck->HasRecoveryDoorStop())
                 {
                     FlyOrionFinalApproach(*deck, s);
@@ -295,6 +301,39 @@ FighterAI::ExecFrame(double s)
 }
 
 // +--------------------------------------------------------------------+
+
+void FighterAI::FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearance)
+{
+    const FVector End = Deck.EndPoint();
+    const FVector Axis = (End - Deck.StartPoint()).GetSafeNormal();
+    const SurfaceFlight::FGlide Glide{RunwayStart, End, Axis, RunwayEntrySpeed, RunwayDirection};
+    const double Duration = Glide.Duration();
+    const double Step = FMath::Max(0., Seconds);
+    const double Next = FMath::Min(Duration, RunwayElapsed + Step);
+    const auto At = [&](double Time)
+    {
+        return Glide.Position(Time) + FVector(0., Clearance * FMath::SmoothStep(.6, 1., Time/FMath::Max(.001,Duration)), 0.);
+    };
+    const FVector P = At(RunwayElapsed);
+    const FVector V = Step > UE_DOUBLE_SMALL_NUMBER ? (At(Next)-P)/Step : FVector::ZeroVector;
+    Camera Heading;
+    const FVector Level = FVector(Axis.X,0.,Axis.Z).GetSafeNormal();
+    const FVector Direction = FMath::Lerp(V.GetSafeNormal(), Level,
+        FMath::SmoothStep(Duration*.8, Duration, RunwayElapsed)).GetSafeNormal();
+    Heading.LookAt(P + (Direction.IsNearlyZero() ? Level : Direction), P, FVector(0.,1.,0.));
+    ship->CloneCam(Heading);
+    ship->MoveTo(P);
+    ship->SetVelocity(V);
+    ship->SetThrottle(0.);
+    ship->SetAugmenter(false);
+    ship->ExecFLCSFrame();
+    if (RunwayElapsed >= Duration && Deck.Dock(ship))
+    {
+        inbound->SetGuidedFinal(false);
+        time_to_dock = 0.;
+    }
+    RunwayElapsed = Next;
+}
 
 void FighterAI::FlyOrionFinalApproach(FlightDeck& Deck, double Seconds)
 {
@@ -430,7 +469,7 @@ FighterAI::FindObjective()
         else {
             ship->SetDirectorInfo("Finals");
 
-            obj_w = deck->StartPoint();
+            obj_w = inbound->FinalStart();
             if (inbound->Final()) {
                 obj_w = deck->EndPoint();
 
@@ -1034,7 +1073,7 @@ FighterAI::ThrottleControl()
 
     // RUNWAY APPROACH
     else if (inbound && inbound->Cleared() && ship->IsAirborne()) {
-        desired = distance > 25.0e3 ? 750.0 : 300.0;
+        desired = inbound->RestrictedApproach() ? SurfaceFlight::TrafficSpeed : distance > 25.0e3 ? 750.0 : 300.0;
         if (Ship::GetFlightModel() == Ship::FM_ARCADE && ship->GetVLimit() > 0.0)
             desired = FMath::Min(desired, ship->GetVLimit());
         const auto Control = FAutoSpeedControl::Step(desired, ship_speed, old_throttle,
@@ -1460,13 +1499,13 @@ FighterAI::SeekTarget()
 
             // approach legs:
             if (inbound->Approach() > 0) {
-                if (distance < 20 * self->GetRadius())
+                if (distance < (inbound->IsLocalCircuit() ? 550. : 20 * self->GetRadius()))
                     inbound->SetApproach(inbound->Approach() - 1);
             }
 
             // marshall point and finals:
             else {
-                if (inbound->Cleared() && distance < 10 * self->GetRadius()) {
+                if (inbound->Cleared() && distance < (inbound->IsLocalCircuit() ? 400. : 10 * self->GetRadius())) {
                     if (!inbound->Final()) {
                         time_to_dock = TIME_TO_DOCK;
 
@@ -1479,6 +1518,16 @@ FighterAI::SeekTarget()
                                 time_to_dock *= (CurrentDist / TotalDist);
                         }
 
+                        if (deck && ship->IsAirborne() && deck->GetCarrier()->IsGroundUnit())
+                        {
+                            RunwayStart = ship->GetLocation();
+                            RunwayElapsed = 0.;
+                            RunwayDirection = ship->GetVelocity().GetSafeNormal();
+                            RunwayEntrySpeed = FMath::Clamp(ship->GetVelocity().Size(), 50.,
+                                inbound->RestrictedApproach() ? SurfaceFlight::TrafficSpeed : 300.);
+                            UE_LOG(LogTemp,Display,TEXT("Runway final entry=%.2f start=%s"),RunwayEntrySpeed,*RunwayStart.ToString());
+                            inbound->SetGuidedFinal(true);
+                        }
                         RadioTraffic::SendQuickMessage(ship, RadioMessageAction::CALL_FINALS);
                     }
 

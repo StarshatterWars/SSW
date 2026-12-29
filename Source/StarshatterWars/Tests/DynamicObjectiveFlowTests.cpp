@@ -64,6 +64,54 @@ bool FDynamicFactionGateTest::RunTest(const FString&)
  }
  return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocalRelayOffers,"Starshatter.Agents.LocalRelayOffers",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FLocalRelayOffers::RunTest(const FString&)
+{
+    const auto Old=ShipDesignRegistry::GetAll();
+    ON_SCOPE_EXIT { ShipDesignRegistry::Clear(); for(const auto& Pair:Old) ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value); };
+    FShipDesign Fighter;
+    Fighter.ShipName=TEXT("Relay test fighter");
+    Fighter.BaseCost=100;
+    Fighter.ShipType=2;
+    Fighter.Category=EShipCategory::Fighter;
+    Fighter.ShipEmpire=EShipEmpire::All;
+    ShipDesignRegistry::RegisterDesign(FName(*Fighter.ShipName),Fighter);
+    for (auto Empire : {EEMPIRE_NAME::Terellian,EEMPIRE_NAME::Marakan,EEMPIRE_NAME::Dantari})
+    {
+        FS_PlayerGameInfo Pilot;
+        Pilot.Rank=1;
+        Pilot.Empire=int32(Empire);
+        auto& Hull=Pilot.HangarShips.AddDefaulted_GetRef();
+        Hull.HullId=FGuid::NewGuid();
+        Hull.Design=FName(*Fighter.ShipName);
+        Pilot.SelectedHangarHull=Hull.HullId;
+        FDynamicAgentContext Agent;
+        Agent.Empire=Empire;
+        Agent.Level=5;
+        Agent.System=TEXT("Janus");
+        Agent.Region=TEXT("Janek");
+        Agent.Station=TEXT("Janek Station");
+        Agent.Id=FName(Empire==EEMPIRE_NAME::Terellian ? TEXT("Security") :
+            Empire==EEMPIRE_NAME::Marakan ? TEXT("MarakanSecurity") : TEXT("DantariSecurity"));
+        Agent.Pools={Agent.Id};
+        bool Found=false;
+        for (int64 Now=300000; Now<300000+300*256 && !Found; Now+=300)
+        {
+            Pilot.DynamicAssignmentsJson.Empty();
+            FText Why;
+            if (!DynamicMissionAI::Generate(Pilot,Agent,Now,Why) ||
+                !Pilot.DynamicAssignmentsJson.Contains(TEXT("CommsSatelliteRepair"))) continue;
+            const auto Offers=DynamicMissionAI::Offers(Pilot,Agent.Id,Now+1);
+            FS_CampaignMission Preview;
+            Found=Offers.Num()==1 && DynamicMissionAI::Preview(Pilot,Offers[0],Preview) &&
+                Preview.BriefingVoiceOver.Contains(TEXT("1 km")) && Preview.BriefingVoiceOver.Contains(TEXT("3 s")) &&
+                !Preview.BriefingVoiceOver.Contains(TEXT("Meridian"));
+        }
+        TestTrue(Agent.Id.ToString(),Found);
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIndependentObjectiveFlowTest,"Starshatter.Agents.IndependentObjectivesEndToEnd",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FIndependentObjectiveFlowTest::RunTest(const FString&)
 {

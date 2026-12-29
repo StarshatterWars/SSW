@@ -113,13 +113,18 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - Local two-client service check matched 53 response pairs over 33 revisions and 247 journey identities. Separate launcher replays 074945 and 075210 found one Zodiac cargo hull per stop on both legs from Hermes to Dante. Rendering still reported a distance-field precision ensure on region switch. Two read-only Netherlands projections agreed on all 132 journeys. No server restart needed.
 - Development build 20261229-091400, launcher 091602. Grading high and low terrain brought Janek Port from 260.9 m to 29.2 m. Four generated satellite-town groups, road and buildings confirmed by camera. Overhead fog, pedestrian collision and a second base still need review. Headless 091939 passed 7/7.
 
+## Airfield follow-up
+
+- The extended launcher diagnostic completed the original Janek circuit on Zodiac (092605, peak 49 C) and Zodiac Medical Ambulance (094107, peak 48 C). Both reached the stand before recovery release. The ambulance check initially compared its row ID against the displayed design name. These runs used the long approach, not the revised circuit.
+- Voice-overs are deferred until Audiate is available again. Keep them outside the Phase 8 closure criteria.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
 - [ ] Verify the sheltered ground departure sequence with each Alliance fighter, attack craft and LCA. Tow the uncrewed aircraft to the apron, uncouple, board, taxi automatically to the original hold and wait for Launch.
 - [ ] Verify the Janek recovery shot. Taxi clear under aircraft power, stop for pickup, couple, tow into the original stand, disconnect and only then allow recovery and debrief. Check the camera through each hangar doorway.
 - [x] Win64 Editor 20261228-221519, headless 19/19 (janek-20261228-221719, peak 46 C). Solus / Broken Circuit provisions a Falcon and one friendly Relay1 after the blockade. Solus / Last Mile independently tests timed cargo transfer, save/restore, loss, diversion and proportional payment. Cargo is mission-local.
-- [ ] Fly Broken Circuit and Last Mile through the launcher. Verify relay approach, signal confirmation, return, actual courier navigation under attack and debrief. Broken Circuit still needs recorded VO.
+- [ ] Fly Broken Circuit and Last Mile through the launcher. Verify relay approach, signal confirmation, return, actual courier navigation under attack and debrief.
 - [x] Win64 Editor 20261228-224837, headless 19/19 (janek-20261228-225037, peak 47 C). Janek Station changed sides both ways through scripted events. Campaign save/reload preserved the owner and partial repairs. The tests checked the restrictions for pre-serviced aircraft, fuel and ammunition.
   - Target the named base with an IFF event to transfer control. A Damage event with message `Airfield` takes two parameters. Combine runway (1), power (2), fuel (4) and magazine (8) in the first parameter. Use 0 in the second to disable, or the owning IFF to repair. For example, [15,0] disables all services and [3,1] restores the runway and power for side 1. Other damage events retain their normal hull effects.
   - [ ] Validate a playable capture scenario with queued and serviced aircraft, operations messages, follow-on mission and debrief.

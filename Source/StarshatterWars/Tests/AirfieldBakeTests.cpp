@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
+#include "SurfaceFlight.h"
 #include "Terrain.h"
 #include "TerrainRegion.h"
 #include "StarSystem.h"
@@ -23,6 +24,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAirfieldBakeTest,"Starshatter.Terrain.Airfield
 bool FAirfieldBakeTest::RunTest(const FString&)
 {
     using B=FAirfieldBake;
+    using namespace SurfaceFlight;
+    TestTrue(TEXT("Below traffic ceiling"), Restricted(2999.99,false));
+    TestFalse(TEXT("At traffic ceiling"), Restricted(3000.,false));
+    TestFalse(TEXT("Combat exemption"), Restricted(1200.,true));
     const bool Write=FParse::Param(FCommandLine::Get(),TEXT("SSWBakeAirfields"));
     const FString Catalog=FPaths::ProjectContentDir()/TEXT("GameData/Galaxy/terrain_regions.json");
     FString Json;
@@ -45,6 +50,30 @@ bool FAirfieldBakeTest::RunTest(const FString&)
         if (!TestTrue(Site.Name,Source.HasHeightfield())) return false;
         const double Datum=Source.Height(Site.X,Site.Z);
         Source.RegisterRunway(FVector(Site.X,Datum,Site.Z));
+        const FVector Threshold(Site.X,Datum+16.,Site.Z);
+        // Exercise both traffic sides and rotate through the graded terrain envelope.
+        for (int Angle=0; Angle<360; Angle+=45)
+        {
+            const FVector Axis = FVector(1.,0.,0.).RotateAngleAxis(Angle,FVector(0.,1.,0.));
+            const FVector Start = Threshold + Axis*13000. + FVector(0.,1984.,0.);
+            const auto Pattern = FPattern::Make(Start,Threshold,Threshold+Axis*6000.+FVector(Axis.Z,0.,-Axis.X)*2400.);
+            TestTrue(Site.Name,LocalCircuit(Pattern.Base,Start,Threshold));
+            TestFalse(Site.Name,LocalCircuit(Start,Start,Threshold));
+            const FGlide Glide{Pattern.Join,Threshold,(Threshold-Start).GetSafeNormal(),95.4};
+            bool ClearPath = true;
+            for (int Sample=0; Sample<=100; ++Sample)
+            {
+                const double T = Sample*.01;
+                const FVector P = Glide.Position(Glide.Duration()*T);
+                const FVector Q = FMath::Lerp(Pattern.Base,Pattern.Join,T);
+                ClearPath &= P.Y >= Source.Height(P.X,P.Z) && Q.Y >= Source.Height(Q.X,Q.Z)+100.;
+            }
+            TestTrue(Site.Name,ClearPath);
+            TestTrue(TEXT("No snap at join"),Glide.Position(0.).Equals(Pattern.Join,.001));
+            TestTrue(TEXT("Ends at threshold"),Glide.Position(Glide.Duration()).Equals(Threshold,.001));
+            const FVector V = (Threshold-Glide.Position(Glide.Duration()-.01))/.01;
+            TestTrue(TEXT("Flare finishes level"),FMath::Abs(V.Y)<.1 && (V|-Axis)>45.);
+        }
         if (FString(Site.Name)==TEXT("Tiger") || FString(Site.Name)==TEXT("Radix"))
         {
             bool Clear=true;

@@ -2068,7 +2068,8 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
             !OrionReadyingPawn.IsValid() && !bOrionBriefingStarted)
         {
             const FString Speaker = MissionPtr->GetRadioBriefingSpeaker();
-            if (!Speaker.IsEmpty() || (!MissionPtr->IsFreeFlight() && !MissionPtr->IsStoryMission()))
+            // A story can have a complete script before its recording is available.
+            if (!Speaker.IsEmpty() || (!MissionPtr->IsFreeFlight() && !MissionPtr->GetBriefingCaptionText().IsEmpty()))
                 ShowOrionBriefingCaptions(Speaker);
         }
         if (MissionPtr && MissionPtr->IsStoryMission())
