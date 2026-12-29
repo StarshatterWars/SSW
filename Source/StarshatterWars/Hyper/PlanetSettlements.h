@@ -20,7 +20,8 @@ inline void Reserve(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Si
         {
             const FVector Point=ToLocal(Site.Position).GetSafeNormal()*Radius;
             Local->ProtectedSites.Add(Point);
-            if (Site.Type==ELocationType::City && Site.Name==TEXT("Janek Port"))
+            if (Site.Type==ELocationType::City &&
+                (Site.Name==TEXT("Janek Port") || Site.Name==TEXT("Canyon Exchange")))
                 Local->PortCentre=Point;
         }
     // Each live planet owns its published foliage mask.
@@ -78,12 +79,28 @@ struct FDistrictPlan
 };
 
 // One bounded search per populated city when the surface is created. No economy records or ticks.
+// The globe is also used as a moving orbital proxy. Only a surface scene
+// needs pawn, vehicle and trace queries against the shared triangle meshes.
+inline void SetSurfaceCollision(AWorldScapeRoot& Globe, bool bGround)
+{
+    const auto Mode = bGround ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision;
+    for (auto* Component : Globe.GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")))
+    {
+        auto* Group = CastChecked<UInstancedStaticMeshComponent>(Component);
+        if (Group->GetCollisionEnabled() != Mode) Group->SetCollisionEnabled(Mode);
+    }
+}
+
 inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Sites, double Radius,
     const FVector& Runway=FVector::ZeroVector)
 {
     if (Globe.GetNetMode()==NM_DedicatedServer || Sites.IsEmpty()) return;
     static const FName Tag(TEXT("SurfaceSettlements"));
-    if (!Globe.GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),Tag).IsEmpty()) return;
+    if (!Globe.GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),Tag).IsEmpty())
+    {
+        if (!Runway.IsNearlyZero()) SetSurfaceCollision(Globe,true);
+        return;
+    }
     const FAirfieldClearance Airfields(Sites,Radius,Runway);
     TMap<int32,UInstancedStaticMeshComponent*> Groups;
     const auto Place=[&](int32 Model,const FVector& Normal,double Height,double Scale,const FVector& Vertical,const FVector& Axis)
@@ -99,7 +116,10 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
             Group->ComponentTags.Add(Tag);
             if (Model>=12) Group->ComponentTags.Add(TEXT("SatelliteTown"));
             Group->SetStaticMesh(Mesh);
-            Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Group->SetCollisionProfileName(TEXT("BlockAll"));
+            Group->SetGenerateOverlapEvents(false);
+            Group->SetCanEverAffectNavigation(false);
+            Group->SetCollisionEnabled(Runway.IsNearlyZero() ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryOnly);
             Group->SetCastShadow(false);
             Group->SetupAttachment(Globe.GetRootComponent());
             // Keep instance translations local to the district for GPU distance-field precision.

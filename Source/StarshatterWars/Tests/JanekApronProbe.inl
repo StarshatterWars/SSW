@@ -74,7 +74,8 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 }
                 return true;
             }
-            if (JanekOperations::ProbeDesign())
+            // Keep the selected airfield, but let a settlement walk own the camera instead of the taxi probe.
+            if (JanekOperations::ProbeDesign() && !(FApp::IsUnattended() && FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_TOWN_WALK"))==TEXT("1")))
             {
                 auto* S=Sim::GetSim();
                 auto* Player=S ? S->GetPlayerShip() : nullptr;
@@ -228,6 +229,48 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     if (!Hold)
                     {
                         Hold=Now;
+                        // Sweep a full-size pedestrian along a road and into a frontage on each tile.
+                        // A convex hull around a whole district would fail the open-road test.
+                        for (auto* Item : Town)
+                        {
+                            auto* Tile=CastChecked<UInstancedStaticMeshComponent>(Item);
+                            for (int32 Instance=0;Instance<Tile->GetInstanceCount();++Instance)
+                            {
+                                FTransform Tiled;
+                                if (!Tile->GetInstanceTransform(Instance,Tiled,true))
+                                {
+                                    UE_LOG(LogTemp,Error,TEXT("TownCollision missing instance %d"),Instance);
+                                    continue;
+                                }
+                                const FVector O=Tile->GetStaticMesh()->GetBounds().Origin;
+                                const auto Point=[&](double X,double Y,double Z)
+                                {
+                                    return Tiled.TransformPosition(FVector(O.X+X,O.Y+Y,Z));
+                                };
+                                FHitResult Hit;
+                                FCollisionQueryParams Params;
+                                const auto Shape=FCollisionShape::MakeCapsule(.35f,.9f);
+                                const bool Floor=W->LineTraceSingleByChannel(Hit,Point(0,30,4),Point(0,30,-1),ECC_Pawn,Params)
+                                    && Hit.GetComponent()==Tile;
+                                const bool Road=!W->SweepSingleByChannel(Hit,Point(0,-70,2.2),Point(0,70,2.2),
+                                    Tiled.GetRotation(),ECC_Pawn,Shape,Params);
+                                bool Wall=false;
+                                for(const double Y : {130.5,142.5,154.5})
+                                {
+                                    if (W->SweepSingleByChannel(Hit,Point(0,Y,3.),Point(54,Y,3.),
+                                        Tiled.GetRotation(),ECC_Pawn,Shape,Params) && Hit.GetComponent()==Tile &&
+                                        !Hit.bStartPenetrating && Hit.Time>0 && Hit.Time<1)
+                                    {
+                                        Wall=true;
+                                        break;
+                                    }
+                                }
+                                UE_LOG(LogTemp,Display,TEXT("TownCollision %s floor=%d road=%d wall=%d instance=%d"),
+                                    *Tile->GetStaticMesh()->GetName(),Floor,Road,Wall,Instance);
+                                if (!Floor || !Road || !Wall)
+                                    UE_LOG(LogTemp,Error,TEXT("TownCollision failed on %s"),*Tile->GetStaticMesh()->GetName());
+                            }
+                        }
                         UE_LOG(LogTemp,Display,TEXT("TownWalk %s %s centre=%s baseDistance=%.1f groups=%d"),
                             *Globe->GetName(),*Group->GetStaticMesh()->GetName(),*Centre.ToString(),
                             FVector::Distance(Centre,Frame->GetComponentLocation()),Town.Num());

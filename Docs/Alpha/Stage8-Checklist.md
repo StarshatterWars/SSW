@@ -105,6 +105,8 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Reviewed Foothill and Janek departure and pickup stills. They show a tug, runway exit and return to the hangar. A still cannot verify continuous camera clearance.
 
 - [x] Janek 211757 completed in rain with virtual shadows on, one terrain build and verified parking at 52°C. Defer the transient system map radius for the initial frame. The launcher enforces 100% screen percentage and the runs used a 15 FPS cap.
+- [x] Win64 Editor 20261230-022632 launcher 023144. Telmera Starport passed all 13 phases, including auto-landing and delayed recovery after parking. Peak 56 C. The isolated override did not take effect. The log showed virtual shadows enabled. One successful 15 FPS circuit does not establish the cause of the earlier timeouts.
+- [x] Radix Base, Shadow Canyon 022835. After grading the terrain around Canyon Exchange and activating ground collision, all 24 secondary town tile instances passed floor, open-road and frontage queries. Peak 55 C. Four camera captures. No first-person walkthrough.
 - [ ] Deferred Telmera GPU investigation. Runs 205611 and 211310 timed out during virtual shadow rendering at 50–51°C. Removing terrain casting alone failed and was reverted. The isolated virtual-shadows-off comparison has not run.
 
 ## 29 December 2026 launcher follow-up

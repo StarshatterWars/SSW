@@ -48,6 +48,7 @@
 #include "OfflineCutsceneExport.h"
 #include "Mission.h"
 #include "Sim.h"
+#include "SimRegion.h"
 #include "SystemUtils.h"
 
 #include "StarSystem.h"
@@ -1178,6 +1179,7 @@ void UpdateJanekOrbitRendering(AWorldScapeRoot& Globe, bool bOrbit)
     {
         Globe.OrbitalMeshAnchor = FVector::ZeroVector;
         Globe.bCacheOrbitalMesh = bOrbit;
+        if (bOrbit) PlanetSettlements::SetSurfaceCollision(Globe,false);
     }
     const auto* Defaults = Globe.GetClass()->GetDefaultObject<AWorldScapeRoot>();
     static TAutoConsoleVariable<int32> FullWorldScape(TEXT("ssw.Janek.FullWorldScape"),1,
@@ -3618,6 +3620,18 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
     if (auto* Globe = FocusedWorldScape.Get())
     {
         Globe->SetActorLocationAndRotation(Center, Proxy->GetActorQuat());
+        // Shared surface proxies can survive a region transition. Change the
+        // query state only at that boundary, never scan the districts per tick.
+        auto* Active=Runtime ? Runtime->GetActiveRegion() : nullptr;
+        const bool Ground=!bCinematic && Active && Active->GetTerrain() &&
+            Active->GetOrbitalRegion() && Active->GetOrbitalRegion()->Primary()==Body;
+        static const FName GroundQueries(TEXT("GroundSettlementQueries"));
+        if (Ground!=Globe->Tags.Contains(GroundQueries))
+        {
+            PlanetSettlements::SetSurfaceCollision(*Globe,Ground);
+            if (Ground) Globe->Tags.Add(GroundQueries);
+            else Globe->Tags.Remove(GroundQueries);
+        }
         Globe->OverridedPlayerPosition = Eye;
         // Keep the existing sector cache through small altitude oscillations.
         // Protected sites are masked in body coordinates before sector placement.
