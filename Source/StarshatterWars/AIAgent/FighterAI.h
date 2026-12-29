@@ -38,6 +38,7 @@ public:
     virtual ~FighterAI();
 
     virtual void      ExecFrame(double seconds) override;
+    void ExecRunwayFrame(double Seconds);
     virtual int       Subframe() const override { return true; }
 
     // convert the goal point from world to local coords:
@@ -69,6 +70,7 @@ protected:
     double RunwayEntrySpeed = 0.;
     FVector RunwayStart = FVector::ZeroVector;
     FVector RunwayDirection = FVector::ZeroVector;
+    bool bRunwayStep = false;
     double RunwayElapsed = 0.;
     void FlyOrionFinalApproach(FlightDeck& Deck, double Seconds);
 

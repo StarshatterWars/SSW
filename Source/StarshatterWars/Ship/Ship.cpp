@@ -61,6 +61,7 @@
 #include "Thruster.h"
 
 #include "FlightDeck.h"
+#include "FighterAI.h"
 #include "ReturnCruise.h"
 #include "LandingGear.h"
 #include "Hangar.h"
@@ -4447,6 +4448,22 @@ Ship::ExecEvalFrame(double seconds)
 void
 Ship::ExecPhysics(double seconds)
 {
+    // Ordinary physics invokes the director inside each substep. The runway
+    // glide already supplies the full transform. Integrating its velocity
+    // again creates a second displacement, especially on short final slices.
+    if (inbound && inbound->IsGuidedFinal() && dir && dir->GetType()==ESteerAIType::FIGHTER &&
+        IsAirborne() && !IsDead() && !IsDying() && !InTransition())
+    {
+        auto* Deck=inbound->GetDeck();
+        if (Deck && Deck->GetCarrier() && Deck->GetCarrier()->IsGroundUnit() && !Deck->IsRecoveryTransferring(this))
+        {
+            if (seconds>0. && FMath::IsFinite(seconds))
+                static_cast<FighterAI*>(dir)->ExecRunwayFrame(seconds);
+            bScriptedMotionLastFrame=false;
+            ScriptedContactSpeed.Reset();
+            return;
+        }
+    }
     // Scripted cargo routes advance position and attitude after the region tick.
     if (bScriptedMotionLastFrame)
     {

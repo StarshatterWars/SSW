@@ -126,6 +126,12 @@ FighterAI::~FighterAI()
 
 static double frame_time = 0.0;
 
+void FighterAI::ExecRunwayFrame(double Seconds)
+{
+    TGuardValue<bool> Guard(bRunwayStep,true);
+    ExecFrame(Seconds);
+}
+
 void
 FighterAI::ExecFrame(double s)
 {
@@ -179,7 +185,13 @@ FighterAI::ExecFrame(double s)
             if (deck) {
                 if (ship->IsAirborne() && deck->GetCarrier()->IsGroundUnit())
                 {
-                    FlyRunwayFinal(*deck, s, RunwayClearance);
+                    // Clearance can arrive inside an integration slice. Take over
+                    // once, at the start of the next whole physics frame.
+                    // Plan the flare from the extended gear geometry. Switching
+                    // clearance on at gear lock would move the aircraft vertically
+                    // in one frame. Actual deployment still controls landing safety.
+                    if (bRunwayStep)
+                        FlyRunwayFinal(*deck, s, Gear ? FMath::Max(0., -Gear->GetClearance()) : 0.);
                     return;
                 }
                 if (!ship->IsAirborne() && deck->HasRecoveryDoorStop())
@@ -304,6 +316,7 @@ FighterAI::ExecFrame(double s)
 
 void FighterAI::FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearance)
 {
+    if (RunwayElapsed == 0.) RunwayStart = ship->GetLocation();
     const FVector End = Deck.EndPoint();
     const FVector Axis = (End - Deck.StartPoint()).GetSafeNormal();
     const SurfaceFlight::FGlide Glide{RunwayStart, End, Axis, RunwayEntrySpeed, RunwayDirection};
@@ -314,20 +327,37 @@ void FighterAI::FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearanc
     {
         return Glide.Position(Time) + FVector(0., Clearance * FMath::SmoothStep(.6, 1., Time/FMath::Max(.001,Duration)), 0.);
     };
-    const FVector P = At(RunwayElapsed);
-    const FVector V = Step > UE_DOUBLE_SMALL_NUMBER ? (At(Next)-P)/Step : FVector::ZeroVector;
+    if (Step <= UE_DOUBLE_SMALL_NUMBER) return;
+    // The HUD and contacts must describe the displacement committed this tick.
+    // Capture the previous pose before CloneCam replaces the ship transform.
+    const FVector Previous = ship->GetLocation();
+    const FVector P = At(Next);
+    const FVector V = (P-Previous)/Step;
     Camera Heading;
     const FVector Level = FVector(Axis.X,0.,Axis.Z).GetSafeNormal();
     const FVector Direction = FMath::Lerp(V.GetSafeNormal(), Level,
         FMath::SmoothStep(Duration*.8, Duration, RunwayElapsed)).GetSafeNormal();
     Heading.LookAt(P + (Direction.IsNearlyZero() ? Level : Direction), P, FVector(0.,1.,0.));
+    // Discard residual arcade drift and let guided motion own this step instead
+    // of integrating a second time in Ship::ExecPhysics.
+    ship->StopScriptedMotion();
     ship->CloneCam(Heading);
     ship->MoveTo(P);
     ship->SetVelocity(V);
+    ship->SetScriptedContactSpeed(V.Size());
     ship->SetThrottle(0.);
     ship->SetAugmenter(false);
     ship->ExecFLCSFrame();
-    if (RunwayElapsed >= Duration && Deck.Dock(ship))
+#if WITH_EDITOR
+    if (FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) && Sim::GetSim() &&
+        ship == Sim::GetSim()->GetPlayerShip())
+    {
+        const double Travel = FVector::Distance(Previous,ship->GetLocation());
+        UE_LOG(LogTemp,Display,TEXT("[RunwaySpeed] dt=%.9f travel=%.9f hud=%.9f contact=%.9f"),
+            Step,Travel,ship->GetVelocity().Size(),ship->GetContactSpeed());
+    }
+#endif
+    if (Next >= Duration && Deck.Dock(ship))
     {
         inbound->SetGuidedFinal(false);
         time_to_dock = 0.;
