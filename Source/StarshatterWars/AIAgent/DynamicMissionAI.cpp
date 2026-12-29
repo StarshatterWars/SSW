@@ -284,7 +284,15 @@ bool DynamicMissionAI::RecordLoss(FS_PlayerGameInfo& P, const FString& Name)
  for (const auto& Value : Root->GetArrayField(TEXT("jobs")))
  {
   auto Job=Value->AsObject();
-  if (!Job || Job->GetIntegerField(TEXT("state"))!=1 || Job->GetIntegerField(TEXT("stage"))!=1) continue;
+  if (!Job || Job->GetIntegerField(TEXT("state"))!=1) continue;
+  if (Job->HasField(TEXT("reliefRemaining")) &&
+      Name==FString::Printf(TEXT("Meridian Relief %d"),Job->GetIntegerField(TEXT("id"))))
+  {
+   Job->SetBoolField(TEXT("reliefDestroyed"),true);
+   Write(P,Root);
+   return true;
+  }
+  if (Job->GetIntegerField(TEXT("stage"))!=1) continue;
   const FString Prefix=FString::Printf(TEXT("Job%d-"), Job->GetIntegerField(TEXT("id")));
   if (!Name.StartsWith(Prefix) || !MarkJobLoss(*Job,Name.Mid(Prefix.Len()))) continue;
   Write(P,Root);
@@ -429,6 +437,17 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    J->TryGetNumberField(TEXT("escortedKg"),Escorted);
    Escorted=FMath::Clamp(Escorted,0,Load.UnloadedKg);
    const FVector Endpoint=Origin+ReliefOffset;
+   // A saved transfer owns a berth reservation. During reload neither hull
+   // may exist yet, and the normal combat respawn path is skipped while unloading.
+   if (InTransfer && !Lost && Local && !Courier && !J->HasField(TEXT("reliefDestroyed")))
+   {
+    if (auto* Transport=ShipDesignRegistry::FindLegacy(FName(TEXT("Courier"))))
+    {
+     const FString WardName=Prefix+TEXT("Ward");
+     Courier=S.CreateShip(TCHAR_TO_UTF8(*WardName),"",Transport,Sector->GetName(),OtherHand(Endpoint),Side);
+     if (Courier) Courier->StopScriptedMotion();
+    }
+   }
    const FString Receiver=ReliefName(Id);
    auto* Relief=S.FindShip(TCHAR_TO_UTF8(*Receiver));
    if (!Relief && Local && (Elapsed<Deadline || InTransfer) && !J->HasField(TEXT("reliefDestroyed")))
@@ -446,7 +465,11 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
          Relief->GetQuantumDrive()!=nullptr,FVector::Distance(Relief->GetLocation(),Endpoint));
     }
    }
-   if (Relief && (Relief->IsDead() || Relief->IsDying())) J->SetBoolField(TEXT("reliefDestroyed"),true);
+   if (Relief && (Relief->IsDead() || Relief->IsDying()) && !J->HasField(TEXT("reliefDestroyed")))
+   {
+    J->SetBoolField(TEXT("reliefDestroyed"),true);
+    Critical=true;
+   }
    const bool Arrived=Local && !Lost && Courier && Relief && Relief->GetRegion()==Sector &&
        !Relief->IsDead() && !Relief->IsDying() &&
        FVector::DistSquared(Courier->GetLocation(),Relief->GetLocation())<=FMath::Square(3700.) &&

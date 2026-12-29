@@ -1113,7 +1113,8 @@ void UGalaxyTrafficSubsystem::GroundBuildingRetired(const Ship& Building,const S
     auto* Simulation=Sim::GetSim();
     if(!Simulation || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() || !Building.IsDead())return;
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();if(!Players || !Players->HasLoaded())return;
-    if (FCStringAnsi::Strncmp(Building.GetName(), "Job", 3) == 0 &&
+    if ((FCStringAnsi::Strncmp(Building.GetName(), "Job", 3) == 0 ||
+         FCStringAnsi::Strncmp(Building.GetName(), "Meridian Relief ", 16) == 0) &&
         DynamicMissionAI::RecordLoss(Players->GetMutablePlayerInfo(), UTF8_TO_TCHAR(Building.GetName())))
     {
         bEconomyChanged = true;

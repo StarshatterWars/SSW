@@ -183,7 +183,21 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     if(!TestNotNull(TEXT("Restore partial unloading"),Resumed))return false;
     PilotInfo=Resumed->Pilot;
     if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    if (SupplyTrial==1)
+    {
+     Universe.DestroyShip(Courier);
+     Universe.DestroyShip(Receiver);
+     TestNull(TEXT("Unloaded courier absent before resume"),Universe.FindShip(TCHAR_TO_UTF8(*Name)));
+     TestNull(TEXT("Unloaded receiver absent before resume"),Universe.FindShip(TCHAR_TO_UTF8(*ReceiverName)));
+    }
     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,3.);
+    if (SupplyTrial==1)
+    {
+     auto* RestoredWard=Universe.FindShip(TCHAR_TO_UTF8(*Name));
+     if (!TestNotNull(TEXT("Courier restored after deadline"),RestoredWard)) return false;
+     TestTrue(TEXT("Restored at transfer berth"),RestoredWard->GetLocation().Equals(Relief,1.));
+     TestNotNull(TEXT("Receiver restored with active transfer"),Universe.FindShip(TCHAR_TO_UTF8(*ReceiverName)));
+    }
     TestTrue(TEXT("Partial crate progress preserved"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("300/1000 kg")));
     const auto Reward=DynamicMissionAI::Reward(PilotInfo,Job);
     TestEqual(TEXT("No early reward"),TransactionAI::Balance(PilotInfo.Economy),int64(50000));
@@ -242,6 +256,11 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     if(!TestNotNull(TEXT("Reload before verification"),Resumed))return false;
     PilotInfo=Resumed->Pilot;
     if(!Logbook.RestoreJournal(PilotInfo.AgentJournalJson))return false;
+    Universe.DestroyShip(Relay);
+    Step(1);
+    Relay=Universe.FindShip(TCHAR_TO_UTF8(*Target));
+    if (!TestNotNull(TEXT("Recreate relay before verification"),Relay)) return false;
+    TestTrue(TEXT("Restored radio remembers reset"),Relay->CanShareTracks());
     Relay->GetSensor()->SetPowerOff();
     Step(4);
     Fighter->MoveTo(FVector::ZeroVector);
