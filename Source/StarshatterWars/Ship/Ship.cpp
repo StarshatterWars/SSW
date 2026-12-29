@@ -4790,7 +4790,18 @@ Ship::ExecSystems(double seconds)
 				gun->SetTarget(sensor->AcquirePassiveTargetForMissile(), 0);
 			}
 
-			gun->Fire();
+#if WITH_EDITOR
+            static const bool TraceGuns = FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_LAST_MILE_QA")) == TEXT("1");
+            const bool Released = gun->Fire() != nullptr;
+            if (TraceGuns && i == primary && GetWard())
+            {
+                UE_LOG(LogTemp,Display,TEXT("[EscortGun] ms=%u ship=%hs released=%d ammo=%d enabled=%d availability=%.2f energy=%.2f target=%d"),
+                    uint32(Game::GetGameTime()), GetName(), int(Released), gun->Ammo(), gun->Enabled(),
+                    gun->GetAvailability(), gun->GetEnergy(), int(gun_tgt != nullptr));
+            }
+#else
+            gun->Fire();
+#endif
 
 			w_group->SetTrigger(false);
 			w_group->CycleWeapon();

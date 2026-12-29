@@ -10,6 +10,14 @@ namespace ShipTactics
         return Range >= 3600. || (Range >= 2200. && Range + 5.*Outward >= 4000.);
     }
 
+    // A returning fighter can line up on an inbound threat without leaving
+    // the screen. Preserve the original outbound and predicted turn limits.
+    constexpr bool CanCoverOnReturn(double Gap, double Outward, double InwardCosine)
+    {
+        return Gap < 5000. && Outward < 0. &&
+            (InwardCosine > .5 || !RejoinEscort(Gap, Outward, false));
+    }
+
     // An omitted catalog value must not turn an opportunity scan into a zero-radius search.
     constexpr double CommitRange(double Authored) { return Authored > 0. ? Authored : 80000.; }
 

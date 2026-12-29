@@ -561,6 +561,26 @@ FighterAI::FindObjective()
         const FVector Offset = ship->GetLocation() - Protected->GetLocation();
         const double Outward = Offset.GetSafeNormal() | (ship->GetVelocity() - Protected->GetVelocity());
         returningToWard = ShipTactics::RejoinEscort(Offset.Size()-Protected->GetNavigationHullRadius(), Outward, returningToWard);
+        // Don't fly past an authorized gun opportunity while closing on station.
+        // Keep the rejoin latch outside the normal patrol radius.
+        if (returningToWard && target && target->GetType() == ESimObject::SHIP &&
+            target->GetRegion() == ship->GetRegion() && ship->GetRegion() &&
+            ship->GetRegion()->AllowsPatrolFire(*ship, target))
+        {
+            const Weapon* Gun = ship->GetPrimary();
+            const FVector ToTarget = target->GetLocation() - ship->GetLocation();
+            const double Gap = Offset.Size() - Protected->GetNavigationHullRadius();
+            if (Gun && Gun->Design() && Gun->Enabled() && Gun->Ammo() &&
+                Gun->CanTarget(uint32(static_cast<Ship*>(target)->GetClassification())) &&
+                ToTarget.SizeSquared() < FMath::Square(double(Gun->Design()->max_range)) &&
+                ShipTactics::CanCoverOnReturn(Gap, Outward, -Offset.GetSafeNormal() | ToTarget.GetSafeNormal()))
+            {
+                if (Gap < 3600.) returningToWard = false;
+                FindObjectiveTarget(target);
+                objective = AimTransform(obj_w);
+                return;
+            }
+        }
         if (returningToWard || !target)
         {
             // Fly beside the predicted position, never directly at the hull.
@@ -2178,7 +2198,12 @@ FighterAI::FireControl()
                 Range > dsgn_primary->min_range &&
                 Range < dsgn_primary->max_range &&
                 !primary->IsBlockedFriendly()) {
-                ship->FirePrimary();
+                // A lock change can leave the selected mount on the previous contact.
+                // The weapon validates its own target again at discharge.
+                if (closeEscort && primary->GetTarget() != target && ship->GetTarget() == target)
+                    primary->SetTarget(target, ship->GetSubTarget());
+                if (!closeEscort || primary->GetTarget() == target)
+                    ship->FirePrimary();
             }
         }
     }
