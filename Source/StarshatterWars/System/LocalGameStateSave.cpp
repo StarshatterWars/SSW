@@ -187,7 +187,7 @@ bool FLocalWorldStateCodec::Restore(Sim& Simulation,const ULocalUniverseState& I
 
     }
     for(const auto& Row:In.Asteroids)if(auto* Region=Simulation.FindRegion(Row.Region))
-    {int32 Index=0;for(ListIter<Asteroid> A=Region->GetRoids();++A;){if(Index++!=Row.Index)continue;if(FMath::IsFinite(Row.Resource.AmountTonnes) && Row.Resource.AmountTonnes>=0){A->Resource=Row.Resource;A->InitialResourceTonnes=FMath::Max(Row.Resource.AmountTonnes,Row.InitialTonnes);A->integrity=FMath::Max(0.0,Row.Integrity);A->ContactId=Row.ContactId;A->MoveTo(Row.Position);}break;}}
+    {int32 Index=0;for(ListIter<Asteroid> A=Region->GetRoids();++A;){if(Index++!=Row.Index)continue;if(FMath::IsFinite(Row.Resource.AmountTonnes) && Row.Resource.AmountTonnes>=0){A->Resource=Row.Resource;A->InitialResourceTonnes=FMath::Max(Row.Resource.AmountTonnes,Row.InitialTonnes);A->RefreshOreScale();A->integrity=FMath::Max(0.0,Row.Integrity);A->ContactId=Row.ContactId;A->MoveTo(Row.Position);}break;}}
     for(ListIter<MissionEvent> E=Simulation.events;++E;){const int32 I=In.EventIds.IndexOfByKey(E->EventID());if(In.EventStatuses.IsValidIndex(I))E->status=static_cast<INSTRUCTION_STATUS>(In.EventStatuses[I]);}
     for(const auto& Work:In.MiningRuns)if(auto* Vessel=Simulation.FindShip(TCHAR_TO_UTF8(*Work.Ship)))
     {auto& Run=Simulation.JanekMiningRuns.FindOrAdd(Vessel->GetIdentity());Run.Time=Work.Time;Run.NextPulse=Work.NextPulse;Run.bDelivering=Work.bDelivering;Run.LoadedTonnes=Work.LoadedTonnes;if(Work.DepositId!=INDEX_NONE)Run.DepositId=Work.DepositId;Run.Contract.RestoreReservation(Simulation.ReadEconomy(),Work.Reservation);}

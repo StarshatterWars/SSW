@@ -33,7 +33,7 @@ const Asteroid* ANativeAsteroidActor::ResolveContact(SimRegion* Region) const
 double ANativeAsteroidActor::RawRadius(double Radius){return FMath::IsFinite(Radius)&&Radius>0?Radius:0;}
 void ANativeAsteroidActor::UpdateFromSimulation(const Asteroid& Rock,const FVector& Position,UStaticMesh* Mesh,double UnitsPerMeter)
 {
-    if(!Mesh){SetActorHiddenInGame(true);return;}
+    if(!Mesh || Rock.GetOreScale()<=0){RenderedRadius=0;SetActorHiddenInGame(true);return;}
     const double Radius=RawRadius(Mesh->GetBounds().SphereRadius);
     if(Radius<=0){SetActorHiddenInGame(true);return;}
     if (AsteroidMesh->GetStaticMesh() != Mesh)
@@ -46,7 +46,7 @@ void ANativeAsteroidActor::UpdateFromSimulation(const Asteroid& Rock,const FVect
     const Camera& Cam=Rock.GetCam();
     const FMatrix Basis(FPlane(Axis(Cam.vpn()),0),FPlane(Axis(Cam.vrt()),0),FPlane(Axis(Cam.vup()),0),FPlane(0,0,0,1));
     SetActorLocationAndRotation(Position,FQuat(Basis));
-    const FVector Scale(UnitsPerMeter);
+    const FVector Scale(UnitsPerMeter * Rock.GetOreScale());
     if (GetActorScale3D() != Scale) SetActorScale3D(Scale);
-    RenderedRadius=Radius * UnitsPerMeter;
+    RenderedRadius=Radius * Scale.X;
 }

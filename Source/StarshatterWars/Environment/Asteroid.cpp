@@ -124,7 +124,7 @@ Asteroid::Asteroid(int t, const FVector& pos, double m, TOptional<ESSWAsteroidTy
     const double Speed = Spin.FRandRange(0.14, 0.28);
     SetAngularVelocity(Spin.VRand() * Speed);
     // Only the imported library supplies asteroid geometry and raw bounds.
-    radius=library_radii[MeshVariant];
+    FullRadius=radius=library_radii[MeshVariant];
     // Scale breakup resistance with rock size, independently of collision mass.
     InitialResourceTonnes = Resource.AmountTonnes;
     InitialIntegrity = integrity = static_cast<float>(FMath::Clamp(radius * 8.0, 500.0, 20000.0));
@@ -133,11 +133,20 @@ Asteroid::Asteroid(int t, const FVector& pos, double m, TOptional<ESSWAsteroidTy
 
 // +--------------------------------------------------------------------+
 
+void Asteroid::RefreshOreScale()
+{
+    // Ore volume scales with mass. Only recalculate on a deposit change.
+    OreScale = InitialResourceTonnes > 0
+        ? FMath::Pow(FMath::Clamp(Resource.AmountTonnes / InitialResourceTonnes, 0.0, 1.0), 1.0 / 3.0) : 1.0;
+    radius = FullRadius * OreScale;
+}
+
 double Asteroid::ExtractOre(double Tonnes)
 {
     if (!FMath::IsFinite(Tonnes) || Tonnes <= 0) return 0;
     const double Extracted = FMath::Clamp(Tonnes, 0.0, Resource.AmountTonnes);
     Resource.AmountTonnes -= Extracted;
+    if (Extracted > 0) RefreshOreScale();
     return Extracted;
 }
 
@@ -146,6 +155,7 @@ double Asteroid::ReturnExtractedOre(double Tonnes)
     if (!FMath::IsFinite(Tonnes) || Tonnes <= 0) return 0;
     const double Restored = FMath::Min(Tonnes, FMath::Max(0.0, InitialResourceTonnes - Resource.AmountTonnes));
     Resource.AmountTonnes += Restored;
+    if (Restored > 0) RefreshOreScale();
     return Restored;
 }
 

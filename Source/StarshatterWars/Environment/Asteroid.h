@@ -34,6 +34,7 @@ public:
     int GetMeshVariant() const {return MeshVariant;}
     int GetContactId() const { return ContactId; }
     float GetIntegrityFraction() const { return GetIntegrity() / InitialIntegrity; }
+    double GetOreScale() const { return OreScale; }
     double ExtractOre(double Tonnes);
     double ReturnExtractedOre(double Tonnes); // Authoritative failed-transaction rollback only.
     const FSSWAsteroidResource& GetResource() const { return Resource; }
@@ -44,6 +45,9 @@ private:
     int ContactId=0;
     float InitialIntegrity=1.0f;
     FSSWAsteroidResource Resource;
+    void RefreshOreScale();
+    double FullRadius=0;
+    double OreScale=1;
     double InitialResourceTonnes=0;
 };
 

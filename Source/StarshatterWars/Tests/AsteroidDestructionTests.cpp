@@ -18,6 +18,17 @@ bool FAsteroidDestructionTest::RunTest(const FString& Parameters)
     Region.InsertObject(Survivor);
     if (!TestTrue(TEXT("Asteroid collision radius is available"), Rock->GetRadius() > 0)) return false;
 
+    const double FullRadius = Rock->GetRadius();
+    const double FullOre = Rock->GetResource().AmountTonnes;
+    const double Taken = Rock->ExtractOre(FullOre * .875);
+    TestTrue(TEXT("One eighth volume gives half radius"), FMath::Abs(Rock->GetRadius() - FullRadius * .5) < .001);
+    TestEqual(TEXT("Other rock unchanged"), Survivor->GetOreScale(), 1.0);
+    const double Rest = Rock->ExtractOre(FullOre);
+    TestEqual(TEXT("Exhausted rock disappears"), Rock->GetOreScale(), 0.0);
+    TestEqual(TEXT("No double extraction"), Rock->ExtractOre(FullOre), 0.0);
+    Rock->ReturnExtractedOre(Rest + Taken);
+    TestTrue(TEXT("Rollback restores collision"), FMath::Abs(Rock->GetRadius() - FullRadius) < .001);
+    TestTrue(TEXT("Rollback restores visual scale"), FMath::Abs(Rock->GetOreScale() - 1.) < 1.e-6);
     const double InitialIntegrity = Rock->GetIntegrity();
     WeaponDesign MiningLaser;
     MiningLaser.name = "Mining Laser";
