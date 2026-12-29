@@ -17,6 +17,7 @@
 #include "Types.h"
 #include "Geometry.h"
 #include "Camera.h"
+#include "AutomaticDrive.h"
 #include "GameStructs.h"
 
 #include "Math/Vector.h"   // FVector
@@ -159,6 +160,7 @@ protected:
     FVector           velocity;
     FVector           arcade_velocity;
     FVector           accel;
+    FAutomaticDrive AutomaticDrive;
     float             thrust;
     float             trans_x;
     float             trans_y;

@@ -17,6 +17,7 @@ def check(directory):
         raise ValueError("Expected one clean recovery and parking confirmation")
 
     speeds = []
+    times = []
     elapsed = error = 0.0
     for line in text.splitlines():
         if "[RunwaySpeed]" not in line:
@@ -28,17 +29,22 @@ def check(directory):
         actual = travel / dt
         error = max(error, abs(actual - hud), abs(actual - contact))
         speeds.append(actual)
+        times.append(elapsed + dt / 2)
         elapsed += dt
 
     if len(speeds) < 20 or error > 0.01 or max(speeds) > 310:
         raise ValueError(f"Check samples={len(speeds)}, error={error}, peak={max(speeds, default=0)}")
-    # Docking can shorten the last step. It may slow down but must never spike up.
-    jumps = [abs(b - a) for a, b in zip(speeds[:-2], speeds[1:-1])]
-    jumps.append(max(0.0, speeds[-1] - speeds[-2]))
-    if max(jumps) > 5:
-        raise ValueError(f"Final speed discontinuity of {max(jumps):.3f} m/s")
+    # Each sample spans its own airborne interval, including partial touchdown.
+    entry = float(re.findall(r"Runway final entry=([0-9.]+)", text)[-1])
+    if abs(speeds[0] - entry) > .02 or abs(speeds[-1] - min(entry, 50.0)) > .02:
+        raise ValueError(f"Entry or touchdown mismatch {entry} -> {speeds[0]} ... {speeds[-1]}")
+    rates = [(b-a)/(v-u) for a,b,u,v in zip(speeds,speeds[1:],times,times[1:])]
+    jerk = [2*(b-a)/(v-u) for a,b,u,v in zip(rates,rates[1:],times,times[2:])]
+    if max(rates) > .01 or min(rates) < -6 or max(map(abs, jerk)) > 2:
+        raise ValueError(f"Check acceleration {min(rates)} ... {max(rates)}, jerk {max(map(abs, jerk))}")
     return dict(ship=parked[0], frames=len(speeds), seconds=elapsed,
-                peak=max(speeds), max_error=error, max_jump=max(jumps))
+                peak=max(speeds), touchdown=speeds[-1], max_error=error,
+                peak_deceleration=-min(rates), peak_abs_jerk=max(map(abs, jerk)))
 
 
 if __name__ == "__main__":

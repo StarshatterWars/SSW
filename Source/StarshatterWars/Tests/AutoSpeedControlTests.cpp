@@ -1,3 +1,4 @@
+#include "AutomaticDrive.h"
 #include "AutoSpeedControl.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -10,6 +11,31 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAutoSpeedControlTest, "Starshatter.Flight.Auto
 
 bool FAutoSpeedControlTest::RunTest(const FString&)
 {
+    for (double Response : {.10,.30})
+    {
+        for (int Hz : {15,60,120})
+        {
+            FAutomaticDrive Drive;
+            Drive.ResponseSeconds=Response;
+            float Forward=1000.f, Brake=0.f;
+            for (int Frame=0; Frame<Hz; ++Frame)
+            {
+                FScopedDriveForces Filter(Drive,1./Hz,Forward,Brake);
+                const double T=double(Frame+1)/(Hz*Response);
+                const double Expected=1000.*(1.-(1.+T)*FMath::Exp(-T));
+                if (!FMath::IsNearlyEqual(double(Forward),Expected,.001)) return false;
+            }
+            TestEqual(TEXT("Command preserved"),Forward,1000.f);
+            Forward=0.f;
+            Brake=-1000.f;
+            Drive.Advance(1./Hz,Forward,Brake);
+            TestTrue(TEXT("No instant reversal"),Forward>0.f && Brake<0.f && Brake>-200.f);
+            Drive={};
+            Forward=400.f;
+            Drive.Advance(1./Hz,Forward,Brake);
+            TestEqual(TEXT("Manual bypass"),Forward,400.f);
+        }
+    }
     TestEqual(TEXT("Falcon turn leaves steady loads powered"),SSWReturnCruise::JetBudget(65.,40.,100.),25.);
     TestEqual(TEXT("No spare power during outage"),SSWReturnCruise::JetBudget(12.,20.,100.),0.);
     TestEqual(TEXT("Jet use never exceeds demand"),SSWReturnCruise::JetBudget(100.,5.,15.),15.);

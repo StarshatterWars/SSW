@@ -29,7 +29,7 @@ namespace SurfaceFlight
         }
     };
 
-    // Position along a constant-deceleration final with a level flare at touchdown.
+    // Geometry of the final with a level flare at touchdown.
     struct FGlide
     {
         FVector From, To, Axis;
@@ -55,6 +55,43 @@ namespace SurfaceFlight
                 P += Correction * (U*FMath::Square(1.-U/.35));
             }
             return P;
+        }
+
+        // The centreline correction and flare change the distance travelled per
+        // unit of curve time. Advance by physical metres, preserving the path.
+        struct FStep { FVector Point; double Cursor; double AirSeconds; };
+        FStep Advance(double Cursor, double Seconds, double Clearance) const
+        {
+            const double End = Duration();
+            const auto At = [&](double T)
+            {
+                return Position(T) + FVector(0., Clearance * FMath::SmoothStep(.6, 1., T/FMath::Max(.001,End)), 0.);
+            };
+            const FVector Start = At(Cursor);
+            if (Cursor >= End || Seconds <= 0.) return {Start,Cursor,0.};
+            const auto TimeTo = [&](double T, const FVector& P)
+            {
+                // Quintic easing starts and finishes with zero acceleration and jerk.
+                const double U = (Cursor+T)/(2.*End);
+                const double Blend = U*U*U*(10.+U*(-15.+6.*U));
+                const double MeanSpeed = FMath::Lerp(Entry,Exit(),Blend);
+                return FVector::Distance(Start,P)/FMath::Max(.001,MeanSpeed);
+            };
+            double Lo = Cursor, Hi = End;
+            double T = FMath::Min(Cursor+Seconds,End);
+            for (int Iteration=0; Iteration<24; ++Iteration)
+            {
+                const FVector P = At(T);
+                const double TravelTime = TimeTo(T,P);
+                // The remainder of the touchdown frame belongs to ground roll.
+                if (T == End && TravelTime <= Seconds) return {P,T,TravelTime};
+                if (FMath::Abs(TravelTime-Seconds) <= Seconds*1.e-8) return {P,T,Seconds};
+                if (TravelTime < Seconds) Lo=T;
+                else Hi=T;
+                const double Estimate = Cursor+(T-Cursor)*Seconds/FMath::Max(TravelTime,1.e-12);
+                T = Estimate > Lo && Estimate <= Hi ? Estimate : .5*(Lo+Hi);
+            }
+            return {At(T),T,Seconds};
         }
     };
 }

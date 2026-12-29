@@ -4448,6 +4448,16 @@ Ship::ExecEvalFrame(double seconds)
 void
 Ship::ExecPhysics(double seconds)
 {
+    // Only filter powered, locally directed flight. Keep impacts, network
+    // corrections, manual input, scripted motion and loss of power immediate.
+    const bool Automated = dir && dir->GetType()!=ESteerAIType::NONE && !net_control &&
+        !bManualRotation && !HasManualThrottle() && !IsGroundUnit() && !IsDead() &&
+        !IsDying() && !InTransition() && !bScriptedMotionLastFrame &&
+        !(inbound && inbound->IsGuidedFinal()) && main_drive && main_drive->IsPowerOn();
+    if (Automated)
+        AutomaticDrive.ResponseSeconds = IsStarship() ? .30 : .10;
+    else
+        AutomaticDrive = {};
     // Ordinary physics invokes the director inside each substep. The runway
     // glide already supplies the full transform. Integrating its velocity
     // again creates a second displacement, especially on short final slices.
@@ -6254,7 +6264,7 @@ Ship::GetThrust(double seconds) const
 		double eff_throttle =
 			GetThrottle();
 
-		if (eff_throttle <= 0.0 && GetThrottleRequest() > 0.0 &&
+		if (AutomaticDrive.ResponseSeconds == 0. && eff_throttle <= 0.0 && GetThrottleRequest() > 0.0 &&
 			!bAutoLand && !(inbound && IsAirborne()))
 		{
 			eff_throttle = GetThrottleRequest();

@@ -213,6 +213,7 @@ Physical::ExecFrame(double s)
 		// if the director needs subframe accuracy, run it now:
 		if (dir && dir->GetSubframe())
 		dir->ExecFrame(seconds);
+		FScopedDriveForces AppliedForces(AutomaticDrive,seconds,thrust,trans_y);
 
 		if (!straight)
 		AngularFrame(seconds);
@@ -277,6 +278,7 @@ Physical::AeroFrame(double s)
 		// if the director needs subframe accuracy, run it now:
 		if (dir && dir->GetSubframe())
 			dir->ExecFrame(SecondsThisSlice);
+		FScopedDriveForces AppliedForces(AutomaticDrive,SecondsThisSlice,thrust,trans_y);
 
 		AngularFrame(SecondsThisSlice);
 
@@ -407,6 +409,7 @@ Physical::ArcadeFrame(double s)
 		// if the director needs subframe accuracy, run it now:
 		if (dir && dir->GetSubframe())
 			dir->ExecFrame(SecondsThisSlice);
+		FScopedDriveForces AppliedForces(AutomaticDrive,SecondsThisSlice,thrust,trans_y);
 
 		if (!straight)
 			AngularFrame(SecondsThisSlice);

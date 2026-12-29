@@ -73,6 +73,29 @@ bool FAirfieldBakeTest::RunTest(const FString&)
             TestTrue(TEXT("Ends at threshold"),Glide.Position(Glide.Duration()).Equals(Threshold,.001));
             const FVector V = (Threshold-Glide.Position(Glide.Duration()-.01))/.01;
             TestTrue(TEXT("Flare finishes level"),FMath::Abs(V.Y)<.1 && (V|-Axis)>45.);
+            // Exercise an offset intercept, gear clearance and a partial touchdown step.
+            const FGlide OffsetGlide{Pattern.Join + FVector(Axis.Z,0.,-Axis.X)*900.,Threshold,
+                Glide.Axis,95.4,(Pattern.Join-Pattern.Base).GetSafeNormal()};
+            for (double Dt : {1./15.,1./60.})
+            {
+                double Cursor=0., Speed=OffsetGlide.Entry, Acceleration=0.;
+                FVector Previous=OffsetGlide.From;
+                bool Smooth=true;
+                for (int Frame=0; Cursor<OffsetGlide.Duration() && Frame<9000; ++Frame)
+                {
+                    const auto Step=OffsetGlide.Advance(Cursor,Dt,30.);
+                    if (Step.AirSeconds<=0. || Step.Cursor<=Cursor) { Smooth=false; break; }
+                    const double Actual=FVector::Distance(Previous,Step.Point)/Step.AirSeconds;
+                    const double Rate=(Actual-Speed)/Dt;
+                    Smooth &= Rate<=.001 && Rate>=-3. && FMath::Abs(Rate-Acceleration)<1.*Dt;
+                    Acceleration=Rate;
+                    Speed=Actual;
+                    Previous=Step.Point;
+                    Cursor=Step.Cursor;
+                }
+                TestTrue(TEXT("Smooth guided speed through touchdown"),Smooth &&
+                    Previous.Equals(Threshold+FVector(0.,30.,0.),.001) && FMath::Abs(Speed-50.)<.001 && FMath::Abs(Acceleration)<.001);
+            }
         }
         if (FString(Site.Name)==TEXT("Tiger") || FString(Site.Name)==TEXT("Radix"))
         {

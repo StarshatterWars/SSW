@@ -321,18 +321,12 @@ void FighterAI::FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearanc
     const FVector Axis = (End - Deck.StartPoint()).GetSafeNormal();
     const SurfaceFlight::FGlide Glide{RunwayStart, End, Axis, RunwayEntrySpeed, RunwayDirection};
     const double Duration = Glide.Duration();
-    const double Step = FMath::Max(0., Seconds);
-    const double Next = FMath::Min(Duration, RunwayElapsed + Step);
-    const auto At = [&](double Time)
-    {
-        return Glide.Position(Time) + FVector(0., Clearance * FMath::SmoothStep(.6, 1., Time/FMath::Max(.001,Duration)), 0.);
-    };
-    if (Step <= UE_DOUBLE_SMALL_NUMBER) return;
-    // The HUD and contacts must describe the displacement committed this tick.
-    // Capture the previous pose before CloneCam replaces the ship transform.
+    const auto Motion = Glide.Advance(RunwayElapsed,Seconds,Clearance);
+    const double Step = Motion.AirSeconds;
+    const double Next = Motion.Cursor;
     const FVector Previous = ship->GetLocation();
-    const FVector P = At(Next);
-    const FVector V = (P-Previous)/Step;
+    const FVector P = Motion.Point;
+    const FVector V = Step > UE_DOUBLE_SMALL_NUMBER ? (P-Previous)/Step : FVector::ZeroVector;
     Camera Heading;
     const FVector Level = FVector(Axis.X,0.,Axis.Z).GetSafeNormal();
     const FVector Direction = FMath::Lerp(V.GetSafeNormal(), Level,
@@ -349,7 +343,7 @@ void FighterAI::FlyRunwayFinal(FlightDeck& Deck, double Seconds, double Clearanc
     ship->SetAugmenter(false);
     ship->ExecFLCSFrame();
 #if WITH_EDITOR
-    if (FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) && Sim::GetSim() &&
+    if (Step > UE_DOUBLE_SMALL_NUMBER && FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) && Sim::GetSim() &&
         ship == Sim::GetSim()->GetPlayerShip())
     {
         const double Travel = FVector::Distance(Previous,ship->GetLocation());

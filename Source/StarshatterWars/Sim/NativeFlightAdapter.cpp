@@ -123,6 +123,7 @@ bool FNativeFlightAdapter::TryFrame(Physical& P,ENativeFlightModel Model,double 
         const double Duration=PerSlice?(Left>Subframe?Subframe:Left):Left;
         if(PerSlice && P.dir && P.dir->GetSubframe())P.dir->ExecFrame(Duration);
         FNativeFlightRequest Request;Request.Sequence=Simulation->NextSimulationRequest();Request.State=Capture(P);
+        P.AutomaticDrive.Advance(Duration,Request.State.thrust,Request.State.trans_y);
         Request.Seconds=Duration;Request.Subframe=Subframe;Request.Model=Model;Request.OriginalVelocity=Original;Request.bFinalize=Duration>=Left;
         Request.RandomSamples=Samples(Request.State,Duration,Subframe);
         const uint64 Sequence=Request.Sequence;
