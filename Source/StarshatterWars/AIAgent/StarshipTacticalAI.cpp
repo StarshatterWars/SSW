@@ -16,6 +16,7 @@
 */
 
 #include "StarshipTacticalAI.h"
+#include "ShipTactics.h"
 
 #include "ShipAI.h"
 #include "Ship.h"
@@ -172,6 +173,7 @@ StarshipTacticalAI::FindThreat()
         {
             if (c_shot)
             {
+                if (!ShipTactics::MoreUrgent(c_shot, threat_missile, ship)) continue;
                 threat_missile = c_shot;
                 rumor = (Ship*)threat_missile->Owner();
 

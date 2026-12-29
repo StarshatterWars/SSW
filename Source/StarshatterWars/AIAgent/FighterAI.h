@@ -51,6 +51,7 @@ protected:
     virtual Steer     SeekTarget() override;
     virtual Steer     EvadeThreat();
     virtual FVector   ClosingVelocity();
+    void FindObjectiveTarget(SimObject* Candidate) override;
 
     // accumulate behaviors:
     virtual void      Navigator() override;

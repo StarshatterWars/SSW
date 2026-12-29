@@ -15,6 +15,7 @@
 */
 
 #include "FighterTacticalAI.h"
+#include "ShipTactics.h"
 
 #include "ShipAI.h"
 #include "Ship.h"
@@ -306,7 +307,7 @@ FighterTacticalAI::SelectTargetOpportunity()
 
 	// pick the closest combatant ship with a different IFF code:
 	double TargetDist = 1.0e15;
-	const double MinDist = 5.0e3; // kept for parity (not used in original selection logic)
+	double BestOpportunity = 0.;
 
 	// FIGHTERS are primarily anti-air platforms, but may also attack smaller starships:
 	Ship* Ward = ship->GetWard();
@@ -365,10 +366,10 @@ FighterTacticalAI::SelectTargetOpportunity()
 	// commit range for patrol/sweep is 80 Km
 	// (about 2 minutes for a fighter at max speed)
 	if (roe == FLEXIBLE || roe == AGRESSIVE)
-		TargetDist = ship->Design()->commit_range;
+		TargetDist = ShipTactics::CommitRange(ship->Design()->commit_range);
 
 	if (roe < FLEXIBLE)
-		TargetDist = 0.5 * ship->Design()->commit_range;
+		TargetDist = 0.5 * ShipTactics::CommitRange(ship->Design()->commit_range);
 
 	int ClassLimit = (int)CLASSIFICATION::LCA;
 	if (ship->GetClassification() == CLASSIFICATION::ATTACK)
@@ -440,10 +441,14 @@ FighterTacticalAI::SelectTargetOpportunity()
                 const double Limit = ScreenLimit;
                 // A lone guard stays with the courier, but may intercept confirmed attackers
                 // before they reach the close screen. Closing alone only counts inside 6 km.
-                const bool Immediate = Separation <= FMath::Min(8000., Limit) &&
-                    (OnWard || OnSelf || (Closing && Separation <= 6000.));
+                const double OwnRange = FVector::Dist(ship->GetLocation(), Contact->Location());
+                const bool CloseAttack = OnSelf && OwnRange < 3500. && Separation <= Limit;
+                const bool Immediate = CloseAttack || (Separation <= FMath::Min(8000., Limit) &&
+                    (OnWard || OnSelf || (Closing && Separation <= 6000.)));
                 if (!SSWEscort::MayPursue(Scout, false, Separation, Limit, Immediate)) continue;
-                const double Score = (Support ? 1.2 : 1.) * SSWEscort::Threat(FVector::Dist(ship->GetLocation(), Contact->Location()),
+                // A damaged escort must break a close attack instead of ignoring its pursuer.
+                const double Survival = CloseAttack && ship->GetHullStrength() < 60 ? 5. : 0.;
+                const double Score = Survival + (Support ? 1.2 : 1.) * SSWEscort::Threat(OwnRange,
                     Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget());
                 if (Score > BestThreat)
                 {
@@ -465,9 +470,12 @@ FighterTacticalAI::SelectTargetOpportunity()
 			}
 
 			// found an enemy, check distance:
-			const double Dist = (ship->GetLocation() - Contact->Location()).Length() * (Support ? .8 : 1.);
+			const double Dist = FVector::Dist(ship->GetLocation(), Contact->Location());
+            const double Score = ShipTactics::Priority(Dist, .75 * TargetDist,
+                Ward && ContactShip->GetTarget() == Ward, ContactShip->GetTarget() == ship,
+                Support, ContactShip == ship_ai->GetTarget());
 
-			if (Dist < 0.75 * TargetDist) {
+			if (Score > BestOpportunity) {
 
 				// if on patrol, check target distance from navpoint:
 				if (roe == FLEXIBLE && navpt) {
@@ -478,7 +486,7 @@ FighterTacticalAI::SelectTargetOpportunity()
 				}
 
 				PotentialTarget = ContactShip;
-				TargetDist = Dist;
+                BestOpportunity = Score;
 			}
 		}
 
@@ -487,22 +495,17 @@ FighterTacticalAI::SelectTargetOpportunity()
 			if (ContactShot->GetEta() < 10)
 				continue;
 
-			// found an enemy shot, check distance:
-			const double Dist = (ship->GetLocation() - ContactShot->GetLocation()).Length();
-
-			if (!CurrentShotTarget) {
-				CurrentShotTarget = ContactShot;
-				TargetDist = Dist;
-			}
-			else {
-				Ship* WardX = ship_ai ? ship_ai->GetWard() : nullptr;
-
-				if ((WardX && ContactShot->IsTracking(WardX) && !CurrentShotTarget->IsTracking(WardX)) ||
-					(Dist < TargetDist)) {
-					CurrentShotTarget = ContactShot;
-					TargetDist = Dist;
-				}
-			}
+			// Keep missile ranking independent of ship range and iteration order.
+            if (ContactShot->GetLife() <= 0 || !ship->IsHostileTo(ContactShot)) continue;
+            const bool Self = ContactShot->IsTracking(ship);
+            const bool Direct = Self || (Ward && ContactShot->IsTracking(Ward));
+            if ((roe == SELF_DEFENSIVE && !Self) || (roe == DEFENSIVE && !Direct)) continue;
+            const double Range = FVector::Dist(ship->GetLocation(), Contact->Location());
+            if (Range > TargetDist) continue;
+            if (!CurrentShotTarget || ShipTactics::PreferIncoming(Direct, ContactShot->GetEta(), Range,
+                CurrentShotTarget->IsTracking(ship) || (Ward && CurrentShotTarget->IsTracking(Ward)),
+                CurrentShotTarget->GetEta(), FVector::Dist(ship->GetLocation(), CurrentShotTarget->GetLocation())))
+                CurrentShotTarget = ContactShot;
 		}
 	}
 
@@ -692,6 +695,7 @@ FighterTacticalAI::FindThreat()
 			double rng = contact->Range(ship);
 
 			if (contact->GetShot()) {
+				if (!ShipTactics::MoreUrgent(contact->GetShot(), threat_missile, ship)) continue;
 				threat_missile = contact->GetShot();
 			}
 

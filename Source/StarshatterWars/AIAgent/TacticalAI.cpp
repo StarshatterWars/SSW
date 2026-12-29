@@ -16,6 +16,7 @@
 */
 
 #include "TacticalAI.h"
+#include "ShipTactics.h"
 
 #include "ShipAI.h"
 #include "CarrierAI.h"
@@ -614,7 +615,7 @@ TacticalAI::SelectTarget()
 
 			if (!(navpt && navpt->GetAction()==EInstruction::Patrol && navpt->GetRouteAnchor() &&
                     ship->GetElement() && navpt->GetRouteAnchor()==ship->GetElement()->GetCarrier()) &&
-                !(roe == DEFENSIVE && ship->GetWard() && !ship->IsStarship() &&
+                !(roe == DEFENSIVE && ship->GetWard() &&
                     (!ship->IsPlayer() || ship->GetDirector() == ship_ai) && !ship->HasNetworkPilot()) &&
                 ship->GetClassification() != CLASSIFICATION::CORVETTE &&
                 ship->GetClassification() != CLASSIFICATION::FRIGATE)
@@ -681,24 +682,6 @@ TacticalAI::SelectTarget()
 			ship ? ship->GetContactList().size() : -1);
 
 		SelectTargetOpportunity();
-
-		if (ship->GetClassification() == CLASSIFICATION::CORVETTE ||
-			ship->GetClassification() == CLASSIFICATION::FRIGATE)
-		{
-			SimObject* potential_target =
-				ship_ai->GetTarget();
-
-			if (target &&
-				potential_target &&
-				target != potential_target)
-			{
-				if (target->GetType() == ESimObject::SHIP &&
-					potential_target->GetType() == ESimObject::SHIP)
-				{
-					ship_ai->SetTarget(target);
-				}
-			}
-		}
 	}
 
 	UE_LOG(LogTemp, VeryVerbose,
@@ -781,161 +764,71 @@ TacticalAI::SelectTargetOpportunity()
 	if (ship->GetIFF() == 0)
 	return;
 
-	SimObject* potential_target = 0;
+    const auto Role = ship->GetClassification();
+    // These ships retain their assigned objectives and local point defence.
+    if (Role == CLASSIFICATION::CARRIER || Role == CLASSIFICATION::SWACS ||
+        Role == CLASSIFICATION::COURIER || Role == CLASSIFICATION::CARGO ||
+        Role == CLASSIFICATION::FREIGHTER) return;
 
-	// pick the closest combatant ship with a different IFF code:
-	double target_dist = ship->Design()->commit_range;
+    const bool Screen = Role == CLASSIFICATION::CORVETTE || Role == CLASSIFICATION::FRIGATE;
+    const double Limit = .75 * ShipTactics::CommitRange(ship->Design()->commit_range);
+    Ship* Ward = ship_ai->GetWard();
+    SimObject* Current = ship_ai->GetTarget();
+    Ship* Best = nullptr;
+    double BestScore = 0.;
+    SimShot* Incoming = nullptr;
+    bool Direct = false;
+    double ShotRange = 0.;
 
-	SimObject* ward   = ship_ai->GetWard();
+    // Rank one fresh local picture. A shared objective alone never authorizes a shot.
+    for (ListIter<SimContact> Track = ship->GetContactList(); ++Track;)
+    {
+        const int Iff = Track->GetIFF(ship);
+        if (Iff < 0 || Iff >= 1000) continue;
+        if (Ship* Other = Track->GetShip())
+        {
+            if (!Track->HasFix() || Other == ship || Other == Ward || Other->IsDead() ||
+                Other->IsDying() || Other->InTransition() || Other->GetRegion() != ship->GetRegion() ||
+                !ship->IsHostileTo(Other)) continue;
 
-	// FRIGATES are primarily anti-air platforms, but may
-	// also attack smaller starships:
+            const bool OnWard = Ward && (Other->GetTarget() == Ward || Track->Threat(Ward));
+            const bool OnSelf = Other->GetTarget() == ship || Track->Threat(ship);
+            if ((roe == SELF_DEFENSIVE && !OnSelf) || (roe == DEFENSIVE && !OnSelf && !OnWard)) continue;
+            const auto Class = Other->GetClassification();
+            const bool Shared = Ward && Ward->GetClassification() > Role && Ward->GetTarget() == Other;
+            if (Screen)
+            {
+                if (!Shared && Class >= CLASSIFICATION::DESTROYER &&
+                    !(Class >= CLASSIFICATION::MINE && Class <= CLASSIFICATION::DEFSAT)) continue;
+            }
+            else if (!Other->IsStarship() && !Other->IsStatic()) continue;
 
-	if (ship->GetClassification() == CLASSIFICATION::CORVETTE || ship->GetClassification() == CLASSIFICATION::FRIGATE) {
-		Ship* current_ship_target = 0;
-		SimShot* current_shot_target = 0;
+            const double Score = ShipTactics::Priority(FVector::Dist(ship->GetLocation(), Track->Location()), Limit, OnWard, OnSelf,
+                                                       Shared, Other == Current);
+            if (Score > BestScore) { BestScore = Score; Best = Other; }
+        }
+        else if (SimShot* Shot = Track->GetShot())
+        {
+            // The ship needs time to turn. Close-in rounds remain with the independent batteries.
+            if (!Screen || Shot->GetLife() <= 0 || Shot->GetEta() < 3 || !ship->IsHostileTo(Shot) ||
+                Shot->GetRegion() != ship->GetRegion()) continue;
+            const bool Self = Shot->IsTracking(ship);
+            const bool Threat = Self || (Ward && Shot->IsTracking(Ward));
+            if ((roe == SELF_DEFENSIVE && !Self) || (roe == DEFENSIVE && !Threat)) continue;
+            const double Range = FVector::Dist(ship->GetLocation(), Track->Location());
+            if (Range <= Limit && (!Incoming || ShipTactics::PreferIncoming(Threat, Shot->GetEta(), Range,
+                Direct, Incoming->GetEta(), ShotRange)))
+            {
+                Incoming = Shot;
+                Direct = Threat;
+                ShotRange = Range;
+            }
+        }
+    }
+    if (Incoming && (Direct || !Best)) ship_ai->SetTarget(Incoming);
+    else if (Best) ship_ai->SetTarget(Best);
+    else if (Current) ship_ai->DropTarget(0.);
 
-		// if we are escorting a larger warship, it is good to attack
-		// the same target as our ward:
-
-		if (ward) {
-			Ship* s = (Ship*) ward;
-
-			if (s->GetClassification() > ship->GetClassification()) {
-				SimObject* obj = s->GetTarget();
-
-				if (obj && obj->GetType() == ESimObject::SHIP) {
-					current_ship_target = (Ship*) obj;
-					target_dist = (ship->GetLocation() - obj->GetLocation()).Size();
-				}
-			}
-		}
-
-		ListIter<SimContact> contact = ship->GetContactList();
-		while (++contact) {
-			Ship* c_ship = contact->GetShip();
-			SimShot* c_shot = contact->GetShot();
-
-			if (!c_ship && !c_shot)
-			continue;
-
-			int   c_iff  = contact->GetIFF(ship);
-			bool  rogue  = c_ship && c_ship->IsRogue();
-			bool  tgt_ok = c_iff > 0               &&
-			c_iff != ship->GetIFF() &&
-			c_iff < 1000;
-
-			if (rogue || tgt_ok) {
-				if (c_ship && c_ship != ship && !c_ship->InTransition()) {
-					if (c_ship->GetClassification() <  CLASSIFICATION::DESTROYER ||
-							(c_ship->GetClassification() >= CLASSIFICATION::MINE && c_ship->GetClassification() <= CLASSIFICATION::DEFSAT)) {
-						// found an enemy, check distance:
-						double dist = (ship->GetLocation() - c_ship->GetLocation()).Size();
-
-						if (dist < 0.75 * target_dist &&
-								(!current_ship_target || c_ship->GetClassification() <= current_ship_target->GetClassification())) {
-							current_ship_target = c_ship;
-							target_dist = dist;
-						}
-					}
-				}
-
-				else if (c_shot) {
-					// found an enemy shot, is there enough time to engage?
-					if (c_shot->GetEta() < 3)
-					continue;
-
-					// found an enemy shot, check distance:
-					double dist = (ship->GetLocation() - c_shot->GetLocation()).Size();
-
-					if (!current_shot_target) {
-						current_shot_target = c_shot;
-						target_dist = dist;
-					}
-
-					// is this shot a better target than the one we've found?
-					else {
-						Ship* protected_ship = ship_ai->GetWard();
-
-						if ((c_shot->IsTracking(protected_ship) || c_shot->IsTracking(ship)) &&
-								(!current_shot_target->IsTracking(protected_ship) ||
-									!current_shot_target->IsTracking(ship))) {
-							current_shot_target = c_shot;
-							target_dist = dist;
-						}
-						else if (dist < target_dist) {
-							current_shot_target = c_shot;
-							target_dist = dist;
-						}
-					}
-				}
-			}
-		}
-
-		if (current_shot_target)
-		potential_target = current_shot_target;
-		else
-		potential_target = current_ship_target;
-	}
-
-	// ALL OTHER SHIP CLASSES ignore fighters and only engage
-	// other starships:
-
-	else {
-		List<Ship> ward_threats;
-
-		ListIter<SimContact> contact = ship->GetContactList();
-		while (++contact) {
-			Ship* c_ship = contact->GetShip();
-
-			if (!c_ship)
-			continue;
-
-			int   c_iff  = contact->GetIFF(ship);
-			bool  rogue  = c_ship->IsRogue();
-			bool  tgt_ok = c_ship != ship          &&
-			c_iff > 0               &&
-			c_iff != ship->GetIFF() &&
-			!c_ship->InTransition();
-
-			if (rogue || tgt_ok) {
-				if (c_ship->IsStarship() || c_ship->IsStatic()) {
-					// found an enemy, check distance:
-					double dist = (ship->GetLocation() - c_ship->GetLocation()).Size();
-
-					if (dist < 0.75 * target_dist) {
-						potential_target = c_ship;
-						target_dist = dist;
-					}
-
-					if (ward && c_ship->IsTracking(ward)) {
-						ward_threats.append(c_ship);
-					}
-				}
-			}
-		}
-
-		// if this ship is protecting a ward,
-		// prefer targets that are threatening that ward:
-		if (potential_target && ward_threats.size() && !ward_threats.contains((Ship*)potential_target)) {
-			target_dist *= 2;
-
-			ListIter<Ship> iter = ward_threats;
-			while (++iter) {
-				Ship* threat = iter.value();
-
-				double dist = (ward->GetLocation() - threat->GetLocation()).Size();
-
-				if (dist < target_dist) {
-					potential_target = threat;
-					target_dist = dist;
-				}
-			}
-		}
-	}
-
-	if (ship->GetClassification() != CLASSIFICATION::CARRIER || ship->GetClassification() != CLASSIFICATION::SWACS)
-	ship_ai->SetTarget(potential_target);
 }
 
 // +--------------------------------------------------------------------+
@@ -986,8 +879,7 @@ void TacticalAI::CheckTarget()
 			return;
 
 		double drop_range = 3 * wep_dsn->max_range;
-		if (drop_range > 0.75 * ship->Design()->commit_range)
-			drop_range = 0.75 * ship->Design()->commit_range;
+		drop_range = FMath::Min(drop_range, .75 * ShipTactics::CommitRange(ship->Design()->commit_range));
 
 		double range = (target->GetLocation() - ship->GetLocation()).Length();
 		if (range < drop_range)
@@ -1031,6 +923,7 @@ void TacticalAI::FindThreat()
 			(Game::GetGameTime() - contact->AcquisitionTime()) > THREAT_REACTION_TIME) {
 
 			if (contact->GetShot()) {
+				if (!ShipTactics::MoreUrgent(contact->GetShot(), threat_missile, ship)) continue;
 				threat_missile = contact->GetShot();
 				rumor = (Ship*)threat_missile->Owner();
 			}

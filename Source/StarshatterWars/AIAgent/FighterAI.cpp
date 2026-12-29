@@ -17,6 +17,7 @@
 
 
 #include "FighterAI.h"
+#include "ShipTactics.h"
 #include "SurfaceFlight.h"
 #include "FighterActor.h"
 #include "NpcPilotActor.h"
@@ -746,6 +747,33 @@ FighterAI::FindObjectiveNavPoint()
 }
 
 // +--------------------------------------------------------------------+
+
+void FighterAI::FindObjectiveTarget(SimObject* Candidate)
+{
+    // Fixed guns inherit the firing ship's velocity. Keep the physical range for
+    // collision avoidance and weapon gates, independent of the virtual aim point.
+    if (ship && Candidate && Candidate == target && Candidate->GetType() == ESimObject::SHIP &&
+        !ship->HasNetworkPilot() && !inbound && !farcaster && !rtb_code && !bracket)
+    {
+        Weapon* Gun = ship->GetPrimary();
+        const WeaponDesign* Data = Gun ? Gun->Design() : nullptr;
+        if (Data && Data->firing_cone < 10 * DEGREES && Gun->Velocity() > 0.)
+        {
+            const FVector R = Candidate->GetLocation() - ship->GetLocation();
+            const FVector V = Candidate->GetVelocity() - ship->GetVelocity();
+            const double T = ShipTactics::LeadSeconds(R.SizeSquared(), R | V, V.SizeSquared(),
+                                                     Gun->Velocity(), Data->max_range);
+            if (T > 0.)
+            {
+                navpt = nullptr;
+                distance = R.Size();
+                obj_w = Candidate->GetLocation() + V * T;
+                return;
+            }
+        }
+    }
+    ShipAI::FindObjectiveTarget(Candidate);
+}
 
 FVector
 FighterAI::ClosingVelocity()
@@ -1629,6 +1657,13 @@ FighterAI::SeekTarget()
 
         // target behind:
         if (objective.Z < 0) {
+            // Turn back onto a fighter after a merge once clear of the pass.
+            // Retain the long setup for capital strikes and formation keeping.
+            if (target && target->GetType() == ESimObject::SHIP && !ship->IsAirborne() &&
+                !static_cast<Ship*>(target)->IsStarship() && !static_cast<Ship*>(target)->IsStatic() &&
+                gap > FMath::Max(1250., 4. * basis))
+                return Seek(objective);
+
             // leave some room for an attack run:
             if (gap < 8000) {
                 Steer s;
