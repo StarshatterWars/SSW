@@ -136,6 +136,12 @@ Then verify Strike Wing fighter battles.
 
 StarServer hosts arena matches separately from the persistent FractalVerse server.
 
+**Shared fleet positions (Phase 9 integration test).** Use the FractalVerse universe clock and versioned orbital catalog across clients. Keep persistent fleet identity and routes separate from arena sessions. Each fleet has one movement authority at a time. The universe service advances distant orders from a timestamped route. A regional Unreal server takes ownership for local combat and returns the resulting ship states. Transfer ownership with a versioned acknowledgement and reject stale updates.
+
+- Verify two players entering the same region at different times see the same fleet IDs, member hulls, positions, velocities, formation slots, orders, damage and ammunition at a common simulation time.
+- Check reconnection during combat, delayed updates, duplicate messages, gate departure and arrival, and regional handoff. Require one instance per hull, no rollback to an old route, and no client-side authority over fleet positions.
+- Compare planet and moon positions against server samples. Measure drift, correction size and network traffic for nearby, same-system and remote observers before choosing update intervals.
+
 Integrate Unreal Engine multiplayer across gameplay, building on the native session and lobby work. Use the legacy simulation on the authoritative host or server, with UE handling player ownership, input, and replication. Cover the galaxy and orbital state, flight controls, ships, weapons, damage, AI, objectives, mission flow, HUD, debrief, chat, and results. Verify standalone play as each system moves to the multiplayer architecture.
 
 Hawk Match has launched in the Borova sector with two local LAN processes. Both players received fighters, steered, applied throttle, and saw live speed on their mini-HUDs. Matching hit counts and hull damage after a landed shot are still unverified. The propulsion and cockpit presentation fixes passed build and attachment checks and await a live rerun.
