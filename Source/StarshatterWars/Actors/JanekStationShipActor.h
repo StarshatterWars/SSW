@@ -37,7 +37,19 @@ private:
     FVector Stand,BoardPoint,Position,Heading,HullCenter,HullSize;
     double PhaseTime=0.,TowSeconds=0.,RideHeight=0.;
     bool bCommand=false;
-    FTimerHandle GroundCrewTimer;
+    FTimerHandle GroundCrewTimer,ShutterTimer;
+    struct FShutter
+    {
+        TWeakObjectPtr<class UInstancedStaticMeshComponent> Leaf;
+        TWeakObjectPtr<class UBoxComponent> Barrier;
+        double Fraction=0.;
+        bool bOpening=false;
+    };
+    FShutter Shutters[2];
+    void InstallShutters(USceneComponent& Frame,UStaticMesh& Panel);
+    void SetShutter(bool bOpen);
+    void MoveShutters();
+    bool DoorClear() const;
     TWeakObjectPtr<USceneComponent> ApronFrame;
     TWeakObjectPtr<USkeletalMeshComponent> Directors[3];
     bool bGroundAirbaseInstalled = false;

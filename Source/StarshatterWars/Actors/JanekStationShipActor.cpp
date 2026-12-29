@@ -584,6 +584,13 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         }
     }
 
+    if (ApronFrame.IsValid())
+        for (const auto& Group:Groups)
+            if (Group.Mesh->GetFName()==TEXT("SM_Wall_A_4x4m"))
+            {
+                InstallShutters(*ApronFrame.Get(),*Group.Mesh);
+                break;
+            }
     InstallAirfieldFence(*this,*HullMesh,*BoundaryMesh,SiteBounds,100.*MeshToSite,Site);
     bGroundAirbaseInstalled = true;
     UE_LOG(LogTemp, Display, TEXT("[JanekAirbase] Proxima III airfield buildings and extended apron installed"));
@@ -659,6 +666,7 @@ void AJanekStationShipActor::RefreshGroundCrew()
 void AJanekStationShipActor::EndPlay(const EEndPlayReason::Type Reason)
 {
     FinishDeparture();
+    GetWorld()->GetTimerManager().ClearTimer(ShutterTimer);
     GetWorld()->GetTimerManager().ClearTimer(GroundCrewTimer);
     for (auto& Driver:Directors)
         if (Driver.IsValid()) Driver->GetOwner()->Destroy();

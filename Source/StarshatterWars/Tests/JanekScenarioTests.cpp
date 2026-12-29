@@ -410,6 +410,18 @@ bool FJanekTowSurvey::RunTest(const FString&)
         const auto Route=JanekOperations::FDepartureRoute::Select(Dimensions);
         if (TestTrue(Design,Route.IsSet()))
         {
+            const auto Opening=JanekOperations::FHangarOpening::ForLane(Route->Stand.Y);
+            TestEqual(TEXT("Lane matches shutter width"),Opening.Width,Route->LaneWidth);
+            TestEqual(TEXT("Shutter clears header"),Opening.Lift(1.),Route->Height);
+            TestEqual(TEXT("Closed shutter meets slab"),Opening.Lift(0.),0.);
+            TestTrue(TEXT("Hull entirely inside before tow"),Route->Stand.X+Dimensions.X*.5<Opening.X);
+            TestTrue(TEXT("Hull clear after tow"),Route->Boarding.X-Dimensions.X*.5>Opening.X);
+            for (double Sign:{-1.,1.})
+            {
+                const FVector Offset=Opening.ConstrainView({35.,Sign*90.,Sign*40.},{0.,.25,0.},3.);
+                TestTrue(TEXT("Lens inside opening"),FMath::Abs(Offset.Y-.25)<Opening.Width*.5 &&
+                    Offset.Z+3.>0. && Offset.Z+3.<Opening.Height);
+            }
             TestTrue(TEXT("Door width clears span"),Route->LaneWidth>Dimensions.Y);
             TestTrue(TEXT("Roof clears bare hull"),Route->Height>Dimensions.Z);
             TestTrue(TEXT("Starts in shelter"),Route->TowPosition(0.).Equals(Route->Stand));

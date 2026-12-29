@@ -1,5 +1,8 @@
 // Included by JanekStationShipActor.cpp. FlightDeck owns the update cadence.
 #include "MovieScene.h"
+#if WITH_EDITOR
+#include "UnrealClient.h"
+#endif
 #include "Tracks/MovieScene3DTransformTrack.h"
 #include "Sections/MovieScene3DTransformSection.h"
 #include "Channels/MovieSceneDoubleChannel.h"
@@ -7,6 +10,7 @@
 #include "Drive.h"
 #include "ShipDesign.h"
 using JanekOperations::EGroundPhase;
+#include "JanekShutters.inl"
 
 bool AJanekStationShipActor::CanTaxiHome(const Ship& Craft) const
 {
@@ -28,6 +32,8 @@ bool AJanekStationShipActor::IsParkedForRecovery(const Ship& Craft) const
 void AJanekStationShipActor::ChangePhase(EGroundPhase Next)
 {
     Phase=Next;
+    if (Next==EGroundPhase::Shelter || Next==EGroundPhase::Rollout) SetShutter(true);
+    if (Next==EGroundPhase::Hold) SetShutter(false);
     PhaseTime=0.;
     bCommand=false;
     UE_LOG(LogTemp,Display,TEXT("JanekDeparture phase=%d apron=%s"),int32(Next),*Position.ToString());
@@ -77,6 +83,7 @@ void AJanekStationShipActor::FinishDeparture()
         Jet->DeployBoardingLadder(false);
         Jet->SetBoardingCanopy(0.f);
     }
+    if (Phase!=EGroundPhase::Idle) SetShutter(false);
     Outbound.Reset();
     Phase=EGroundPhase::Idle;
     bCommand=false;
@@ -87,6 +94,14 @@ bool AJanekStationShipActor::DepartureCamera(const Ship& Craft,FVector& Eye,FVec
     if (!Outbound.IsValid() || Outbound->GetRuntimeShip()!=&Craft) return false;
     const Camera& Frame=Craft.GetCam();
     Focus=Craft.GetLocation();
+    const auto Opening=JanekOperations::FHangarOpening::ForLane(Stand.Y);
+    if ((Phase==EGroundPhase::Shelter || Phase==EGroundPhase::Couple) && !DoorClear())
+    {
+        // Until the shutter clears, look out from the rear corner inside the shelter.
+        Eye=Focus+Frame.vpn()*(HullCenter.X-HullSize.X*.5-.65)
+            +Frame.vrt()*(HullCenter.Y+Opening.Width*.43)+Frame.vup()*(Opening.Height-1.-RideHeight);
+        return true;
+    }
     // Scrub the camera track in aircraft space. A slow tow or delayed hitch
     // holds its shot and never moves the simulation or signals recovery.
     if (Phase>=EGroundPhase::Rollout && RecoveryShot)
@@ -126,8 +141,7 @@ bool AJanekStationShipActor::DepartureCamera(const Ship& Craft,FVector& Eye,FVec
                                 const FVector Hitch(Nose, HullCenter.Y,1.5-RideHeight);
                                 const FVector NearEye=Hitch+Offset*.01;
                                 Shot=FMath::Lerp(Shot,NearEye,Close);
-                                if (auto Route=JanekOperations::FDepartureRoute::Select(HullSize))
-                                    Shot.Z=FMath::Clamp(Shot.Z,1.5-RideHeight,Route->Height-1.5-RideHeight);
+                                Shot=Opening.ConstrainView(Shot,HullCenter,RideHeight);
                                 Focus+=Close*(Frame.vpn()*Hitch.X+Frame.vrt()*Hitch.Y+Frame.vup()*Hitch.Z);
                             }
                             Eye=Craft.GetLocation()+Frame.vpn()*Shot.X+Frame.vrt()*Shot.Y+Frame.vup()*Shot.Z;
@@ -138,8 +152,9 @@ bool AJanekStationShipActor::DepartureCamera(const Ship& Craft,FVector& Eye,FVec
     if (Phase<EGroundPhase::Taxi || Phase>=EGroundPhase::Pickup)
     {
         // Look inward from the open door, then follow outside the wingtip.
-        Eye=Focus+Frame.vpn()*(HullSize.X*.76+7.)-Frame.vrt()*(HullSize.Y*.42)
-            +Frame.vup()*FMath::Clamp(HullSize.Z*.5,1.,6.);
+        const FVector Shot=Opening.ConstrainView(
+            FVector(HullSize.X*.76+7.,-HullSize.Y*.42,FMath::Clamp(HullSize.Z*.5,1.,6.)),HullCenter,RideHeight);
+        Eye=Focus+Frame.vpn()*Shot.X+Frame.vrt()*Shot.Y+Frame.vup()*Shot.Z;
     }
     else
         Eye=Focus-Frame.vpn()*HullSize.X*1.1+Frame.vup()*(HullSize.Z+6.);
@@ -235,6 +250,9 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
     auto* Jet=Cast<AFighterActor>(Visual);
     auto* Shuttle=Cast<AZodiacShipActor>(Visual);
     const bool Use=bCommand || (PC && PC->WasInputKeyJustPressed(EKeys::E)) || (Probe && PhaseTime>1.5);
+#if WITH_EDITOR
+    const double BeforeX=Position.X;
+#endif
     switch (Phase)
     {
     case EGroundPhase::Shelter:
@@ -242,7 +260,7 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
         break;
     case EGroundPhase::Couple:
         if (!Tractor.IsValid()) ChangePhase(EGroundPhase::Shelter);
-        else if (Tractor->IsCoupled()) ChangePhase(EGroundPhase::Tow);
+        else if (Tractor->IsCoupled() && DoorClear()) ChangePhase(EGroundPhase::Tow);
         break;
     case EGroundPhase::Tow:
     {
@@ -296,7 +314,7 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
         break;
     case EGroundPhase::Hitch:
         if (!Tractor.IsValid()) ChangePhase(EGroundPhase::Pickup);
-        else if (Tractor->IsCoupled()) ChangePhase(EGroundPhase::Pushback);
+        else if (Tractor->IsCoupled() && DoorClear()) ChangePhase(EGroundPhase::Pushback);
         break;
     case EGroundPhase::Pushback:
     {
@@ -315,6 +333,23 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
         break;
     default: return false;
     }
+#if WITH_EDITOR
+    if (Probe && (Phase==EGroundPhase::Tow || Phase==EGroundPhase::Pushback))
+    {
+        const auto Opening=JanekOperations::FHangarOpening::ForLane(Stand.Y);
+        const double Direction=Phase==EGroundPhase::Tow ? 1. : -1.;
+        for (int32 Mark=-1;Mark<=1;++Mark)
+        {
+            const double X=Opening.X+Direction*Mark*.4*HullSize.X;
+            if ((BeforeX-X)*Direction>=0. || (Position.X-X)*Direction<0.) continue;
+            const FString Label=FString::Printf(TEXT("Door_%s_%d"),Direction>0.?TEXT("Out"):TEXT("In"),Mark+2);
+            UE_LOG(LogTemp,Display,TEXT("Janek %s clear=%d x=%.2f"),*Label,int32(DoorClear()),Position.X);
+            if (!FScreenshotRequest::IsScreenshotRequested())
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                    FPaths::ProjectLogDir()/(Label+TEXT(".png"))),true,false);
+        }
+    }
+#endif
     const FVector F=Site.TransformVectorNoScale(Heading).GetSafeNormal2D();
     const FVector R(-F.Y,F.X,0.);
     const FVector Local=Site.TransformPosition(Position*100.)-F*HullCenter.X-R*HullCenter.Y;

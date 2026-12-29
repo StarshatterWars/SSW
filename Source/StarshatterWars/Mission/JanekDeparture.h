@@ -25,6 +25,27 @@ inline const TCHAR* ProbeDesign()
 
 enum class EGroundPhase : uint8 { Idle, Shelter, Couple, Tow, Withdraw, Board, Boarding, Taxi, Hold, Rollout, Pickup, Hitch, Pushback, Parked };
 
+// East openings in apron metres. The leaf rolls into a cassette above the clear span.
+struct FHangarOpening
+{
+    double X,Y,Width,Height;
+    static FHangarOpening ForLane(double LaneY)
+    {
+        return LaneY < -100. ? FHangarOpening{-172.,-212.,96.,24.}
+                             : FHangarOpening{-8.,-75.,22.,8.};
+    }
+    double Lift(double Fraction) const
+    {
+        return Height*FMath::SmoothStep(0.,1.,Fraction);
+    }
+    FVector ConstrainView(FVector Offset,FVector Center,double Ride) const
+    {
+        Offset.Y=Center.Y+FMath::Clamp(Offset.Y-Center.Y,1.-Width*.5,Width*.5-1.);
+        Offset.Z=FMath::Clamp(Offset.Z,1.-Ride,Height-1.-Ride);
+        return Offset;
+    }
+};
+
 // Ground control follows these marked curves from the boarding point to the authored deck spot.
 struct FTaxiLane
 {
