@@ -138,6 +138,14 @@ Use the FractalVerse universe clock and versioned orbital catalog across clients
 - Check reconnection during combat, delayed updates, duplicate messages, gate departure and arrival, and regional handoff. Require one instance per hull, no rollback to an old route, and no client-side authority over fleet positions.
 - Compare planet and moon positions against server samples. Measure drift, correction size and network traffic for nearby, same-system and remote observers before choosing update intervals.
 
+### Permanent surface and orbital sites
+
+The universe service owns a versioned registry for each system and region. Retain the region type, parent, orbit and inclination. Include authored and generated towns, cities, outposts, warehouses, airfields, orbital bases, shipyards, relays, defence platforms and paired Farcasters. Persist generated site choices once. Give each permanent site a stable ID and link existing economy and gate records without duplicating them.
+
+- Use body-fixed coordinates for surface sites and a named reference frame with epoch and orbital elements or local offsets for orbital sites. Clients stream regional records on demand and render the terrain and buildings locally.
+- Checkpoint changes to ownership, damage, repairs and operational status separately from the catalog. Keep temporary mission spawns out of the permanent registry.
+- Verify in WSL first. Compare two clients joining at different times, reconnect and restart the service. Check Janek Port, a secondary settlement, an orbital base and both ends of a gate. Require identical IDs and positions at a common simulation time, and verify that changing a site's position invalidates the cached catalog.
+
 ### Homeworld orbital defence mission
 
 - [ ] Add a homeworld defence mission with Alliance and Marakan variants at Jarnell and Marak. Protect the local orbital platforms during an attack and report surviving and disabled platforms in the debrief.
