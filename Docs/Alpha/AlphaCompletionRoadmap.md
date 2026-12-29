@@ -149,6 +149,12 @@ The universe service owns a versioned registry for each system and region. Retai
 - Checkpoint changes to ownership, damage, repairs and operational status separately from the catalog. Keep temporary mission spawns out of the permanent registry.
 - Verify in WSL first. Compare two clients joining at different times, reconnect and restart the service. Check Janek Port, a secondary settlement, an orbital base and both ends of a gate. Require identical IDs and positions at a common simulation time, and verify that changing a site's position invalidates the cached catalog.
 
+### Asteroid recovery tuning proposal
+
+Keep quantity and grade separate. Refill ore once per UTC day. Track mining pressure per field ID and rock index using the last seven completed UTC days of extraction fractions. At each refill, scale the chance of the rock's high-grade yield by one minus the average daily fraction mined. Seven days of full extraction suppress the bonus. Seven quiet days restore the belt's original mineral profile. Leave today's scanned grade unchanged until refill. No promotion beyond the authored mineral profile.
+
+Check an idle neighbouring rock, partial extraction, seven consecutive full harvests, seven quiet days, downtime across multiple resets, concurrent claims and stale retries. Require identical results on two clients. Do not enable live awards until the server can verify mining and reconcile the cargo receipt.
+
 ### Homeworld orbital defence mission
 
 - [ ] Add a homeworld defence mission with Alliance and Marakan variants at Jarnell and Marak. Protect the local orbital platforms during an attack and report surviving and disabled platforms in the debrief.
