@@ -146,3 +146,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [ ] Resolve the GPU precision warning on the Hermes region switch.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
+
+## Immediately after Phase 8
+
+- [ ] Prepare the Epic Games Store Coming Soon page in the Developer Portal. Check the existing submission and review feedback first. Verify the Early Access FAQ, Fractal Dev Games attribution, USD 19.99 base offer, artwork and wishlist preview before requesting review or publication.

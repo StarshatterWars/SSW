@@ -6,7 +6,7 @@ if errorlevel 1 (
   exit /b 1
 )
 pushd "%~dp0.."
-pwsh.exe -NoLogo -NoProfile -File "%~dp0Build-Cook-Deploy.ps1" %*
+pwsh.exe -NoLogo -NoProfile -File "%~dp0Build-Cook-Deploy.ps1" -Cooled %*
 set "buildResult=%ERRORLEVEL%"
 popd
 if not defined SSW_NO_PAUSE pause

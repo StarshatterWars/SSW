@@ -62,7 +62,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
  auto* Satellite=Rows->FindRow<FShipDesign>(TEXT("Relay1"),TEXT("Relay contract"));
  if(!TestNotNull(TEXT("Relay ship definition"),Satellite))return false;
  ShipDesignRegistry::RegisterDesign(FName(TEXT("Relay1")),*Satellite);
- for(const FName Key:{FName(TEXT("Courier")),FName(TEXT("Cutlass"))})
+ for(const FName Key:{FName(TEXT("Courier")),FName(TEXT("Cutlass")),FName(TEXT("IM4300"))})
  {
   auto* Design=Rows->FindRow<FShipDesign>(Key,TEXT("Escort participant"));
   if(!TestNotNull(TEXT("Escort participant"),Design))return false;
@@ -99,7 +99,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
   if(!TestNotNull(TEXT("Watch fighter"),Fighter))return false;
   Local->SetPlayerShip(Fighter);
   Fighter->SetFlightPhase(EOPSMode::ACTIVE);
-  const int32 Expected=Case.Faction==EEMPIRE_NAME::Terellian && Case.Chapter==2 ? 6 : 2;
+  const int32 Expected=Case.Faction==EEMPIRE_NAME::Terellian && Case.Chapter==2 ? 7 : 2;
   int32 SupplyTrial=0;
   TSet<FString> Seen;
   for(int32 Trial=0; Trial<256 && Seen.Num()<Expected; ++Trial)
@@ -135,7 +135,7 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    const bool RepairJob=Brief.Objective.Contains(TEXT("Remote repair"));
    const bool SupplyJob=Brief.Objective.Contains(TEXT("Supply escort:"));
    if(!SupplyJob && !RepairJob && !Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
-   if(SupplyJob && SupplyTrial>=3)continue;
+   if(SupplyJob && SupplyTrial>=4)continue;
    const FString Outcome=SupplyJob ? Brief.MissionName+FString::FromInt(++SupplyTrial) : Brief.MissionName;
    if(Seen.Contains(Outcome))continue;
    Seen.Add(Outcome);
@@ -153,10 +153,26 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
     const FString Name=FString::Printf(TEXT("Job%d-Ward"),Job);
     Ship* Courier=Universe.FindShip(TCHAR_TO_UTF8(*Name));
     if(!TestNotNull(TEXT("Relief transport spawned"),Courier))return false;
+    const FString ReceiverName=FString::Printf(TEXT("Meridian Relief %d"),Job);
+    Ship* Receiver=Universe.FindShip(TCHAR_TO_UTF8(*ReceiverName));
+    if(!TestNotNull(TEXT("Receiving freighter spawned"),Receiver))return false;
+    ON_SCOPE_EXIT { if(Ship* Remaining=Universe.FindShip(TCHAR_TO_UTF8(*ReceiverName))) Universe.DestroyShip(Remaining); };
+    TestTrue(TEXT("Receiver has a quantum drive"),Receiver->GetQuantumDrive()!=nullptr);
     const FVector Relief(25000,1000,7000);
+    if (SupplyTrial==4)
+    {
+     Courier->MoveTo(Relief);
+     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,599.);
+     TestFalse(TEXT("Arrival exactly at deadline is late"),Logbook.IsCompleted(Key,Job));
+     TestTrue(TEXT("Unstarted cargo diverted"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("1000 kg diverted")));
+     TestEqual(TEXT("No payment for missed delivery"),TransactionAI::Balance(PilotInfo.Economy),int64(50000));
+     continue;
+    }
     Courier->MoveTo(Relief);
-    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,6.);
-    TestFalse(TEXT("No unattended unloading"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("unloadedKg")));
+    // The first observation opens transfer, without crediting time spent en route.
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,SupplyTrial==1 ? 598. : 6.);
+    TestTrue(TEXT("Transfer starts before cutoff"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("transferStartedAt")));
+    TestFalse(TEXT("No retroactive unloading"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("unloadedKg")));
     Fighter->MoveTo(Relief+FVector(1000,0,0));
     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,12.);
     TestTrue(TEXT("Two crates transferred"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("200/1000 kg")));
@@ -187,9 +203,12 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
      continue;
     }
     Fighter->MoveTo(FVector::ZeroVector);
-    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,600.);
-    TestTrue(TEXT("Partial success at deadline"),Logbook.IsCompleted(Key,Job));
-    TestTrue(TEXT("Diversion reported"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("300 kg delivered, 0 kg lost, 700 kg diverted")));
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,34.);
+    TestFalse(TEXT("Receiver waits past deadline for final crate"),Logbook.IsCompleted(Key,Job));
+    TestTrue(TEXT("Transfer continues without escort"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("900/1000 kg")));
+    DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+    TestTrue(TEXT("Delivery completes after deadline"),Logbook.IsCompleted(Key,Job));
+    TestTrue(TEXT("Only escorted crates paid"),PilotInfo.DynamicAssignmentsJson.Contains(TEXT("1000 kg delivered, 0 kg lost, 0 kg diverted. 300 kg escorted")));
     DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
     TestEqual(TEXT("Three crates paid once"),TransactionAI::Balance(PilotInfo.Economy),int64(50000+Reward*3/10));
     continue;

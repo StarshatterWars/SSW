@@ -40,6 +40,7 @@
 #include "ShipDesignRegistry.h"
 #include "WeaponDesignRegistry.h"
 #include "SimRegion.h"
+#include "LastMileProbe.inl"
 
 namespace
 {
@@ -251,6 +252,24 @@ void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
             {
                 const auto& Row = *reinterpret_cast<const FS_CampaignMission*>(Entry.Value);
                 if (Row.Id != AuthoredId) continue;
+                if (AuthoredId==2206 && LastMileQA::Enabled() && !Row.Element.IsEmpty())
+                {
+                    // Reuse only the orbital spawn and aircraft from the Solus fixture.
+                    FS_CampaignMission Test=Row;
+                    Test.Id=Mission::TestFlightId;
+                    Test.Event.Reset();
+                    Test.Element.SetNum(1);
+                    Test.Element[0].Instruction.Reset();
+                    Test.Element[0].Navpoint.Reset();
+                    Test.MissionName=TEXT("Solus / Last Mile");
+                    Test.BriefingVoiceOver=Test.Objective=TEXT("Protect the relief courier. Remain within 5 km during unloading.");
+                    Test.Sitrep.Reset();
+                    auto Exercise=MakeShared<Mission>(Test.Id);
+                    if(!Exercise->LoadFromCampaignMissionData(Test))return;
+                    Game->TestFlightMission=MoveTemp(Exercise);
+                    Scenario=Game->TestFlightMission.Get();
+                    break;
+                }
                 auto Model = MakeShared<Mission>(Row.Id);
                 if (Model->LoadFromCampaignMissionData(Row))
                 {
@@ -321,6 +340,17 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         {
             Sim* Simulation = Sim::GetSim();
             Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            if (MissionId==2206 && LastMileQA::Enabled() && Simulation &&
+                Simulation->GetMission() && Simulation->GetMission()->IsTestFlight())
+            {
+                static LastMileQA::FRun Run;
+                Run.Tick(*Simulation,Pilot);
+                if (Run.EndFrames)
+                {
+                    FPlatformMisc::RequestExitWithStatus(false,Run.EndFrames>0?0:3);
+                    return false;
+                }
+            }
             if (MissionId == 2206 && Pilot && Simulation->GetMission() &&
                 Simulation->GetMission()->GetIdentity() == MissionId &&
                 FParse::Param(FCommandLine::Get(), TEXT("SSWRelayReview")))

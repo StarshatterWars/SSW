@@ -10,6 +10,21 @@ static_assert(Priority(20001,20000,true,true,true,true) == 0.);
 static_assert(Priority(5000,20000,true,false,false,false) > Priority(500,20000,false,true,false,true));
 static_assert(Priority(5000,20000,false,false,false,true) > Priority(4900,20000,false,false,false,false));
 
+static_assert(WithSolution(0.,1.) == 0.);
+static_assert(WithSolution(4.,1.) > WithSolution(4.1,-1.));
+static_assert(WithSolution(4.,1.) < WithSolution(6.,-1.));
+
+static_assert(WithSolution(Priority(0,8000,false,true,true,true),1.) < Priority(8000,8000,true,false,false,false));
+static_assert(WithSolution(Priority(0,8000,false,false,true,true),1.) < Priority(8000,8000,false,true,false,false));
+static_assert(WithSolution(Priority(0,8000,false,false,false,true),1.) < Priority(8000,8000,false,false,true,false));
+
+static_assert(MissileScore(90,100,500,50,50,2,true)==0.);
+static_assert(MissileScore(500,100,500,50,50,2,true)==0.);
+static_assert(MissileScore(200,100,500,50,50,0,true)==0.);
+static_assert(MissileScore(200,100,500,50,50,2,false)>MissileScore(200,100,500,500,50,2,true));
+static_assert(MissileScore(200,100,500,500,500,2,false)>MissileScore(200,100,500,50,500,2,true));
+static_assert(LaunchFraction(false,false,2)==.9 && LaunchFraction(true,false,2)==.75);
+
 struct Point {
     double X;
     Point operator-(Point B) const { return {X-B.X}; }

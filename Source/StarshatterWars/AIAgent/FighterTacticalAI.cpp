@@ -29,6 +29,7 @@
 #include "WeaponGroup.h"
 #include "Drive.h"
 #include "Weapon.h"
+#include "WeaponDesign.h"
 #include "QuantumDrive.h"
 #include "EscortTactics.h"
 #include "Sim.h"
@@ -375,6 +376,21 @@ FighterTacticalAI::SelectTargetOpportunity()
 	if (ship->GetClassification() == CLASSIFICATION::ATTACK)
 		ClassLimit = (int)CLASSIFICATION::DESTROYER;
 
+    // Evaluate at tactical cadence, using the same relative motion as the fighter's guns.
+    Weapon* Gun = ship->GetPrimary();
+    const WeaponDesign* GunData = Gun ? Gun->Design() : nullptr;
+    const auto ScoreSolution = [&](double Score, Ship* Candidate, SimContact* Track)
+    {
+        if (Score <= 0. || !GunData || GunData->beam || Gun->Velocity() <= 0. ||
+            !Gun->CanTarget(uint32(Candidate->GetClassification()))) return Score;
+        const FVector R = Track->Location() - ship->GetLocation();
+        const FVector V = Track->EstimatedVelocity() - ship->GetVelocity();
+        const double T = ShipTactics::LeadSeconds(R.SizeSquared(), R | V, V.SizeSquared(),
+                                                 Gun->Velocity(), GunData->max_range);
+        if (T <= 0. || T * Gun->Velocity() < GunData->min_range) return Score;
+        return ShipTactics::WithSolution(Score, (R + V*T).GetSafeNormal() | ship->GetCam().vpn());
+    };
+
 	ListIter<SimContact> ContactIter = ship->GetContactList();
 	while (++ContactIter) {
 		SimContact* Contact = ContactIter.value();
@@ -448,8 +464,8 @@ FighterTacticalAI::SelectTargetOpportunity()
                 if (!SSWEscort::MayPursue(Scout, false, Separation, Limit, Immediate)) continue;
                 // A damaged escort must break a close attack instead of ignoring its pursuer.
                 const double Survival = CloseAttack && ship->GetHullStrength() < 60 ? 5. : 0.;
-                const double Score = Survival + (Support ? 1.2 : 1.) * SSWEscort::Threat(OwnRange,
-                    Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget());
+                const double Score = ScoreSolution(Survival + (Support ? 1.2 : 1.) * SSWEscort::Threat(OwnRange,
+                    Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget()), ContactShip, Contact);
                 if (Score > BestThreat)
                 {
                     BestThreat = Score;
@@ -471,9 +487,9 @@ FighterTacticalAI::SelectTargetOpportunity()
 
 			// found an enemy, check distance:
 			const double Dist = FVector::Dist(ship->GetLocation(), Contact->Location());
-            const double Score = ShipTactics::Priority(Dist, .75 * TargetDist,
+            const double Score = ScoreSolution(ShipTactics::Priority(Dist, .75 * TargetDist,
                 Ward && ContactShip->GetTarget() == Ward, ContactShip->GetTarget() == ship,
-                Support, ContactShip == ship_ai->GetTarget());
+                Support, ContactShip == ship_ai->GetTarget()), ContactShip, Contact);
 
 			if (Score > BestOpportunity) {
 
@@ -537,7 +553,8 @@ FighterTacticalAI::ListSecondariesForTarget(Ship* tgt, List<WeaponGroup>& weps)
 		while (++iter) {
 			WeaponGroup* w = iter.value();
 
-			if (w->Ammo() && w->CanTarget((uint32) tgt->GetClassification()))
+			if (w->IsMissile() && !w->IsDecoy() && !w->IsProbe() && w->Ammo() > 0 &&
+                w->CanTarget((uint32) tgt->GetClassification()))
 				weps.append(w);
 		}
 	}
@@ -561,50 +578,27 @@ FighterTacticalAI::SelectSecondaryForTarget(Ship* tgt)
 		if (ListSecondariesForTarget(tgt, weps)) {
 			winchester[wix] = false;
 
-			// select best weapon for the job:
-			double range = (ship->GetLocation() - tgt->GetLocation()).Length();
-			double best_range = 0;
-			double best_damage = 0;
-
-			ListIter<WeaponGroup> iter = weps;
-			while (++iter) {
-				WeaponGroup* w = iter.value();
-
-				if (!best) {
-					best = w;
-
-					WeaponDesign* d = best->GetDesign();
-					best_range = d->max_range;
-					best_damage = d->damage * d->ripple_count;
-
-					if (best_range < range)
-						best = 0;
-				}
-
-				else {
-					WeaponDesign* d = w->GetDesign();
-					double w_range = d->max_range;
-					double w_damage = d->damage * d->ripple_count;
-
-					if (w_range > range) {
-						if (w_range < best_range || w_damage > best_damage)
-							best = w;
-					}
-				}
-			}
-
-			// now cycle weapons until you pick the best one:
-			WeaponGroup* current_missile = ship->GetSecondaryGroup();
-
-			if (current_missile && best && current_missile != best) {
-				ship->CycleSecondary();
-				WeaponGroup* m = ship->GetSecondaryGroup();
-
-				while (m != current_missile && m != best) {
-					ship->CycleSecondary();
-					m = ship->GetSecondaryGroup();
-				}
-			}
+            const double Range = FVector::Dist(ship->GetLocation(), tgt->GetLocation());
+            const double Fraction = ShipTactics::LaunchFraction(tgt->GetClassification()==CLASSIFICATION::MINE,
+                tgt->IsDropship(),ai_level);
+            const double Remaining = FMath::Max(1.,double(tgt->GetIntegrity()));
+            WeaponGroup* Current = ship->GetSecondaryGroup();
+            double BestScore = 0.;
+            for (ListIter<WeaponGroup> It=weps; ++It;)
+            {
+                WeaponGroup* Group = It.value();
+                Weapon* Launcher = Group->GetSelected();
+                const auto* Data = Group->GetDesign();
+                if (!Data || !Launcher || !Launcher->Enabled() ||
+                    Launcher->GetFiringOrders()!=WeaponsOrders::MANUAL) continue;
+                const int Rounds = FMath::Clamp(Data->ripple_count,1,Group->Ammo());
+                const double Score = ShipTactics::MissileScore(Range,Data->min_range,Data->max_range*Fraction,
+                    Data->damage*Rounds,Remaining,Group->Ammo(),Group==Current);
+                if (Score > BestScore) { BestScore=Score; best=Group; }
+            }
+            // A damaged or empty rack must never leave the director spinning.
+            for (int Left=ship->GetWeapons().size(); best && Left>0 && ship->GetSecondaryGroup()!=best; --Left)
+                ship->CycleSecondary();
 		}
 
 		else {

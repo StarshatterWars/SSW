@@ -10,6 +10,7 @@ param(
     [string]$PrivateKey = '',
     [string]$LauncherConfig = (Join-Path $PSScriptRoot 'launcher.localhost.json'),
     [ValidateLength(0,500)][string]$About = '',
+    [switch]$Cooled,
     [switch]$PlanOnly,
     [switch]$VerifyOnly,
     [switch]$KeepStaging
@@ -136,9 +137,17 @@ function Update-InstalledLauncher($Launcher) {
     return 'Updated'
 }
 
+if ($Cooled) {
+    . (Join-Path $PSScriptRoot 'Invoke-CooledBuild.ps1')
+    Write-Host 'Cooled build. GPU start <=49 C, stop at 65 C, two minutes between steps.'
+}
 function Run-NativeStep([string]$Name,[string]$Command,[string[]]$Arguments) {
     Write-Host "`n=== $Name ==="
     $stepLog=Join-Path $logRoot ($Name.Replace(' ','-')+'.log')
+    if ($Cooled) {
+        Invoke-SSWCooledStep $Name $Command $Arguments $stepLog
+        return
+    }
     & $Command @Arguments 2>&1 | Tee-Object -FilePath $stepLog | Out-Host
     if($LASTEXITCODE -ne 0){throw "$Name failed (exit $LASTEXITCODE). See $stepLog. Nothing was deployed."}
 }
@@ -163,7 +172,10 @@ try {
     [IO.File]::WriteAllText((Join-Path $runRoot '.pipeline-run'),$runId)
     Push-Location $projectPath
     try {
-        Run-NativeStep '1 Build Editor' $buildTool @('StarshatterWarsEditor','Win64','Development',('-Project='+$projectFile),'-WaitMutex','-NoHotReloadFromIDE','-DisableAdaptiveUnity')
+        $editorArgs=@('StarshatterWarsEditor','Win64','Development',('-Project='+$projectFile),'-WaitMutex','-NoHotReloadFromIDE')
+        if ($Cooled) { $editorArgs += '-MaxParallelActions=1' }
+        else { $editorArgs += '-DisableAdaptiveUnity' }
+        Run-NativeStep '1 Build Editor' $buildTool $editorArgs
         # Use ordinary GPU Scene buffers for the many short-lived preview worlds in this test process.
         Run-NativeStep '2 Automated tests' $EditorCommand @($projectFile,'-unattended','-UDPMESSAGING_TRANSPORT_ENABLE=false','-nop4','-nosplash','-nosound','-RenderOffscreen','-DisablePlugins=NeoStackAI','-ddc=InstalledNoZenLocalFallback','-ini:Engine:[ConsoleVariables]:r.GPUScene.UseReservedResources=0','-ini:EditorSettings:[/Script/UnrealEd.AnalyticsPrivacySettings]:bSendUsageData=False','-ExecCmds=Automation RunTests Starshatter','-TestExit=Automation Test Queue Empty',('-ReportExportPath='+$report),('-abslog='+(Join-Path $logRoot 'GameTests.log')))
         $testFile=Join-Path $report 'index.json'
@@ -175,6 +187,14 @@ try {
         }
         if($tests.failed -gt 0 -or $tests.notRun -gt 0 -or $tests.inProcess -gt 0 -or $tests.succeeded -lt 1 -or
             ($tests.succeededWithWarnings -gt 0 -and !(Test-OnlySlowDerivedDataCacheWarnings $tests))){
+            Write-Host "Passed $($tests.succeeded), failed $($tests.failed), warnings $($tests.succeededWithWarnings), not run $($tests.notRun), pending $($tests.inProcess)"
+            foreach ($case in $tests.tests) {
+                if ($case.state -eq 'Success' -and !$case.warnings -and !$case.errors) { continue }
+                Write-Host "  $($case.fullTestPath) [$($case.state)]"
+                $case.entries | Where-Object { $_.event.type -in 'Error','Warning' } |
+                    Select-Object -First 4 | ForEach-Object { Write-Host "    $($_.event.message)" }
+            }
+            Write-Host "Report $testFile"
             throw 'Tests failed, had warnings, or were incomplete. See the test report; nothing was deployed.'
         }
         if($tests.succeededWithWarnings -gt 0){
@@ -205,13 +225,18 @@ try {
         [void][IO.Directory]::CreateDirectory($package)
         Copy-Item -LiteralPath $sourceIcon -Destination (Join-Path $package 'Application.ico') -Force
         $cookArgs=@('BuildCookRun',('-project='+$projectFile),'-target=StarshatterWars','-platform=Win64','-clientconfig=Development','-build','-nocompileeditor','-cook','-stage','-pak','-iostore','-prereqs','-nodebuginfo','-archive',('-archivedirectory='+$archive),('-stagingdirectory='+$stage),('-unrealexe='+$EditorCommand),'-AdditionalCookerOptions=-ddc=InstalledNoZenLocalFallback','-unattended','-utf8output','-nop4')
+        if ($Cooled) { $cookArgs += '-UbtArgs=-MaxParallelActions=1' }
         Run-NativeStep '3 Build cook and package' $uatTool $cookArgs
         $fresh=Assert-BuildChild (Join-Path $archive 'Windows')
         Copy-Item -LiteralPath $sourceIcon -Destination (Join-Path $fresh 'Application.ico')
         Copy-Item -LiteralPath $EconomyServerPackage -Destination (Join-Path $fresh 'EconomyServer') -Recurse
         $validation=@{Package=$fresh;StarServerPackage=$StarServerPackage;ProjectRoot=$projectPath;FeedRoot=$FeedRoot;PrivateKey=$PrivateKey;LauncherConfig=$LauncherConfig}
         $validated=& (Join-Path $PSScriptRoot 'Test-LauncherPackage.ps1') @validation
-        & (Join-Path $PSScriptRoot 'Test-PackagedStartup.ps1') -Package $fresh -ReportDirectory (Join-Path $logRoot 'PackagedStartup') | Out-Host
+        if ($Cooled) {
+            Invoke-SSWCooledStep 'Packaged startup' '' @($fresh,(Join-Path $logRoot 'PackagedStartup')) (Join-Path $logRoot 'PackagedStartup.log') -Startup
+        } else {
+            & (Join-Path $PSScriptRoot 'Test-PackagedStartup.ps1') -Package $fresh -ReportDirectory (Join-Path $logRoot 'PackagedStartup') | Out-Host
+        }
         if($VerifyOnly) {
             $result=@{
                 version=$validated.Version

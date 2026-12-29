@@ -25,8 +25,32 @@ namespace ShipTactics
                               bool SharedTarget, bool Current)
     {
         if (Range < 0. || Range > Limit || Limit <= 0.) return 0.;
-        return (OnWard ? 6. : OnSelf ? 4. : SharedTarget ? 2. : 1.)
+        return (OnWard ? 7. : OnSelf ? 5. : SharedTarget ? 3. : 1.)
             + 1. - Range/Limit + (Current ? .15 : 0.);
+    }
+
+    // A feasible shot breaks ties inside a threat class. Never revive a rejected target.
+    constexpr double WithSolution(double PriorityScore, double ForwardCosine)
+    {
+        if (PriorityScore <= 0. || ForwardCosine <= .5) return PriorityScore;
+        return PriorityScore + .7 * (ForwardCosine - .5);
+    }
+
+    constexpr double LaunchFraction(bool Mine, bool Dropship, int Skill)
+    {
+        return Mine ? .75 : Dropship ? .5 + .2 * (2 - Skill) : .9;
+    }
+
+    // Prefer a sufficient salvo with little waste. Avoid expending the longest
+    // range weapon or the final round for a marginal improvement.
+    constexpr double MissileScore(double Range, double Minimum, double Reach, double Salvo,
+                                  double Remaining, int Ammo, bool Current)
+    {
+        if (Ammo <= 0 || Range < Minimum || Range >= Reach || Range <= 0. ||
+            Salvo <= 0. || Remaining <= 0.) return 0.;
+        const double Useful = Salvo < Remaining ? Salvo : Remaining;
+        return 3.*(Useful/Remaining) + Useful/Salvo + .3*(Range/Reach)
+            + (Ammo > 1 ? .1 : 0.) + (Current ? .05 : 0.);
     }
 
     constexpr bool PreferIncoming(bool Threat, double Eta, double Range,

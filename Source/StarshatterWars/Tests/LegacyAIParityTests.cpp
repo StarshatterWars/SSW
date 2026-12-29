@@ -94,10 +94,17 @@ bool FLegacyTacticalParityTest::RunTest(const FString& Parameters)
     for(Ship* S:{Observer,Large,Small,Friend}) Region.InsertObject(S);
     Observer->MoveTo(FVector::ZeroVector); Large->MoveTo(FVector(4000,0,0)); Small->MoveTo(FVector(5000,0,0)); Friend->MoveTo(FVector(100,0,0));
     TestTrue(TEXT("Fixture is a frigate"),Observer->GetClassification()==CLASSIFICATION::FRIGATE);
-    Observer->GetContactList().append(new SimContact(Large,1.e9f,1.e9f));
-    Observer->GetContactList().append(new SimContact(Friend,1.e9f,1.e9f));
-    Observer->GetContactList().append(new SimContact(Small,1.e9f,1.e9f));
+    for (Ship* Detected : {Large,Friend,Small})
+    {
+        auto* Contact = new SimContact(Detected,1.e9f,1.e9f);
+        Observer->GetContactList().append(Contact);
+    }
     FParityShipAI AI(Observer); FParityTactical Tactical(&AI);
+    Tactical.SelectTargetOpportunity();
+    TestNull(TEXT("An unsampled contact cannot authorize engagement"), AI.GetTarget());
+    ListIter<SimContact> Track = Observer->GetContactList();
+    while (++Track)
+        Track->UpdateTrack();
     Tactical.SelectTargetOpportunity();
     TestTrue(TEXT("Frigate selects eligible enemy aircraft instead of first/nearer cruiser or friendly"), AI.GetTarget()==Small);
     Tactical.SelectTargetDirected(Friend);

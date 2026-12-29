@@ -6986,6 +6986,18 @@ Ship::InflictDamage(double damage, SimShot* shot, int hit_type, FVector impact)
 		}
 	}
 
+#if WITH_EDITOR && !UE_BUILD_SHIPPING
+    static const bool bMileLog = FParse::Param(FCommandLine::Get(),TEXT("SSWRelayReview")) &&
+        FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_LAST_MILE_QA"))==TEXT("1");
+    if (bMileLog && ((sim && sim->GetPlayerShip()==this) || FCStringAnsi::Strncmp(GetName(),"Job",3)==0))
+    {
+        const auto* Shooter=shot?shot->Owner():nullptr;
+        UE_LOG(LogTemp,Display,TEXT("[MileHit] ms=%u source=%hs victim=%hs weapon=%hs raw=%.2f applied=%.2f integrity=%.2f shield=%d"),
+            uint32(Game::GetGameTime()),Shooter?Shooter->GetName():"unknown",GetName(),
+            shot && shot->GetDesign()?shot->GetDesign()->name.data():"unattributed",
+            damage,damage_applied,double(GetIntegrity()),GetShieldStrength());
+    }
+#endif
 	// shake by percentage of maximum damage
 	const double newshake = 50 * damage / design->integrity;
 

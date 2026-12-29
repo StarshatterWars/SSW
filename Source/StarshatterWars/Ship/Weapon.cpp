@@ -15,6 +15,7 @@
 */
 
 #include "Weapon.h"
+#include "ShipTactics.h"
 #include "WeaponGroup.h"
 #include "PhalanxCannonTurretActor.h"
 #include "SalvoPolicy.h"
@@ -695,6 +696,9 @@ void Weapon::SelectTarget()
         contact.reset();
         // A nearby ship cannot preempt an eligible missile on a defensive mount.
         const bool MissilePriority = orders == WeaponsOrders::POINT_DEFENSE && (CloseIn || targ);
+        const bool RankShips = !ship->IsPlayer() && !ship->HasNetworkPilot();
+        Ship* Ward = ship->GetWard();
+        double BestShipScore = 0.;
         while (!MissilePriority && ++contact) {
             Ship* c_ship = contact->GetShip();
             if (!c_ship) continue;
@@ -708,11 +712,33 @@ void Weapon::SelectTarget()
                 double distance = FVector(c_ship->GetLocation() - muzzle_pts[0]).Length();
 
                 if (distance < design->max_range && distance < dist) {
-                    // check aim basket:
-                    select_locked = CanLockPoint(c_ship->GetLocation(), az, el);
+                    double Score = 0.;
+                    if (RankShips)
+                    {
+                        if (c_ship->IsDead() || c_ship->IsDying() || c_ship->InTransition() ||
+                            c_ship->GetRegion()!=ship->GetRegion() || !contact->HasFix()) continue;
+                        Score = ShipTactics::Priority(distance, design->max_range,
+                            Ward && c_ship->GetTarget()==Ward, c_ship->GetTarget()==ship,
+                            c_ship==ship->GetTarget(), c_ship==target);
+                        if (Score <= BestShipScore) continue;
+                    }
+                    FVector Aim = c_ship->GetLocation();
+                    if (RankShips && !guided && !design->beam &&
+                        shot_speed > 0. && !c_ship->IsGroundUnit())
+                    {
+                        // An aircraft visible now may already be leaving this turret's arc.
+                        const FVector R = contact->Location() - muzzle_pts[0];
+                        const FVector V = contact->EstimatedVelocity() - ship->GetVelocity();
+                        const double T = ShipTactics::LeadSeconds(R.SizeSquared(), R | V, V.SizeSquared(),
+                                                                 shot_speed, design->max_range);
+                        if (T <= 0. || T * shot_speed < design->min_range) continue;
+                        Aim = contact->Location() + V*T;
+                    }
+                    select_locked = CanLockPoint(Aim, az, el);
                     if (select_locked) {
                         targ = c_ship;
-                        dist = distance;
+                        if (RankShips) BestShipScore = Score;
+                        else dist = distance;
                     }
                 }
             }
@@ -1443,6 +1469,12 @@ void Weapon::FindObjective()
         // Solve |R + Vt| = speed*t in the firing ship's local velocity frame.
         const int Barrel = active_barrel >= 0 && active_barrel < nbarrels ? active_barrel : 0;
         obj_w = InterceptPoint(*target, muzzle_pts[Barrel], ship->GetVelocity(), shot_speed);
+    }
+    else if (!ship->IsPlayer() && !ship->HasNetworkPilot() && !guided && !design->beam &&
+             shot_speed > 0. && !subtarget && target->GetType() == ESimObject::SHIP &&
+             !static_cast<Ship*>(target)->IsGroundUnit())
+    {
+        obj_w = InterceptPoint(*target, muzzle_pts[0], ship->GetVelocity(), shot_speed);
     }
     else if (!design->beam && shot_speed > 0) {
         // distance from self to target:

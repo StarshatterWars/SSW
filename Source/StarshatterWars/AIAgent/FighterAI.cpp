@@ -2118,7 +2118,9 @@ FighterAI::FireControl()
                 tgt.Normalize();
 
                 const int factor = 2 - ai_level;
-                double s_range = 0.5 + 0.2 * factor;
+                const double s_range = ShipTactics::LaunchFraction(
+                    tgt_ship && tgt_ship->GetClassification()==CLASSIFICATION::MINE,
+                    !tgt_ship || tgt_ship->IsDropship(), ai_level);
                 double s_basket = 0.3 + 0.2 * factor;
                 double extra_time = 10.0 * factor * factor + 5.0;
 
@@ -2128,18 +2130,17 @@ FighterAI::FireControl()
                 if (tgt_ship) {
                     if (tgt_ship->GetClassification() == CLASSIFICATION::MINE) {
                         extra_time = 10.0;
-                        s_range = 0.75;
                     }
 
                     else if (!tgt_ship->IsDropship()) {
                         extra_time = 0.5 * factor + 0.5;
-                        s_range = 0.9;
                     }
                 }
 
                 // is target in decent range?
-                if (dsgn_secondary &&
-                    tgt_range < secondary->Design()->max_range * s_range) {
+                if (dsgn_secondary && !dsgn_secondary->probe && !dsgn_secondary->decoy_type &&
+                    (!tgt_ship || secondary->CanTarget(uint32(tgt_ship->GetClassification()))) &&
+                    tgt_range >= dsgn_secondary->min_range && tgt_range < dsgn_secondary->max_range * s_range) {
 
                     const double dx = FMath::Abs(tgt.X);
                     const double dy = FMath::Abs(tgt.Y);
