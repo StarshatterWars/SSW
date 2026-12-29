@@ -1,5 +1,13 @@
 # FractalEconomy native service
 
+## Permanent asteroid fields
+
+Stage `Galaxy/asteroid_fields.json` with the galaxy. Layout 1 stores each rock as [x, y, z, mass] in region-relative metres and kilograms. Preserve field IDs and array indices across releases. A region rename changes the lookup key only. Keep original seeds as migration provenance. The server and offline game use the same baked rows. Temporary training fields are separate.
+
+Authenticated system reads include region orbit, inclination, asteroid profile and static layout. The response also includes `asteroidDay` (UTC day number) and `beltRemaining` keyed by field ID then decimal rock index. Missing entries mean 100% remaining. On the first read after midnight the previous day's changes no longer apply. The first accepted extraction of the new day replaces the old changes. This does not reset industrial mine inventories.
+
+Only a trusted simulation authority should send `extract_asteroid` with a unique command id, worldId, catalogVersion, asteroidDay, fieldId, rock, expectedRemaining and fraction of the original deposit. Serial execution rejects stale competing claims. Retry the same command with its original id. Never grant cargo based solely on a repeated receipt. This command records depletion only. It does not validate a mining beam or award player cargo. Player mining still requires a trusted gameplay bridge before enabling shared extraction in production.
+
 ## FractalVerse gate network
 
 Deploy `Galaxy/farcasters.json` alongside `Galaxy/galaxy.json`. Each row names one physical endpoint. Its reverse row identifies the other end. The server verifies all cross-system edges against the authored regional links, checks return routes and rejects a disconnected network. Local connections must lead to an authored system gateway without crossing a system boundary first.

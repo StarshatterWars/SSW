@@ -567,7 +567,28 @@ json World::execute(const json& command){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="prepare_hull_trade"||action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
+        if(action=="extract_asteroid"){
+            // The authority validates field, rock, catalog and UTC day before dispatch.
+            // Fractional quantities avoid treating a rock's total mass as ore tonnage.
+            const auto day=command.at("asteroidDay").get<std::int64_t>();
+            const auto old_day=state_.value("beltDay",std::int64_t{-1});
+            require(day>=0 && day>=old_day,"Stale asteroid day");
+            if(day!=old_day){
+                state_["beltDay"]=day;
+                state_["beltRemaining"]=json::object();
+            }
+            const std::string field=command.at("fieldId");
+            const auto key=std::to_string(command.at("rock").get<std::uint64_t>());
+            auto& changed=state_["beltRemaining"][field];
+            if(changed.is_null()) changed=json::object();
+            const double left=changed.value(key,1.0);
+            const double amount=command.at("fraction");
+            require(command.at("expectedRemaining")==left,"Stale asteroid quantity");
+            require(amount>0 && amount<=left && left-amount<left,"Invalid extraction");
+            changed[key]=left-amount;
+            reply["remaining"]=left-amount;
+            reply["asteroidDay"]=day;
+        }else if(action=="prepare_hull_trade"||action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
         }else if(action=="queue_player_job"){
             try {

@@ -56,7 +56,10 @@ struct Body {
             {"retrograde",row.value("retro",false)},{"rotationSeconds",row.value("rot",0.)*3600.},
             {"tiltDeg",row.value("tilt",0.)},{"regions",json::array()}};
         if(row.contains("region")) for(const auto& region:row.at("region"))
-            body["regions"].push_back({{"name",region.at("name")},{"gateDestinations",region.value("link",std::vector<std::string>{})}});
+            body["regions"].push_back({{"name",region.at("name")},{"parent",name},{"type",region.at("type")},
+                {"orbitM",region.at("orbit")},{"inclinationDeg",region.at("inclination")},
+                {"asteroidCount",region.at("asteroids")},{"asteroidType",region.at("asteroidType")},
+                {"gateDestinations",region.value("link",std::vector<std::string>{})}});
         out.push_back(std::move(body));
         for(const auto& c:children) c.append(out,id,mass);
     }
@@ -73,6 +76,9 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
             throw std::runtime_error("Universe and freight routes disagree: "+name);
         json bodies=json::array();
         for(const auto& star:row.at("stellar")) Body(star).append(bodies,-1,0);
+        for(auto& body:bodies) for(auto& region:body.at("regions"))
+            region["effectiveAsteroidType"]=region.at("asteroidType")==""
+                ? row.value("asteroidType",std::string()) : region.at("asteroidType").get<std::string>();
         if(bodies.empty()) throw std::runtime_error("Missing star: "+name);
         json system={{"name",name},{"locationPc",row.at("location")},{"links",economy.links.at(name)},
                      {"catalogEmpire",row.value("empire","")},{"bodyCount",bodies.size()}};
@@ -88,6 +94,35 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
     if(systems_.size()!=economy.links.size() || systems_.empty()) throw std::runtime_error("Incomplete universe");
     for(const auto& pair:economy.links) for(const auto& link:pair.second)
         if(!has(link)) throw std::runtime_error("Missing linked system: "+link);
+    // Immutable offsets in region space. The index within each field is the rock ID.
+    std::ifstream rocks(file.parent_path()/"asteroid_fields.json",std::ios::binary);
+    if(!rocks) throw std::runtime_error("Missing asteroid catalog");
+    const json fields=json::parse(rocks);
+    std::set<std::string> ids;
+    if(!fields.is_object()) throw std::runtime_error("Invalid asteroid catalog");
+    for(auto& entry:systems_) for(auto& body:entry.second.at("bodies")) for(auto& region:body.at("regions")) {
+        const auto& count=region.at("asteroidCount");
+        if(!count.is_number_integer() || count<0) throw std::runtime_error("Invalid asteroid count");
+        if(count==0) continue;
+        const std::string key=region.at("name");
+        const auto& field=fields.at(key);
+        const std::string id=field.at("id");
+        const auto& rows=field.at("rocks");
+        if(id.empty() || !ids.insert(id).second || field.at("layoutVersion")!=1 ||
+           !rows.is_array() || count!=rows.size() || field.at("centerM")!=json::array({0,0,0}) ||
+           field.at("halfExtentM")!=json::array({491520,49152,491520}))
+            throw std::runtime_error("Invalid asteroid field: "+key);
+        for(const auto& rock:rows) {
+            if(!rock.is_array() || rock.size()!=4 || !rock[3].is_number() || rock[3]<=0)
+                throw std::runtime_error("Invalid asteroid mass: "+key);
+            for(int i=0;i<3;++i)
+                if(!rock[i].is_number() || std::abs(rock[i].get<double>())>field.at("halfExtentM")[i].get<double>())
+                    throw std::runtime_error("Invalid asteroid offset: "+key);
+        }
+        belt_sizes_.emplace(id,rows.size());
+        region["asteroidField"]=field;
+    }
+    if(ids.size()!=fields.size()) throw std::runtime_error("Unassigned asteroid field");
     // Physical gates are shared by all pilots. Resolve the topology once per catalog version.
     using Edge = std::pair<std::string,std::string>;
     std::map<std::string,std::string> owners;
@@ -161,7 +196,7 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
 }
 json Universe::clock(std::int64_t utc) const {
     return {{"protocol",1},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},
-            {"serverUtc",utc},{"baseUtc",epoch},{"elapsedSeconds",utc+offset-epoch},
+            {"asteroidDay",utc/86400},{"serverUtc",utc},{"baseUtc",epoch},{"elapsedSeconds",utc+offset-epoch},
             {"stardateSeconds",double(utc+offset)+orbitEpoch}};
 }
 json Universe::sample(const std::string& name,std::int64_t utc) const {

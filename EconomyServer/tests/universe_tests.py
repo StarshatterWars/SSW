@@ -102,6 +102,9 @@ with tempfile.TemporaryDirectory() as temp:
                 systems = [s["name"] for s in catalog["systems"]]
                 assert set(systems)=={s["name"] for s in world["systems"]}
                 owners, exits, routes, guidance = {}, {}, {}, {}
+                fields = json.loads((Path(data)/"Galaxy/asteroid_fields.json").read_text())
+                authored = {r["name"]: r for r in catalog["regions"]}
+                assert set(fields)=={k for k,v in authored.items() if v["asteroids"]}
                 count = regions = 0
                 for name in systems:
                     frame=call(route+"/systems/"+name,key)
@@ -112,6 +115,13 @@ with tempfile.TemporaryDirectory() as temp:
                     for body in frame["system"]["bodies"]:
                         assert body["regions"], (name, body.get("name"), "missing orbital region")
                         for r in body["regions"]:
+                            a = authored[r["name"]]
+                            assert r["parent"]==body["name"]==a["parent"]
+                            assert r["orbitM"]==a["orbit"] and r["inclinationDeg"]==a["inclination"]
+                            assert r["asteroidCount"]==a["asteroids"] and r["asteroidType"]==a["asteroidType"]
+                            profile = next(s for s in catalog["systems"] if s["name"]==name)
+                            assert r["effectiveAsteroidType"]==(a["asteroidType"] or profile.get("asteroidType",""))
+                            assert r.get("asteroidField")==fields.get(r["name"])
                             owners[r["name"]] = name
                             guidance[r["name"]] = (r["hopsToSystemGate"],r["towardSystemGates"])
                             exits[r["name"]] = set(r["gateDestinations"])
@@ -177,6 +187,24 @@ with tempfile.TemporaryDirectory() as temp:
                 with ThreadPoolExecutor(8) as pool:
                     frames=list(pool.map(lambda i:call(route+"/systems/"+systems[i%len(systems)],key),range(64)))
                 assert all(f["worldId"]==world["worldId"] and f["catalogVersion"]==world["catalogVersion"] for f in frames)
+                field = fields["Jarnell Outer Belt"]["id"]
+                claim = {"action":"extract_asteroid","id":"test-rock-1","worldId":world["worldId"],
+                         "catalogVersion":world["catalogVersion"],"asteroidDay":world["asteroidDay"],
+                         "fieldId":field,"rock":0,"expectedRemaining":1.0,"fraction":.75}
+                path = "/v1/commands"
+                reply = call(path,key,claim)
+                assert reply["remaining"]==.25 and call(path,key,claim)==reply
+                for invalid in ({"rock":-1},{"rock":99999},{"fieldId":"unknown"},
+                                {"asteroidDay":world["asteroidDay"]-1},{"fraction":-.5},
+                                {"catalogVersion":"old"},{"fraction":.25},{"expectedRemaining":.25,"fraction":.5}):
+                    call(path,key,dict(claim,id="rejected",**invalid),expected=400)
+                def read_belt():
+                    return call(route+"/systems/Jarnell",key)["beltRemaining"]
+                assert read_belt()=={field:{"0":.25}}
+                assert field not in call(route+"/systems/Janus",key)["beltRemaining"]
+                last = dict(claim,id="test-rock-2",expectedRemaining=.25,fraction=.25)
+                assert call(path,key,last)["remaining"]==0
+                assert read_belt()=={field:{"0":0}}
                 first=call(route+"/systems/Janus",key)
                 time.sleep(1.2)
             else:
@@ -185,6 +213,12 @@ with tempfile.TemporaryDirectory() as temp:
                 assert current["elapsedSeconds"]>first["elapsedSeconds"]
                 assert current["system"]["bodies"][1]["systemPositionM"]!=first["system"]["bodies"][1]["systemPositionM"]
                 verify(current)
+                assert read_belt()=={field:{"0":0}} and call(path,key,last)["remaining"]==0
+                again = {r["name"]:r["asteroidField"] for name in systems
+                         for b in call(route+"/systems/"+name,key)["system"]["bodies"]
+                         for r in b["regions"] if "asteroidField" in r}
+                assert again==fields
+                print(len(fields),"stable asteroid fields,",sum(len(f["rocks"]) for f in again.values()),"rocks")
             call("/shutdown",key,{})
             assert process.wait(timeout=25)==0
         finally:

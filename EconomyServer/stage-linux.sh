@@ -21,6 +21,7 @@ files=(
     Production/carrier_fighter_sales.json
     Galaxy/galaxy.json
     Galaxy/farcasters.json
+    Galaxy/asteroid_fields.json
     Ships/ships.json
     Ships/commerce.json
 )

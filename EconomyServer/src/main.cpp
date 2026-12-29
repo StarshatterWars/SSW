@@ -201,7 +201,21 @@ int run(int argc,char** argv){
                     result["systems"]=universe.index();
                     result["farcasters"]=universe.gates();
                 }
-            } else result["system"]=universe.sample(name,now);
+            } else {
+                result["system"]=universe.sample(name,now);
+                // Changes only. An absent rock is full. Reads do not write or advance the world.
+                result["beltRemaining"]=ssw::json::object();
+                std::lock_guard guard(mutex);
+                const auto& state=world.state();
+                if(state.contains("beltDay") && state.at("beltDay")==result.at("asteroidDay")){
+                    const auto& changed=state.at("beltRemaining");
+                    for(const auto& body:result.at("system").at("bodies"))
+                        for(const auto& region:body.at("regions")) if(region.contains("asteroidField")){
+                            const std::string id=region.at("asteroidField").at("id");
+                            if(changed.contains(id)) result["beltRemaining"][id]=changed.at(id);
+                        }
+                }
+            }
             respond(response,result);
         };
         http.Get("/v1/universe",[&](const httplib::Request& request,httplib::Response& response){
@@ -262,6 +276,16 @@ int run(int argc,char** argv){
 #ifdef _WIN32
             if(action=="bootstrap_npc")claim_writer();
 #endif
+            if(action=="extract_asteroid"){
+                const auto stamp=universe.clock(utc());
+                if(!world.state().value("npcAuthorityActive",false) ||
+                   command.at("worldId")!=world.state().at("worldId") ||
+                   command.at("catalogVersion")!=stamp.at("catalogVersion") ||
+                   command.at("asteroidDay")!=stamp.at("asteroidDay") ||
+                   !command.at("rock").is_number_unsigned() ||
+                   command.at("rock")>=universe.belt_size(command.at("fieldId").get<std::string>()))
+                    throw std::runtime_error("Stale or invalid belt claim");
+            }
             auto reply=world.execute(command);try{world.checkpoint(checkpoint);}catch(const std::exception& error){persistence_error=error.what();throw;}respond(response,reply);}catch(...){world.restore(before);
 #ifdef _WIN32
             if(!before.value("npcAuthorityActive",false)&&writer&&action=="bootstrap_npc"){CloseHandle(writer);writer=nullptr;}
