@@ -138,6 +138,13 @@ Use the FractalVerse universe clock and versioned orbital catalog across clients
 - Check reconnection during combat, delayed updates, duplicate messages, gate departure and arrival, and regional handoff. Require one instance per hull, no rollback to an old route, and no client-side authority over fleet positions.
 - Compare planet and moon positions against server samples. Measure drift, correction size and network traffic for nearby, same-system and remote observers before choosing update intervals.
 
+### Homeworld orbital defence mission
+
+- [ ] Add a homeworld defence mission with Alliance and Marakan variants at Jarnell and Marak. Protect the local orbital platforms during an attack and report surviving and disabled platforms in the debrief.
+- [x] Imported `/Game/Models/GOD/SM_GOD` from `ArtSource/Assets/GOD` through the importer. Use unit actor scale. Verified 1,251.145 units against Relay1 at 208.524 x 6.
+- [ ] Use faction-specific markings. Check the five texture bindings on a case-sensitive system. Use SSW orbital parameters, not the donor scene's fixed period.
+- [ ] Give each platform one persistent identity. Verify position, allegiance, damage, fire and ammunition on two clients, including a late join and a regional handoff.
+
 ## Alpha 10 â€” GROPOS and Strike Wing arena battles
 
 Start with GROPOS. Adapt the Hyper Frontline foundation through the importer project. Retain its working multiplayer flow where compatible. Replace donor branding, uniforms and interfaces with SSW equivalents. Verify launcher entry, team assignment, spawning, combat, scoring and return to the lobby on two clients.

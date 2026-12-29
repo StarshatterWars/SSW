@@ -1,0 +1,28 @@
+# Babylon 5 -  Aegis Defense Sats
+
+"Aegis Defense Sat" "Eps Eri/Epsilon Eridani 3"
+
+{
+	Class "spacecraft"
+	Mesh "GOD.3DS"
+	Radius 0.2
+
+	EllipticalOrbit {
+		Period          1e12 
+		SemiMajorAxis   12300
+		Eccentricity    0.0016886
+		Inclination     0  
+		AscendingNode   343.1518
+		ArgOfPericenter 246.2476
+		MeanAnomaly      13.8216
+		Epoch           2452028.18381755
+	}
+
+	Obliquity 0 
+	RotationOffset 0  	      
+	EquatorAscendingNode  343.1518
+	Albedo        0.10
+	InfoURL "extras/Babylon 5/Info/info_god.html"
+
+}
+
