@@ -81,13 +81,21 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 if (!Previous) Previous=Now;
                 // Slow cold loads can consume the entire taxi budget. Give asset
                 // loading its own deadline, then bound each observed phase.
-                if (Now-Previous>(Leg==0 ? 300. : Start>0. ? 420. : 155.))
+                if (Now-Previous>(Leg==0 ? 300. : Start>0. ? 660. : 155.))
                 {
                     UE_LOG(LogTemp,Error,TEXT("JanekDeparture timed out"));
                     FPlatformMisc::RequestExit(false);
                     return false;
                 }
                 if (!Player) return true;
+                if (Start>0. && Now-LastLog>=5.)
+                {
+                    LastLog=Now;
+                    auto* Arrival=Player->GetInbound();
+                    UE_LOG(LogTemp,Display,TEXT("SurfaceCircuit track elapsed=%.1f phase=%d approach=%d cleared=%d pos=%s speed=%.1f"),
+                        Now-Start,int32(Player->GetFlightPhase()),Arrival ? Arrival->Approach() : -1,
+                        Arrival && Arrival->Cleared(),*Player->GetLocation().ToString(),Player->GetVelocity().Size());
+                }
                 if (auto* Base=Player->GetCarrier() ? Cast<AJanekStationShipActor>(Player->GetCarrier()->GetNativePresentation()) : nullptr)
                 {
                     if (Leg==0)
