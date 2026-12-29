@@ -4679,7 +4679,12 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     if (!LaunchDeck || !LaunchDeck->IsLaunchDeck() || Player.GetFlightPhase() >= EOPSMode::LOCKED ||
         (!bCarrierBoarding && (!bGroundBase || bGroundBriefingReleased)))
     {
-        CloseOrionReadyingRoom();
+        // An airborne start has a radio briefing but no room. Repeated teardown
+        // would remove its captions and stop the recording on the next camera frame.
+        if (OrionReadyingPawn.IsValid() || OrionBriefingRoom || OrionStarboardBriefingRoom ||
+            bGroundBriefingRoom || bOrionBriefingStarted || bSuspendedReadyingFlightInput ||
+            !OrionReadyingCrew.IsEmpty() || PreviousReadyingPawn.IsValid())
+            CloseOrionReadyingRoom();
         return false;
     }
 

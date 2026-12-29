@@ -17,6 +17,7 @@
 #include "Mission.h"
 #include "MissionBriefingDlg.h"
 #include "MissionElement.h"
+#include "Instruction.h"
 #include "PlayerCharacter.h"
 #include "MissionEvent.h"
 #include "RadioView.h"
@@ -330,9 +331,17 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                         FPaths::ProjectSavedDir()/FString::Printf(TEXT("Relay_%04d.png"),Sample)),true,false);
                 if (Sample == 28 && Pilot->GetNextNavPoint()) Pilot->SetAutoNav(true);
                 if (Sample % 10 == 0)
-                    UE_LOG(LogTemp,Display,TEXT("[RelayReview] location=%s speed=%.1f auto=%d complete=%d"),
+                {
+                    SimElement* Flight = Pilot->GetElement();
+                    const auto Complete = [Flight](int Index)
+                    {
+                        auto* Objective = Flight && Flight->NumObjectives()>Index ? Flight->GetObjective(Index) : nullptr;
+                        return Objective && Objective->GetStatus()==INSTRUCTION_STATUS::COMPLETE;
+                    };
+                    UE_LOG(LogTemp,Display,TEXT("[RelayReview] location=%s speed=%.1f auto=%d reset=%d verified=%d returned=%d complete=%d"),
                         *Pilot->GetLocation().ToString(), Pilot->GetVelocity().Size(),
-                        Pilot->IsAutoNavEngaged(), Simulation->IsComplete());
+                        Pilot->IsAutoNavEngaged(), Complete(0), Complete(1), Complete(2), Simulation->IsComplete());
+                }
             }
             if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWFighterPaintReview")))
             {
