@@ -310,7 +310,12 @@ FighterTacticalAI::SelectTargetOpportunity()
 
 	// FIGHTERS are primarily anti-air platforms, but may also attack smaller starships:
 	Ship* Ward = ship->GetWard();
-    const bool Screening = Ward && roe == DEFENSIVE && !ship->IsPlayer() && !ship->HasNetworkPilot();
+    // A local pilot may hand the fighter to the AI. Never take over manual or network controls.
+    const bool Screening = Ward && roe == DEFENSIVE && !ship->HasNetworkPilot() &&
+        (!ship->IsPlayer() || ship->GetDirector() == ship_ai);
+    // Zero is the catalog default. Use the existing screen radius when no range was authored.
+    const double ScreenLimit = Screening && ship->Design()->commit_range > 0.f
+        ? .5 * ship->Design()->commit_range : 24000.;
     double BestThreat = 0.;
     if (ship_ai) ship_ai->SetScreenInvestigation(FVector::ZeroVector);
     SimElement* Patrol = ship->GetElement();
@@ -342,13 +347,13 @@ FighterTacticalAI::SelectTargetOpportunity()
         int32 Slot = -1, Count = 0;
         for (int32 I = 1; I <= Flight->GetNumShips(); ++I) {
             Ship* Member = Flight->GetShip(I);
-            if (!Member || Member->IsDead() || Member->IsDying() || Member->IsPlayer() ||
+            if (!Member || Member->IsDead() || Member->IsDying() || (Member->IsPlayer() && Member != ship) ||
                 Member->HasNetworkPilot() || Member->GetRegion() != Ward->GetRegion() ||
                 Member->GetWard() != Ward || Member->GetFlightPhase() != EOPSMode::ACTIVE) continue;
             if (Member == ship) Slot = Count;
             ++Count;
         }
-        const double Radius = FMath::Min(24000., .5 * ship->Design()->commit_range);
+        const double Radius = FMath::Min(24000., ScreenLimit);
         const double Separation = FVector::Dist(ship->GetLocation(), Ward->GetLocation());
         bRejoiningScreen = !SSWEscort::MayPursue(true, bRejoiningScreen, Separation, Radius, false);
         Scout = SSWEscort::MayInvestigate(Slot, Count) && !bRejoiningScreen;
@@ -430,10 +435,13 @@ FighterTacticalAI::SelectTargetOpportunity()
                 const FVector Offset = Contact->Location() - Ward->GetLocation();
                 const double Separation = Offset.Size();
                 const bool Closing = FVector::DotProduct(Offset, Contact->EstimatedVelocity() - Ward->GetVelocity()) < 0.;
-                const bool OnWard = Contact->Threat(Ward);
-                const bool OnSelf = Contact->Threat(ship);
-                const double Limit = .5 * ship->Design()->commit_range;
-                const bool Immediate = Separation <= FMath::Min(6000., Limit) && (OnWard || OnSelf || Closing);
+                const bool OnWard = Contact->Threat(Ward) || ContactShip->GetTarget() == Ward;
+                const bool OnSelf = Contact->Threat(ship) || ContactShip->GetTarget() == ship;
+                const double Limit = ScreenLimit;
+                // A lone guard stays with the courier, but may intercept confirmed attackers
+                // before they reach the close screen. Closing alone only counts inside 6 km.
+                const bool Immediate = Separation <= FMath::Min(8000., Limit) &&
+                    (OnWard || OnSelf || (Closing && Separation <= 6000.));
                 if (!SSWEscort::MayPursue(Scout, false, Separation, Limit, Immediate)) continue;
                 const double Score = (Support ? 1.2 : 1.) * SSWEscort::Threat(FVector::Dist(ship->GetLocation(), Contact->Location()),
                     Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget());
