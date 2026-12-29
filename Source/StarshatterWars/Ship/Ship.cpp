@@ -4912,6 +4912,8 @@ Ship::AeroFrame(double seconds)
 			TranslateBy(FVector(0.0f, (float)(bottom - tlevel), 0.0f));
 	}
 
+    // Save the integration origin after ground clearance corrections.
+    const FVector StartPosition = GetLocation();
 	// MODEL 2: ARCADE
 	if (flight_model >= 2) {
 		Physical::ArcadeFrame(seconds);
@@ -4971,14 +4973,28 @@ Ship::AeroFrame(double seconds)
 		Physical::AeroFrame(seconds);
 	}
 
-    // On clearance, bleed existing overspeed progressively rather than snapping velocity.
-    if (inbound && !inbound->Final() && GetVelocity().SizeSquared() > FMath::Square(SurfaceFlight::TrafficSpeed)
-        && inbound->RestrictedApproach())
+    // Apply the same envelope to velocity and travel. The integrator has
+    // already moved the aircraft, so limiting velocity alone permits overspeed.
+    if (inbound && !inbound->Final() && inbound->RestrictedApproach() && seconds>0.)
     {
         const double Limit = FMath::Max(SurfaceFlight::TrafficSpeed, InitialSpeed - 12.*seconds);
-        const double Ratio = FMath::Min(1., Limit/GetVelocity().Size());
-        velocity *= Ratio;
-        arcade_velocity *= Ratio;
+        const FVector Delta = GetLocation()-StartPosition;
+        if (Delta.SizeSquared()>FMath::Square(Limit*seconds))
+            cam.MoveTo(StartPosition+Delta.GetSafeNormal()*(Limit*seconds));
+        if (GetVelocity().SizeSquared()>FMath::Square(Limit))
+        {
+            const double Ratio = Limit/GetVelocity().Size();
+            velocity *= Ratio;
+            arcade_velocity *= Ratio;
+        }
+#if WITH_EDITOR
+        if (FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) && Sim::GetSim() &&
+            this == Sim::GetSim()->GetPlayerShip())
+        {
+            UE_LOG(LogTemp,Display,TEXT("[PatternSpeed] limit=%.6f actual=%.6f hud=%.6f"),
+                Limit,FVector::Distance(StartPosition,GetLocation())/seconds,GetVelocity().Size());
+        }
+#endif
     }
 	SetGravity(g_save);
 }

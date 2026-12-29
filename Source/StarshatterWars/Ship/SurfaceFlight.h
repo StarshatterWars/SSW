@@ -1,11 +1,16 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "GameStructs.h"
 
 namespace SurfaceFlight
 {
     // Terellian traffic rules use simulation metres and seconds, Y up.
     constexpr double CeilingMSL = 3000.;
     constexpr double TrafficSpeed = 130.;
+    constexpr bool UsesFighterPattern(CLASSIFICATION Type)
+    {
+        return Type == CLASSIFICATION::FIGHTER || Type == CLASSIFICATION::ATTACK;
+    }
     constexpr bool Restricted(double MSL, bool InCombat)
     {
         return MSL < CeilingMSL && !InCombat;

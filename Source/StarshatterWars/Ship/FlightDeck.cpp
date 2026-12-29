@@ -214,7 +214,7 @@ void InboundSlot::Clear(bool c)
 
 bool InboundSlot::RestrictedApproach() const
 {
-    return cleared && ship && ship->GetClassification() == CLASSIFICATION::FIGHTER &&
+    return cleared && ship && SurfaceFlight::UsesFighterPattern(ship->GetClassification()) &&
         ship->IsAirborne() && deck && deck->GetCarrier() && deck->GetCarrier()->IsGroundUnit() &&
         ship->GetAltitudeMSL() < SurfaceFlight::CeilingMSL &&
         SurfaceFlight::Restricted(ship->GetAltitudeMSL(),ship->IsInCombat());

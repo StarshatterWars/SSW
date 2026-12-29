@@ -1100,8 +1100,24 @@ FighterAI::ThrottleControl()
         desired = inbound->RestrictedApproach() ? SurfaceFlight::TrafficSpeed : distance > 25.0e3 ? 750.0 : 300.0;
         if (Ship::GetFlightModel() == Ship::FM_ARCADE && ship->GetVLimit() > 0.0)
             desired = FMath::Min(desired, ship->GetVLimit());
-        const auto Control = FAutoSpeedControl::Step(desired, ship_speed, old_throttle,
-            approach_frame_seconds, 20.0, 0.25);
+        const bool PatternTrim = inbound->IsLocalCircuit() && !ship->IsInCombat() &&
+            inbound->GetDeck() && SurfaceFlight::UsesFighterPattern(ship->GetClassification());
+        if (PatternTrim)
+        {
+            // Reserve braking room for the flare. Plan for a mean 2 m/s^2
+            // along the shortest final, allowing the 400 m capture tolerance.
+            const double Available = FMath::Max(0., FVector::Distance(inbound->FinalStart(),
+                inbound->GetDeck()->EndPoint())-400.);
+            desired = FMath::Min(desired,FMath::Sqrt(50.*50.+2.*2.*Available));
+        }
+        // A high-gain throttle step hunts against the drive spool. Trim the
+        // request using the predicted settled speed before the next turn.
+        const auto Control = PatternTrim
+            ? FAutoSpeedControl::ReturnCruise(desired,ship->GetVelocity().Size(),
+                ship->GetThrottleRequest(),approach_frame_seconds,
+                SSWReturnCruise::SettledSpeed(*ship,approach_frame_seconds))
+            : FAutoSpeedControl::Step(desired, ship_speed, old_throttle,
+                approach_frame_seconds, 20.0, 0.25);
         throttle = Control.Throttle;
         brakes = Control.Brake;
     }

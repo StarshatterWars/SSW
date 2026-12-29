@@ -25,6 +25,9 @@ bool FAirfieldBakeTest::RunTest(const FString&)
 {
     using B=FAirfieldBake;
     using namespace SurfaceFlight;
+    TestTrue(TEXT("All fighter designs follow airfield traffic rules"),UsesFighterPattern(CLASSIFICATION::FIGHTER));
+    TestTrue(TEXT("Attack craft share the fighter approach"),UsesFighterPattern(CLASSIFICATION::ATTACK));
+    TestFalse(TEXT("Landing craft retain their own approach"),UsesFighterPattern(CLASSIFICATION::LCA));
     TestTrue(TEXT("Below traffic ceiling"), Restricted(2999.99,false));
     TestFalse(TEXT("At traffic ceiling"), Restricted(3000.,false));
     TestFalse(TEXT("Combat exemption"), Restricted(1200.,true));

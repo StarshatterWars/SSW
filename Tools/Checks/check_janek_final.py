@@ -16,6 +16,20 @@ def check(directory):
     if len(parked) != 1 or ": Error:" in text or "Belly landing" in text:
         raise ValueError("Expected one clean recovery and parking confirmation")
 
+    if parked[0] in {"Eagle", "Thunderbolt", "Stormhawk", "Falcon"}:
+        pattern = re.findall(r"\[PatternSpeed\] limit=(\S+) actual=(\S+) hud=(\S+)", text)
+        if not pattern:
+            raise ValueError("Missing restricted approach samples")
+        settled = 0
+        for row in pattern:
+            cap, actual, hud = map(float, row)
+            if not all(map(math.isfinite, (cap, actual, hud))) or max(actual, hud) > cap + .001:
+                raise ValueError(f"Approach overspeed {row}")
+            if cap <= 130.001:
+                settled += 1
+        if settled < 20:
+            raise ValueError("Approach did not settle below the traffic limit")
+
     speeds = []
     times = []
     elapsed = error = 0.0
