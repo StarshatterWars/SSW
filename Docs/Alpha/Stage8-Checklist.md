@@ -118,6 +118,12 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - The extended launcher diagnostic completed the original Janek circuit on Zodiac (092605, peak 49 C) and Zodiac Medical Ambulance (094107, peak 48 C). Both reached the stand before recovery release. The ambulance check initially compared its row ID against the displayed design name. These runs used the long approach, not the revised circuit.
 - Voice-overs are deferred until Audiate is available again. Keep them outside the Phase 8 closure criteria.
 
+## Local circuit and relay checks, build 20261229-103711
+
+- [x] Headless 103913 passed 11/11, peak 45 C. Airfield bake checks sample approach envelopes at the seven sites. They do not replace rendered checks of the actual runway circuits.
+- [x] The generic relay repair job generated outside Solus for all three security pools. Broken Circuit supplied its original written briefing without requiring audio.
+- [x] Launcher development circuits at Janek, with the revised local route and automatic recovery. Zodiac 104126 reached rollout in 273 seconds, peak 49 C. Falcon 105249 reached rollout in 246 seconds, peak 48 C. Both released recovery after parking. Mean absolute difference between the average of reported endpoint speeds and distance per sample interval on final was 0.53 m/s for Zodiac and 0.74 m/s for Falcon. These capped runs do not establish 60 FPS.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
