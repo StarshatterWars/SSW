@@ -30,6 +30,7 @@
 #include "Sensor.h"
 #include "Ship.h"
 #include "SimElement.h"
+#include "SimRegion.h"
 #include "ShipDesign.h"
 #include "MountedWeaponGeometry.h"
 #include "TurretDeckArc.h"
@@ -841,6 +842,10 @@ SimShot* Weapon::Fire()
     if (ship->CheckFire())
         return 0;
 
+    if (design->damage>0 && !design->probe && !design->decoy_type && orders!=WeaponsOrders::POINT_DEFENSE &&
+        ship->GetRegion() && !ship->GetRegion()->AllowsPatrolFire(*ship,target))
+        return nullptr;
+
     if (target && target->GetType() == ESimObject::SHIP && orders != WeaponsOrders::POINT_DEFENSE &&
         !SSWSalvo::AuthorizeAISalvo(ship, static_cast<Ship*>(target), design)) return nullptr;
 
@@ -1147,6 +1152,8 @@ SimShot* Weapon::FireBarrel(int n)
         }
 
         region->InsertObject(shot);
+        if (design->damage>0 && !design->probe && !design->decoy_type)
+            region->NoteOffensiveRelease(*ship,target);
         if (design->damage>0)
             region->RecordCombat(SimRegion::ECombatKind::Release,ship->GetIdentity(),
                 target ? target->GetIdentity() : 0,shot->GetIdentity());

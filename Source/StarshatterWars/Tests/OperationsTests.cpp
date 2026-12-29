@@ -289,6 +289,16 @@ bool FPatrolRelease::RunTest(const FString&)
     FlightPlanner Planner(&Home);
     Planner.CreatePatrolRoute(&Flight,0);
     Pilot.SetElement(&Flight);
+    TestFalse(TEXT("CAP tracks but cannot shoot first"),Area.AllowsPatrolFire(Pilot,&Bandit));
+    Area.NoteOffensiveRelease(Bandit,nullptr);
+    TestFalse(TEXT("Untargeted release is not an attack on the Alliance"),Area.AllowsPatrolFire(Pilot,&Bandit));
+    Area.NoteOffensiveRelease(Bandit,&Home);
+    TestTrue(TEXT("Attack on carrier permits return fire"),Area.AllowsPatrolFire(Pilot,&Bandit));
+    Ship Silent("Silent","",&Hull,2,0,nullptr,false);
+    Silent.SetRegion(&Area);
+    TestFalse(TEXT("A second hostile has not fired"),Area.AllowsPatrolFire(Pilot,&Silent));
+    TestTrue(TEXT("Opposing side keeps its own orders"),Area.AllowsPatrolFire(Silent,&Pilot));
+    Silent.SetRegion(nullptr);
     ShipAI Brain(&Pilot);
     FighterTacticalAI Controller(&Brain);
     SimContact Plot(&Bandit,1.e9f,1.e9f);

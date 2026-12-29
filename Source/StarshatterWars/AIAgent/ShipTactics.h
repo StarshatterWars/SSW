@@ -3,6 +3,13 @@
 
 namespace ShipTactics
 {
+    // Reserve turning distance inside 5 km and avoid switching on consecutive frames.
+    constexpr bool RejoinEscort(double Range, double Outward, bool Returning)
+    {
+        if (Returning) return Range > 1800.;
+        return Range >= 3600. || (Range >= 2200. && Range + 5.*Outward >= 4000.);
+    }
+
     // An omitted catalog value must not turn an opportunity scan into a zero-radius search.
     constexpr double CommitRange(double Authored) { return Authored > 0. ? Authored : 80000.; }
 

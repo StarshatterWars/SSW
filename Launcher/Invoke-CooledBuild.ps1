@@ -29,14 +29,15 @@ function Read-SSWBuildTemperature {
 
 function Invoke-SSWCooledStep([string]$Name,[string]$Command,[string[]]$Arguments,[string]$StepLog,[switch]$Startup) {
     $guardLog=Join-Path (Split-Path $StepLog) 'Cooling.log'
+    $startLimit=if ($script:StartTemperature -eq 51) { 51 } else { 49 }
     $nextMessage=[datetime]::MinValue
     while ($true) {
         $temp=Read-SSWBuildTemperature
         $seconds=[Math]::Max(0.0,[Math]::Ceiling(($script:SSWNextStart-[datetime]::UtcNow).TotalSeconds))
         $busy=Get-Process UnrealEditor,UnrealEditor-Cmd,StarshatterWars,StarshatterWars-Win64-Development -ErrorAction SilentlyContinue
-        if (!$busy -and !$seconds -and $temp -le 49) { break }
+        if (!$busy -and !$seconds -and $temp -le $startLimit) { break }
         if ([datetime]::UtcNow -ge $nextMessage) {
-            Write-Host "Waiting for $Name. GPU $temp C (start <=49 C), cooldown $seconds s, active clients $(@($busy | Where-Object { $_ }).Count)."
+            Write-Host "Waiting for $Name. GPU $temp C (start <=$startLimit C), cooldown $seconds s, active clients $(@($busy | Where-Object { $_ }).Count)."
             $nextMessage=[datetime]::UtcNow.AddSeconds(30)
         }
         Start-Sleep -Seconds 3

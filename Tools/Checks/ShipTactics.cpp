@@ -5,6 +5,11 @@
 #include <cstdio>
 
 using namespace ShipTactics;
+static_assert(!RejoinEscort(2500., -400., false));
+static_assert(RejoinEscort(2500., 350., false));
+static_assert(RejoinEscort(3700., -50., false));
+static_assert(RejoinEscort(2000., -300., true));
+static_assert(!RejoinEscort(1750., -300., true));
 static_assert(CommitRange(0.) == 80000. && CommitRange(11000.) == 11000.);
 static_assert(Priority(20001,20000,true,true,true,true) == 0.);
 static_assert(Priority(5000,20000,true,false,false,false) > Priority(500,20000,false,true,false,true));

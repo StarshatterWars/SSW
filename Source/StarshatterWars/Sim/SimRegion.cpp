@@ -870,6 +870,34 @@ void SimRegion::AddSelection(Ship* s)
 // Tracking
 // +--------------------------------------------------------------------+
 
+// Release permission is separate from IFF and does not create a track or
+// reveal a shooter. Only the firing craft becomes eligible for return fire.
+void SimRegion::NoteOffensiveRelease(const Ship& Shooter, const SimObject* Victim)
+{
+    if ((sim && !sim->HasSimulationAuthority()) || !Victim || Victim->GetType()!=ESimObject::SHIP ||
+        Shooter.GetRegion()!=this || Victim->GetRegion()!=this || Shooter.GetIFF()==1 || static_cast<const Ship*>(Victim)->GetIFF()!=1) return;
+    if (FiredOnAlliance.Contains(Shooter.GetIdentity())) return;
+    FiredOnAlliance.Add(Shooter.GetIdentity());
+    UE_LOG(LogTemp,Display,TEXT("[PatrolROE] first hostile release by %hs against %hs at %u ms"),
+        Shooter.GetName(),Victim->GetName(),uint32(Game::GetGameTime()));
+}
+
+bool SimRegion::AllowsPatrolFire(Ship& Shooter, const SimObject* Candidate) const
+{
+    if (Shooter.GetIFF()!=1 || Shooter.GetClassification()!=CLASSIFICATION::FIGHTER) return true;
+    const auto* Order=Shooter.GetNextNavPoint();
+    const auto* Flight=Shooter.GetElement();
+    const bool Patrol=Order && (Order->GetAction()==EInstruction::Patrol || Order->GetAction()==EInstruction::Escort);
+    // PATROL is also the zero-initialized element type. Do not restrict
+    // unrelated free flights, strikes or intercept missions with no CAP order.
+    const bool CarrierPatrol = Flight && Flight->GetCarrier() && Flight->GetMissionType()==int(EMissionType::PATROL);
+    if (!Patrol && !CarrierPatrol && !(Flight && Flight->GetMissionType()==int(EMissionType::AIR_PATROL))) return true;
+    if (!Candidate || Candidate->GetRegion()!=this) return false;
+    if (Candidate->GetType()==ESimObject::SHOT) return true;
+    return Candidate->GetType()==ESimObject::SHIP && static_cast<const Ship*>(Candidate)->GetIFF()!=1 && (FiredOnAlliance.Contains(Candidate->GetIdentity()) ||
+        IsKnownAggressor(1,Candidate->GetIdentity()));
+}
+
 bool SimRegion::IsKnownAggressor(int Side, int ShipId) const
 {
     return Side>=0 && Side<5 && Aggressors[Side].Contains(ShipId);
@@ -1404,6 +1432,7 @@ SimRegion::DestroyShip(Ship* ship)
 
 void SimRegion::CommitMission()
 {
+    FiredOnAlliance.Reset();
     for (auto& Side : Aggressors) Side.Reset();
     CombatHistory.Reset();
     CombatSequence=0;

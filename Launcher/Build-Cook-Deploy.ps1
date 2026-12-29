@@ -11,6 +11,7 @@ param(
     [string]$LauncherConfig = (Join-Path $PSScriptRoot 'launcher.localhost.json'),
     [ValidateLength(0,500)][string]$About = '',
     [switch]$Cooled,
+    [ValidateSet(49,51)][int]$StartTemperature=49,
     [switch]$PlanOnly,
     [switch]$VerifyOnly,
     [switch]$KeepStaging
@@ -139,7 +140,7 @@ function Update-InstalledLauncher($Launcher) {
 
 if ($Cooled) {
     . (Join-Path $PSScriptRoot 'Invoke-CooledBuild.ps1')
-    Write-Host 'Cooled build. GPU start <=49 C, stop at 65 C, two minutes between steps.'
+    Write-Host "Cooled build. GPU start <=$StartTemperature C, stop at 65 C, two minutes between steps."
 }
 function Run-NativeStep([string]$Name,[string]$Command,[string[]]$Arguments) {
     Write-Host "`n=== $Name ==="

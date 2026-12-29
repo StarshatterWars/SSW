@@ -96,7 +96,7 @@ struct FRun
             // Autonav steers only. Let the game's fighter AI screen the courier and defend itself.
             auto* Order=new Instruction(EInstruction::Escort,Ward->GetName());
             Order->SetTarget(Ward);
-            Order->SetWeaponsFree(1);
+            Order->SetWeaponsFree(0);
             Pilot->AddNavPoint(Order);
             Pilot->SetWard(Ward);
             Pilot->SetEMCON(3);

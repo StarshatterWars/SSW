@@ -149,6 +149,8 @@ public:
     uint64 LastCombatSequence() const { return CombatSequence; }
     bool ObserveAttack(Ship& Observer, SimShot& Weapon);
     bool IsKnownAggressor(int ObserverIFF, int ShipId) const;
+    bool AllowsPatrolFire(Ship& Shooter, const SimObject* Target) const;
+    void NoteOffensiveRelease(const Ship& Shooter, const SimObject* Target);
 
     // Tracking:
     List<SimContact>& GetTrackList(int iff);
@@ -170,6 +172,7 @@ protected:
     TArray<FCombatRecord> CombatHistory;
     uint64 CombatSequence=0;
     TSet<int> Aggressors[5];
+    TSet<int> FiredOnAlliance;
     Sim* sim = nullptr;
     Text            name;
     int             type = REAL_SPACE;

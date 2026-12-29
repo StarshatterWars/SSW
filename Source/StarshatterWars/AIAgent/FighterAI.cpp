@@ -18,6 +18,7 @@
 
 #include "FighterAI.h"
 #include "ShipTactics.h"
+#include "SimRegion.h"
 #include "SurfaceFlight.h"
 #include "FighterActor.h"
 #include "NpcPilotActor.h"
@@ -434,6 +435,7 @@ void FighterAI::FlyOrionFinalApproach(FlightDeck& Deck, double Seconds)
 void
 FighterAI::FindObjective()
 {
+    closeEscort = false;
     distance = 0;
 
     // ALWAYS complete initial launch navpt:
@@ -548,6 +550,34 @@ FighterAI::FindObjective()
         }
     }
 
+    Ship* Protected = ship->GetWard();
+    auto* Task = ship->GetNextNavPoint();
+    closeEscort = Protected && Protected != ship && !Protected->IsDead() && !Protected->IsDying() &&
+        Protected->GetRegion() == ship->GetRegion() && Protected->GetIFF() == ship->GetIFF() &&
+        !ship->IsAirborne() && !ship->HasNetworkPilot() && !inbound && !rtb_code && !farcaster &&
+        ship->GetFlightPhase() == EOPSMode::ACTIVE && Task && Task->GetAction() == EInstruction::Escort;
+    if (closeEscort)
+    {
+        const FVector Offset = ship->GetLocation() - Protected->GetLocation();
+        const double Outward = Offset.GetSafeNormal() | (ship->GetVelocity() - Protected->GetVelocity());
+        returningToWard = ShipTactics::RejoinEscort(Offset.Size()-Protected->GetNavigationHullRadius(), Outward, returningToWard);
+        if (returningToWard || !target)
+        {
+            // Fly beside the predicted position, never directly at the hull.
+            const double Side = element_index % 2 ? -1. : 1.;
+            obj_w = Protected->GetLocation() + Protected->GetVelocity()*3. +
+                Protected->GetCam().vrt()*Side*(850.+Protected->GetNavigationHullRadius());
+            distance = FVector::Dist(obj_w,ship->GetLocation());
+            objective = Transform(obj_w);
+            ship->SetDirectorInfo("Cover ward");
+            return;
+        }
+        // Generic retreat can replace the intercept and leave distance zero.
+        FindObjectiveTarget(target);
+        objective = AimTransform(obj_w);
+        return;
+    }
+    returningToWard = false;
     ShipAI::FindObjective();
 }
 
@@ -1241,6 +1271,18 @@ FighterAI::ThrottleControl()
             augmenter = true;
     }
 
+    else if (closeEscort && ward) {
+        const FVector Relative = ship->GetLocation() - ward->GetLocation();
+        const double Radial = Relative.GetSafeNormal() | (ship->GetVelocity()-ward->GetVelocity());
+        const bool Outbound = Relative.Size() > 1800. && Radial > 40.;
+        desired = objective.Z < 0. || Outbound ? 95. : returningToWard ? 360. :
+            target ? FMath::Clamp(distance*.09,110.,300.) :
+            FMath::Clamp(ward->GetVelocity().Size()+distance*.10,50.,300.);
+        const auto Control = FAutoSpeedControl::Step(desired, ship_speed, old_throttle, approach_frame_seconds, 0., .25);
+        throttle = Control.Throttle;
+        brakes = Control.Brake;
+    }
+
     // PATROL AND FORMATION
     else if (!navpt && !target && !ward) {
         if (!elem || !formation) { // element lead
@@ -1540,6 +1582,9 @@ FighterAI::SeekTarget()
 
         return Steer();
     }
+
+    if (closeEscort && (returningToWard || !target))
+        return Seek(objective);
 
     if (patrol) {
         Steer result = Seek(objective);
@@ -1877,6 +1922,11 @@ FighterAI::EvadeThreat()
         return Seek(EvadeP);
     }
 
+    // Missile and collision avoidance still take priority. Avoid a continuous
+    // full-augmenter break and repeated target drops under fighter gunfire.
+    if (closeEscort && threat && !static_cast<Ship*>(threat)->IsStarship())
+        return Steer();
+
     // GENERAL THREAT EVASION:
     if (threat && !form_up) {
         double threat_range = 20e3;
@@ -2047,16 +2097,27 @@ FighterAI::FireControl()
     if (inbound || farcaster || (navpt && navpt->GetAction() < EInstruction::Defend))
         return;
 
-    // object behind us, or too close:
-    if (objective.Z < 0 || distance < 4 * self->GetRadius())
+    if (ship->GetRegion() && !ship->GetRegion()->AllowsPatrolFire(*ship,target))
         return;
 
-    // compute the firing cone:
-    const double cross_section = 2.0 * target->GetRadius() / distance;
-    double gun_basket = cross_section * 2.0;
-
+    // Steering may be following a station or evasion point. Weapons must
+    // always use the physical target and their own sight line.
     Weapon* primary = ship->GetPrimary();
     Weapon* secondary = ship->GetSecondary();
+    const FVector Offset = target->GetLocation()-ship->GetLocation();
+    const double Range = Offset.Size();
+    if (Range <= 4 * self->GetRadius()) return;
+    const FVector Sight = AimTransform(target->GetLocation()) / Range;
+    FVector Aim = Sight;
+    if (primary && primary->Design() && primary->Design()->firing_cone < 10 * DEGREES)
+    {
+        const FVector Relative = target->GetVelocity()-ship->GetVelocity();
+        const double Lead = ShipTactics::LeadSeconds(Offset.SizeSquared(), Offset | Relative,
+            Relative.SizeSquared(), primary->Velocity(), primary->Design()->max_range);
+        if (Lead > 0.) Aim = AimTransform(target->GetLocation()+Relative*Lead).GetSafeNormal();
+    }
+    const double cross_section = 2.0 * target->GetRadius() / Range;
+    double gun_basket = cross_section * 2.0;
     const WeaponDesign* dsgn_primary = nullptr;
     const WeaponDesign* dsgn_secondary = nullptr;
     bool use_primary = true;
@@ -2074,7 +2135,7 @@ FighterAI::FireControl()
 
         if (dsgn_primary &&
             dsgn_primary->aim_az_max > 5 * DEGREES &&
-            distance > dsgn_primary->max_range / 2.0) {
+            Range > dsgn_primary->max_range / 2.0) {
             gun_basket = cross_section * 4.0;
         }
 
@@ -2093,13 +2154,29 @@ FighterAI::FireControl()
 
         if (use_primary && dsgn_primary) {
             // is target in the basket?
-            const double dx = FMath::Abs(objective.X / distance);
-            const double dy = FMath::Abs(objective.Y / distance);
+            const double dx = FMath::Abs(Aim.X);
+            const double dy = FMath::Abs(Aim.Y);
+#if WITH_EDITOR
+            static const bool TraceEscort = FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_LAST_MILE_QA")) == TEXT("1");
+            if (TraceEscort && ship->GetWard())
+            {
+                const auto* Rack = secondary ? secondary->Design() : nullptr;
+                UE_LOG(LogTemp,Display,TEXT("[EscortAim] screen=%d returning=%d range=%.0f gunMax=%.0f forward=%.3f error=%.4f cone=%.4f blocked=%d missile=%hs ammo=%d manual=%d lock=%d needLock=%d match=%d eligible=%d clear=%d ready=%d min=%.0f max=%.0f sight=%.3f deviation=%.3f skill=%d"),
+                    int(closeEscort),int(returningToWard),Range,double(dsgn_primary->max_range),Aim.Z,FMath::Max(dx,dy),gun_basket,
+                    int(primary->IsBlockedFriendly()),Rack?Rack->name.data():"none",secondary?int(secondary->Ammo()):0,
+                    int(secondary && secondary->GetFiringOrders()==WeaponsOrders::MANUAL),secondary?int(secondary->Locked()):0,
+                    int(Rack && Rack->self_aiming),int(secondary && secondary->GetTarget()==target),
+                    int(secondary && tgt_ship && secondary->CanTarget(uint32(tgt_ship->GetClassification()))),
+                    int(secondary && !secondary->IsBlockedFriendly()),int(missile_time<=0.),
+                    Rack?double(Rack->min_range):0.,Rack?double(Rack->max_range):0.,Sight.Z,
+                    FMath::Max(FMath::Abs(Sight.X),FMath::Abs(Sight.Y)),int(ai_level));
+            }
+#endif
 
             if (primary->GetFiringOrders() == WeaponsOrders::MANUAL &&
-                dx < gun_basket && dy < gun_basket &&
-                distance > dsgn_primary->min_range &&
-                distance < dsgn_primary->max_range &&
+                Aim.Z > 0. && dx < gun_basket && dy < gun_basket &&
+                Range > dsgn_primary->min_range &&
+                Range < dsgn_primary->max_range &&
                 !primary->IsBlockedFriendly()) {
                 ship->FirePrimary();
             }
@@ -2112,10 +2189,8 @@ FighterAI::FireControl()
         if (missile_time <= 0.0 && secondary->Ammo() && !secondary->IsBlockedFriendly()) {
             if (secondary->Locked() || (dsgn_secondary && !dsgn_secondary->self_aiming)) {
                 // is target in basket?
-                FVector tgt = AimTransform(target->GetLocation());
-                // Legacy Point::Normalize returned the original length. FVector returns success.
-                const double tgt_range = tgt.Size();
-                tgt.Normalize();
+                const FVector tgt = Sight;
+                const double tgt_range = Range;
 
                 const int factor = 2 - ai_level;
                 const double s_range = ShipTactics::LaunchFraction(

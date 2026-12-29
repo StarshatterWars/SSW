@@ -91,6 +91,8 @@ protected:
     InboundSlot*        inbound = nullptr;
     int                 rtb_code = 0;
     bool                evading = false;
+    bool              closeEscort = false;
+    bool              returningToWard = false;
 
     // UE-compatible time type (legacy code used DWORD):
     uint32            jink_time = 0;

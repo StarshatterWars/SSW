@@ -261,6 +261,12 @@ void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
                     Test.Element.SetNum(1);
                     Test.Element[0].Instruction.Reset();
                     Test.Element[0].Navpoint.Reset();
+                    // Direct entry bypasses fitting. Fly the campaign space patrol
+                    // preset on this isolated exercise without changing the story.
+                    Test.Element[0].Loadout.Reset();
+                    auto& PatrolLoad = Test.Element[0].Loadout.AddDefaulted_GetRef();
+                    PatrolLoad.Ship = -1;
+                    PatrolLoad.LoadoutName = TEXT("ACM Medium Range");
                     Test.MissionName=TEXT("Solus / Last Mile");
                     Test.BriefingVoiceOver=Test.Objective=TEXT("Protect the relief courier. Remain within 5 km during unloading.");
                     Test.Sitrep.Reset();

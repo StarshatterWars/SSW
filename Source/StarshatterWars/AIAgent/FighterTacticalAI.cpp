@@ -16,6 +16,7 @@
 
 #include "FighterTacticalAI.h"
 #include "ShipTactics.h"
+#include "SimRegion.h"
 
 #include "ShipAI.h"
 #include "Ship.h"
@@ -381,6 +382,10 @@ FighterTacticalAI::SelectTargetOpportunity()
     const WeaponDesign* GunData = Gun ? Gun->Design() : nullptr;
     const auto ScoreSolution = [&](double Score, Ship* Candidate, SimContact* Track)
     {
+        // Keep tracking an approaching contact, but prefer an actual attacker
+        // over an aircraft that has only selected a friendly as its target.
+        if (Score > 0. && ship->GetRegion() && !ship->GetRegion()->AllowsPatrolFire(*ship,Candidate))
+            Score *= .05;
         if (Score <= 0. || !GunData || GunData->beam || Gun->Velocity() <= 0. ||
             !Gun->CanTarget(uint32(Candidate->GetClassification()))) return Score;
         const FVector R = Track->Location() - ship->GetLocation();
