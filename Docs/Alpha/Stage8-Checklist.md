@@ -148,7 +148,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
   - 20261228-203444Z packaged Janek Falcon circuit 20261229-023255 passed through the launcher. ATIS reported storm and rain, autoland accepted, stand (-20.75, -75) reached before recovery release. Exit 0, peak 51 C. Functional run capped at 15 FPS. Doorway camera and performance remain ungraded.
 - [x] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
-- [ ] Resolve the GPU precision warning on the Hermes region switch.
+- [x] Hermes region switch, Win64 Editor launcher replay janek-20261230-031304. Cull inactive ship visuals when observing a different region from the pilot. All four stops matched one cargo hull each, no precision ensure or logged errors, peak 50 C. Packaged confirmation pending.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
 

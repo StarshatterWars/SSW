@@ -1125,8 +1125,10 @@ void AShipActor::RefreshRuntimePresentationRegion(SimRegion* ActiveRegion, Ship*
 {
     const SimRegion* ShipRegion = RuntimeShip ? RuntimeShip->GetRegion() : nullptr;
     const bool bDormant = CVarCullInactiveRegionPresentation.GetValueOnGameThread() != 0 &&
-        ActiveRegion && Pilot && Pilot->GetRegion() == ActiveRegion && ShipRegion && ShipRegion != ActiveRegion &&
-        RuntimeShip != Pilot && RuntimeShip != Pilot->GetCarrier();
+        // Spectators and freight cameras can change region independently of the pilot.
+        // Keep the carrier exception only while presenting its local pilot.
+        ActiveRegion && ShipRegion && ShipRegion != ActiveRegion &&
+        !(Pilot && Pilot->GetRegion() == ActiveRegion && RuntimeShip == Pilot->GetCarrier());
     SetRuntimePresentationDormant(bDormant);
 }
 
