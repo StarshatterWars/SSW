@@ -1,5 +1,7 @@
 #include "JanekStationShipActor.h"
 #include "Components/BoxComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "JanekSurfaceGrade.h"
 #include "../Mission/JanekOperations.h"
 #include "FighterActor.h"
 #include "FighterLandingGearComponent.h"
@@ -33,6 +35,67 @@ namespace
         UStaticMesh* Mesh = nullptr;
         TArray<FTransform> Instances;
     };
+
+    // Work in pavement-local axes so both strips, including the diagonal, stay
+    // inside the perimeter even on rotated bases. Donor meshes are in centimetres.
+    void InstallAirfieldFence(AActor& Owner, USceneComponent& Frame, UStaticMesh& Panel,
+        const FBox& SiteBounds, double Unit, FName Site)
+    {
+        const FBox Bounds=Panel.GetBoundingBox();
+        const FVector Size=Bounds.GetSize();
+        const double Width=Size.X*.01*Unit, Height=Size.Z*.01*Unit;
+        if (Width<=0 || Height<=0 || !SiteBounds.IsValid) return;
+        const double Ground=(JanekSurfaceGrade::SoilHeight-.25)*Unit;
+        const FVector Lo=SiteBounds.Min-FVector(180.*Unit);
+        const FVector Hi=SiteBounds.Max+FVector(180.*Unit);
+        const FVector Corners[]={{Lo.X,Lo.Y,Ground},{Hi.X,Lo.Y,Ground},
+            {Hi.X,Hi.Y,Ground},{Lo.X,Hi.Y,Ground}};
+        auto* Fence=NewObject<UHierarchicalInstancedStaticMeshComponent>(&Owner);
+        Owner.AddInstanceComponent(Fence);
+        Fence->SetupAttachment(&Frame);
+        Fence->SetMobility(EComponentMobility::Movable);
+        // The trim uses a translucent material. Preserve the source panel bounds for the runway safety check.
+        Fence->bDisallowNanite=true;
+        Fence->SetStaticMesh(&Panel);
+        Fence->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Fence->SetGenerateOverlapEvents(false);
+        Fence->SetCanEverAffectNavigation(false);
+        Fence->SetCastShadow(false);
+        Fence->ComponentTags.Add(TEXT("AirfieldPerimeter"));
+        TArray<FTransform> Panels;
+        const FVector Foot(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z);
+        for(int32 Side=0;Side<4;++Side)
+        {
+            const FVector A=Corners[Side], B=Corners[(Side+1)%4];
+            const double Length=(B-A).Size();
+            const int32 N=FMath::Max(1,FMath::CeilToInt(Length/Width));
+            const double Pitch=Length/N;
+            const FQuat Rotation=(B-A).Rotation().Quaternion();
+            const FVector Scale((Pitch+.015*Unit)/Size.X,.01*Unit,.01*Unit);
+            const FVector Offset=Rotation.RotateVector(Scale*Foot);
+            for(int32 I=0;I<N;++I)
+                Panels.Emplace(Rotation,FMath::Lerp(A,B,(I+.5)/N)-Offset,Scale);
+
+            // Overlap at corners. No per-panel physics, aircraft collision or navmesh rebuild.
+            auto* Rail=NewObject<UBoxComponent>(&Owner);
+            Owner.AddInstanceComponent(Rail);
+            Rail->SetupAttachment(&Frame);
+            Rail->SetRelativeLocationAndRotation((A+B)*.5+FVector(0.,0.,Height*.5),Rotation);
+            Rail->SetBoxExtent(FVector(Length*.5+.16*Unit,.13*Unit,Height*.5));
+            Rail->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Rail->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Rail->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+            Rail->SetCollisionResponseToChannel(ECC_Camera,ECR_Block);
+            Rail->SetGenerateOverlapEvents(false);
+            Rail->SetCanEverAffectNavigation(false);
+            Rail->ComponentTags.Add(TEXT("AirfieldPedestrianBoundary"));
+            Rail->RegisterComponent();
+        }
+        Fence->AddInstances(Panels,false,false,false);
+        Fence->RegisterComponent();
+        UE_LOG(LogTemp,Display,TEXT("[AirfieldPerimeter] %s panels=%d size=%.0fx%.0f m"),
+            *Site.ToString(),Panels.Num(),(Hi.X-Lo.X)/Unit,(Hi.Y-Lo.Y)/Unit);
+    }
 
     // Two 40 m service bays share the large shelter's north wall. Keep a
     // 32 m opening into each and a separate pedestrian route to pilot seating.
@@ -291,7 +354,8 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         TEXT("/Game/Assets/Ground/JanekAirbase/SM_JanekFlightLine.SM_JanekFlightLine")));
     UStaticMesh* Runway = Pavement.LoadSynchronous();
     TArray<FJanekBuildingGroup> Groups;
-    if (!HullMesh || !Runway || !ReadJanekBuildingGroups(Groups))
+    auto* BoundaryMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/SciFiMegaBundle/Meshes/Exterior/SM_Exterior_Fence_1.SM_Exterior_Fence_1"));
+    if (!HullMesh || !Runway || !BoundaryMesh || !ReadJanekBuildingGroups(Groups))
         return false;
 
     using GroundAirfield::EMark;
@@ -324,8 +388,15 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
     // The compound occupies the extended apron east of the original parking area.
     const FVector ApronOrigin(150., 610., 4.);
     const double MeshToSite = GetPresentationUnitsPerMeter() / (100. * HullMesh->GetComponentScale().GetAbsMax());
+    FBox SiteBounds=Runway->GetBoundingBox();
     for (const FJanekBuildingGroup& Group : Groups)
     {
+        for (const FTransform& Instance : Group.Instances)
+        {
+            const FBox Box=Group.Mesh->GetBoundingBox().TransformBy(Instance);
+            SiteBounds+=ApronOrigin+Box.Min*MeshToSite;
+            SiteBounds+=ApronOrigin+Box.Max*MeshToSite;
+        }
         auto* Building = NewObject<UInstancedStaticMeshComponent>(this);
         AddInstanceComponent(Building);
         Building->SetupAttachment(HullMesh);
@@ -513,6 +584,7 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         }
     }
 
+    InstallAirfieldFence(*this,*HullMesh,*BoundaryMesh,SiteBounds,100.*MeshToSite,Site);
     bGroundAirbaseInstalled = true;
     UE_LOG(LogTemp, Display, TEXT("[JanekAirbase] Proxima III airfield buildings and extended apron installed"));
     return true;
