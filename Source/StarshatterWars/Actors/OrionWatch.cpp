@@ -163,10 +163,10 @@ TSharedRef<SWidget> UOrionWatch::RebuildWidget()
         [SNew(SOverlay)
           + SOverlay::Slot()[SNew(OrionObservation::SFeed,&Images[I])]
           + SOverlay::Slot().VAlign(VAlign_Bottom)
-          [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(.01,.04,.09,.88))
-          [SAssignNew(Labels[I],STextBlock).Text(INVTEXT("ACQUIRING")).ColorAndOpacity(FLinearColor(.49,.85,1))]]];
+          [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(.01f,.04f,.09f,.88f))
+          [SAssignNew(Labels[I],STextBlock).Text(INVTEXT("ACQUIRING")).ColorAndOpacity(FLinearColor(.49f,.85f,1.f))]]];
     }
-    return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(.006,.017,.038))
+    return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(.006f,.017f,.038f))
     [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
      [SNew(SVerticalBox)
       + SVerticalBox::Slot().AutoHeight().Padding(8)
