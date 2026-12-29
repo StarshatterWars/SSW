@@ -3083,6 +3083,9 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     if (NeedsSurfaceGrade)
     {
         HyperForest::Install(*Globe);
+        // Place runs before the first streaming tick after leaving the scaled system map.
+        // Noise and protected-site coordinates must use the same physical radius.
+        Globe->PlanetScaleCode=Globe->PlanetScale;
         PlanetSettlements::Place(*Globe,Planet->Locations,Globe->PlanetScale,Up*Globe->PlanetScale);
     }
     Globe->bGenerateFoliages = true;

@@ -102,13 +102,15 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCastShadow(false);
             Group->SetupAttachment(Globe.GetRootComponent());
+            // Keep instance translations local to the district for GPU distance-field precision.
+            Group->SetRelativeLocation(Normal*(Radius+Height));
             Globe.AddInstanceComponent(Group);
             Group->RegisterComponent();
         }
         const FQuat Rotation=FRotationMatrix::MakeFromZX(Vertical,Axis).ToQuat();
         const FVector Origin=Group->GetStaticMesh()->GetBounds().Origin;
         const FVector Offset=Rotation.RotateVector(FVector(Origin.X,Origin.Y,0))*Scale;
-        return Group->AddInstance(FTransform(Rotation,Normal*(Radius+Height)-Offset,FVector(Scale)))!=INDEX_NONE;
+        return Group->AddInstance(FTransform(Rotation,Normal*(Radius+Height)-Group->GetRelativeLocation()-Offset,FVector(Scale)))!=INDEX_NONE;
     };
     const auto* Climate=Globe.SurfaceClimateTable.Get();
     auto* Mask=Climate ? Climate->Districts.Get() : nullptr;
@@ -117,6 +119,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
     for (const auto& Site:Sites)
     {
         if (Site.Type!=ELocationType::City || Site.Position.IsNearlyZero()) continue;
+        Groups.Reset(); // Never share a mesh origin between cities on opposite sides of a planet.
         const FVector Normal=ToLocal(Site.Position).GetSafeNormal();
         const FVector Point=Normal*Radius;
         const auto Ground=Globe.GetGroundNoise(Point);
@@ -124,6 +127,12 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         FVector X,Y;
         Normal.FindBestAxisVectors(X,Y);
         const bool Large=Site.Population>=1000000;
+#if WITH_DEV_AUTOMATION_TESTS
+        if (FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")))
+            UE_LOG(LogTemp,Display,TEXT("DistrictQA %s population=%lld radius=%.1f sample=%.1f sea=%.1f land=%.1f portDistance=%.1f"),
+                *Site.Name,int64(Site.Population),Radius,double(Globe.PlanetScaleCode),Sea,double(Ground.Height),
+                Climate ? FVector::Distance(Climate->PortCentre,Point) : -1.);
+#endif
         if (!Place(Large ? 2 : 1,Normal,FMath::Max(double(Ground.Height),Sea),Large ? 1.3 : 1.,Normal,X)) continue;
         if (bPublish) Mask->Cover(Point,Large ? 2600. : 1700.);
         if (!Climate || Site.Population<=0 || Radius<100.*Pitch) continue;

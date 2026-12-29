@@ -52,7 +52,9 @@ struct FWSClimateTable
         const double Edge=23500.+9000.*Rules.Field(Surface,9000.,431);
         const double Blend=1.-FMath::SmoothStep(Edge,Edge+25000.,FMath::Sqrt(D2));
         const double Shelf=Datum+26.+14.*Rules.Field(Surface,6200.,211);
-        return FMath::Lerp(Original,FMath::Max(Original,Shelf),Blend);
+        // Grade both ridges and depressions. A minimum height alone leaves the live
+        // planetary relief protruding through the port and its satellite lots.
+        return FMath::Lerp(Original,Shelf,Blend);
     }
     TSharedPtr<FWSSettlementMask,ESPMode::ThreadSafe> Districts;
     bool IsProtected(const FVector& Surface) const

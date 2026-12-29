@@ -503,6 +503,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  AddInfo(FString::Printf(TEXT("Janek Port land %.2f sea %.2f"),Land,Sea));
  TestTrue(TEXT("Janek Port is on dry land"),Land>Sea+3.);
  TestTrue(TEXT("Height-only sampling follows port island"),FMath::Abs(Globe->GetGroundNoise_HOnly(DVector(Table.PortCentre)).Height-Land)<.1);
+ TestEqual(TEXT("Port grades high relief to the same shelf as low terrain"),Table.PortHeight(Table.PortCentre,260.9,0.),Table.PortHeight(Table.PortCentre,-250.,0.),.001);
  TestEqual(TEXT("Island leaves distant terrain unchanged"),Table.PortHeight(Runway,-250.,0.),-250.);
  TestEqual(TEXT("Janek Port spans four sector rings"),PlanetSettlements::CityRings(Port.Population),4);
  TestTrue(TEXT("Janek Station protected"),Table.IsProtected(Runway));
@@ -519,7 +520,8 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
     {
         FTransform Pose;
         Group->GetInstanceTransform(Instance,Pose);
-        const FVector Point=Pose.GetLocation().GetSafeNormal()*5400000.;
+        TestTrue(TEXT("District instances use local coordinates"),Pose.GetLocation().GetAbsMax()<2000000.);
+        const FVector Point=Group->GetRelativeTransform().TransformPosition(Pose.GetLocation()).GetSafeNormal()*5400000.;
         TestTrue(TEXT("Placement in protected clearing"),Table.IsProtected(Point));
         TestTrue(TEXT("Placement outside runway perimeter"),FVector::Distance(Point,Runway)>18000.);
         if (bTown) ++TownCount;

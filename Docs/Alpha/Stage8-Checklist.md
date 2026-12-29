@@ -107,6 +107,12 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Janek 211757 completed in rain with virtual shadows on, one terrain build and verified parking at 52°C. Defer the transient system map radius for the initial frame. The launcher enforces 100% screen percentage and the runs used a 15 FPS cap.
 - [ ] Deferred Telmera GPU investigation. Runs 205611 and 211310 timed out during virtual shadow rendering at 50–51°C. Removing terrain casting alone failed and was reverted. The isolated virtual-shadows-off comparison has not run.
 
+## 29 December 2026 launcher follow-up
+
+- Falcon passed all 13 phases at Janek, Tanis, Lovo, Tiger, Radix and Foothill on 20261228-203444Z. Janek Eagle, Thunderbolt and Stormhawk also passed. Standard Zodiac accepted autoland but timed out before rollout. Capped at 15 FPS with accelerated ground movement. Telmera remains deferred.
+- Local two-client service check matched 53 response pairs over 33 revisions and 247 journey identities. Separate launcher replays 074945 and 075210 found one Zodiac cargo hull per stop on both legs from Hermes to Dante. Rendering still reported a distance-field precision ensure on region switch. Two read-only Netherlands projections agreed on all 132 journeys. No server restart needed.
+- Development build 20261229-091400, launcher 091602. Grading high and low terrain brought Janek Port from 260.9 m to 29.2 m. Four generated satellite-town groups, road and buildings confirmed by camera. Overhead fog, pedestrian collision and a second base still need review. Headless 091939 passed 7/7.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
@@ -123,6 +129,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Janek large hangar shelter boundary. Launcher development walk 20261229-022927 used a possessed third-person test character under controlled heavy rain at 1.6 m/s. Exposure went from 1 to 0 on entry before the camera crossed, then back to 1 on exit. Three 1080p captures confirmed the overlay transition. Peak 56 C. This checks weather, without validating MetaHuman foot placement or other buildings.
 - [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
   - 20261228-203444Z packaged Janek Falcon circuit 20261229-023255 passed through the launcher. ATIS reported storm and rain, autoland accepted, stand (-20.75, -75) reached before recovery release. Exit 0, peak 51 C. Functional run capped at 15 FPS. Doorway camera and performance remain ungraded.
-- [ ] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
+- [x] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
+- [ ] Resolve the GPU precision warning on the Hermes region switch.
 - [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.

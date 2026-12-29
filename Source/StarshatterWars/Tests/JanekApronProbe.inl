@@ -1,6 +1,12 @@
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "../Actors/JanekStationShipActor.h"
 #include "AirfieldATIS.h"
+#include "../System/GalaxyTrafficSubsystem.h"
+#include "../System/EconomySnapshot.h"
+#include "../Sim/SimRegion.h"
+#include "../Actors/ShipActor.h"
+#include "WorldScapeRoot.h"
+#include "Serialization/JsonSerializer.h"
 #include "../Display/MenuDlg.h"
 #include "../Mission/MissionBriefingDlg.h"
 #include "../System/SSWRuntimeSubsystem.h"
@@ -194,6 +200,135 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     POV.PerspectiveNearClipPlane=.05f;
                     Controller->PlayerCameraManager->SetCameraCachePOV(POV);
                 });
+            }
+            if (FApp::IsUnattended() && FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_TOWN_WALK"))==TEXT("1"))
+            {
+                // Inspect actual generated outlying lots rather than the named city centre.
+                if (!Start) Start=Now;
+                for (TActorIterator<AWorldScapeRoot> It(W);It;++It)
+                {
+                    auto* Globe=*It;
+                    if (Globe->IsHidden()) continue;
+                    auto Town=Globe->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SatelliteTown"));
+                    if (!Town.Num()) continue;
+                    auto* Group=CastChecked<UInstancedStaticMeshComponent>(Town[0]);
+                    FTransform Pose;
+                    if (!Group->GetInstanceTransform(0,Pose,true)) continue;
+                    const auto Origin=Group->GetStaticMesh()->GetBounds().Origin;
+                    const FVector Centre=Pose.TransformPosition(FVector(Origin.X,Origin.Y,0.));
+                    const FVector Up=Pose.GetUnitAxis(EAxis::Z),Along=Pose.GetUnitAxis(EAxis::X),Side=Pose.GetUnitAxis(EAxis::Y);
+                    if (!Hold)
+                    {
+                        Hold=Now;
+                        UE_LOG(LogTemp,Display,TEXT("TownWalk %s %s centre=%s baseDistance=%.1f groups=%d"),
+                            *Globe->GetName(),*Group->GetStaticMesh()->GetName(),*Centre.ToString(),
+                            FVector::Distance(Centre,Frame->GetComponentLocation()),Town.Num());
+                    }
+                    const double T=FMath::Clamp((Now-Hold-9.)/16.,0.,1.);
+                    const FVector Eye=Leg==0 ? Centre-Along*320.+Up*185. : Centre+Side*198.+Along*(T*26.-13.)+Up*1.7;
+                    Globe->OverridedPlayerPosition=Eye;
+                    const FVector Look=Leg==0 ? Centre-Eye : Along-Side*.45;
+                    Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Look,Up).Rotator());
+                    if (FScreenshotRequest::IsScreenshotRequested()) return true;
+                    if (Leg>=4) { UE_LOG(LogTemp,Display,TEXT("TownWalk complete")); PC->ConsoleCommand(TEXT("quit")); return false; }
+                    if (Now-Hold>7.+Leg*6.)
+                    {
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                            FString::Printf(TEXT("Town%d.png"),Leg)),false,false);
+                        ++Leg;
+                    }
+                    return true;
+                }
+                if (Now-Start<15.) return true;
+                for (TActorIterator<AWorldScapeRoot> It(W);It;++It)
+                    UE_LOG(LogTemp,Display,TEXT("TownWalk %s hidden=%d settlements=%d climate=%d"),*It->GetName(),It->IsHidden(),
+                        It->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")).Num(),It->SurfaceClimateTable.IsValid());
+                UE_LOG(LogTemp,Error,TEXT("TownWalk no generated town"));
+                PC->ConsoleCommand(TEXT("quit")); return false;
+            }
+            // Replay independent local service captures in isolated, unattended launcher clients.
+            if (FApp::IsUnattended() && FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_FREIGHT_REPLAY"))==TEXT("1"))
+            {
+                auto* S=Sim::GetSim();
+                auto* Players=W->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+                auto* Traffic=W->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>();
+                auto Fail=[PC,Leg](const FString& Why)
+                {
+                    UE_LOG(LogTemp,Error,TEXT("FreightReplay step=%d %s"),Leg,*Why);
+                    PC->ConsoleCommand(TEXT("quit")); return false;
+                };
+                if (!S || !Players || !Traffic || !Players->HasLoaded()) return Fail(TEXT("Missing traffic context"));
+                if (Shot)
+                {
+                    if (FScreenshotRequest::IsScreenshotRequested()) return true;
+                    Hold=0.; Shot=false;
+                    if (++Leg==4)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("FreightReplay complete"));
+                        PC->ConsoleCommand(TEXT("quit")); return false;
+                    }
+                }
+                if (!Hold)
+                {
+                    FString Json,Reason;
+                    TSharedPtr<FJsonObject> Wire;
+                    FEconomyState State;
+                    FGalaxyTrafficState Trips;
+                    TMap<FGuid,FString> Ids;
+                    const FString File=FPaths::ProjectLogDir()/FString::Printf(TEXT("Freight%d.json"),Leg);
+                    if (!FFileHelper::LoadFileToString(Json,*File) ||
+                        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Wire) ||
+                        !SSWEconomySnapshot::Decode(Wire,State,Trips,Ids,Reason) || Trips.Journeys.Num()!=1)
+                        return Fail(TEXT("Invalid local projection ")+Reason);
+                    const auto& Trip=Trips.Journeys[0];
+                    if (Trip.ServerRoute.Num()!=2 || !Trip.HullId.IsValid()) return Fail(TEXT("Missing route or hull"));
+                    FString Sector=Trip.ServerRoute[Leg%2].ToString();
+                    Sector.RemoveFromEnd(TEXT(" Orbital Warehouse"));
+                    FString System,Name;
+                    if (!Sector.Split(TEXT("/"),&System,&Name)) return Fail(Sector);
+                    auto* Region=S->FindRegion(Name);
+                    if (!Region) return Fail(TEXT("Absent region ")+Sector);
+                    S->ActivateRegion(Region);
+                    if (S->GetActiveRegion()!=Region) return Fail(TEXT("Failed to activate ")+Sector);
+                    UE_LOG(LogTemp,Display,TEXT("FreightReplay input %d %s %s %s"),Leg,*Sector,*Trip.HullId.ToString(),*Trip.ShipName);
+                    Players->GetEconomy()=MoveTemp(State);
+                    auto Repeat=Trips;
+                    Traffic->ApplyExternalTraffic(MoveTemp(Trips));
+                    Traffic->ApplyExternalTraffic(MoveTemp(Repeat));
+                    Hold=Now;
+                }
+                const auto& Jobs=Players->GetPlayerInfo().Traffic.Journeys;
+                const auto* Trip=Jobs.FindByPredicate([](const FGalaxyTrafficJourney& J){return !J.bPatrol && J.IsCargo();});
+                if (!Trip) return Fail(TEXT("Lost journey"));
+                Ship* Craft=S->FindShipByHullId(Trip->HullId);
+                auto* Model=Craft ? Craft->GetNativePresentation() : nullptr;
+                if (!IsValid(Model) || Model->IsHidden() || Craft->GetRegion()!=S->GetActiveRegion())
+                    return Now-Hold<12. ? true : Fail(TEXT("No visible freighter in ")+Trip->CurrentSector.ToString());
+                const auto* Hull=Model->HullMesh;
+                if (!IsValid(Hull) || !Hull->GetStaticMesh() || !Hull->IsVisible())
+                    return Now-Hold<12. ? true : Fail(TEXT("No rendered hull"));
+                const FBoxSphereBounds Bounds=Hull->CalcBounds(Hull->GetComponentTransform());
+                const FVector Target=Bounds.Origin;
+                const FVector Offset=FVector(1.,-1.,.45).GetSafeNormal()*FMath::Max(5.,double(Bounds.SphereRadius)*2.3);
+                Camera->SetActorLocationAndRotation(Target+Offset,(-Offset).Rotation());
+                if (Now-Hold<4.) return true;
+                UE_LOG(LogTemp,Display,TEXT("FreightReplay camera center=%s radius=%.2f"),*Target.ToString(),Bounds.SphereRadius);
+                if (!Leg)
+                    for (TObjectIterator<UStaticMeshComponent> It;It;++It)
+                        if (It->GetWorld()==W && It->IsRegistered() && It->GetStaticMesh() && It->bAffectDistanceFieldLighting &&
+                            (It->Bounds.Origin-It->GetComponentLocation()).GetAbsMax()>2000000.)
+                            UE_LOG(LogTemp,Display,TEXT("FreightReplay distant bounds %s %s"),*It->GetPathName(),*It->GetStaticMesh()->GetName());
+                int32 Matches=0;
+                for (ListIter<SimRegion> R=S->GetRegions();++R;)
+                    for (ListIter<Ship> V=R->GetShips();++V;)
+                        if (V->GetHullId()==Trip->HullId || Trip->ShipName==UTF8_TO_TCHAR(V->GetName())) ++Matches;
+                UE_LOG(LogTemp,Display,TEXT("FreightReplay observed step=%d matches=%d %s %s %hs %hs"),
+                    Leg,Matches,*Trip->CurrentSector.ToString(),*Craft->GetHullId().ToString(),Craft->GetName(),Craft->DesignName());
+                if (Matches!=1 || Trip->ShipName!=UTF8_TO_TCHAR(Craft->GetName())) return Fail(TEXT("Identity mismatch"));
+                Shot=true;
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                    FString::Printf(TEXT("Freight%d.png"),Leg)),false,false);
+                return true;
             }
             static const bool RainWalk=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_JANEK_RAIN_WALK"))==TEXT("1");
             if (RainWalk)
