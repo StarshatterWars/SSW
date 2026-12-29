@@ -14,6 +14,8 @@
 #include "Sim.h"
 #include "SimEvent.h"
 #include "Ship.h"
+#include "ShipLoad.h"
+#include "GameStructs_System.h"
 #include "ShipDesign.h"
 #include "EconomyRuntime.h"
 #include "Weapon.h"
@@ -258,6 +260,11 @@ static bool MarkJobLoss(FJsonObject& Job, const FString& Suffix)
   Job.SetNumberField(TEXT("lostTransports"), Lost | (1 << (Suffix[9]-'0')));
   return true;
  }
+ if (Suffix == TEXT("Wing"))
+ {
+  Job.SetBoolField(TEXT("wingLost"),true);
+  return true;
+ }
  if (Suffix == TEXT("Ward"))
  {
   Job.SetBoolField(TEXT("wardLost"), true);
@@ -303,6 +310,48 @@ bool DynamicMissionAI::RecordLoss(FS_PlayerGameInfo& P, const FString& Name)
 
 // A relief vessel keeps its departure slot even if the escort contract settles early.
 // It is deliberately outside the Job<ID>- combat cleanup group.
+// Job ownership keeps the wingman out of fleet inventory and includes it in encounter cleanup.
+static void EnsureReliefWing(Sim& World, FJsonObject& Job, const FString& Prefix, Ship* Courier)
+{
+ if (!Courier || !Courier->GetRegion() || Courier->IsDead() || Courier->IsDying() ||
+     Courier->GetIFF()!=1 || Job.HasField(TEXT("wingLost")) ||
+     Job.GetStringField(TEXT("rule"))!=TEXT("AllianceWatch2SupplyEscort")) return;
+ const FString Name=Prefix+TEXT("Wing");
+ auto* Wing=World.FindShip(TCHAR_TO_UTF8(*Name));
+ if (Wing)
+ {
+  if (Wing->IsDead() || Wing->IsDying())
+  {
+   Job.SetBoolField(TEXT("wingLost"),true);
+   return;
+  }
+  if (Wing->GetWard()==Courier) return;
+  Wing->ClearFlightPlan();
+ }
+ else
+ {
+  auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Falcon")));
+  if (!Design) return;
+  const int* Stores=nullptr;
+  for (ListIter<ShipLoad> Load=Design->loadouts; ++Load;)
+   if (Load.value() && FCStringAnsi::Stricmp(Load->GetName(),"ACM Medium Range")==0)
+   {
+    Stores=Load->GetLoad();
+    break;
+   }
+  const FVector Station=Courier->GetLocation()+Courier->GetCam().vrt()*(1200.+Courier->GetNavigationHullRadius());
+  Wing=World.CreateShip(TCHAR_TO_UTF8(*Name),"",Design,Courier->GetRegion()->GetName(),OtherHand(Station),1,0,Stores);
+ }
+ if (!Wing) return;
+ auto* Order=new Instruction(EInstruction::Escort,Courier->GetName());
+ Order->SetTarget(Courier);
+ Order->SetWeaponsFree(0);
+ Wing->AddNavPoint(Order);
+ Wing->SetWard(Courier);
+ Wing->SetEMCON(3);
+ Wing->SetSensorMode(ESensorMode::STD);
+}
+
 static FString ReliefName(int32 Id) { return FString::Printf(TEXT("Meridian Relief %d"),Id); }
 static const FVector ReliefOffset(25000,1000,7000);
 static const FVector BerthOffset(0,1200,0);
@@ -448,6 +497,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
      if (Courier) Courier->StopScriptedMotion();
     }
    }
+   if (ActiveSupply && Local && !Lost) EnsureReliefWing(S,*J,Prefix,Courier);
    const FString Receiver=ReliefName(Id);
    auto* Relief=S.FindShip(TCHAR_TO_UTF8(*Receiver));
    if (!Relief && Local && (Elapsed<Deadline || InTransfer) && !J->HasField(TEXT("reliefDestroyed")))
@@ -683,6 +733,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
       ProtectedShip->SetAutoNav(true);
      }
     }
+    if (Supply) EnsureReliefWing(S,*J,Prefix,ProtectedShip);
     for (int32 I=0; I<(Stage==1 ? Expected : Count); ++I)
     {
      const int32 Slot=Stage==1 ? I : Spawned;
@@ -1098,6 +1149,9 @@ bool FSSWRestoreEncounter::RunTest(const FString&)
  TestFalse(TEXT("Unknown participant ignored"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-3")));
  TestTrue(TEXT("Kill"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-1")));
  TestTrue(TEXT("Duplicate callback"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-1")));
+ TestTrue(TEXT("Escort wing loss"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-Wing")));
+ const auto AfterWing=Find(Read(*Profile),950001);
+ TestTrue(TEXT("Wing loss persists without failing delivery"),AfterWing && AfterWing->GetBoolField(TEXT("wingLost")) && !AfterWing->HasField(TEXT("wardLost")));
  TestTrue(TEXT("Protectee death"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-Ward")));
  const auto Reloaded=Find(Read(*Profile),950001);
  if (!Reloaded) return false;
