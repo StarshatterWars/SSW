@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "../Actors/JanekStationShipActor.h"
 #include "AirfieldATIS.h"
+#include "RHIStats.h"
 #include "../System/GalaxyTrafficSubsystem.h"
 #include "../System/EconomySnapshot.h"
 #include "../Sim/SimRegion.h"
@@ -48,7 +49,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
             [Walker=TWeakObjectPtr<AStarshatterWarsCharacter>{}, LastLog=0., LastCircuitFrame=0., Hold=0., Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
-             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
+             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms,draw_calls,primitives\n"))](float) mutable
         {
             UWorld* W=GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
@@ -98,10 +99,10 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     {
                         const auto Timing=SSWPerformanceCapture::ReadFrameTimings();
                         const int32 Segment=Leg==5 && Start>0. ? (Returning ? 11 : 10) : Leg;
-                        Samples+=FString::Printf(TEXT("%d,%.6f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n"),
+                        Samples+=FString::Printf(TEXT("%d,%.6f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d\n"),
                             Segment,(Now-LastCircuitFrame)*1000.,Timing.GameMs,Timing.RenderMs,Timing.GpuMs,
                             FPlatformTime::ToMilliseconds(GRenderThreadWaitTime),FPlatformTime::ToMilliseconds(GRHIThreadTime),
-                            FPlatformTime::ToMilliseconds(GSwapBufferTime));
+                            FPlatformTime::ToMilliseconds(GSwapBufferTime),GNumDrawCallsRHI[0],GNumPrimitivesDrawnRHI[0]);
                     }
                     LastCircuitFrame=Now;
                 }
@@ -590,10 +591,10 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 if (Previous)
                 {
                     const auto Timings=SSWPerformanceCapture::ReadFrameTimings();
-                    Samples+=FString::Printf(TEXT("%s,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n"),Stop.Name,(Now-Previous)*1000.,
+                    Samples+=FString::Printf(TEXT("%s,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%d\n"),Stop.Name,(Now-Previous)*1000.,
                         Timings.GameMs,Timings.RenderMs,Timings.GpuMs,
                         FPlatformTime::ToMilliseconds(GRenderThreadWaitTime),FPlatformTime::ToMilliseconds(GRHIThreadTime),
-                        FPlatformTime::ToMilliseconds(GSwapBufferTime));
+                        FPlatformTime::ToMilliseconds(GSwapBufferTime),GNumDrawCallsRHI[0],GNumPrimitivesDrawnRHI[0]);
                 }
                 Previous=Now;
                 if (T>=WalkSeconds)

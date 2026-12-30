@@ -16,6 +16,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> WeatherClouds;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> HeightProfile;
     UPROPERTY(Transient) TObjectPtr<class UAudioComponent> Thunder;
+    ForecastClouds::FColumn ProfileColumn{};
     uint32 ProfileKey=0;
     double FlashWait=0.,ThunderWait=-1.,FlashRemaining=0.;
 };

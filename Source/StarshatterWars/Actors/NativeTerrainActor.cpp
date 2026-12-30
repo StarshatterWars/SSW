@@ -80,7 +80,12 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
     }
     if (SurfaceSun)
     {
-        SurfaceSun->SetWorldRotation((-SurfaceSunDirection).Rotation());
+        // Compare to the last applied direction, so small orbital changes accumulate.
+        // A 0.01 degree step moves a near-vertical 10 m shadow by about 2 mm.
+        if (bEnabled && (!SurfaceSun->IsVisible() ||
+            FVector::DotProduct(SurfaceSun->GetForwardVector(),-SurfaceSunDirection) <
+                FMath::Cos(FMath::DegreesToRadians(0.01))))
+            SurfaceSun->SetWorldRotation((-SurfaceSunDirection).Rotation());
         SurfaceSun->SetIntensity(FMath::Clamp(SunIntensity * SunlightMultiplier, 0.0f, 150000.0f));
         SurfaceSun->SetVisibility(bEnabled);
     }
@@ -420,17 +425,23 @@ void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,doub
         DropSeeds.Reserve(Count);
         for (int32 I=0; I<Count; ++I)
             DropSeeds.Add(FVector(Stream.FRand(),Stream.FRand(),Stream.FRand())*Span);
-        RainVertices.SetNumUninitialized(Count*4);
-        RainColors.SetNumUninitialized(Count*4);
+        RainVertices.Reserve(Count*4);
+        RainColors.Reserve(Count*4);
     }
     RainMesh->SetWorldLocation(Eye);
     const FVector Velocity=Wind.GetClampedToMaxSize(6.) + FVector(0.,0.,-8.);
     RainTravel+=Velocity*Seconds;
     const bool Heavy=ActivePrecipitation==ESurfacePrecipitation::HeavyRain;
     const FVector Tail=Velocity.GetSafeNormal()*(Heavy ? .105 : .072);
-    for (int32 I=0; I<Count; ++I)
+    // Retain exactly the same seeded drops across weather transitions.
+    const int32 Stride=Heavy ? 1 : 3;
+    const int32 Drops=(Count+Stride-1)/Stride;
+    const bool Rebuild=RainVertices.Num()!=Drops*4 || !RainMesh->GetNumSections();
+    RainVertices.SetNumUninitialized(Drops*4,EAllowShrinking::No);
+    RainColors.SetNumUninitialized(Drops*4,EAllowShrinking::No);
+    for (int32 I=0; I<Drops; ++I)
     {
-        FVector P=DropSeeds[I]+RainTravel-Eye;
+        FVector P=DropSeeds[I*Stride]+RainTravel-Eye;
         for (int32 Axis=0; Axis<3; ++Axis)
             P[Axis]-=Span*FMath::FloorToDouble(P[Axis]/Span+.5);
         const double D=P.Size();
@@ -441,15 +452,15 @@ void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,doub
         RainVertices[N+1]=P+Side;
         RainVertices[N+2]=P+Tail+Side*.25;
         RainVertices[N+3]=P+Tail-Side*.25;
-        const uint8 Opacity=uint8(Fade*Exposure*Liquid*(Heavy ? 83. : I%3==0 ? 59. : 0.));
+        const uint8 Opacity=uint8(Fade*Exposure*Liquid*(Heavy ? 83. : 59.));
         RainColors[N]=RainColors[N+1]=FColor(139,162,180,Opacity);
         RainColors[N+2]=RainColors[N+3]=FColor(139,162,180,0);
     }
-    if (!RainMesh->GetNumSections())
+    if (Rebuild)
     {
         TArray<int32> Indices;
-        Indices.Reserve(Count*6);
-        for (int32 N=0; N<Count*4; N+=4)
+        Indices.Reserve(Drops*6);
+        for (int32 N=0; N<Drops*4; N+=4)
             Indices.Append({N,N+1,N+2,N,N+2,N+3});
         RainMesh->CreateMeshSection(0,RainVertices,Indices,{},{},RainColors,{},false);
     }

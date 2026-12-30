@@ -397,7 +397,13 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
             SiteBounds+=ApronOrigin+Box.Min*MeshToSite;
             SiteBounds+=ApronOrigin+Box.Max*MeshToSite;
         }
-        auto* Building = NewObject<UInstancedStaticMeshComponent>(this);
+        // Partition large, fixed batches spatially without splitting materials or
+        // duplicating components. Nanite already culls individual instances.
+        UInstancedStaticMeshComponent* Building;
+        if (Group.Instances.Num()>=64 && !Group.Mesh->HasValidNaniteData())
+            Building=NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+        else
+            Building=NewObject<UInstancedStaticMeshComponent>(this);
         AddInstanceComponent(Building);
         Building->SetupAttachment(HullMesh);
         Building->SetMobility(EComponentMobility::Movable);
@@ -406,13 +412,18 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
         {
             if (Mark==EMark::Civilian) { Building->DestroyComponent(); continue; }
             if (Seal) Building->SetMaterial(0,Seal);
+            // Printed insignia sit on a solid backing that already occludes light.
+            Building->SetCastShadow(false);
+            Building->SetAffectDistanceFieldLighting(false);
         }
         if (Generator && Group.Mesh->GetFName()==TEXT("SM_JanekGenerator"))
             Building->SetMaterial(0,Generator);
         // These panels are rigid even when the station reference frame moves.
         // Transform changes still invalidate cached virtual shadow pages.
         const FName Panel=Group.Mesh->GetFName();
-        if (Panel==TEXT("SM_Roof_A_4x4m") || Panel==TEXT("SM_Floor_A_4x4m") || Panel==TEXT("SM_Wall_A_4x4m"))
+        if (Panel==TEXT("SM_Roof_A_4x4m") || Panel==TEXT("SM_Floor_A_4x4m") || Panel==TEXT("SM_Wall_A_4x4m") ||
+            Panel==TEXT("SM_OrionServiceRack") || Panel==TEXT("SM_OrionRotorStand") ||
+            Panel==TEXT("SM_OrionFabricationCabinet") || Panel==TEXT("SM_OrionFlightMaintenanceBench"))
         {
             Building->SetEvaluateWorldPositionOffset(false);
             Building->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
@@ -479,6 +490,7 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
                     Bulb->SetRelativeScale3D(FVector(.23,.55,.48));
                     Bulb->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                     Bulb->SetCastShadow(false);
+                    Bulb->SetAffectDistanceFieldLighting(false);
                     if (auto* MID=Bulb->CreateDynamicMaterialInstance(0,Glow))
                     {
                         MID->SetVectorParameterValue(TEXT("GlowColor"),Colour);

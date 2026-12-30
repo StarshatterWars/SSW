@@ -75,7 +75,20 @@ void UHyperCloudController::Configure(UMaterialInstanceDynamic* Material,const W
         HeightProfile=nullptr;
     }
     if (!Material || !Column.Count) return;
-    UploadCloudProfile(*Material,HeightProfile,ProfileKey,Column);
+    // Compare the inputs before generating 8,192 texels. Wind remains independent.
+    bool Changed=!HeightProfile || ProfileColumn.Base!=Column.Base ||
+        ProfileColumn.Top!=Column.Top || ProfileColumn.Count!=Column.Count;
+    for (int32 I=0; !Changed && I<Column.Count; ++I)
+    {
+        const auto& A=ProfileColumn.Layers[I];
+        const auto& B=Column.Layers[I];
+        Changed=A.Type!=B.Type || A.BaseAGL!=B.BaseAGL || A.Depth!=B.Depth || A.Coverage!=B.Coverage;
+    }
+    if (Changed)
+    {
+        UploadCloudProfile(*Material,HeightProfile,ProfileKey,Column);
+        if (HeightProfile) ProfileColumn=Column;
+    }
     Material->SetVectorParameterValue(TEXT("Layout_WindControls"),WindControls(Forecast,Column));
 }
 
