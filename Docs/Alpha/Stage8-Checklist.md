@@ -109,7 +109,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Janek 211757 completed in rain with virtual shadows on, one terrain build and verified parking at 52°C. Defer the transient system map radius for the initial frame. The launcher enforces 100% screen percentage and the runs used a 15 FPS cap.
 - [x] Win64 Editor 20261230-022632 launcher 023144. Telmera Starport passed all 13 phases, including auto-landing and delayed recovery after parking. Peak 56 C. The isolated override did not take effect. The log showed virtual shadows enabled. One successful 15 FPS circuit does not establish the cause of the earlier timeouts.
 - [x] Radix Base, Shadow Canyon 022835. After grading the terrain around Canyon Exchange and activating ground collision, all 24 secondary town tile instances passed floor, open-road and frontage queries. Peak 55 C. Four camera captures. No first-person walkthrough.
-- [ ] Deferred Telmera GPU investigation. Runs 205611 and 211310 timed out during virtual shadow rendering at 50–51°C. Removing terrain casting alone failed and was reverted. The isolated virtual-shadows-off comparison has not run.
+- [ ] Deferred Telmera GPU investigation. Runs 205611 and 211310 timed out during virtual shadow rendering at 50–51°C. Removing terrain casting alone failed and was reverted. The Classic run below completed with virtual shadows off. It also changed other settings.
 
 ## 29 December 2026 launcher follow-up
 
@@ -167,7 +167,7 @@ Isolated Win64 Development builds, separate from the signed 20261229-235517Z rel
 
 - [x] Packaged Hermes replay 134417 on 20261230-083948Z. One hull at each of four stops, stable identity within each leg, no distance-field precision ensure. Fixed case-sensitive lookup at Dante in the cooked build and checked moon-specific texture paths first.
 - [x] Packaged Falcon circuits on 20261230-083948Z. Cooked the missing fence mesh directory. Each site logged 13 ordered phases, ATIS, four blocked pedestrian boundaries, three clear door samples each way, landing clearance and parking before release. Inspected recovery stills including tug and shutter crossings. The first native Janek run 135008 hit the 65 C stop during taxi. The seven completed runs used a 15 FPS cap and 60% render scale. See `circuit-*/frame-summary.json` and `IsolatedUser/Saved/Logs/Circuit.csv`.
-- [ ] Native 1080p performance. On 20261230-095247Z the isolated apron walk now selects the requested base independently of the aircraft circuit. Each seven-second walk used offscreen D3D12 SM6, 100% scale and a 72 FPS measurement cap. None met 95% within 16.67 ms. These short walks measure the apron only. Render and GPU timings overlap.
+- [x] Native 1080p apron performance passed on 20261230-144828Z. See the Classic lighting results below. On 20261230-095247Z the isolated apron walk now selects the requested base independently of the aircraft circuit. Each seven-second walk used offscreen D3D12 SM6, 100% scale and a 72 FPS measurement cap. None met 95% within 16.67 ms. These short walks measure the apron only. Render and GPU timings overlap.
 
 | Airfield | Circuit / peak C | Apron / peak C | FPS | Frame p95 ms | Within budget | Game / render / GPU p95 ms |
 |---|---|---|---:|---:|---:|---|
@@ -206,6 +206,22 @@ Same isolated launcher procedure and timing window as above. Each row records on
 All sites improved their measured averages. None reached the 95% frame-time threshold. Profile Janek and Tiger first. Both still exceed the budget on the render thread and GPU while game-thread p95 is below 9 ms.
 
 Regression checks on 20261230-112919Z passed in sequence. Lovo 165245 completed the Falcon circuit with all six doorway checks and parking confirmed, peak 49 C at the camera cap. Radix 165935 passed all 24 satellite settlement samples and the visual ground check, peak 49 C. Hermes 170232 passed all four cargo handoffs, peak 50 C.
+
+### Classic lighting, 20261230-144828Z
+
+The seven packaged apron walks passed on the RTX 4090 Laptop GPU. The launcher ran one offscreen 1920 x 1080 D3D12 SM6 test at a time, with 100% render scale, a 72 FPS cap, at least two minutes between runs, a 51 C start limit and a 65 C cutoff. Each sample covers about seven seconds of movement. These results do not measure full circuits, ship interiors or integrated GPUs.
+
+| Site | Run, 30 Dec | Frames | FPS | p95 ms | Within 16.67 ms | Peak C |
+|---|---|---:|---:|---:|---:|---:|
+| Janek Station | 200007 | 504 | 71.98 | 15.149 | 100.00% | 54 |
+| Tiger Base | 200254 | 503 | 71.78 | 14.995 | 99.40% | 57 |
+| Tanis Base | 200544 | 503 | 71.97 | 14.866 | 99.40% | 55 |
+| Lovo Base | 200822 | 504 | 72.00 | 14.824 | 100.00% | 56 |
+| Radix Base | 201107 | 503 | 71.98 | 14.938 | 100.00% | 55 |
+| Foothill Base | 202450 | 503 | 71.94 | 15.060 | 97.42% | 55 |
+| Telmera Starport | 201634 | 504 | 72.00 | 14.781 | 99.60% | 55 |
+
+Foothill initially scored 94.62% and 93.78%. A lower shadow budget scored 97.02%, but the original Classic settings passed on retry, so the extra reduction was omitted. Background video was reported during earlier tests. The runs do not isolate its effect. Telmera completed without a GPU timeout. The cause of the earlier virtual shadow timeouts remains unconfirmed.
 
 ## Immediately after Phase 8
 
