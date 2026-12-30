@@ -121,7 +121,13 @@ void ApplyVisualBudget(const FProfile& Profile)
     ExplicitLumen=!ClassicEverywhere && Profile.Quality[6]>=2;
     UpdateLighting();
     const auto Set=[](const TCHAR* Name,float Value)
-    { if(auto* Variable=IConsoleManager::Get().FindConsoleVariable(Name))Variable->Set(Value,ECVF_SetByGameSetting); };
+    {
+        // Classic and enclosed rooms can already own a tagged override.
+        // Apply the preset only when Unreal accepts game-setting priority.
+        auto* Variable=IConsoleManager::Get().FindConsoleVariable(Name);
+        if (Variable && (Variable->GetFlags() & ECVF_SetByMask)<=ECVF_SetByGameSetting)
+            Variable->Set(Value,ECVF_SetByGameSetting);
+    };
     Set(TEXT("r.Lumen.DiffuseIndirect.Allow"),Profile.Quality[6]>=2?1.f:0.f);
     Set(TEXT("r.Lumen.Reflections.Allow"),Profile.Quality[7]>=2?1.f:0.f);
     Set(TEXT("fx.Niagara.QualityLevel"),float(Profile.Quality[4]));
