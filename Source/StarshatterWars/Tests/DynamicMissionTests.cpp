@@ -351,3 +351,194 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
  TestTrue(TEXT("Actual point visits complete job after restart"),Journal.IsCompleted(Pilot,Id));const int64 Paid=TransactionAI::Balance(P.Economy);TestTrue(TEXT("Base and time bonus paid"),Paid>50000);DynamicMissionAI::Advance(S,P,Journal,Pilot,100);TestEqual(TEXT("Repeated tick cannot pay twice"),TransactionAI::Balance(P.Economy),Paid);TestEqual(TEXT("Campaign remains unassigned"),P.Campaign,0);return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS && !WITH_EDITOR
+// Packaged counterpart of the editor survey test. Each invocation runs one
+// checkpoint in a fresh client. Never use a career slot or a service wallet.
+#include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "Misc/CommandLine.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "EconomyServiceSubsystem.h"
+#include "CampaignFleetTransit.h"
+#include "EconomyRuntime.h"
+#include "AgentAI.h"
+#include "DynamicMissionAI.h"
+#include "TransactionAI.h"
+#include "Sim.h"
+#include "Ship.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
+#include "OrbitalRegion.h"
+#include "Mission.h"
+#include "Game.h"
+#include "ShipDesignRegistry.h"
+#include "Kismet/GameplayStatics.h"
+#include "PlayerSaveGame.h"
+
+namespace
+{
+    class FWaitForMissionService final : public IAutomationLatentCommand
+    {
+        TFunction<bool()> Check;
+    public:
+        explicit FWaitForMissionService(TFunction<bool()> InCheck) : Check(MoveTemp(InCheck)) {}
+        bool Update() override { return Check(); }
+    };
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIndependentSurveyFlowTest,"Starshatter.Persistence.LiveAgentRestart",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FIndependentSurveyFlowTest::RunTest(const FString&)
+{
+    int32 Phase=0;
+    if (!FParse::Value(FCommandLine::Get(),TEXT("SSWAgentRestart="),Phase))
+    {
+        AddInfo(TEXT("Requires an isolated launcher restart run."));
+        return true;
+    }
+    if (Phase<1 || Phase>3 || !FParse::Param(FCommandLine::Get(),TEXT("SSWIntegrationEconomy")) ||
+        !FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) ||
+        !FParse::Param(FCommandLine::Get(),TEXT("SSWLiveGateAudit")) ||
+        !FPaths::ProjectSavedDir().Contains(TEXT("IsolatedUser"))) return false;
+    const double Deadline=FPlatformTime::Seconds()+90.;
+    ADD_LATENT_AUTOMATION_COMMAND(FWaitForMissionService([this,Phase,Deadline]()
+    {
+        UEconomyServiceSubsystem* Service=nullptr;
+        for (const FWorldContext& Context:GEngine->GetWorldContexts())
+            if (auto* Instance=Context.OwningGameInstance.Get())
+                if ((Service=Instance->GetSubsystem<UEconomyServiceSubsystem>())) break;
+        if (!Service || !Service->Status().bConnected || !Service->Status().bCheckpointReady ||
+            !Service->Status().bNpcAuthorityActive || CampaignFleetTransit::HasGateVersion(FString()))
+        {
+            if (FPlatformTime::Seconds()<Deadline) return false;
+            AddError(TEXT("Live universe heartbeat or authenticated gate catalog timed out"));
+            return true;
+        }
+        if (!TestTrue(TEXT("External authority required"),Service->RequiresExternal())) return true;
+        const auto& Status=Service->Status();
+        AddInfo(FString::Printf(TEXT("Agent restart %d world=%s revision=%lld server=%d client=%u"),
+            Phase,*Status.WorldId,Status.Revision,Status.ProcessId,FPlatformProcess::GetCurrentProcessId()));
+        const FString Slot=FString::Printf(TEXT("SSW_QA_LastMile_%08x"),GetTypeHash(Status.WorldId));
+        const FName Key(TEXT("Restart escort"));
+        AgentAI Journal;
+        auto* Save=Phase==1 ? NewObject<UPlayerSaveGame>() :
+            Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+        if (!TestNotNull(TEXT("Isolated pilot checkpoint"),Save)) return true;
+        auto& P=Save->PlayerInfo;
+        int32 Id=0;
+        if (Phase==1)
+        {
+            if (!TestFalse(TEXT("Fresh slot"),UGameplayStatics::DoesSaveGameExist(Slot,0))) return true;
+            P.Empire=int32(EEMPIRE_NAME::Terellian);
+            P.Rank=1;
+            auto& Hull=P.HangarShips.AddDefaulted_GetRef();
+            Hull.HullId=FGuid::NewGuid();
+            Hull.Design=TEXT("Falcon");
+            P.SelectedHangarHull=Hull.HullId;
+            P.Economy.Wallets.Add(FEconomyLedger::Pilot(),50000);
+            for (int32 Trial=0; Trial<256 && !Id; ++Trial)
+            {
+                FDynamicAgentContext Desk;
+                Desk.Id=FName(*FString::Printf(TEXT("Watch%d"),Trial));
+                Desk.Empire=EEMPIRE_NAME::Terellian;
+                Desk.System=TEXT("Solus");
+                Desk.Region=TEXT("Meridian");
+                Desk.Station=TEXT("Fleet command");
+                Desk.Pools={FName(TEXT("AllianceWatch2"))};
+                FText Why;
+                const int64 Now=1800000000LL+Trial*300LL;
+                P.DynamicAssignmentsJson.Reset();
+                if (!DynamicMissionAI::Generate(P,Desk,Now,Why)) continue;
+                const auto Offers=DynamicMissionAI::Offers(P,Desk.Id,Now);
+                if (Offers.Num()!=1 || !P.DynamicAssignmentsJson.Contains(TEXT("AllianceWatch2SupplyEscort"))) continue;
+                Id=Offers[0];
+                Journal.Request(Key,Offers,Desk.Id);
+                Journal.Accept(Key,Id);
+            }
+        }
+        else
+        {
+            if (!TestTrue(TEXT("Restore agent journal"),Journal.RestoreJournal(P.AgentJournalJson))) return true;
+            const auto* Entry=Phase==2 ? Journal.Find(Key) : Journal.LatestOutcome(Key);
+            if (!TestNotNull(TEXT("Persisted assignment"),Entry)) return true;
+            Id=Entry->MissionId;
+        }
+        if (!TestTrue(TEXT("Supply assignment"),DynamicMissionAI::IsDynamic(Id))) return true;
+        TUniquePtr<Sim> Owned;
+        if (!Sim::GetSim()) Owned=MakeUnique<Sim>(nullptr);
+        auto& S=*Sim::GetSim();
+        if (!TestTrue(TEXT("No current flight"),!S.active_region && !S.mission)) return true;
+        auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Falcon")));
+        if (!TestNotNull(TEXT("Packaged Falcon"),Design)) return true;
+        auto* PriorSystem=S.star_system;
+        Mission Scenario(Mission::FreeFlightId);
+        Scenario.SetName("Last Mile restart");
+        StarSystem System("Solus",FVector::ZeroVector);
+        OrbitalRegion Sector(&System,"Meridian",0,1,1);
+        auto* Local=new SimRegion(&S,&Sector);
+        S.regions.append(Local);
+        S.mission=&Scenario;
+        S.active_region=Local;
+        S.star_system=&System;
+        ON_SCOPE_EXIT { S.regions.remove(Local); S.active_region=nullptr; S.mission=nullptr; S.star_system=PriorSystem; delete Local; };
+        auto* Falcon=S.CreateShip("Restart escort","",Design,"Meridian",FVector::ZeroVector,1);
+        if (!TestNotNull(TEXT("Actual pilot craft"),Falcon)) return true;
+        Local->SetPlayerShip(Falcon);
+        Falcon->SetFlightPhase(EOPSMode::ACTIVE);
+        const FVector Relief(25000,1000,7000);
+        const auto TickJob=[&](double Dt){DynamicMissionAI::Advance(S,P,Journal,Key,Dt,true);};
+        const FString CourierName=FString::Printf(TEXT("Job%d-Ward"),Id);
+        if (Phase==1)
+        {
+            FText Reason;
+            if (!DynamicMissionAI::Start(S,P,Journal,Key,Id,Reason)) { AddError(Reason.ToString()); return true; }
+            TickJob(1.);
+            auto* Ward=S.FindShip(TCHAR_TO_UTF8(*CourierName));
+            if (!TestNotNull(TEXT("Courier spawned"),Ward)) return true;
+            Ward->MoveTo(Relief);
+            TickJob(6.);
+            Falcon->MoveTo(Relief+FVector(1000,0,0));
+            TickJob(12.);
+        }
+        if (Phase<=2)
+        {
+            if (!TestTrue(TEXT("Partial transfer"),P.DynamicAssignmentsJson.Contains(TEXT("200/1000 kg")))) return true;
+            TestEqual(TEXT("No early payment"),TransactionAI::Balance(P.Economy),int64(50000));
+            TestTrue(TEXT("No early report"),DynamicMissionAI::Debrief(P,Id).IsEmpty());
+            AddInfo(FString::Printf(TEXT("Job %d: 200/1000 kg, no early payout"),Id));
+        }
+        if (Phase==2)
+        {
+            Falcon->MoveTo(Relief+FVector(1000,0,0));
+            TickJob(3.);
+            TestNotNull(TEXT("Restored courier"),S.FindShip(TCHAR_TO_UTF8(*CourierName)));
+            TestTrue(TEXT("Transfer resumed"),P.DynamicAssignmentsJson.Contains(TEXT("300/1000 kg")));
+            TickJob(35.);
+        }
+        if (Phase>=2)
+        {
+            const auto Points=P.PlayerPoints;
+            const auto Balance=TransactionAI::Balance(P.Economy);
+            const FString Report=DynamicMissionAI::Debrief(P,Id);
+            TestTrue(TEXT("Completed journal"),Journal.IsCompleted(Key,Id));
+            TestTrue(TEXT("Full cargo report"),Report.Contains(TEXT("1000 kg delivered")));
+            TestEqual(TEXT("Single reward"),Balance,50000+DynamicMissionAI::Reward(P,Id));
+            TestTrue(TEXT("Points earned"),Points>0);
+            TickJob(2.);
+            TestEqual(TEXT("Stable wallet"),TransactionAI::Balance(P.Economy),Balance);
+            TestEqual(TEXT("Stable points"),P.PlayerPoints,Points);
+            TestEqual(TEXT("Stable report"),DynamicMissionAI::Debrief(P,Id),Report);
+            AddInfo(FString::Printf(TEXT("Job %d: wallet=%lld score=%d report=%s"),Id,Balance,Points,*Report));
+        }
+        if (Phase<3 && !HasAnyErrors())
+        {
+            P.AgentJournalJson=Journal.SaveJournal();
+            TestTrue(TEXT("Write restart checkpoint"),UGameplayStatics::SaveGameToSlot(Save,Slot,0));
+        }
+        return true;
+    }));
+    return true;
+}
+#endif

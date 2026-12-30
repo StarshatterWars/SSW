@@ -9,7 +9,10 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart")) return 2;
+        bool restart=args[1]=="agent-restart";
+        var phase=Environment.GetEnvironmentVariable("SSW_AGENT_RESTART");
+        if (restart && phase is not ("1" or "2" or "3")) return 2;
         bool janek=args[1]=="janek-walk";
         bool walk=args[1]=="orion-walk";
         var deck=Environment.GetEnvironmentVariable("SSW_PROBE_DECK");
@@ -17,6 +20,8 @@ internal static class UniverseProbe
         var project = Path.GetFullPath("StarshatterWars.uproject");
         string folder = Path.GetFullPath(args[2]);
         string engine = Path.GetFullPath(args[3]);
+        string isolated = Path.Combine(folder,"IsolatedUser");
+        if (restart) folder = Path.Combine(folder,"phase"+phase);
         Directory.CreateDirectory(folder);
         var binary=Path.Combine(engine,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
         bool packaged=File.Exists(binary);
@@ -24,23 +29,35 @@ internal static class UniverseProbe
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
-        if (args[1]=="gates" && Environment.GetEnvironmentVariable("SSW_PROBE_LIVE_GATES")=="1")
+        if (restart && !packaged) return 2;
+        if (restart || args[1]=="gates" && Environment.GetEnvironmentVariable("SSW_PROBE_LIVE_GATES")=="1")
         {
             using var manager = new EconomyServerManager();
             var connection = Task.Run(()=>EconomyMonitor.ConnectForPlayAsync(manager, null,
                 Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), CancellationToken.None)).GetAwaiter().GetResult();
+            if (restart)
+            {
+                var directory = Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL");
+                if (!EconomyMonitor.UsesPrivateLink(connection, directory)) return 5;
+                using var remote = new EconomyMonitor(directory, EconomyServerManager.StateDirectory);
+                var live = Task.Run(()=>remote.InspectAsync(CancellationToken.None)).GetAwaiter().GetResult();
+                if (live.Status is not { CheckpointReady:true, NpcAuthorityActive:true } ||
+                    live.Status.WorldId != connection.Status?.WorldId || live.Status.ProcessId != connection.Status?.ProcessId)
+                    return 5;
+                File.WriteAllText(Path.Combine(folder,"remote.log"),$"{live.Label} server={live.Status.ProcessId} revision={live.Status.Revision}");
+            }
             File.WriteAllText(Path.Combine(folder,"link.log"),connection.Label);
             if (connection.Status is not { CheckpointReady:true, NpcAuthorityActive:true }) return 5;
             start.ArgumentList.Add("-SSWIntegrationEconomy");
             start.ArgumentList.Add("-SSWLiveGateAudit");
         }
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
-        using var link = janek || walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = restart || janek || walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
             "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : (walk || janek) ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
-            "-UserDir="+Path.Combine(folder,(walk || janek) ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
+            "-UserDir="+(restart || walk || janek ? isolated : Path.Combine(folder,"User")),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
         if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (janek || walk || args[1] is "cockpit-gates" or "janek-sky"))
             start.ArgumentList.Add("-RenderOffscreen");
@@ -147,6 +164,13 @@ internal static class UniverseProbe
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 30","-SSWPerfCapture","-SSWPerfMission=11",
                 "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=8","-SSWPerfSeconds=55","-SSWGateCockpitQA"})
+                start.ArgumentList.Add(arg);
+        }
+        else if (restart)
+        {
+            foreach(var arg in new[]{"-NullRHI","-unattended","-NoSound","-SSWAgentRestart="+phase,
+                "-ExecCmds=t.MaxFPS 30,Automation RunTests Starshatter.Persistence.LiveAgentRestart",
+                "-TestExit=Automation Test Queue Empty","-ReportExportPath="+Path.Combine(folder,"report")})
                 start.ArgumentList.Add(arg);
         }
         else if (args[1]=="gates")
