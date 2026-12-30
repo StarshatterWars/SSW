@@ -226,3 +226,7 @@ Foothill initially scored 94.62% and 93.78%. A lower shadow budget scored 97.02%
 ## Immediately after Phase 8
 
 - [ ] Prepare the Epic Games Store Coming Soon page in the Developer Portal. Check the existing submission and review feedback first. Verify the Early Access FAQ, Fractal Dev Games attribution, USD 19.99 base offer, artwork and wishlist preview before requesting review or publication.
+
+## Phase 9 audio
+
+- [ ] Add spatial gear sounds to Orion and surface hangar shutters on opening and closing. Start the gear sound when the shutter actually moves and play a mechanical stop when it reaches either end. Check full cycles, reversals and repeated requests so audio never stacks or continues while stationary.
