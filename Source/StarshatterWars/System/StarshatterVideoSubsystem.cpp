@@ -298,9 +298,11 @@ void UStarshatterVideoSubsystem::ApplySettingsToRuntime()
     int32 CommandProfile=INDEX_NONE;
     if(FParse::Value(FCommandLine::Get(),TEXT("SSWGraphicsPreset="),CommandProfile) && CommandProfile>=0 && CommandProfile<SSWGraphicsProfiles::Count)
         SSWGraphicsProfiles::ApplyToRuntime(CommandProfile);
-    int32 Profile=INDEX_NONE;
-    if(CommandProfile==INDEX_NONE && GConfig && GConfig->GetInt(TEXT("Starshatter.Video"),TEXT("GraphicsPreset"),Profile,GGameUserSettingsIni) && Profile>=0 && Profile<SSWGraphicsProfiles::Count)
+    else if(const int32 Profile=SSWGraphicsProfiles::PreferredPreset(); Profile!=INDEX_NONE)
+    {
         SSWGraphicsProfiles::ApplyVisualBudget(Profile);
+        UE_LOG(LogTemp,Display,TEXT("Video lighting preset %s"),SSWGraphicsProfiles::Get(Profile).Label);
+    }
 
     if (UWorld* World = GetGameInstance()->GetWorld())
     {

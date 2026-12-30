@@ -5,6 +5,13 @@ namespace SSWGraphicsProfiles
 {
     inline constexpr int32 Classic=5;
     inline constexpr int32 Count=Classic+1;
+    // A missing key is distinct from a saved Custom selection (INDEX_NONE).
+#if UE_BUILD_DEVELOPMENT
+    inline constexpr int32 DefaultPreset=Classic;
+#else
+    inline constexpr int32 DefaultPreset=INDEX_NONE;
+#endif
+    int32 PreferredPreset();
     void SetSurfaceActive(bool Active);
     struct FProfile
     {

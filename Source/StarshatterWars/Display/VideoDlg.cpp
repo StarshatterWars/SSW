@@ -257,8 +257,7 @@ void UVideoDlg::RefreshFromModel()
 
     S->Load();
     const FStarshatterVideoConfig& C = S->GetConfig();
-    PendingGraphicsPreset=INDEX_NONE;
-    if(GConfig)GConfig->GetInt(TEXT("Starshatter.Video"),TEXT("GraphicsPreset"),PendingGraphicsPreset,GGameUserSettingsIni);
+    PendingGraphicsPreset=SSWGraphicsProfiles::PreferredPreset();
     if(auto* Preset=GraphicsPresetCombo.Get())Preset->SetSelectedIndex(PendingGraphicsPreset>=0 && PendingGraphicsPreset<SSWGraphicsProfiles::Count?PendingGraphicsPreset:SSWGraphicsProfiles::Count);
 
     Width = C.Width;
@@ -304,7 +303,9 @@ void UVideoDlg::RefreshFromModel()
     if (const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr)
     {
         for (int32 Index = 0; Index < QualityCombos.Num(); ++Index)
-            QualityCombos[Index]->SetSelectedIndex(FMath::Clamp((Settings->*QualityControls[Index].Read)(), 0, 4));
+            QualityCombos[Index]->SetSelectedIndex(PendingGraphicsPreset==SSWGraphicsProfiles::Classic &&
+                (Index==6 || Index==7) ? SSWGraphicsProfiles::Get(SSWGraphicsProfiles::Classic).Quality[Index] :
+                FMath::Clamp((Settings->*QualityControls[Index].Read)(), 0, 4));
         if (VSyncCombo) VSyncCombo->SetSelectedIndex(Settings->IsVSyncEnabled() ? 1 : 0);
         if (FrameLimitCombo)
         {

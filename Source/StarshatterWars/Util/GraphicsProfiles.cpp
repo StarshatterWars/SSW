@@ -62,6 +62,15 @@ namespace
         }
     }
 }
+int32 PreferredPreset()
+{
+    int32 Selected=INDEX_NONE;
+    if (FParse::Value(FCommandLine::Get(),TEXT("SSWGraphicsPreset="),Selected)
+        && Selected>=0 && Selected<Count) return Selected;
+    if (GConfig && GConfig->GetInt(TEXT("Starshatter.Video"),TEXT("GraphicsPreset"),Selected,GGameUserSettingsIni))
+        return Selected>=0 && Selected<Count ? Selected : INDEX_NONE;
+    return DefaultPreset;
+}
 void SetSurfaceActive(bool Active)
 {
     check(IsInGameThread());
