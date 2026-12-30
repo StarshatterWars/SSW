@@ -47,7 +47,7 @@ void TurretBaseCatalog::Definition(FName WeaponType,FString& Model,float& Scale)
     if(WeaponType==FName(TEXT("Orca 2 Cannon"))){Model=TEXT("Orca2TurretBase");Scale=1.0f;return;}
     if(WeaponType==FName(TEXT("Orca 2 Inverted"))){Model=TEXT("Orca2InvertedTurretBase");Scale=1.0f;return;}
     if(WeaponType==FName(TEXT("Vanguard"))){Model=TEXT("VanguardTurretBase");Scale=1.2f;return;}
-    if(WeaponType==FName(TEXT("Graser Turret"))){Model=TEXT("GraserTurretBase");Scale=2.0f;return;}
+    if(WeaponType==FName(TEXT("Graser Turret")) || WeaponType==FName(TEXT("GOD Heavy Beam"))){Model=TEXT("GraserTurretBase");Scale=2.0f;return;}
     if(WeaponType==FName(TEXT("AAA Cannon"))){Model=TEXT("AAATurretBase");Scale=2.0f;return;}
     if(WeaponType==FName(TEXT("Quad AAA"))){Model=TEXT("QuadAAATurretBase");Scale=2.0f;return;}
     if(WeaponType==FName(TEXT("SAM-1"))){Model=TEXT("SAM1TurretBase");Scale=2.0f;return;}

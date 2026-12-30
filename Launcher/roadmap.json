@@ -1,69 +1,74 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-30",
   "notice": "Development roadmap - scope and order may change. Planned features are not available until implemented and verified.",
   "phases": [
     {
-      "title": "Alpha 4 - Gameplay and economy",
-      "status": "VERIFIED / CLOSED",
-      "description": "Legacy feature coverage, mining and production, agents and progression, inventory and wallet, launcher installation and recovery. Owner verification completed."
-    },
-    {
-      "title": "Alpha 5 - FractalVerse foundations",
+      "title": "Alpha Phase 1 - Flight foundations",
       "status": "CLOSED",
-      "description": "Direct JSON ingestion, native economy transaction adapters and an initial collision worker. Wider gameplay authority and local dedicated server verification continue in Phase 11. Flight and AI threading and custom pilot avatars remain open."
+      "description": "Fly fighters, navigate waypoints and engage targets. Campaign briefings, carrier training and debriefs connect sorties to your pilot career."
     },
     {
-      "title": "Alpha 5J - Terrelian Space Command Manual",
-      "status": "AVAILABLE IN TACTICAL REFERENCE",
-      "description": "NATOPS-inspired player flight manual covering pilot duties, qualifications, carrier and surface operations, and Terrelian fighter supplements. Packaged display verified."
-    },
-    {
-      "title": "Alpha 5K - Economics and Trading Manual",
-      "status": "AVAILABLE IN TACTICAL REFERENCE",
-      "description": "Player reference for markets, pricing and fees, hull and equipment stores, freight, blueprints, production, cargo custody and wallet settlement. Packaged display verified."
-    },
-    {
-      "title": "Alpha 5L - Interface consistency",
-      "status": "PLANNED",
-      "description": "Review every game screen and bring colors, dropdowns, buttons, tables, sliders, icons, tooltips and interaction states into the shared interface style. Verify layouts and readability in the packaged game."
-    },
-    {
-      "title": "Alpha Phase 6 - Scale and optimization",
+      "title": "Alpha Phase 2 - Space and surface flight",
       "status": "CLOSED",
-      "description": "Scale and optimization pass. Two automated space combat runs with build 20261213-093131Z assets and a mission test harness each achieved 98.27% of frames at 60 FPS or better. Brief late combat hitches remain under review."
+      "description": "Story missions expanded across the campaigns. Atmospheric flight and the Janek training route brought pilots from orbit to a runway."
     },
     {
-      "title": "Alpha Phase 7 - Orion full fit-out",
+      "title": "Alpha Phase 3 - Training and pilot accounts",
       "status": "CLOSED",
-      "description": "Orion deck fit-out, flight elevators, boarding, launch and recovery. Phase 7a added crew routines, equipment and performance improvements."
+      "description": "Ground flight lessons, 3D briefings and platform sign-in brought training and career progression together."
     },
     {
-      "title": "Alpha Phase 8 - Ground base build-out",
+      "title": "Alpha Phase 4 - Trading and careers",
+      "status": "CLOSED",
+      "description": "Accept agent jobs, mine and trade goods, buy ships and equipment, and manage cargo and credits. The launcher handles installation and recovery."
+    },
+    {
+      "title": "Alpha Phase 5 - FractalVerse foundations",
+      "status": "CLOSED",
+      "description": "Native economy services and shared game data support trading and production. Tactical Reference gained flight and trading manuals."
+    },
+    {
+      "title": "Alpha Phase 6 - Scale and performance",
+      "status": "CLOSED",
+      "description": "Ship scale, combat rendering and simulation updates were revised to improve frame pacing during fleet battles."
+    },
+    {
+      "title": "Alpha Phase 7 - Life aboard Orion",
+      "status": "CLOSED",
+      "description": "Explore fourteen decks, visit crew facilities and follow a fighter from boarding to recovery. Phase 7a added crew routines and shipboard detail."
+    },
+    {
+      "title": "Alpha Phase 8 - Ground operations",
+      "status": "CLOSED",
+      "description": "Seven airfields gained covered hangars, taxi routes, runway lighting and tug recovery. Weather, settlements, relay repair, supply escort and Classic lighting round out the phase."
+    },
+    {
+      "title": "Alpha Phase 9 - Persistent fleets",
       "status": "CURRENT - IN DEVELOPMENT",
-      "description": "Use Janek Station as the template for ground bases. Verify weather, shelters, hangars, access routes, launches and recovery. Add procedural settlements outside authored mission locations. Move Strike Wing fighter multiplayer, GROPOS ground multiplayer and the Modding Editor to the launcher. Keep Play Game as the only main menu action."
+      "description": "Work begins on shared orbital positions and fleet orders in Freeverse, separate campaign timelines and homeworld defence grids."
     },
     {
-      "title": "Alpha Phase 9 - GROPOS and Strike Wing",
+      "title": "Alpha Phase 10 - GROPOS and Strike Wing",
       "status": "PLANNED",
       "description": "Start with GROPOS using the Hyper Frontline foundation and SSW factions, uniforms, maps and interface. Follow with Strike Wing fighter battles. Verify StarServer sessions, combat replication, reconnects, cleanup and matching results independently of FractalVerse."
     },
     {
-      "title": "Alpha Phase 10 - Manticore full fit-out",
+      "title": "Alpha Phase 11 - Manticore full fit-out",
       "status": "PLANNED",
       "description": "Complete the Marakan carrier decks, including the angled recovery deck and access to the flight elevator. Verify transit and flight operations with the red, orange and black industrial finish."
     },
     {
-      "title": "Alpha Phase 11 - Local dedicated server",
+      "title": "Alpha Phase 12 - Local dedicated server",
       "status": "PLANNED",
       "description": "Verify FractalVerse authority over the persistent universe, including unloaded systems, economy transactions, ship ownership, saves and restart recovery."
     },
     {
-      "title": "Alpha Phase 12 - Player-owned stations and organizations",
+      "title": "Alpha Phase 13 - Player-owned stations and organizations",
       "status": "PLANNED",
       "description": "Player-owned stations and production facilities; acquisition, permissions, upkeep, storage and supply routes. Player organizations with membership, roles, shared wallets, hangars and assets, audit history and controlled access. Existing career guilds remain distinct. Expand docked production, market and logistics management."
     },
     {
-      "title": "Alpha Phase 13 - Modding",
+      "title": "Alpha Phase 14 - Modding",
       "status": "PLANNED",
       "description": "Restore mod support and the Mod Editor. Verify creation, packaging, loading, disabling and returning to the base game."
     },
@@ -76,6 +81,11 @@
       "title": "Cinematics and audiovisual polish",
       "status": "DEFERRED",
       "description": "Schedule and verify cinematic MP4 production and audiovisual polish separately."
+    },
+    {
+      "title": "Backlog - Interface consistency",
+      "status": "PLANNED",
+      "description": "Review every game screen and bring colors, dropdowns, buttons, tables, sliders, icons, tooltips and interaction states into the shared interface style. Verify layouts and readability in the packaged game."
     }
   ]
 }

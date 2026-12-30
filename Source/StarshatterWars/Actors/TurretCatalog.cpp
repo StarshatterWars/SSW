@@ -1,4 +1,5 @@
 #include "TurretCatalog.h"
+#include "ShipWeaponMountComponent.h"
 #include "WeaponDesignRegistry.h"
 #include "Misc/PackageName.h"
 #include "FighterTurretActor.h"
@@ -36,7 +37,7 @@ TSubclassOf<ATurretActor> TurretCatalog::FindClass(FName Type)
     if(Type==FName(TEXT("Blockade Cannon"))) return ABlockadeCannonTurretActor::StaticClass();
     if(Type==FName(TEXT("Phalanx Cannon"))) return APhalanxCannonTurretActor::StaticClass();
     if(Type==FName(TEXT("Viking Cannon"))) return AVikingCannonTurretActor::StaticClass();
-    if(Type==FName(TEXT("Ursa Cannon"))) return AUrsaCannonTurretActor::StaticClass();
+    if(Type==FName(TEXT("Ursa Cannon")) || Type==FName(TEXT("GOD Pulse Cannon"))) return AUrsaCannonTurretActor::StaticClass();
     if(Type==FName(TEXT("Orca Cannon"))) return AOrcaCannonTurretActor::StaticClass();
     if(Type==FName(TEXT("Orca Inverted"))) return AOrcaInvertedTurretActor::StaticClass();
     if(Type==FName(TEXT("Orca 2 Cannon"))) return AOrca2CannonTurretActor::StaticClass();
@@ -51,7 +52,7 @@ TSubclassOf<ATurretActor> TurretCatalog::FindClass(FName Type)
     if(Type==FName(TEXT("Mag-18"))) return AMag18TurretActor::StaticClass();
     if(Type==FName(TEXT("Rostov"))) return ARostovTurretActor::StaticClass();
     if(Type==FName(TEXT("Rostov-Starboard"))) return ARostovStarboardTurretActor::StaticClass();
-    if(Type==FName(TEXT("Graser Turret"))) return AGraserTurretActor::StaticClass();
+    if(Type==FName(TEXT("Graser Turret")) || Type==FName(TEXT("GOD Heavy Beam"))) return AGraserTurretActor::StaticClass();
     if(Type==FName(TEXT("AAA Cannon"))) return AAAACannonTurretActor::StaticClass();
     if(Type==FName(TEXT("Quad AAA"))) return AQuadAAATurretActor::StaticClass();
     if(Type==FName(TEXT("SAM-1"))) return ASAM1TurretActor::StaticClass();
@@ -73,6 +74,22 @@ TSubclassOf<ATurretActor> TurretCatalog::VisualClass(FName Type)
 void TurretCatalog::ShipMounts(FName ShipDef,TArray<FShipTurretMountDef>& Out)
 {
     Out.Reset();
+    if (ShipDef == TEXT("GOD"))
+    {
+        TArray<FNativeWeaponMountDef> Mounts;
+        ShipWeaponMountCatalog::Get(ShipDef, Mounts);
+        for (const auto& Mount : Mounts)
+        {
+            if (Mount.Types[0] == TEXT("Fusion Torpedo")) continue;
+            auto& M = Out.AddDefaulted_GetRef();
+            M.WeaponType = Mount.Types[0];
+            M.MountName = Mount.Name;
+            M.LegacyLocation = Mount.Location;
+            M.AzimuthRadians = Mount.Azimuth;
+            M.ElevationRadians = Mount.Elevation;
+        }
+        return;
+    }
     if(ShipDef==FName(TEXT("Adventure"))) {
         { FShipTurretMountDef M; M.WeaponType=TEXT("Light-PDB"); M.MountName=TEXT("PDB-1"); M.LegacyLocation=FVector(240.0,52.0,130.0); M.AzimuthRadians=0.0; M.ElevationRadians=0.0; Out.Add(M); }
         { FShipTurretMountDef M; M.WeaponType=TEXT("Light-PDB"); M.MountName=TEXT("PDB-2"); M.LegacyLocation=FVector(-240.0,52.0,130.0); M.AzimuthRadians=0.0; M.ElevationRadians=0.0; Out.Add(M); }

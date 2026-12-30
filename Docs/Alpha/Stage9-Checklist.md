@@ -1,0 +1,48 @@
+# Alpha Phase 9 — Persistent fleets and multiplayer
+
+The first milestone is two independent pilots seeing the same fleet at the same simulation time, even when they join minutes apart. Test in WSL before proposing any change to the Netherlands service.
+
+## 1. Universe and campaign ownership
+
+- [ ] Audit existing FractalVerse services and checkpoint formats. Record a baseline world, then test migration and rollback on a copy.
+- [ ] Give Freeverse a shared persistent timeline. Save a separate timeline per solo or co-op campaign, with its own clock, progression, fleet orders and casualties. Keep arena sessions isolated.
+- [ ] Define campaign membership, who can advance a mission, reconnect and host departure. Test joining another pilot at a different story point without overwriting either career.
+- [ ] Scope hull IDs and rewards by timeline. Verify retries, duplicate debriefs and rollbacks cannot duplicate credits, ships or campaign awards.
+
+## 2. Persistent geography
+
+- [ ] Synchronize the server epoch, orbital elements and catalog version. Check planets, moons and inclined regions at several times against authoritative samples.
+- [ ] Register settlements, warehouses, bases, stations, outposts and paired Farcasters by permanent ID. Anchor orbital sites by region offsets and ground sites by rotating body coordinates.
+- [ ] Check Janek Port, a secondary settlement, an orbital base and both ends of a gate after reconnect, restart and a catalog change.
+- [ ] Save ownership, damage and repairs separately. Exclude temporary mission objects.
+
+## 3. Fleet simulation
+
+- [ ] Seed the order of battle once. Persist hull membership, formation slots, routes, velocity, orders, damage, ammunition, fuel, cargo and repairs.
+- [ ] Advance distant fleets on timestamped routes. Prioritize nearby contacts, then system traffic, then galaxy summaries. Measure traffic, drift and corrections.
+- [ ] Transfer authority to the regional Unreal server for combat and back afterwards. Require versioned acknowledgement, reject stale writes and recover an interrupted handoff.
+- [ ] Test late join, disconnect during combat, duplicate messages, region crossings and paired gate transit. Confirm a single owner and a single visible instance of every hull.
+
+## 4. Mining
+
+- [ ] Register permanent fields with stable seeds, layout versions and rock indices. Preserve existing layouts when renaming regions.
+- [ ] Persist depletion by rock and shrink its rendered size. Verify mining and cargo receipts before awarding ore.
+- [ ] Refill once per UTC day. Simulate seven days of heavy extraction and seven quiet days. Recover up to the original grade profile. Test concurrent claims and missed reset days.
+
+## 5. Missions and sound
+
+- [x] Import the orbital defence platform at unit actor scale into /Game/Models/GOD/SM_GOD.
+- [x] Place 24 GOD platforms per homeworld in the orbital region. Eighteen cover the perimeter. The remaining six guard the three Jarnell approaches and the single Marak approach. The count is an SSW design choice.
+- [x] Fit each platform with two fusion reactors, sensors, tactical and communications computers, one heavy beam, three pulse cannons, Phalanx and four internal banks of 20 Fusion Torpedoes. No spare missiles are assigned.
+- [ ] Confirm beam, bolt and tube placement in a rendered encounter. Verify exhaustion, reloading policy, persistent damage and ammunition after reconnect.
+- [ ] Add Jarnell and Marak defence variants with faction markings and correct orbits. Check material paths on Linux and report surviving and disabled platforms in debrief.
+- [ ] Add positional gear sounds for Orion and ground hangar shutters. Verify both directions, reversals, repeated requests, end stops and silence when parked.
+
+## 6. Acceptance
+
+- [ ] Compare two independent clients in the same region and different systems through restart. Test campaign saves separately from Freeverse.
+- [ ] Measure WSL server cost at 64 players, including network delays and loss. Log simulation time, queue depth, memory, traffic, corrections and client frame times.
+- [ ] Run rendered checks sequentially on Classic at native 1920 x 1080, with two-minute cooling breaks, a 51°C start limit and a 65°C cutoff. Target at least 95% of frames within 16.67 ms.
+- [ ] Verify backup restoration before scheduling a Netherlands rollout. Recheck persistence after deployment.
+
+See [the full roadmap](AlphaCompletionRoadmap.md) for orbital data and mining rules. GROPOS and Strike Wing follow in Phase 10.

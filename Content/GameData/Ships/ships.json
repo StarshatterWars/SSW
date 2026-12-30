@@ -134110,5 +134110,658 @@
     ],
     "Skin": [],
     "CollisionRadius": 3531.94384765625
+  },
+  {
+    "Row": "GOD",
+    "ShipName": "GOD",
+    "DisplayName": "Global Orbital Defence Platform",
+    "Abrv": "GOD",
+    "Description": "Uncrewed homeworld defence satellite. Twin fusion reactors power a heavy Graser, three Ursa cannon and close-in Phalanx defence. Four sealed launcher banks carry 20 Fusion Torpedoes each, with no reserve magazine.",
+    "Model": "GOD",
+    "ShipClass": "DEFSAT",
+    "ShipEmpire": "All",
+    "Category": "Platform",
+    "CockpitName": "",
+    "BeautyName": "",
+    "HudIconName": "hud_relay",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 0,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 0
+    },
+    "BaseCost": 15500,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 0,
+    "ShipType": 262144,
+    "Hidden": false,
+    "Scale": 1,
+    "ExplosionScale": 0,
+    "Mass": 8000000,
+    "Vlimit": 8000,
+    "Agility": 200,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 0,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 1,
+    "AutoRoll": 0,
+    "CL": 0,
+    "CD": 0,
+    "Stall": 0,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 0,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 50000,
+    "Secret": true,
+    "RepairAuto": true,
+    "RepairScreen": true,
+    "WepScreen": true,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -4800,
+      "Z": 300
+    },
+    "BridgeVec": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor 1",
+        "PAbrv": "FUS1",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 12000,
+        "Fuel": 0,
+        "Size": 32,
+        "Hull": 0.5,
+        "Loc": {
+          "X": -184,
+          "Y": 0,
+          "Z": -85
+        }
+      },
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor 2",
+        "PAbrv": "FUS2",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 12000,
+        "Fuel": 0,
+        "Size": 32,
+        "Hull": 0.5,
+        "Loc": {
+          "X": -184,
+          "Y": 0,
+          "Z": 85
+        }
+      }
+    ],
+    "Drive": [],
+    "Quantum": [],
+    "Farcaster": [],
+    "Thruster": [],
+    "Navlight": [],
+    "FlightDeck": [],
+    "LandingGear": [],
+    "Weapon": [
+      {
+        "WeaponType": "GOD Heavy Beam",
+        "Name": "Heavy Beam",
+        "Abbrev": "GRS",
+        "DesignName": "Beam Weapon",
+        "GroupName": "Heavy Beam",
+        "Location": {
+          "X": -97.778,
+          "Y": 237.098,
+          "Z": -90.004
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": false,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "GOD Pulse Cannon",
+        "Name": "Pulse Cannon 1",
+        "Abbrev": "URS1",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "Pulse",
+        "Location": {
+          "X": 348.881,
+          "Y": 131.633,
+          "Z": 105.858
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 1.570796,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": false,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "GOD Pulse Cannon",
+        "Name": "Pulse Cannon 2",
+        "Abbrev": "URS2",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "Pulse",
+        "Location": {
+          "X": -339.487,
+          "Y": 129.013,
+          "Z": 107.525
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": -0.773,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": false,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "GOD Pulse Cannon",
+        "Name": "Pulse Cannon 3",
+        "Abbrev": "URS3",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "Pulse",
+        "Location": {
+          "X": -452.201,
+          "Y": 204,
+          "Z": -457.251
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": -2.36,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": false,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "Phalanx Cannon",
+        "Name": "Close Defence",
+        "Abbrev": "PD",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "PDB",
+        "Location": {
+          "X": -123.03,
+          "Y": -160.625,
+          "Z": -90.817
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 0,
+        "ElevationRadians": -1.570796,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": false,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Fusion Bank 1",
+        "Abbrev": "FT1",
+        "DesignName": "Missile Weapon",
+        "GroupName": "Fusion",
+        "Location": {
+          "X": -184,
+          "Y": -24,
+          "Z": -378
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 3.141593,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -184,
+            "Y": -24,
+            "Z": -378
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Fusion Bank 2",
+        "Abbrev": "FT2",
+        "DesignName": "Missile Weapon",
+        "GroupName": "Fusion",
+        "Location": {
+          "X": -184,
+          "Y": -24,
+          "Z": -231
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 3.141593,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -184,
+            "Y": -24,
+            "Z": -231
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Fusion Bank 3",
+        "Abbrev": "FT3",
+        "DesignName": "Missile Weapon",
+        "GroupName": "Fusion",
+        "Location": {
+          "X": -184,
+          "Y": -24,
+          "Z": 220
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -184,
+            "Y": -24,
+            "Z": 220
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Fusion Bank 4",
+        "Abbrev": "FT4",
+        "DesignName": "Missile Weapon",
+        "GroupName": "Fusion",
+        "Location": {
+          "X": -184,
+          "Y": -24,
+          "Z": 367
+        },
+        "Size": 18,
+        "HullFactor": 0.2,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -184,
+            "Y": -24,
+            "Z": 367
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          25000,
+          50000,
+          100000,
+          150000
+        ],
+        "Location": {
+          "X": -184,
+          "Y": 295,
+          "Z": 0
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "NavSys": [],
+    "Computer": [
+      {
+        "Name": "Communications Computer",
+        "Abbrev": "Comm",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": -155,
+          "Y": 70,
+          "Z": 0
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Tactical Computer",
+        "Abbrev": "Tact",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": -215,
+          "Y": 70,
+          "Z": 0
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 1,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "Shield": [],
+    "Squadron": [],
+    "DeathSpiral": [
+      {
+        "Time": 0,
+        "Explosions": [
+          {
+            "Time": 0,
+            "Type": "LARGE_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_BURST",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          }
+        ],
+        "Debris": [],
+        "SourceFile": ""
+      }
+    ],
+    "Map": [
+      {
+        "SpriteName": "map_relay",
+        "SourceFile": ""
+      }
+    ],
+    "Skin": [],
+    "CollisionRadius": 670.2369995117188
   }
 ]

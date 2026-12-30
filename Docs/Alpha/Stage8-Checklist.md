@@ -1,4 +1,12 @@
-# Stage 8 â€” Ground base build-out
+# Stage 8 - Ground base build-out
+
+**Closed 30 December 2026.** The following dated checklists preserve the scope and limitations of each run. Earlier unchecked items are historical. Current work is tracked in [Phase 9](Stage9-Checklist.md).
+
+- Build 20261230-170355Z passed 591 Unreal checks, six native economy checks and packaged startup. All seven Classic apron samples passed the 95% at 60 FPS target at 1920x1080. Those samples do not measure whole missions.
+- Last Mile, restart-20261230-222821. Three isolated launcher clients connected to the Netherlands world. A 200/1,000 kg checkpoint paid nothing. Completing delivery paid 5,000 credits and 20 points. Reload preserved 55,000 credits, the debrief and the save hash. This used an isolated agent and pilot, without writing a live account.
+- Agent history, janek-20261230-230856. Verified the debrief in the standard 1140 by 850 layout, scaled to 1014 by 756 at 1080p. The visual check used a copy of the completed assignment.
+- Janek, janek-20261230-225813. Scripted capture by both sides, enemy repair refusal, restoration and radio status passed. A separately authored campaign follow-up was outside this check.
+- Deferred work includes voice recording and further investigation of the old virtual-shadow timeout. Prior circuit checks and geometry checks do not amount to a fresh flight of every shutter variant. Store preparation is separate from the phase.
 
 Release reviewed 28 December 2026. Scope follows Launcher/roadmap.json. A checked automation item records the specified test only.
 
@@ -152,7 +160,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [x] Hermes region switch, Win64 Editor launcher replay janek-20261230-031304. Cull inactive ship visuals when observing a different region from the pilot. All four stops matched one cargo hull each, no precision ensure or logged errors, peak 50 C. Packaged confirmation pending.
 - [x] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base. Janek and Radix were surveyed offscreen.
-- [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
+- [x] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
 
 ### 30 December 2026 verification
 
@@ -185,7 +193,7 @@ Telmera completed with virtual shadows enabled. The earlier timeout did not recu
 - [x] Settlement fix 20261230-102756Z. Keep the remote camera in charge of terrain streaming during isolated surveys. Fill the gaps between the 800 m block groups within occupied kilometre cells. The shoulder is visual only. Radix 153105 and Janek 153408 passed 24 and 32 floor, road and wall checks respectively. Radix wide shot shows ground between blocks. Janek weather obscures part of the wide view. Tanis and Lovo had no satellite lots in the selected scenes, so the aborted surveys there provide no collision evidence.
 - [x] Corrected the camera action and single-mission fallback paths. On 20261230-103927Z the missing camera and mission table warnings cleared in Radix 154403 and Janek 154705, with all 56 settlement samples passing again. These checks verify asset resolution, not individual key presses.
 - [x] Janek thunder and shelter. ThunderSFX is a SoundClass. MS_SSW_Thunder plays the Thunder wave. The 20261230-153808Z cook and 20261230-160012Z Development package produced working playback. Launcher walk 211529 on Classic recorded rain 1 → 0 → 1, strike and rumble stopped inside and resumed outside, and the large shutter opened and closed. GPU peak 53°C. Verified component state and screenshots only, without a listening test.
-- [ ] The Last Mile restart harness uses an isolated synthetic agent. The saved outcome passed, but the actual agent history still needs a visual check. The capture and repair event tests use silent dispatch. A playable end-to-end capture scenario remains unverified.
+- [x] Verified Last Mile history in the standard Agents panel and dispatched capture and repair events with radio feedback on Janek. See closure evidence above.
 
 ### Airfield rendering retest, 20261230-112919Z
 

@@ -10337,5 +10337,941 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "9201 Network [Jarnell Sentinel 01]",
+		"Type": "NETWORK",
+		"Id": 9201,
+		"Name": "Jarnell Sentinel 01",
+		"DisplayName": "9201 Network [Jarnell Sentinel 01]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 143589,
+			"Y": 20180,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 01",
+				"UnitRegnum": "TCS-GOD-01",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9202 Network [Jarnell Sentinel 02]",
+		"Type": "NETWORK",
+		"Id": 9202,
+		"Name": "Jarnell Sentinel 02",
+		"DisplayName": "9202 Network [Jarnell Sentinel 02]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 128027,
+			"Y": 68073,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 02",
+				"UnitRegnum": "TCS-GOD-02",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9203 Network [Jarnell Sentinel 03]",
+		"Type": "NETWORK",
+		"Id": 9203,
+		"Name": "Jarnell Sentinel 03",
+		"DisplayName": "9203 Network [Jarnell Sentinel 03]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 97024,
+			"Y": 107756,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 03",
+				"UnitRegnum": "TCS-GOD-03",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9204 Network [Jarnell Sentinel 04]",
+		"Type": "NETWORK",
+		"Id": 9204,
+		"Name": "Jarnell Sentinel 04",
+		"DisplayName": "9204 Network [Jarnell Sentinel 04]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 54318,
+			"Y": 134442,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 04",
+				"UnitRegnum": "TCS-GOD-04",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9205 Network [Jarnell Sentinel 05]",
+		"Type": "NETWORK",
+		"Id": 9205,
+		"Name": "Jarnell Sentinel 05",
+		"DisplayName": "9205 Network [Jarnell Sentinel 05]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 5060,
+			"Y": 144912,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 05",
+				"UnitRegnum": "TCS-GOD-05",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9206 Network [Jarnell Sentinel 06]",
+		"Type": "NETWORK",
+		"Id": 9206,
+		"Name": "Jarnell Sentinel 06",
+		"DisplayName": "9206 Network [Jarnell Sentinel 06]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -44807,
+			"Y": 137903,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 06",
+				"UnitRegnum": "TCS-GOD-06",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9207 Network [Jarnell Sentinel 07]",
+		"Type": "NETWORK",
+		"Id": 9207,
+		"Name": "Jarnell Sentinel 07",
+		"DisplayName": "9207 Network [Jarnell Sentinel 07]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -89271,
+			"Y": 114262,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 07",
+				"UnitRegnum": "TCS-GOD-07",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9208 Network [Jarnell Sentinel 08]",
+		"Type": "NETWORK",
+		"Id": 9208,
+		"Name": "Jarnell Sentinel 08",
+		"DisplayName": "9208 Network [Jarnell Sentinel 08]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -122967,
+			"Y": 76838,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 08",
+				"UnitRegnum": "TCS-GOD-08",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9209 Network [Jarnell Sentinel 09]",
+		"Type": "NETWORK",
+		"Id": 9209,
+		"Name": "Jarnell Sentinel 09",
+		"DisplayName": "9209 Network [Jarnell Sentinel 09]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -141831,
+			"Y": 30147,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 09",
+				"UnitRegnum": "TCS-GOD-09",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9210 Network [Jarnell Sentinel 10]",
+		"Type": "NETWORK",
+		"Id": 9210,
+		"Name": "Jarnell Sentinel 10",
+		"DisplayName": "9210 Network [Jarnell Sentinel 10]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -143589,
+			"Y": -20180,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 10",
+				"UnitRegnum": "TCS-GOD-10",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9211 Network [Jarnell Sentinel 11]",
+		"Type": "NETWORK",
+		"Id": 9211,
+		"Name": "Jarnell Sentinel 11",
+		"DisplayName": "9211 Network [Jarnell Sentinel 11]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -128027,
+			"Y": -68073,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 11",
+				"UnitRegnum": "TCS-GOD-11",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9212 Network [Jarnell Sentinel 12]",
+		"Type": "NETWORK",
+		"Id": 9212,
+		"Name": "Jarnell Sentinel 12",
+		"DisplayName": "9212 Network [Jarnell Sentinel 12]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -97024,
+			"Y": -107756,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 12",
+				"UnitRegnum": "TCS-GOD-12",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9213 Network [Jarnell Sentinel 13]",
+		"Type": "NETWORK",
+		"Id": 9213,
+		"Name": "Jarnell Sentinel 13",
+		"DisplayName": "9213 Network [Jarnell Sentinel 13]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -54318,
+			"Y": -134442,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 13",
+				"UnitRegnum": "TCS-GOD-13",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9214 Network [Jarnell Sentinel 14]",
+		"Type": "NETWORK",
+		"Id": 9214,
+		"Name": "Jarnell Sentinel 14",
+		"DisplayName": "9214 Network [Jarnell Sentinel 14]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -5060,
+			"Y": -144912,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 14",
+				"UnitRegnum": "TCS-GOD-14",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9215 Network [Jarnell Sentinel 15]",
+		"Type": "NETWORK",
+		"Id": 9215,
+		"Name": "Jarnell Sentinel 15",
+		"DisplayName": "9215 Network [Jarnell Sentinel 15]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 44807,
+			"Y": -137903,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 15",
+				"UnitRegnum": "TCS-GOD-15",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9216 Network [Jarnell Sentinel 16]",
+		"Type": "NETWORK",
+		"Id": 9216,
+		"Name": "Jarnell Sentinel 16",
+		"DisplayName": "9216 Network [Jarnell Sentinel 16]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 89271,
+			"Y": -114262,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 16",
+				"UnitRegnum": "TCS-GOD-16",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9217 Network [Jarnell Sentinel 17]",
+		"Type": "NETWORK",
+		"Id": 9217,
+		"Name": "Jarnell Sentinel 17",
+		"DisplayName": "9217 Network [Jarnell Sentinel 17]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 122967,
+			"Y": -76838,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 17",
+				"UnitRegnum": "TCS-GOD-17",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9218 Network [Jarnell Sentinel 18]",
+		"Type": "NETWORK",
+		"Id": 9218,
+		"Name": "Jarnell Sentinel 18",
+		"DisplayName": "9218 Network [Jarnell Sentinel 18]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 141831,
+			"Y": -30147,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 18",
+				"UnitRegnum": "TCS-GOD-18",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9219 Network [Jarnell Sentinel 19]",
+		"Type": "NETWORK",
+		"Id": 9219,
+		"Name": "Jarnell Sentinel 19",
+		"DisplayName": "9219 Network [Jarnell Sentinel 19]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 75634,
+			"Y": 37463,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 19",
+				"UnitRegnum": "TCS-GOD-19",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9220 Network [Jarnell Sentinel 20]",
+		"Type": "NETWORK",
+		"Id": 9220,
+		"Name": "Jarnell Sentinel 20",
+		"DisplayName": "9220 Network [Jarnell Sentinel 20]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 84366,
+			"Y": 2537,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 20",
+				"UnitRegnum": "TCS-GOD-20",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9221 Network [Jarnell Sentinel 21]",
+		"Type": "NETWORK",
+		"Id": 9221,
+		"Name": "Jarnell Sentinel 21",
+		"DisplayName": "9221 Network [Jarnell Sentinel 21]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -35692,
+			"Y": -7076,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 21",
+				"UnitRegnum": "TCS-GOD-21",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9222 Network [Jarnell Sentinel 22]",
+		"Type": "NETWORK",
+		"Id": 9222,
+		"Name": "Jarnell Sentinel 22",
+		"DisplayName": "9222 Network [Jarnell Sentinel 22]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -24308,
+			"Y": 27076,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 22",
+				"UnitRegnum": "TCS-GOD-22",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9223 Network [Jarnell Sentinel 23]",
+		"Type": "NETWORK",
+		"Id": 9223,
+		"Name": "Jarnell Sentinel 23",
+		"DisplayName": "9223 Network [Jarnell Sentinel 23]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 18000,
+			"Y": -182400,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 23",
+				"UnitRegnum": "TCS-GOD-23",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9224 Network [Jarnell Sentinel 24]",
+		"Type": "NETWORK",
+		"Id": 9224,
+		"Name": "Jarnell Sentinel 24",
+		"DisplayName": "9224 Network [Jarnell Sentinel 24]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Jarnell",
+		"Region": "Jarnell",
+		"Location": {
+			"X": -18000,
+			"Y": -182400,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Jarnell Sentinel 24",
+				"UnitRegnum": "TCS-GOD-24",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

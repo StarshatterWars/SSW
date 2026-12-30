@@ -34,6 +34,9 @@
 #include "MissionObjectivesDlg.h"
 #include "MissionUIStyle.h"
 #include "FlightPanelStyle.h"
+#include "FlightPanelSize.h"
+#include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Layout/SSpacer.h"
 #include "PlayerCharacter.h"
 #include "SSWGameInstance.h"
 #include "ShipSystemIcon.h"
@@ -281,7 +284,7 @@ void UAgentsDlg::RefreshBoard()
         if (!IsMissionInScope(Id)) return;
         FText Expiry=INVTEXT("NO DEADLINE");
         if(bOffer)if(const auto* Offer=Game->GetTrainingAgent().FindOffer(PilotId(),SelectedAgent);Offer && Offer->ExpiresUtc>0)
-            Expiry=FText::FromString(FDateTime::FromUnixTimestamp(Offer->ExpiresUtc).ToString(TEXT("%d %b %H:%M")));
+            Expiry=FText::FromString(FDateTime::FromUnixTimestamp(Offer->ExpiresUtc).ToString(TEXT("%Y-%m-%d %H:%M")));
         const FText Title = Catalog->GetMissionTitle(Id);
         if (Title.IsEmpty()) return;
         Board->AddSlot().AutoHeight().Padding(0, 3)
@@ -343,7 +346,7 @@ void UAgentsDlg::RefreshBoard()
         const auto& Item=Journal[Index];if(Item.Issuer!=SelectedAgent || !IsMissionInScope(Item.MissionId))continue;++Shown;
         const TCHAR* Label=Item.State==State::Completed?TEXT("COMPLETED"):Item.State==State::Failed?TEXT("FAILED"):TEXT("ABANDONED");
         const int64 Date=Item.AbandonedUtc>0?Item.AbandonedUtc:Item.CompletedUtc;
-        const FString When=Date>0?FDateTime::FromUnixTimestamp(Date).ToString(TEXT("%d %b %H:%M GMT")):TEXT("DATE NOT RECORDED");
+        const FString When=Date>0?FDateTime::FromUnixTimestamp(Date).ToString(TEXT("%Y-%m-%d %H:%M GMT")):TEXT("DATE NOT RECORDED");
         Board->AddSlot().AutoHeight().Padding(8,4)[SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::Format(INVTEXT("{0}  /  {1}"),Catalog->GetMissionTitle(Item.MissionId),FText::FromString(Label))).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(10))]
             + SHorizontalBox::Slot().AutoWidth().Padding(12,0)[SNew(STextBlock).Text(FText::FromString(When)).Font(MissionUIStyle::GetRowFont(10))]];
@@ -489,7 +492,7 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
     FText Expiry=AgentAI::IsTrainingMission(MissionId)?INVTEXT("NO EXPIRY"):INVTEXT("NO DEADLINE");
     if(bOffer && !AgentAI::IsTrainingMission(MissionId))
         if(const auto* Offer=Game->GetTrainingAgent().FindOffer(PilotId(),Issuer);Offer && Offer->ExpiresUtc>0)
-            Expiry=FText::Format(INVTEXT("EXPIRES {0} GMT"),FText::FromString(FDateTime::FromUnixTimestamp(Offer->ExpiresUtc).ToString(TEXT("%d %b %H:%M"))));
+            Expiry=FText::Format(INVTEXT("EXPIRES {0} GMT"),FText::FromString(FDateTime::FromUnixTimestamp(Offer->ExpiresUtc).ToString(TEXT("%Y-%m-%d %H:%M"))));
     const auto* Officer=Catalog->FindAgent(Issuer);
     CastChecked<UMissionObjectivesDlg>(Details)->SetMissionBriefing(*Mission,Catalog->GetMissionTitle(MissionId),
         Officer ? FText::FromString(Officer->DisplayName) : INVTEXT("Mission Control"),Status,
@@ -504,7 +507,7 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
     else
         Status=FText::Format(INVTEXT("{0}  /  {1} POINTS  /  {2} CR + ELIGIBLE BONUSES"),Status,FText::AsNumber(Reward.CompletionPoints),FText::AsNumber(Reward.Base));
     for(const auto& Assignment:Queue)if(Assignment.MissionId==MissionId && Assignment.AcceptedUtc>0)
-        Status=FText::Format(INVTEXT("{0}\nACCEPTED {1} GMT"),Status,FText::FromString(FDateTime::FromUnixTimestamp(Assignment.AcceptedUtc).ToString(TEXT("%d %b %H:%M"))));
+        Status=FText::Format(INVTEXT("{0}\nACCEPTED {1} GMT"),Status,FText::FromString(FDateTime::FromUnixTimestamp(Assignment.AcceptedUtc).ToString(TEXT("%Y-%m-%d %H:%M"))));
     Details->SetAssignmentMetadata(Officer?FText::FromString(Officer->DisplayName):INVTEXT("Mission Control"),Status,Expiry);
     if (!Queue.IsEmpty() && Queue[0].MissionId == MissionId && Queue[0].State == State::Accepted)
         Details->SetStartMission(FSimpleDelegate::CreateWeakLambda(this,[this,MissionId](){StartMission(MissionId);}),TDelegate<bool()>::CreateWeakLambda(this,[this,MissionId](){return CanStartMission(MissionId);}));
@@ -848,10 +851,15 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
     }
     RefreshBoard();
     if (!bStandaloneFrame) return Content;
-    return SNew(SOverlay)
-        + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+    constexpr float Border = (1.f - float(SSWFlightPanel::HeightFraction)) * .5f;
+    return SNew(SVerticalBox)
+        + SVerticalBox::Slot().FillHeight(Border)[SNew(SSpacer)]
+        + SVerticalBox::Slot().FillHeight(float(SSWFlightPanel::HeightFraction))
+            .Padding(float(SSWFlightPanel::HorizontalMargin),0.f)
         [
-            SNew(SBox).WidthOverride(760).HeightOverride(410)
+            SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+            [SNew(SBox).WidthOverride(SSWFlightPanel::Width).HeightOverride(SSWFlightPanel::Height)
+                .Clipping(EWidgetClipping::ClipToBounds)
             [MissionUIStyle::MakeDataPane(
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
@@ -868,8 +876,9 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                             return FReply::Handled();
                         }))[SNew(SPanelCloseIcon)]]
                 ]
-                + SVerticalBox::Slot().FillHeight(1)[Content])]
-        ];
+                + SVerticalBox::Slot().FillHeight(1)[Content])]]
+        ]
+        + SVerticalBox::Slot().FillHeight(Border)[SNew(SSpacer)];
 }
 
 FReply UAgentsDlg::NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)

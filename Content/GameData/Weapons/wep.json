@@ -13006,5 +13006,543 @@
 			"Z": 0
 		},
 		"SourceFile": "D:/SSW/Content/GameData/Weapons/Wep.def"
+	},
+	{
+		"Row": "GOD Heavy Beam",
+		"Type": 49,
+		"Kind": "Beam",
+		"Name": "GOD Heavy Beam",
+		"Group": "Heavy Beam",
+		"Description": "A sustained gamma beam for orbital defence against capital ships. Powered by the platform fusion reactors.",
+		"bSecret": true,
+		"bDrone": false,
+		"bPrimary": true,
+		"bBeam": true,
+		"bFlak": false,
+		"Guided": 1,
+		"bSelfAiming": true,
+		"bSyncro": false,
+		"Value": 15,
+		"DecoyType": 0,
+		"bProbe": false,
+		"TargetType": 1048560,
+		"bVisibleStores": false,
+		"NStores": 0,
+		"NBarrels": 1,
+		"MuzzlePoints": [
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 88.98699951171875
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			}
+		],
+		"Attachments": [
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			}
+		],
+		"RechargeRate": 100,
+		"RefireDelay": 0,
+		"SalvoDelay": 0,
+		"Charge": 1500,
+		"MinCharge": 500,
+		"Ammo": -1,
+		"RippleCount": 0,
+		"Capacity": 1500,
+		"CarryMass": 0,
+		"CarryResist": 0,
+		"Damage": 6,
+		"MiningTonnesPerSecond": 0,
+		"DamageType": 0,
+		"Penetration": 1,
+		"LethalRadius": 500,
+		"Integrity": 100,
+		"Speed": 300000000,
+		"Life": 3,
+		"Mass": 0,
+		"Drag": 0,
+		"Thrust": 0,
+		"RollRate": 0,
+		"PitchRate": 0,
+		"YawRate": 0,
+		"RollDrag": 0,
+		"PitchDrag": 0,
+		"YawDrag": 0,
+		"MinRange": 10000,
+		"MaxRange": 50000,
+		"MaxTrack": 100000,
+		"GraphicType": 3,
+		"Width": 50,
+		"Length": 300000000,
+		"Scale": 2,
+		"ExplosionScale": 0,
+		"Light": 0,
+		"LightColor": {
+			"B": 255,
+			"G": 255,
+			"R": 255,
+			"A": 255
+		},
+		"FlashScale": 2,
+		"FlareScale": 0,
+		"TrailLength": 0,
+		"TrailWidth": 0,
+		"TrailDim": 0,
+		"Beauty": "GraserTurret_Beauty.pcx",
+		"Bitmap": "ShotGamma",
+		"Turret": "GraserTurret",
+		"TurretBase": "GraserTurretBase",
+		"Model": "",
+		"Projectile": "GraserBeam",
+		"Trail": "",
+		"Flash": "FlashGamma",
+		"Flare": "",
+		"Sound": "Beam3",
+		"SoundMinDistance": 10000,
+		"SoundMaxDistance": 50000,
+		"AnimFrames": [],
+		"AnimLength": 0,
+		"FiringCone": 1,
+		"AimAzMax": 1,
+		"AimAzMin": -1,
+		"AimAzRest": 0,
+		"AimElMax": 0.6499999761581421,
+		"AimElMin": -0.07999999821186066,
+		"AimElRest": 0,
+		"SlewRate": 1.0471975803375244,
+		"TurretAxis": 0,
+		"SpreadAz": 0.10000000149011612,
+		"SpreadEl": 0.10000000149011612,
+		"DetRange": 0,
+		"DetCount": 0,
+		"DetSpread": 0.39269909262657166,
+		"DetChild": "",
+		"Eject": {
+			"X": 0,
+			"Y": -100,
+			"Z": 0
+		},
+		"SourceFile": "D:/SSW/Content/GameData/Weapons/Wep.def"
+	},
+	{
+		"Row": "GOD Pulse Cannon",
+		"Type": 50,
+		"Kind": "Primary",
+		"Name": "GOD Pulse Cannon",
+		"Group": "Pulse",
+		"Description": "Rapid energy bolts for the three radial defence mounts. Engages approaching fighters and incoming weapons.",
+		"bSecret": true,
+		"bDrone": false,
+		"bPrimary": true,
+		"bBeam": false,
+		"bFlak": false,
+		"Guided": 0,
+		"bSelfAiming": true,
+		"bSyncro": false,
+		"Value": 1,
+		"DecoyType": 0,
+		"bProbe": false,
+		"TargetType": 1048575,
+		"bVisibleStores": false,
+		"NStores": 0,
+		"NBarrels": 1,
+		"MuzzlePoints": [
+			{
+				"X": -0.0863799974322319,
+				"Y": 0.24938000738620758,
+				"Z": 61.20199966430664
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			}
+		],
+		"Attachments": [
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			},
+			{
+				"X": 0,
+				"Y": 0,
+				"Z": 0
+			}
+		],
+		"RechargeRate": 20,
+		"RefireDelay": 0.20000000298023224,
+		"SalvoDelay": 0,
+		"Charge": 10,
+		"MinCharge": 5,
+		"Ammo": -1,
+		"RippleCount": 0,
+		"Capacity": 100,
+		"CarryMass": 0,
+		"CarryResist": 0,
+		"Damage": 20,
+		"MiningTonnesPerSecond": 0,
+		"DamageType": 0,
+		"Penetration": 1,
+		"LethalRadius": 500,
+		"Integrity": 100,
+		"Speed": 35000,
+		"Life": 1,
+		"Mass": 0,
+		"Drag": 0,
+		"Thrust": 0,
+		"RollRate": 0,
+		"PitchRate": 0,
+		"YawRate": 0,
+		"RollDrag": 0,
+		"PitchDrag": 0,
+		"YawDrag": 0,
+		"MinRange": 10000,
+		"MaxRange": 35000,
+		"MaxTrack": 100000,
+		"GraphicType": 3,
+		"Width": 20,
+		"Length": 150,
+		"Scale": 2,
+		"ExplosionScale": 0,
+		"Light": 0,
+		"LightColor": {
+			"B": 255,
+			"G": 255,
+			"R": 255,
+			"A": 255
+		},
+		"FlashScale": 1,
+		"FlareScale": 0,
+		"TrailLength": 0,
+		"TrailWidth": 0,
+		"TrailDim": 0,
+		"Beauty": "Ursa_Beauty.pcx",
+		"Bitmap": "shot2",
+		"Turret": "UrsaCannonTurret",
+		"TurretBase": "",
+		"Model": "",
+		"Projectile": "UrsaBolt",
+		"Trail": "",
+		"Flash": "flash2",
+		"Flare": "",
+		"Sound": "shot3",
+		"SoundMinDistance": 2000,
+		"SoundMaxDistance": 20000,
+		"AnimFrames": [],
+		"AnimLength": 0,
+		"FiringCone": 0.699999988079071,
+		"AimAzMax": 0.05000000074505806,
+		"AimAzMin": -0.05000000074505806,
+		"AimAzRest": 0,
+		"AimElMax": 0.699999988079071,
+		"AimElMin": -0.699999988079071,
+		"AimElRest": 0,
+		"SlewRate": 1.0471975803375244,
+		"TurretAxis": 0,
+		"SpreadAz": 0,
+		"SpreadEl": 0,
+		"DetRange": 0,
+		"DetCount": 0,
+		"DetSpread": 0.39269909262657166,
+		"DetChild": "",
+		"Eject": {
+			"X": 0,
+			"Y": -100,
+			"Z": 0
+		},
+		"SourceFile": "D:/SSW/Content/GameData/Weapons/Wep.def"
 	}
 ]

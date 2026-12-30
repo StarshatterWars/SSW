@@ -149,7 +149,9 @@ bool DynamicMissionAI::Generate(FS_PlayerGameInfo& P,const FDynamicAgentContext&
  int32 Prior=0;for(const auto& V:Jobs){auto J=V->AsObject();if(J && J->GetStringField(TEXT("agent"))==A.Id.ToString() && J->GetStringField(TEXT("rule"))==Chosen->GetStringField(TEXT("Id")) && J->GetIntegerField(TEXT("state"))==2)++Prior;}
  // Failed repeat rolls are stable within the same five-minute refresh window.
  if(Prior && Random.FRand()>Chosen->GetNumberField(TEXT("RepeatChance"))){Reason=INVTEXT("This agent has no new repeat assignment on this refresh.");return false;}
- auto J=MakeShared<FJsonObject>();J->SetNumberField(TEXT("id"),950000+Sequence);J->SetStringField(TEXT("agent"),A.Id.ToString());J->SetStringField(TEXT("rule"),Chosen->GetStringField(TEXT("Id")));J->SetStringField(TEXT("kind"),Chosen->GetStringField(TEXT("Kind")));J->SetStringField(TEXT("title"),A.System+TEXT(": ")+Chosen->GetStringField(TEXT("Title")));
+ auto J=MakeShared<FJsonObject>();J->SetNumberField(TEXT("id"),950000+Sequence);J->SetStringField(TEXT("agent"),A.Id.ToString());J->SetStringField(TEXT("rule"),Chosen->GetStringField(TEXT("Id")));J->SetStringField(TEXT("kind"),Chosen->GetStringField(TEXT("Kind")));
+ const FString JobTitle=Chosen->GetStringField(TEXT("Title"));
+ J->SetStringField(TEXT("title"),JobTitle.StartsWith(A.System+TEXT(" / ")) ? JobTitle : A.System+TEXT(": ")+JobTitle);
  J->SetStringField(TEXT("system"),A.System);J->SetStringField(TEXT("region"),A.Region);J->SetStringField(TEXT("station"),A.Station);J->SetNumberField(TEXT("created"),double(Now));J->SetNumberField(TEXT("expires"),double(Now)+Chosen->GetNumberField(TEXT("OfferExpirySeconds")));J->SetNumberField(TEXT("state"),0);J->SetNumberField(TEXT("empire"),P.Empire);J->SetNumberField(TEXT("elapsed"),0);J->SetNumberField(TEXT("stage"),0);
  const int64 Credits=FMath::RoundToInt64(Chosen->GetNumberField(TEXT("BaseCredits"))*(1+Chosen->GetNumberField(TEXT("LevelCreditMultiplier"))*FMath::Max(0,A.Level-1)));
  J->SetNumberField(TEXT("credits"),double(Credits));J->SetNumberField(TEXT("score"),Chosen->GetNumberField(TEXT("CompletionScore")));J->SetNumberField(TEXT("seed"),Random.RandRange(1,MAX_int32));Jobs.Add(MakeShared<FJsonValueObject>(J));Root->SetArrayField(TEXT("jobs"),Jobs);Root->SetNumberField(TEXT("sequence"),Sequence);Write(P,Root);Reason=FText::GetEmpty();return true;
@@ -198,7 +200,16 @@ FString DynamicMissionAI::RescueReport(const FS_PlayerGameInfo& P, int32 Id)
         Delivered ? *(TEXT("Delivered to ") + Destination) : TEXT("Pickup confirmed, delivery unconfirmed"));
 }
 
-FText DynamicMissionAI::Title(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?FText::FromString(J->GetStringField(TEXT("title"))):FText::GetEmpty();}
+FText DynamicMissionAI::Title(const FS_PlayerGameInfo& P,int32 Id)
+{
+ auto Job=Find(Read(P),Id);
+ if (!Job) return FText::GetEmpty();
+ FString Title=Job->GetStringField(TEXT("title"));
+ // Older saves prefixed a system even when the title already named it.
+ FString System,Rest;
+ if (Title.Split(TEXT(": "),&System,&Rest) && Rest.StartsWith(System+TEXT(" / "))) Title=Rest;
+ return FText::FromString(Title);
+}
 int32 DynamicMissionAI::Points(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?J->GetIntegerField(TEXT("score")):0;}
 int64 DynamicMissionAI::Reward(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?int64(J->GetNumberField(TEXT("credits"))):0;}
 bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMission& Out)

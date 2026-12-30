@@ -2,6 +2,7 @@
 #include "FleetDefense.h"
 #include "ProductionActor.h"
 #include "ShipyardActor.h"
+#include "OrbitalDefenceActor.h"
 #include "ShipActor.h"
 #include "Misc/PackageName.h"
 namespace {
@@ -87,6 +88,7 @@ const ShipVisualCatalog::FEntry Definitions[] = {
     { TEXT("RadixBase"), TEXT("Airbase2"), TEXT("Radix"), TEXT("RadixBaseShipActor"), TEXT("starbase") },
     { TEXT("Raptor"), TEXT("Raptor"), TEXT("Raptor"), TEXT("RaptorShipActor"), TEXT("fighter") },
     { TEXT("Razor"), TEXT("Razor"), TEXT("Razor"), TEXT("RazorShipActor"), TEXT("fighter") },
+    { TEXT("GOD"), TEXT("GOD"), TEXT("GOD"), TEXT("OrbitalDefenceActor"), TEXT("defsat") },
     { TEXT("Relay1"), TEXT("Relay1"), TEXT("Relay"), TEXT("Relay1ShipActor"), TEXT("comsat") },
     { TEXT("S4"), TEXT("Station4"), TEXT("S4"), TEXT("StationActor"), TEXT("station") },
     { TEXT("S5"), TEXT("Station5"), TEXT("S5"), TEXT("S5ShipActor"), TEXT("station") },
@@ -122,6 +124,7 @@ const ShipVisualCatalog::FEntry Definitions[] = {
 };
 FString ClassPath(const FString& Name)
 {
+    if (Name==TEXT("GOD")) return AOrbitalDefenceActor::StaticClass()->GetPathName();
     const bool bGround = [&]() { for (const auto& E : Definitions)
         if (Name==E.Definition) return FString(E.Kind)==TEXT("building") || FString(E.Kind)==TEXT("sam");
         return false; }();
@@ -172,6 +175,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
         if (UClass* Class = LoadClass<AShipActor>(nullptr, *ClassPath(Name))) return Class;
     }
     // Prefer the authored Blueprint; retain the original native fallback for older packs.
+    if (Names[0] == TEXT("GOD")) return AOrbitalDefenceActor::StaticClass();
     if (Names[0] == TEXT("Shipyard")) return AShipyardActor::StaticClass();
     if (Names[0] == TEXT("ProcessingFacility")) return AProductionActor::StaticClass();
     return nullptr;
@@ -179,6 +183,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
 
 FString ShipVisualCatalog::IconFolder(const FString& DesignName)
 {
+    if (DesignName.Equals(TEXT("GOD"))) return TEXT("Relay1");
     if (DesignName.Equals(TEXT("Shipyard"))) return TEXT("Station1");
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");
     if (DesignName.Equals(TEXT("Rockhopper"))) return TEXT("CargoA");

@@ -329,7 +329,7 @@ TSubclassOf<ABoltWeaponActor> ABoltWeaponActor::ClassForWeapon(const FString& We
     if (WeaponName == TEXT("Vulcan Cannon")) return AVulcanBoltActor::StaticClass();
     if (WeaponName == TEXT("Phalanx Cannon")) return APhalanxBoltActor::StaticClass();
     if (WeaponName == TEXT("Viking Cannon")) return AVikingBoltActor::StaticClass();
-    if (WeaponName == TEXT("Ursa Cannon")) return AUrsaBoltActor::StaticClass();
+    if (WeaponName == TEXT("Ursa Cannon") || WeaponName == TEXT("GOD Pulse Cannon")) return AUrsaBoltActor::StaticClass();
     if (WeaponName == TEXT("Orca Cannon")) return AOrcaBoltActor::StaticClass();
     if (WeaponName == TEXT("Orca Inverted")) return AOrcaInvertedBoltActor::StaticClass();
     if (WeaponName == TEXT("Orca 2 Cannon")) return AOrca2BoltActor::StaticClass();

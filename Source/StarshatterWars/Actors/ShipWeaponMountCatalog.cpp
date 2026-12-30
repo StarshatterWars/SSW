@@ -3130,6 +3130,30 @@ namespace
 void ShipWeaponMountCatalog::Get(FName ShipDef,TArray<FNativeWeaponMountDef>& Out)
 {
     Out.Reset();
+    if (ShipDef == FName(TEXT("GOD")))
+    {
+        // Same ship-space axes as ships.json. Only the sealed banks use explicit muzzles.
+        auto Add = [&Out](FName Name, FName Type, FVector Location, double Azimuth, double Elevation = 0.)
+        {
+            FNativeWeaponMountDef& M = Out.AddDefaulted_GetRef();
+            M.Name = Name;
+            M.Types.Add(Type);
+            M.Location = M.Muzzle = Location;
+            M.Azimuth = Azimuth;
+            M.Elevation = Elevation;
+            if (Type == TEXT("Fusion Torpedo")) M.Muzzles.Add(Location);
+        };
+        Add(TEXT("Heavy Beam"), TEXT("GOD Heavy Beam"), FVector(-97.778,237.098,-90.004), 0.);
+        Add(TEXT("Pulse Cannon 1"), TEXT("GOD Pulse Cannon"), FVector(348.881,131.633,105.858), 1.570796);
+        Add(TEXT("Pulse Cannon 2"), TEXT("GOD Pulse Cannon"), FVector(-339.487,129.013,107.525), -0.773);
+        Add(TEXT("Pulse Cannon 3"), TEXT("GOD Pulse Cannon"), FVector(-452.201,204,-457.251), -2.36);
+        Add(TEXT("Close Defence"), TEXT("Phalanx Cannon"), FVector(-123.03,-160.625,-90.817), 0., -1.570796);
+        Add(TEXT("Fusion Bank 1"), TEXT("Fusion Torpedo"), FVector(-184,-24,-378), 3.141593);
+        Add(TEXT("Fusion Bank 2"), TEXT("Fusion Torpedo"), FVector(-184,-24,-231), 3.141593);
+        Add(TEXT("Fusion Bank 3"), TEXT("Fusion Torpedo"), FVector(-184,-24,220), 0.);
+        Add(TEXT("Fusion Bank 4"), TEXT("Fusion Torpedo"), FVector(-184,-24,367), 0.);
+        return;
+    }
     if (ShipDef == FName(TEXT("Adventure"))) { Mounts_0(Out); return; }
     if (ShipDef == FName(TEXT("Asher"))) { Mounts_1(Out); return; }
     if (ShipDef == FName(TEXT("Avenger"))) { Mounts_2(Out); return; }

@@ -6,6 +6,7 @@
 #include "StarshatterWeaponDesignSubsystem.h"
 #include "ShipDesign.h"
 #include "Weapon.h"
+#include "ShipWeaponMountComponent.h"
 #include "Engine/GameInstance.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeaponRegistryParityTest,"Starshatter.Weapons.RegistryFullParity",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FWeaponRegistryParityTest::RunTest(const FString&)
@@ -203,6 +204,25 @@ bool FWeaponRegistryParityTest::RunTest(const FString&)
  TSet<FName> Seen;
  for(const auto& P:WeaponDesignRegistry::GetAll()){if(P.Value.Name==R.Name)continue;const FName Name(P.Value.Name);if(Seen.Contains(Name))continue;Seen.Add(Name);const auto* Native=WeaponDesignRegistry::FindLegacy(Name);if(TestNotNull(*P.Value.Name,Native))Compare(P.Value,*Native);}
  const auto* Decoy=WeaponDesignRegistry::FindLegacy("Fighter Decoy");if(TestNotNull(TEXT("Decoy definition"),Decoy))TestEqual(TEXT("Decoy signature resolves fighter class"),Decoy->decoy_type,ShipDesign::ClassForName("Fighter"));
+ TArray<FNativeWeaponMountDef> GridMounts;
+ ShipWeaponMountCatalog::Get(TEXT("GOD"), GridMounts);
+ int32 Torpedoes = 0, PulseCount = 0, BeamCount = 0;
+ for (auto& Mount : GridMounts)
+ {
+    auto* Design = WeaponDesignRegistry::FindLegacy(Mount.Types[0]);
+    if (!TestNotNull(TEXT("Grid weapon resolves"), Design)) continue;
+    if (Mount.Types[0] == TEXT("Fusion Torpedo"))
+    {
+        Weapon Bank(Design, Mount.Muzzles.Num(), Mount.Muzzles.GetData());
+        TestEqual(TEXT("Sealed fusion bank"), Bank.Ammo(), 20);
+        Torpedoes += Bank.Ammo();
+    }
+    if (Mount.Types[0] == TEXT("GOD Pulse Cannon")) ++PulseCount;
+    if (Mount.Types[0] == TEXT("GOD Heavy Beam")) ++BeamCount;
+ }
+ TestEqual(TEXT("Full platform missile complement"), Torpedoes, 80);
+ TestEqual(TEXT("Radial pulse mounts"), PulseCount, 3);
+ TestEqual(TEXT("Heavy beam mount"), BeamCount, 1);
  TestTrue(TEXT("Full definition catalog audited"),Seen.Num()>40);return true;
 }
 #endif

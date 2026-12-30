@@ -15081,5 +15081,941 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "9251 Network [Marak Vigil 01]",
+		"Type": "NETWORK",
+		"Id": 9251,
+		"Name": "Marak Vigil 01",
+		"DisplayName": "9251 Network [Marak Vigil 01]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 142797,
+			"Y": 25179,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 01",
+				"UnitRegnum": "MHS-GOD-01",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9252 Network [Marak Vigil 02]",
+		"Type": "NETWORK",
+		"Id": 9252,
+		"Name": "Marak Vigil 02",
+		"DisplayName": "9252 Network [Marak Vigil 02]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 125574,
+			"Y": 72500,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 02",
+				"UnitRegnum": "MHS-GOD-02",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9253 Network [Marak Vigil 03]",
+		"Type": "NETWORK",
+		"Id": 9253,
+		"Name": "Marak Vigil 03",
+		"DisplayName": "9253 Network [Marak Vigil 03]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 93204,
+			"Y": 111076,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 03",
+				"UnitRegnum": "MHS-GOD-03",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9254 Network [Marak Vigil 04]",
+		"Type": "NETWORK",
+		"Id": 9254,
+		"Name": "Marak Vigil 04",
+		"DisplayName": "9254 Network [Marak Vigil 04]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 49593,
+			"Y": 136255,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 04",
+				"UnitRegnum": "MHS-GOD-04",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9255 Network [Marak Vigil 05]",
+		"Type": "NETWORK",
+		"Id": 9255,
+		"Name": "Marak Vigil 05",
+		"DisplayName": "9255 Network [Marak Vigil 05]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 0,
+			"Y": 145000,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 05",
+				"UnitRegnum": "MHS-GOD-05",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9256 Network [Marak Vigil 06]",
+		"Type": "NETWORK",
+		"Id": 9256,
+		"Name": "Marak Vigil 06",
+		"DisplayName": "9256 Network [Marak Vigil 06]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -49593,
+			"Y": 136255,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 06",
+				"UnitRegnum": "MHS-GOD-06",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9257 Network [Marak Vigil 07]",
+		"Type": "NETWORK",
+		"Id": 9257,
+		"Name": "Marak Vigil 07",
+		"DisplayName": "9257 Network [Marak Vigil 07]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -93204,
+			"Y": 111076,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 07",
+				"UnitRegnum": "MHS-GOD-07",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9258 Network [Marak Vigil 08]",
+		"Type": "NETWORK",
+		"Id": 9258,
+		"Name": "Marak Vigil 08",
+		"DisplayName": "9258 Network [Marak Vigil 08]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -125574,
+			"Y": 72500,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 08",
+				"UnitRegnum": "MHS-GOD-08",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9259 Network [Marak Vigil 09]",
+		"Type": "NETWORK",
+		"Id": 9259,
+		"Name": "Marak Vigil 09",
+		"DisplayName": "9259 Network [Marak Vigil 09]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -142797,
+			"Y": 25179,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 09",
+				"UnitRegnum": "MHS-GOD-09",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9260 Network [Marak Vigil 10]",
+		"Type": "NETWORK",
+		"Id": 9260,
+		"Name": "Marak Vigil 10",
+		"DisplayName": "9260 Network [Marak Vigil 10]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -142797,
+			"Y": -25179,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 10",
+				"UnitRegnum": "MHS-GOD-10",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9261 Network [Marak Vigil 11]",
+		"Type": "NETWORK",
+		"Id": 9261,
+		"Name": "Marak Vigil 11",
+		"DisplayName": "9261 Network [Marak Vigil 11]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -125574,
+			"Y": -72500,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 11",
+				"UnitRegnum": "MHS-GOD-11",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9262 Network [Marak Vigil 12]",
+		"Type": "NETWORK",
+		"Id": 9262,
+		"Name": "Marak Vigil 12",
+		"DisplayName": "9262 Network [Marak Vigil 12]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -93204,
+			"Y": -111076,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 12",
+				"UnitRegnum": "MHS-GOD-12",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9263 Network [Marak Vigil 13]",
+		"Type": "NETWORK",
+		"Id": 9263,
+		"Name": "Marak Vigil 13",
+		"DisplayName": "9263 Network [Marak Vigil 13]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": -49593,
+			"Y": -136255,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 13",
+				"UnitRegnum": "MHS-GOD-13",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9264 Network [Marak Vigil 14]",
+		"Type": "NETWORK",
+		"Id": 9264,
+		"Name": "Marak Vigil 14",
+		"DisplayName": "9264 Network [Marak Vigil 14]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 0,
+			"Y": -145000,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 14",
+				"UnitRegnum": "MHS-GOD-14",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9265 Network [Marak Vigil 15]",
+		"Type": "NETWORK",
+		"Id": 9265,
+		"Name": "Marak Vigil 15",
+		"DisplayName": "9265 Network [Marak Vigil 15]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 49593,
+			"Y": -136255,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 15",
+				"UnitRegnum": "MHS-GOD-15",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9266 Network [Marak Vigil 16]",
+		"Type": "NETWORK",
+		"Id": 9266,
+		"Name": "Marak Vigil 16",
+		"DisplayName": "9266 Network [Marak Vigil 16]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 93204,
+			"Y": -111076,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 16",
+				"UnitRegnum": "MHS-GOD-16",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9267 Network [Marak Vigil 17]",
+		"Type": "NETWORK",
+		"Id": 9267,
+		"Name": "Marak Vigil 17",
+		"DisplayName": "9267 Network [Marak Vigil 17]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 125574,
+			"Y": -72500,
+			"Z": 8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 17",
+				"UnitRegnum": "MHS-GOD-17",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9268 Network [Marak Vigil 18]",
+		"Type": "NETWORK",
+		"Id": 9268,
+		"Name": "Marak Vigil 18",
+		"DisplayName": "9268 Network [Marak Vigil 18]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 142797,
+			"Y": -25179,
+			"Z": -8000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 18",
+				"UnitRegnum": "MHS-GOD-18",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9269 Network [Marak Vigil 19]",
+		"Type": "NETWORK",
+		"Id": 9269,
+		"Name": "Marak Vigil 19",
+		"DisplayName": "9269 Network [Marak Vigil 19]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 182400,
+			"Y": 18000,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 19",
+				"UnitRegnum": "MHS-GOD-19",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9270 Network [Marak Vigil 20]",
+		"Type": "NETWORK",
+		"Id": 9270,
+		"Name": "Marak Vigil 20",
+		"DisplayName": "9270 Network [Marak Vigil 20]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 166812,
+			"Y": 9000,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 20",
+				"UnitRegnum": "MHS-GOD-20",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9271 Network [Marak Vigil 21]",
+		"Type": "NETWORK",
+		"Id": 9271,
+		"Name": "Marak Vigil 21",
+		"DisplayName": "9271 Network [Marak Vigil 21]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 166812,
+			"Y": -9000,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 21",
+				"UnitRegnum": "MHS-GOD-21",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9272 Network [Marak Vigil 22]",
+		"Type": "NETWORK",
+		"Id": 9272,
+		"Name": "Marak Vigil 22",
+		"DisplayName": "9272 Network [Marak Vigil 22]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 182400,
+			"Y": -18000,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 22",
+				"UnitRegnum": "MHS-GOD-22",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9273 Network [Marak Vigil 23]",
+		"Type": "NETWORK",
+		"Id": 9273,
+		"Name": "Marak Vigil 23",
+		"DisplayName": "9273 Network [Marak Vigil 23]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 197988,
+			"Y": -9000,
+			"Z": 9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 23",
+				"UnitRegnum": "MHS-GOD-23",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "9274 Network [Marak Vigil 24]",
+		"Type": "NETWORK",
+		"Id": 9274,
+		"Name": "Marak Vigil 24",
+		"DisplayName": "9274 Network [Marak Vigil 24]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Marak",
+		"Region": "Marak",
+		"Location": {
+			"X": 197988,
+			"Y": 9000,
+			"Z": -9000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Marak Vigil 24",
+				"UnitRegnum": "MHS-GOD-24",
+				"UnitRegion": "",
+				"UnitClass": "DEFSAT",
+				"UnitDesign": "GOD",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

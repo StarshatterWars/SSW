@@ -38,6 +38,7 @@ TSharedPtr<SWidget> JanekConditionLayers(ULocalPlayer* Player,int32 Step);
 #include "SSWGameInstance.h"
 #include "PlayerCharacter.h"
 #include "../Mission/FreeFlightAssignment.h"
+#include "Stage8MissionWalk.inl"
 
 // Isolated launcher QA. Follow the live station coordinate frame even if the
 // terrain origin shifts. Keep captures and travel between stops out of timing.
@@ -91,6 +92,49 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     return false;
                 }
                 if (!Player) return true;
+#if WITH_EDITOR
+                // Survey only. One route per isolated editor process.
+                if (FApp::IsUnattended() && Player->GetCarrier() && Player->GetCarrier()->IsGroundUnit())
+                {
+                    static const FString Mode=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_STAGE8_WALK"));
+                    if (Mode==TEXT("history") || Mode==TEXT("capture"))
+                    {
+                        if (!Hold) Hold=Now;
+                        if (Now-Hold<10. || FScreenshotRequest::IsScreenshotRequested()) return true;
+                        if (!Ramp)
+                        {
+                            const bool Ok=Mode==TEXT("history") ? FStage8MissionWalk::ShowJournal(W)
+                                : FStage8MissionWalk::Airfield(*Player->GetCarrier(),Leg);
+                            if (!Ok)
+                            {
+                                UE_LOG(LogTemp,Error,TEXT("Stage8Walk failed %s step=%d"),*Mode,Leg);
+                                FPlatformMisc::RequestExit(false);
+                                return false;
+                            }
+                            Ramp=Now;
+                        }
+                        if (!Shot && Now-Ramp>1.0)
+                        {
+                            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                                FPaths::ProjectLogDir()/FString::Printf(TEXT("Stage8_%s_%02d.png"),*Mode,Leg)),true,false);
+                            Shot=true;
+                        }
+                        if (Now-Ramp>3.5)
+                        {
+                            ++Leg;
+                            Ramp=0.;
+                            Shot=false;
+                            if (Leg==(Mode==TEXT("history") ? 1 : 10))
+                            {
+                                UE_LOG(LogTemp,Display,TEXT("Stage8Walk complete %s"),*Mode);
+                                FPlatformMisc::RequestExit(false);
+                                return false;
+                            }
+                        }
+                        return true;
+                    }
+                }
+#endif
                 // Wall time between ticks from first shelter prompt through parking.
                 // Retain stalls and screenshot frames. Flush only after the circuit.
                 if (Leg>0)

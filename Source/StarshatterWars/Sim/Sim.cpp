@@ -902,7 +902,7 @@ Sim::ExecMission()
                 const FString& Name = Group->Name;
                 const auto* Unit = Group->Unit.FindByPredicate([](const FS_CombatGroupUnit& Entry)
                 {
-                    return Entry.UnitDesign.StartsWith(TEXT("Station"),ESearchCase::IgnoreCase) || Entry.UnitDesign.Equals(TEXT("Processing Facility"),ESearchCase::IgnoreCase) || Entry.UnitDesign.Equals(TEXT("Shipyard"),ESearchCase::IgnoreCase);
+                    return Entry.UnitDesign.Equals(TEXT("GOD")) || Entry.UnitDesign.StartsWith(TEXT("Station"),ESearchCase::IgnoreCase) || Entry.UnitDesign.Equals(TEXT("Processing Facility"),ESearchCase::IgnoreCase) || Entry.UnitDesign.Equals(TEXT("Shipyard"),ESearchCase::IgnoreCase);
                 });
                 if (!Unit) continue;
                 const auto StationName = StringCast<ANSICHAR>(*Name);

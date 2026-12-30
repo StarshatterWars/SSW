@@ -287,7 +287,7 @@ TSubclassOf<ABeamWeaponActor> ABeamWeaponActor::ClassForWeapon(const FString& Na
  if(Name==TEXT("Mining Laser"))return AMiningBeamActor::StaticClass();
  if(Name==TEXT("XRay Laser"))return AXRayBeamActor::StaticClass();
  if(Name==TEXT("Gamma Laser"))return AGammaBeamActor::StaticClass();
- if(Name==TEXT("Graser Turret"))return AGraserBeamActor::StaticClass();
+ if(Name==TEXT("Graser Turret") || Name==TEXT("GOD Heavy Beam"))return AGraserBeamActor::StaticClass();
  if(Name==TEXT("Zolon Laser"))return AZolonBeamActor::StaticClass();
  return StaticClass();
 }
@@ -295,7 +295,7 @@ FString ABeamWeaponActor::BlueprintPathForWeapon(const FString& Name)
 {
  if(Name==TEXT("XRay Laser"))return TEXT("/Game/Models/Weapons/Beams/XRay/BP_XRayBeam.BP_XRayBeam_C");
  if(Name==TEXT("Gamma Laser"))return TEXT("/Game/Models/Weapons/Beams/Gamma/BP_GammaBeam.BP_GammaBeam_C");
- if(Name==TEXT("Graser Turret"))return TEXT("/Game/Models/Weapons/Beams/Graser/BP_GraserBeam.BP_GraserBeam_C");
+ if(Name==TEXT("Graser Turret") || Name==TEXT("GOD Heavy Beam"))return TEXT("/Game/Models/Weapons/Beams/Graser/BP_GraserBeam.BP_GraserBeam_C");
  if(Name==TEXT("Zolon Laser"))return TEXT("/Game/Models/Weapons/Beams/Zolon/BP_ZolonBeam.BP_ZolonBeam_C");
  return FString();
 }

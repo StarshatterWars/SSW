@@ -35,7 +35,7 @@ bool FTurretGunAttachmentTest::RunTest(const FString&)
   const FVector MeshForward = bGroundMesh ? -FVector::RightVector : FVector::RightVector;
   TestTrue(TEXT("Imported gun faces simulation +X"),Defaults->GunMesh->GetRelativeRotation().RotateVector(MeshForward).Equals(FVector::ForwardVector,.00001));
  }
- TestEqual(TEXT("All 26 Wep.def turret entries covered"),Seen.Num(),26);
+ TestEqual(TEXT("All 28 weapon turret entries covered"),Seen.Num(),28);
  const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
  auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
     FScopedSSWTestWorldContext TestWorldContext1(World);

@@ -198,6 +198,7 @@
 #include "FighterHUDPanels.h"
 #include "FighterHUDDetails.h"
 #include "FlightPanelStyle.h"
+#include "FlightPanelSize.h"
 #include "ShipSystemIcon.h"
 #include "InMissionButtonStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -2592,8 +2593,8 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
 {
     const bool bTerminalFrame = bOpeningOrionTerminal;
     bWide |= bTerminalFrame;
-    constexpr double Width = 1140;
-    constexpr double Height = 850;
+    constexpr double Width = SSWFlightPanel::Width;
+    constexpr double Height = SSWFlightPanel::Height;
     auto Window = SNew(SFlightPanelWindow).Title(FText::FromString(Caption)).OnClose(Close)[Content];
     if (bTerminalFrame)
         Panel = SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -2614,10 +2615,10 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
             TAttribute<FMargin>::CreateLambda([this, Position, bWide, bTerminalFrame, MaxViewportWidthFraction]()
             {
                 const FVector2D View = FlightPanelCanvas->GetCachedGeometry().GetLocalSize();
-                const double AvailableWidth = FMath::Min(View.X - 70.0, View.X * MaxViewportWidthFraction);
-                const double Scale = FMath::Clamp(FMath::Min(AvailableWidth / Width, View.Y * .70 / Height), 0.0, 1.0);
+                const double AvailableWidth = FMath::Min(View.X - 2. * SSWFlightPanel::HorizontalMargin, View.X * MaxViewportWidthFraction);
+                const double Scale = FMath::Clamp(FMath::Min(AvailableWidth / Width, View.Y * SSWFlightPanel::HeightFraction / Height), 0.0, 1.0);
                 const FVector2D Size = bWide
-                    ? FVector2D(FMath::Clamp(View.X - 90.0, 0.0, 1760.0), FMath::Min(Height, View.Y * .70))
+                    ? FVector2D(FMath::Clamp(View.X - 90.0, 0.0, 1760.0), FMath::Min(Height, View.Y * SSWFlightPanel::HeightFraction))
                     : FVector2D(Width, Height) * Scale;
                 if (bTerminalFrame)
                 {

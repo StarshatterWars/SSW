@@ -65,6 +65,8 @@ namespace MountedWeaponGeometry
     inline double Fit(const ShipDesign& Hull, const WeaponDesign& Gun)
     {
         static const TMap<TPair<FName,FName>,double> Fits = {
+            {{TEXT("GOD"),TEXT("GOD Heavy Beam")},0.4160702665},
+            {{TEXT("GOD"),TEXT("GOD Pulse Cannon")},0.5838941678},
             {{TEXT("Adventure"),TEXT("Light-PDB")},2.286669246},
             {{TEXT("Baikal"),TEXT("Ursa Cannon")},0.4237133014},
             {{TEXT("BaikalMedical"),TEXT("Ursa Cannon")},0.4237133014},

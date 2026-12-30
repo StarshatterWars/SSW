@@ -32,6 +32,9 @@ protected:
     void ReleaseSlateResources(bool bReleaseChildren) override;
 
 private:
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+    friend struct FStage8MissionWalk;
+#endif
     bool IsMissionInScope(int32 Id) const;
     bool bOrionOnly = false;
     void RequestMission(bool bCampaign = false);

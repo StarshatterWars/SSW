@@ -81,6 +81,21 @@ bool FOOBJsonParityTest::RunTest(const FString&)
    const int32 MedicalBase = bAlliance ? 3400 : 3500;
    const int32 EscortBase = bAlliance ? 3600 : 3700;
    TArray<FName> NewSupportKeys;
+   TArray<FVector> Positions;
+   const FString Home=bAlliance ? TEXT("Jarnell") : TEXT("Marak");
+   for (const auto& Pair : Json->GetRowMap())
+   {
+    const auto& Site=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
+    if (Site.Unit.Num()!=1 || Site.Unit[0].UnitDesign!=TEXT("GOD")) continue;
+    TestEqual(TEXT("Homeworld affiliation"),Site.Iff,bAlliance?1:2);
+    TestTrue(TEXT("Platform in home orbit"),Site.Region==Home && Site.System==Home && Site.Location.Size()<240000.);
+    TestTrue(TEXT("Unique orbital platform"),Site.Unit[0].UnitName==Site.Name && Site.Unit[0].UnitCount==1 && !AddedSupport.Contains(Pair.Key));
+    for(const auto& Other : Positions) TestTrue(TEXT("Platform separation"),FVector::Dist(Other,Site.Location)>15000.);
+    Positions.Add(Site.Location);
+    AddedSupport.Add(Pair.Key,Site);
+    NewSupportKeys.Add(Pair.Key);
+   }
+   TestEqual(TEXT("Defence grid per homeworld"),Positions.Num(),24);
    for (const auto& Pair : Json->GetRowMap())
    {
     const auto& Group = *reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
@@ -164,7 +179,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus two yards and 44 new escorts (DD-393 transferred)"),Units,1012+2+44);
+ TestEqual(TEXT("Historical roster plus two yards, 44 escorts and 48 orbital platforms"),Units,1012+2+44+48);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {
