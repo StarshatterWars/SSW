@@ -5503,7 +5503,10 @@ void UMissionBriefingDlg::BindMissionCameraInput()
     };
     for (int32 Command = 0; Command < UE_ARRAY_COUNT(Names); ++Command)
     {
-        const FString Path = FString::Printf(TEXT("/Game/Input/%s.%s"), Names[Command], Names[Command]);
+        // ViewTarget is shared with ship controls. The camera actions live in their own folder.
+        const TCHAR* Folder = FCString::Strncmp(Names[Command], TEXT("IA_Camera"), 9) == 0
+            ? TEXT("/Game/Input/Camera") : TEXT("/Game/Input");
+        const FString Path = FString::Printf(TEXT("%s/%s.%s"), Folder, Names[Command], Names[Command]);
         const bool bPanel = Command == FMissionCameraRig::PanelCommand;
         const bool bAxis = Command >= 10 && !bPanel;
         UInputAction* Action = bPanel ? nullptr : LoadObject<UInputAction>(nullptr, *Path);

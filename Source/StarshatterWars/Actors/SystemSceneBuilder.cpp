@@ -901,8 +901,18 @@ void ASystemSceneBuilder::BuildRuntimeMoon(
     FString TextureName = ANSI_TO_TCHAR(MoonBody->GetTextureName());
     TextureName.ReplaceInline(TEXT("\\"), TEXT("/"));
     TextureName = FPaths::GetBaseFilename(TextureName);
-    UTexture2D* MoonTexture = TextureName.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr,
-        *FString::Printf(TEXT("/Game/GameData/Galaxy/PlanetMaterials/%s.%s"), *TextureName, *TextureName));
+    UTexture2D* MoonTexture = nullptr;
+    if (!TextureName.IsEmpty())
+    {
+        // Dedicated moon surfaces take priority. Some moons share a planet texture.
+        for (const TCHAR* Folder : { TEXT("MoonMaterials"), TEXT("PlanetMaterials") })
+        {
+            const FString Package = FString::Printf(TEXT("/Game/GameData/Galaxy/%s/%s"), Folder, *TextureName);
+            if (!FPackageName::DoesPackageExist(Package)) continue;
+            MoonTexture = LoadObject<UTexture2D>(nullptr, *(Package + TEXT(".") + TextureName));
+            if (MoonTexture) break;
+        }
+    }
     // A generic planet BP may own a terrestrial material internally. Use the native
     // definition-driven sphere when this moon supplies an imported surface texture.
     const TSubclassOf<AActor> ResolvedMoonClass = MoonTexture
@@ -3050,6 +3060,10 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     {
         // Ground collision and the presentation camera both call this path.
         // The rings stream from the latest observer while runway setup stays fixed.
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+        // A remote town survey moves the camera while the pilot stays at the base.
+        if (Globe->ActorHasTag(TEXT("IsolatedTownSurvey"))) return Globe;
+#endif
         Globe->OverridedPlayerPosition = GetActorLocation() + Observer;
         ScaleJanekOceanWaves(*Globe);
         return Globe;

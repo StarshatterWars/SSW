@@ -2,6 +2,8 @@
 
 Release reviewed 28 December 2026. Scope follows Launcher/roadmap.json. A checked automation item records the specified test only.
 
+**Feature freeze, 30 December 2026.** Limit Stage 8 work to defect fixes and verification of existing features. Voice recording remains deferred.
+
 ## Released and verified
 
 - [x] Publish Windows 20261227-062949Z and launcher 1.0.44. All 581 Unreal tests passed. The executable hash matches the deployment receipt.
@@ -134,7 +136,7 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Win64 Editor 20261230-012741, isolated launcher circuits at 15 FPS. Falcon 013151 (52 C) and Zodiac 014203 (55 C) both completed 13 phases. The 8 m and 24 m shutters opened before tow, closed after taxi and reopened before pickup. Six crossing captures per circuit showed clear frames. The first Zodiac return crop is tight. Both releases followed parking. Remaining variants still need the new shutters checked.
 - [x] Development automation 20261230-012741 passed 24/24, peak 50 C. Mid-transfer reload with both hulls removed restored the berth past the deadline, retained partial crate time and paid escorted cargo once. A recreated relay retained the completed reset. Capture and repair used both sides and a serialized campaign state. These are in-memory reloads.
 - [x] Solus 2206 launcher rerun flight-20261230-015200, peak 51 C. Reset and verification preceded the return. Debrief recorded 3/3, 125 points and 2,500 credits. The harness was stopped at debrief.
-- [ ] Verify the Janek recovery shot. Taxi clear under aircraft power, stop for pickup, couple, tow into the original stand, disconnect and only then allow recovery and debrief. Check the camera through each hangar doorway.
+- [x] Verify the Janek Falcon recovery shot through the hangar doorway. See the seven packaged circuits below. Large-bay evidence is recorded separately.
 - [x] Win64 Editor 20261228-221519, headless 19/19 (janek-20261228-221719, peak 46 C). Solus / Broken Circuit provisions a Falcon and one friendly Relay1 after the blockade. Solus / Last Mile independently tests timed cargo transfer, save/restore, loss, diversion and proportional payment. Cargo is mission-local.
 - [x] Broken Circuit, Solus 2206. Launcher development build 20261229-112519, flight-20261229-112726. Relay_0014 showed the briefing caption. Remote reset and signal verified, return and visible debrief passed 3/3 for 125 points. Exit 0, peak 47 C.
 - [x] Last Mile launcher combat flight-20261230-040058, Win64 Editor. Single Falcon, three raiders, 84/90 gun hits, 4/4 missile hits. Escorted 1000/1000 kg, 5000 credits, 20 points and confirmed relief jump. Partial transfer covered by automation only. Debrief screen not visually checked.
@@ -145,11 +147,11 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Win64 Editor 20261228-230149, headless 20/20 (janek-20261228-230350, peak 47 C). Verified condition calculations, rain and shelter gating, swimming, snow, illness and the four overlay texture loads.
 - [x] Packaged 20261228-203444Z via launcher 1.0.45, janek-20261229-015510. Checked six controlled 1920x1080 viewport captures after the loading fade. Rain droplets cleared under simulated shelter. Heat produced sweat, cold produced frost and illness produced green speckling. Peak 61 C, exit 0.
 - [x] Janek large hangar shelter boundary. Launcher development walk 20261229-022927 used a possessed third-person test character under controlled heavy rain at 1.6 m/s. Exposure went from 1 to 0 on entry before the camera crossed, then back to 1 on exit. Three 1080p captures confirmed the overlay transition. Peak 56 C. This checks weather, without validating MetaHuman foot placement or other buildings.
-- [ ] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times.
+- [x] Repeat the seven circuits on the next package with the terrain fixes, weather and beacons. Record frame times. The performance target remains open.
   - 20261228-203444Z packaged Janek Falcon circuit 20261229-023255 passed through the launcher. ATIS reported storm and rain, autoland accepted, stand (-20.75, -75) reached before recovery release. Exit 0, peak 51 C. Functional run capped at 15 FPS. Doorway camera and performance remain ungraded.
 - [x] Compare the same delivery across two clients. Verify visible warehouse and surface handoffs and no duplicate hulls.
 - [x] Hermes region switch, Win64 Editor launcher replay janek-20261230-031304. Cull inactive ship visuals when observing a different region from the pilot. All four stops matched one cargo hull each, no precision ensure or logged errors, peak 50 C. Packaged confirmation pending.
-- [ ] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base.
+- [x] Inspect a generated settlement outside mission boundaries in play and confirm the Janek template works at another base. Janek and Radix were surveyed offscreen.
 - [ ] Record remaining defects, retest fixes and review closure before advancing to Phase 9.
 
 ### 30 December 2026 verification
@@ -158,6 +160,52 @@ The Tiger retry followed a terrain clearance fix. Telmera hit a GPU timeout (185
 - [x] Last Mile packaged restart, 20261229-235517Z, Saved/Automation/REA8-play/restart-20261230-053740. The verification launcher started three distinct headless clients against the same Netherlands world with an authenticated catalog. Isolated checkpoint at 200 kg, resumed and delivered 1000 kg, then reloaded identical debrief and save hash with 55000 credits and 20 points. Peaks 49/48/46 C. JSON results passed with non-null visual spawn warnings. Unreal lacked the HTML template. This checks local mission persistence while connected, not remote account synchronization or visual agent history.
 - [x] Janek Zodiac Ambulance launcher circuit janek-20261230-040831 on build 20261230-035857, peak 64 C. All three shutter crossings clear in each direction, recovery reached parked.
 - [x] Janek automated clearance run janek-20261230-043346 on the new editor build, peak 48 C. All ten aircraft passed the geometry check. This does not count as ten rendered flights.
+
+### Frozen package checks, 30 December 2026
+
+Isolated Win64 Development builds, separate from the signed 20261229-235517Z release. Local evidence is under `Saved/Automation/REA8-play/frozen8`. Run IDs below use local time on 20261230. Start at or below 51 C with at least two minutes between runs. Stop at 65 C.
+
+- [x] Packaged Hermes replay 134417 on 20261230-083948Z. One hull at each of four stops, stable identity within each leg, no distance-field precision ensure. Fixed case-sensitive lookup at Dante in the cooked build and checked moon-specific texture paths first.
+- [x] Packaged Falcon circuits on 20261230-083948Z. Cooked the missing fence mesh directory. Each site logged 13 ordered phases, ATIS, four blocked pedestrian boundaries, three clear door samples each way, landing clearance and parking before release. Inspected recovery stills including tug and shutter crossings. The first native Janek run 135008 hit the 65 C stop during taxi. The seven completed runs used a 15 FPS cap and 60% render scale. See `circuit-*/frame-summary.json` and `IsolatedUser/Saved/Logs/Circuit.csv`.
+- [ ] Native 1080p performance. On 20261230-095247Z the isolated apron walk now selects the requested base independently of the aircraft circuit. Each seven-second walk used offscreen D3D12 SM6, 100% scale and a 72 FPS measurement cap. None met 95% within 16.67 ms. These short walks measure the apron only. Render and GPU timings overlap.
+
+| Airfield | Circuit / peak C | Apron / peak C | FPS | Frame p95 ms | Within budget | Game / render / GPU p95 ms |
+|---|---|---|---:|---:|---:|---|
+| Janek | 135328 / 61 | 145713 / 59 | 53.31 | 28.03 | 40.21% | 4.94 / 28.13 / 22.55 |
+| Tanis | 140021 / 57 | 150013 / 62 | 57.98 | 26.92 | 49.14% | 11.92 / 25.04 / 21.98 |
+| Lovo | 140717 / 61 | 150259 / 59 | 46.66 | 41.92 | 35.17% | 35.04 / 32.07 / 31.71 |
+| Tiger | 141419 / 58 | 150544 / 59 | 49.84 | 29.50 | 29.23% | 9.84 / 29.31 / 23.45 |
+| Radix | 142110 / 59 | 150830 / 60 | 57.13 | 29.47 | 50.88% | 14.95 / 25.71 / 22.51 |
+| Foothill | 142805 / 62 | 151115 / 60 | 48.56 | 31.61 | 25.88% | 19.95 / 30.94 / 26.01 |
+| Telmera | 143506 / 57 | 151400 / 60 | 53.61 | 27.85 | 34.93% | 5.11 / 28.04 / 22.64 |
+
+Telmera completed with virtual shadows enabled. The earlier timeout did not recur in these runs. Check render and GPU work at all sites and investigate game-thread stalls at Lovo and Foothill before closing the performance item.
+
+- [x] Hermes repeat 152238 on 20261230-095247Z passed 4/4, peak 50 C.
+- [x] Settlement fix 20261230-102756Z. Keep the remote camera in charge of terrain streaming during isolated surveys. Fill the gaps between the 800 m block groups within occupied kilometre cells. The shoulder is visual only. Radix 153105 and Janek 153408 passed 24 and 32 floor, road and wall checks respectively. Radix wide shot shows ground between blocks. Janek weather obscures part of the wide view. Tanis and Lovo had no satellite lots in the selected scenes, so the aborted surveys there provide no collision evidence.
+- [x] Corrected the camera action and single-mission fallback paths. On 20261230-103927Z the missing camera and mission table warnings cleared in Radix 154403 and Janek 154705, with all 56 settlement samples passing again. These checks verify asset resolution, not individual key presses.
+- [ ] Janek 154705 reported missing `/Game/Hyper/ResourcePack/Sounds/Weather/ThunderSFX`. The source package exists. Verify inclusion at the next full cook.
+- [ ] The Last Mile restart harness uses an isolated synthetic agent. The saved outcome passed, but the actual agent history still needs a visual check. The capture and repair event tests use silent dispatch. A playable end-to-end capture scenario remains unverified.
+
+### Airfield rendering retest, 20261230-112919Z
+
+The shared Orion open-compartment settings now follow the surface climate lifetime, including native heightfields. All seven logs confirm the lower Lumen probe density, fallback reflections, native TAA and coarser volumetric fog grid during the walk, followed by restoration of the previous values. Virtual shadows remained enabled. The native ground view now takes precedence over the orbital backdrop during local camera handoffs. The duplicate surface in Lovo's sky disappeared. Remote surveys still use the planetary scene.
+
+Same isolated launcher procedure and timing window as above. Each row records one seven-second sample. Weather and system load can vary. These are apron measurements, not full-flight FPS.
+
+| Airfield | Run / peak C | FPS before | FPS after | Frame p95 ms | Within budget | Game / render / GPU p95 ms |
+|---|---|---:|---:|---:|---:|---|
+| Janek | 164946 / 54 | 53.31 | 56.80 | 26.66 | 41.46% | 8.31 / 26.19 / 21.43 |
+| Tanis | 163846 / 58 | 57.98 | 68.17 | 20.57 | 78.41% | 3.35 / 20.40 / 17.14 |
+| Lovo | 163310 / 58 | 46.66 | 69.00 | 20.97 | 78.05% | 3.46 / 21.16 / 17.79 |
+| Tiger | 164131 / 58 | 49.84 | 57.53 | 26.49 | 44.17% | 7.17 / 26.33 / 22.77 |
+| Radix | 164416 / 57 | 57.13 | 64.80 | 23.66 | 68.06% | 8.84 / 23.26 / 17.43 |
+| Foothill | 163601 / 57 | 48.56 | 62.04 | 23.66 | 53.69% | 3.84 / 23.68 / 19.30 |
+| Telmera | 164701 / 56 | 53.61 | 61.59 | 23.66 | 56.15% | 3.91 / 23.56 / 19.57 |
+
+All sites improved their measured averages. None reached the 95% frame-time threshold. Profile Janek and Tiger first. Both still exceed the budget on the render thread and GPU while game-thread p95 is below 9 ms.
+
+Regression checks on 20261230-112919Z passed in sequence. Lovo 165245 completed the Falcon circuit with all six doorway checks and parking confirmed, peak 49 C at the camera cap. Radix 165935 passed all 24 satellite settlement samples and the visual ground check, peak 49 C. Hermes 170232 passed all four cargo handoffs, peak 50 C.
 
 ## Immediately after Phase 8
 

@@ -497,7 +497,7 @@ void UStarshatterGameDataSubsystem::Initialize(FSubsystemCollectionBase& Collect
     {
         // Optional fixed asset fallback; recommended to configure asset registry binding.
         SingleMissionsDataTable = LoadObject<UDataTable>(nullptr,
-            TEXT("/Game/GameData/DataTables/DT_SingleMissions.DT_SingleMissions"));
+            TEXT("/Game/Game/DT_SingleMissions.DT_SingleMissions"));
     }
     if (SingleMissionsDataTable && SingleMissionsDataTable->GetRowStruct() != FS_CampaignMission::StaticStruct())
     {

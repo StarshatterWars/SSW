@@ -1,6 +1,6 @@
 // Included by JanekStationShipActor.cpp. FlightDeck owns the update cadence.
 #include "MovieScene.h"
-#if WITH_EDITOR
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "UnrealClient.h"
 #endif
 #include "Tracks/MovieScene3DTransformTrack.h"
@@ -250,7 +250,7 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
     auto* Jet=Cast<AFighterActor>(Visual);
     auto* Shuttle=Cast<AZodiacShipActor>(Visual);
     const bool Use=bCommand || (PC && PC->WasInputKeyJustPressed(EKeys::E)) || (Probe && PhaseTime>1.5);
-#if WITH_EDITOR
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
     const double BeforeX=Position.X;
 #endif
     switch (Phase)
@@ -333,7 +333,7 @@ bool AJanekStationShipActor::UpdateDeparture(Ship& Craft,const FVector& Spot,dou
         break;
     default: return false;
     }
-#if WITH_EDITOR
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
     if (Probe && (Phase==EGroundPhase::Tow || Phase==EGroundPhase::Pushback))
     {
         const auto Opening=JanekOperations::FHangarOpening::ForLane(Stand.Y);

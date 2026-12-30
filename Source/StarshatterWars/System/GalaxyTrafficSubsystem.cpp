@@ -158,10 +158,28 @@ bool Observed(Sim& Simulation,Ship& Craft)
         if(Ships->HasNetworkPilot() || Ships.value()==Simulation.GetPlayerShip())return true;
     return false;
 }
+// Packaged FNames can retain the casing of a texture ("dante") rather
+// than that of its region ("Dante"). Compare identities before spawning.
+SimRegion* TrafficRegion(Sim& Simulation, FName System, FName Region)
+{
+    const auto Matches=[System,Region](SimRegion* Candidate)
+    {
+        return Candidate && Candidate->GetSystem() &&
+            FName(UTF8_TO_TCHAR(Candidate->GetName()))==Region &&
+            FName(UTF8_TO_TCHAR(Candidate->GetSystem()->GetName()))==System;
+    };
+    if (auto* Active=Simulation.GetActiveRegion(); Matches(Active)) return Active;
+    for (ListIter<SimRegion> It=Simulation.GetRegions(); ++It;)
+        if (Matches(It.value())) return It.value();
+    return nullptr;
+}
+
 Ship* StationAt(Sim& Simulation,const FGalaxyTrafficEndpoint& Endpoint)
 {
     if(Endpoint.Station.IsNone())return nullptr;
-    auto* Station=Simulation.FindShip(TCHAR_TO_UTF8(*Endpoint.Station.ToString()),TCHAR_TO_UTF8(*Endpoint.Region.ToString()));
+    auto* Region=TrafficRegion(Simulation,Endpoint.System,Endpoint.Region);
+    if (!Region) return nullptr;
+    auto* Station=Region->FindShip(TCHAR_TO_UTF8(*Endpoint.Station.ToString()));
     return Station && !Station->IsDead() && !Station->IsDying()?Station:nullptr;
 }
 
@@ -465,7 +483,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     if(Existing>=(Job.bPatrol?PatrolBudget:ActiveBudget) || LiveShips.Contains(Job.Id) || Job.IsFinished())return;
     if(Job.bPatrol && (!Simulation.GetMission() || !TrafficAI::PatrolAllowed(Simulation.GetMission()->IsFreeFlight(),Cast<USSWGameInstance>(GetGameInstance())->IsTrainingTestSession(),Simulation.IsNetworked(),false)))return;
     const auto* Node=Sectors.Find(Job.CurrentSector);if(!Node || (Node->bSurface && !LocalLeg))return;
-    auto* Region=Simulation.FindRegion(Node->Region.ToString());if(!Region || Region->IsAirSpace()!=Node->bSurface || SectorKey(Region)!=Node->Id)return;
+    auto* Region=TrafficRegion(Simulation,Node->System,Node->Region);if(!Region || Region->IsAirSpace()!=Node->bSurface || SectorKey(Region)!=Node->Id)return;
     bool Visible=Region==Simulation.GetActiveRegion();
     for(ListIter<Ship> Ships=Region->GetShips();++Ships;)Visible|=Ships->HasNetworkPilot();
     if(!Visible)return;
@@ -541,7 +559,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
             (!Simulation.GetPlayerShip() || FVector::DistSquared(Point,Simulation.GetPlayerShip()->GetLocation())>FMath::Square(12000.0))) {Safe=true;break;}
     }
     if(!Safe)return;
-    auto* Craft=Simulation.CreateShip(TCHAR_TO_UTF8(*Name),TCHAR_TO_UTF8(*FHullRegistry::Number(Job.HullId)),Design,TCHAR_TO_UTF8(*Node->Region.ToString()),OtherHand(Point),Job.bPatrol?Job.PatrolIFF:0,0,nullptr,Job.HullId);
+    auto* Craft=Simulation.CreateShip(TCHAR_TO_UTF8(*Name),TCHAR_TO_UTF8(*FHullRegistry::Number(Job.HullId)),Design,Region->GetName(),OtherHand(Point),Job.bPatrol?Job.PatrolIFF:0,0,nullptr,Job.HullId);
     if(!Craft)return;
     if(Job.bPatrol)
     {
@@ -602,7 +620,7 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
         const bool Pickup=Job.Phase==EGalaxyTrafficPhase::Waiting || Job.Phase==EGalaxyTrafficPhase::Loading;
         const auto* Endpoint=Endpoints.Find(Pickup?Job.Origin:Job.Destination);if(!Endpoint){Craft->SetAutoNav(false);Craft->StopScriptedMotion();continue;}
         if(Endpoint->bPhysical && !StationAt(Simulation,*Endpoint)){Craft->SetAutoNav(false);Craft->StopScriptedMotion();continue;}
-        auto* Region=Simulation.FindRegion(Endpoint->Region.ToString());
+        auto* Region=TrafficRegion(Simulation,Endpoint->System,Endpoint->Region);
         if(!Region || SectorKey(Region)!=Endpoint->Sector){Craft->SetAutoNav(false);Craft->StopScriptedMotion();continue;}
         if(Craft->GetRegion()!=Region)
         {Craft->SetAutoNav(false);TransportAI::FlyToRegion(*Craft,*Region,Seconds);continue;}

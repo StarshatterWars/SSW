@@ -634,7 +634,15 @@ void UMenuScreen::StartFreeFlight()
             }
         }
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
-        if (Loaded && SurfaceEntry && JanekOperations::ProbeDesign() && !Row.Element.IsEmpty())
+        // The timed apron walk selects a site without starting an aircraft circuit.
+        FString ProbeUser;
+        int32 WalkStop = -1;
+        const bool bIsolatedWalk = FApp::IsUnattended() &&
+            FParse::Param(FCommandLine::Get(), TEXT("JanekApronProbe")) &&
+            FParse::Value(FCommandLine::Get(), TEXT("UserDir="), ProbeUser) &&
+            ProbeUser.EndsWith(TEXT("IsolatedUser")) &&
+            FParse::Value(FCommandLine::Get(), TEXT("JanekStop="), WalkStop) && WalkStop == 5;
+        if (Loaded && SurfaceEntry && (JanekOperations::ProbeDesign() || bIsolatedWalk) && !Row.Element.IsEmpty())
         {
             // Isolated free-flight survey. Keep the player's friendly mission side
             // and the station's national identity independent.

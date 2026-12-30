@@ -15,6 +15,7 @@
 #include "Engine/LocalPlayer.h"
 #include "../StarshatterWarsCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 TSharedPtr<SWidget> JanekConditionLayers(ULocalPlayer* Player,int32 Step);
 #include "../Util/PerformanceCapture.h"
@@ -46,7 +47,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
         if (!FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) ||
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Walker=TWeakObjectPtr<AStarshatterWarsCharacter>{}, LastLog=0., Hold=0., Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
+            [Walker=TWeakObjectPtr<AStarshatterWarsCharacter>{}, LastLog=0., LastCircuitFrame=0., Hold=0., Panel=TSharedPtr<SWidget>{}, Condition=0, Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, NextRadio=0., Returning=false, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
              Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
@@ -89,6 +90,21 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     return false;
                 }
                 if (!Player) return true;
+                // Wall time between ticks from first shelter prompt through parking.
+                // Retain stalls and screenshot frames. Flush only after the circuit.
+                if (Leg>0)
+                {
+                    if (LastCircuitFrame>0.)
+                    {
+                        const auto Timing=SSWPerformanceCapture::ReadFrameTimings();
+                        const int32 Segment=Leg==5 && Start>0. ? (Returning ? 11 : 10) : Leg;
+                        Samples+=FString::Printf(TEXT("%d,%.6f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n"),
+                            Segment,(Now-LastCircuitFrame)*1000.,Timing.GameMs,Timing.RenderMs,Timing.GpuMs,
+                            FPlatformTime::ToMilliseconds(GRenderThreadWaitTime),FPlatformTime::ToMilliseconds(GRHIThreadTime),
+                            FPlatformTime::ToMilliseconds(GSwapBufferTime));
+                    }
+                    LastCircuitFrame=Now;
+                }
                 if (Start>0. && Now-LastLog>=5.)
                 {
                     LastLog=Now;
@@ -112,6 +128,23 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                             Journal.Start(Key,FreeFlightAssignment::Id);
                             UE_LOG(LogTemp,Display,TEXT("JanekDeparture pilot clearance=%d"),S->CanRequestPlayerCarrierLaunch());
                         }
+                    }
+                    static TWeakObjectPtr<AJanekStationShipActor> BoundaryChecked;
+                    if (BoundaryChecked.Get()!=Base && Now-Start>3.)
+                    {
+                        const auto Rails=Base->GetComponentsByTag(UBoxComponent::StaticClass(),TEXT("AirfieldPedestrianBoundary"));
+                        int32 Blocked=0;
+                        for (auto* Component : Rails)
+                        {
+                            const auto* Rail=CastChecked<UBoxComponent>(Component);
+                            const FVector C=Rail->GetComponentLocation(), D=Rail->GetRightVector()*3.;
+                            FHitResult Hit;
+                            if (W->SweepSingleByChannel(Hit,C-D,C+D,Rail->GetComponentQuat(),ECC_Pawn,
+                                FCollisionShape::MakeCapsule(.35f,.9f)) && Hit.GetComponent()==Rail && !Hit.bStartPenetrating)
+                                ++Blocked;
+                        }
+                        UE_LOG(LogTemp,Display,TEXT("PerimeterQA sides=%d pawnBlocked=%d"),Rails.Num(),Blocked);
+                        BoundaryChecked=Base;
                     }
                     const FString Prompt=Base->DeparturePrompt(*Player);
                     const int32 Step=Prompt.StartsWith(TEXT("SHELTER")) ? 1 : Prompt.Contains(TEXT("Towing")) ? 2 :
@@ -167,6 +200,11 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 // Free Flight can restage in the same simulation tick as NotifyPlayerDocked.
                 if (Start<0. && (Player->GetFlightPhase()==EOPSMode::DOCKED || Player->GetFlightPhase()==EOPSMode::ALERT))
                 {
+                    if (!FFileHelper::SaveStringToFile(Samples,*(FPaths::ProjectLogDir()/TEXT("Circuit.csv")),
+                        FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+                    {
+                        UE_LOG(LogTemp,Error,TEXT("JanekDeparture timing export failed"));
+                    }
                     if (Leg!=9) { UE_LOG(LogTemp,Error,TEXT("JanekDeparture premature recovery step=%d"),Leg); }
                     else { UE_LOG(LogTemp,Display,TEXT("JanekDeparture verified parked design=%hs"),Player->DesignName()); }
                     FPlatformMisc::RequestExit(false);
@@ -277,6 +315,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                     }
                     const double T=FMath::Clamp((Now-Hold-9.)/16.,0.,1.);
                     const FVector Eye=Leg==0 ? Centre-Along*320.+Up*185. : Centre+Side*198.+Along*(T*26.-13.)+Up*1.7;
+                    Globe->Tags.AddUnique(TEXT("IsolatedTownSurvey"));
                     Globe->OverridedPlayerPosition=Eye;
                     const FVector Look=Leg==0 ? Centre-Eye : Along-Side*.45;
                     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Look,Up).Rotator());
@@ -429,7 +468,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 {
                     LastLog=Now;
                     UE_LOG(LogTemp,Display,TEXT("RainWalk step=%d local=%s ground=%d base=%s area=%s cover=%d eye=%d rain=%.2f"),
-                        Leg,*Feet.ToString(),Walking,*GetNameSafe(Pilot->GetMovementBase()),*Zone.Area.ToString(),Zone.bSheltered,Weather->At(Eye).bSheltered,Wet);
+                        Leg,*Feet.ToString(),Walking,*GetNameSafe(Pilot->GetMovementBaseObject()),*Zone.Area.ToString(),Zone.bSheltered,Weather->At(Eye).bSheltered,Wet);
                 }
                 if (Shot)
                 {

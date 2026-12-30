@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "ProceduralMeshComponent.h"
 #include "GameStructs.h"
 #include "JanekSurfaceGrade.h"
 #include "WorldScapeRoot.h"
@@ -163,10 +164,12 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         // One detailed freight quarter per major city, subject to the same runway and terrain tests.
         bool bPortPending=Large;
         const uint32 CitySeed=FCrc::StrCrc32(*Site.Name)^Climate->Rules.Seed;
+        struct FPad { FVector Centre, Normal; int32 Address; };
+        TArray<FPad,TInlineAllocator<9>> Pads;
         const auto Lot=[&](const FVector& P,bool Small,int32 Address)
         {
             const double Half=Small ? 460. : 1900.;
-            if (!Airfields.Allows(P,Half)) return false;
+            if (!Airfields.Allows(P,Small ? 500. : Half)) return false;
             for (const auto& Other:Climate->ProtectedSites)
             {
                 if (Point.Equals(Other,1.)) continue;
@@ -215,8 +218,9 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
                     const FVector Heading=Frame.RotateVector(FRotator(0.,90.*Plan.Turn(I),0.).Vector());
                     if (!Place((Small ? 12 : 4)+Plan.Tile(I),Pos.GetSafeNormal(),Pos.Size()-Radius,1.,Vertical,Heading)) return false;
                 }
+                if (Small) Pads.Add(FPad{Centre,Vertical,(Address-300)%9});
             }
-            if (bPublish) Mask->Cover(P,Small ? 660. : 2600.);
+            if (bPublish) Mask->Cover(P,Small ? 708. : 2600.);
             return true;
         };
         for (int32 A=-Rings;A<=Rings;++A)
@@ -234,6 +238,54 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
             for (int32 J=-1;J<=1;++J)
             for (int32 K=-1;K<=1;++K)
                 if (J || K) Lot(Project(A+J*1000.,B+K*1000.),true,300+I*9+(J+1)*3+K+1);
+            // Four 400 m blocks occupy 800 m of each kilometre cell. Keep a
+            // continuous shoulder under them even when distant terrain streams out.
+            // Shared boundaries use the mean of the adjoining fitted planes.
+            const FVector Anchor=Pads[0].Centre;
+            TArray<FVector> Vertices,Normals;
+            TArray<FVector2D> UV;
+            TArray<int32> Triangles;
+            constexpr double Edge[]={-500.,-405.,405.,500.};
+            for (const FPad& Pad : Pads)
+            {
+                const int32 Base=Vertices.Num();
+                const int32 U=Pad.Address/3-1, V=Pad.Address%3-1;
+                for (double DY : Edge)
+                for (double DX : Edge)
+                {
+                    const double East=U*1000.+DX, North=V*1000.+DY;
+                    const FVector Ray=Project(A+East,B+North).GetSafeNormal();
+                    double Sum=0.;
+                    int32 Count=0;
+                    for (const FPad& Other : Pads)
+                    {
+                        if (FMath::Abs(East-(Other.Address/3-1)*1000.)>500. ||
+                            FMath::Abs(North-(Other.Address%3-1)*1000.)>500.) continue;
+                        Sum+=FVector::DotProduct(Other.Centre,Other.Normal)/FVector::DotProduct(Ray,Other.Normal);
+                        ++Count;
+                    }
+                    Vertices.Add(Ray*(Sum/Count-.6)-Anchor);
+                    Normals.Add(Pad.Normal);
+                    UV.Emplace(East/40.,North/40.);
+                }
+                for (int32 Row=0;Row<3;++Row)
+                for (int32 Column=0;Column<3;++Column)
+                {
+                    const int32 Start=Base+Row*4+Column;
+                    Triangles.Append({Start,Start+4,Start+1,Start+1,Start+4,Start+5});
+                }
+            }
+            auto* Shoulder=NewObject<UProceduralMeshComponent>(&Globe);
+            Shoulder->SetupAttachment(Globe.GetRootComponent());
+            Shoulder->SetRelativeLocation(Anchor);
+            Shoulder->SetCastShadow(false);
+            Shoulder->SetCanEverAffectNavigation(false);
+            Shoulder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Shoulder->SetGenerateOverlapEvents(false);
+            Shoulder->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Maps/Ground/M_JanekGround.M_JanekGround")));
+            Shoulder->CreateMeshSection(0,Vertices,Triangles,Normals,UV,{},{},false);
+            Globe.AddInstanceComponent(Shoulder);
+            Shoulder->RegisterComponent();
             break;
         }
     }

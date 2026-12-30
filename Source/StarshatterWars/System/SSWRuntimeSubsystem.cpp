@@ -138,6 +138,23 @@ static bool IsJanekSurface(SimRegion* Region)
     return Region && Region->GetTerrain() && FCStringAnsi::Stricmp(Region->GetName(), "Janek Station") == 0;
 }
 
+// A native heightfield owns the ground view even before the flight camera
+// takes over, and while the player is on foot. Don't stream an orbital
+// WorldScape proxy underneath the local surface on each camera handoff.
+static bool UsesNativeGroundView(SimRegion* Region)
+{
+    if (!Region || !Region->GetTerrain() || !Region->GetTerrain()->HasHeightfield() ||
+        IsJanekSurface(Region)) return false;
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+    // The remote camera surveys the planet, far outside the airfield heightfield.
+    static const bool RemoteSurvey = FApp::IsUnattended() &&
+        FParse::Param(FCommandLine::Get(), TEXT("JanekApronProbe")) &&
+        FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_TOWN_WALK")) == TEXT("1");
+    if (RemoteSurvey) return false;
+#endif
+    return true;
+}
+
 DEFINE_LOG_CATEGORY_STATIC(LogSSWRuntime, Log, All);
 
 void USSWRuntimeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -781,8 +798,7 @@ void USSWRuntimeSubsystem::UpdateWorld()
                         (bCameraObserver && CamDir && CamDir->GetCamera())
                             ? ConvertLegacyShipLocationToUE(CamDir->GetCamera()->vpn())
                             : FVector::ZeroVector, IsJanekSurface(ActiveRegion),
-                        bCameraObserver && !FocusBody && ActiveRegion->GetTerrain()
-                            && ActiveRegion->GetTerrain()->HasHeightfield());
+                        !FocusBody && UsesNativeGroundView(ActiveRegion));
                 }
 
                 // Projection must precede final camera aim and viewport copy.
@@ -2006,7 +2022,8 @@ void USSWRuntimeSubsystem::BeginMissionPresentation(ASystemSceneBuilder* Builder
         Ship* PlayerShip = Sim::GetSim()->GetPlayerShip();
         Builder->UpdateMissionSpace(Sim::GetSim()->GetActiveRegion()->GetLocation(),
             PlayerShip ? ConvertLegacyShipLocationToUE(PlayerShip->GetLocation()) : FVector::ZeroVector,
-            nullptr, FVector::ZeroVector, IsJanekSurface(Sim::GetSim()->GetActiveRegion()));
+            nullptr, FVector::ZeroVector, IsJanekSurface(Sim::GetSim()->GetActiveRegion()),
+            UsesNativeGroundView(Sim::GetSim()->GetActiveRegion()));
     }
 }
 void USSWRuntimeSubsystem::RefreshTravelPresentation(ASystemSceneBuilder* Builder, bool bSnapShipPose)
@@ -2036,7 +2053,7 @@ void USSWRuntimeSubsystem::RefreshTravelPresentation(ASystemSceneBuilder* Builde
     if (ASystemSceneBuilder* Current = MissionPresentationBuilder.Get())
         Current->UpdateMissionSpace(Region->GetLocation(),
             Simulation->GetPlayerShip() ? ConvertLegacyShipLocationToUE(Simulation->GetPlayerShip()->GetLocation()) : FVector::ZeroVector,
-            nullptr, FVector::ZeroVector, IsJanekSurface(Region));
+            nullptr, FVector::ZeroVector, IsJanekSurface(Region), UsesNativeGroundView(Region));
     UpdateMissionWaypoints();
 }
 
