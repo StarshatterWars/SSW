@@ -5,6 +5,7 @@
 #include "StarSystem.h"
 #include "Components/AudioComponent.h"
 #include "GameFramework/Actor.h"
+#include "Engine/World.h"
 #include "Sound/SoundBase.h"
 
 // Hyper uses U for normalized height and V for cloud pattern variation.
@@ -94,7 +95,12 @@ void UHyperCloudController::Configure(UMaterialInstanceDynamic* Material,const W
 
 void UHyperCloudController::ResetStorm()
 {
-    if (Thunder && Thunder->IsPlaying()) Thunder->Stop();
+    if (Thunder) Thunder->Stop();
+    if (Rumble) Rumble->Stop();
+    if (Thunder && Rumble)
+        UE_LOG(LogTemp,Verbose,TEXT("Storm stopped strike=%d rumble=%d"),
+               int32(Thunder->IsPlaying()),int32(Rumble->IsPlaying()));
+    RumbleWait=0.;
     if (WeatherClouds && FlashWait>0.)
     {
         WeatherClouds->SetScalarParameterValue(TEXT("StormClouds"),0.f);
@@ -116,25 +122,52 @@ void UHyperCloudController::UpdateStorm(double Seconds,double AGL,bool bActive)
         WeatherClouds->SetScalarParameterValue(TEXT("StormClouds"),1.f);
         WeatherClouds->SetVectorParameterValue(TEXT("Storm_LightningColor"),FLinearColor(0,0,0,0));
         FlashWait=4.;
-        if (!Thunder)
+        StormMix.Initialize(FMath::FloorToInt(FMath::Fmod(StarSystem::GetStardate(),1000000.)));
+        if (!Thunder && FApp::CanEverRender() && GetWorld() && GetWorld()->AllowAudioPlayback())
         {
-            auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Hyper/ResourcePack/Sounds/Weather/ThunderSFX.ThunderSFX"));
+            // The graph is a single event. Never loop a lightning crack at a fixed interval.
+            auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Hyper/ResourcePack/Sounds/Weather/MS_SSW_Thunder.MS_SSW_Thunder"));
             if (Sound)
             {
-                Thunder=NewObject<UAudioComponent>(GetTypedOuter<AActor>());
-                Thunder->bAutoActivate=false;
-                Thunder->bAllowSpatialization=false;
-                Thunder->RegisterComponent();
-                Thunder->SetSound(Sound);
-                if (auto* Audio=UStarshatterAudioSubsystem::Get(Thunder))
-                    Audio->RouteAudioComponent(Thunder,EStarshatterAudioChannel::Effects);
+                auto MakeVoice=[&]()
+                {
+                    auto* Voice=NewObject<UAudioComponent>(GetTypedOuter<AActor>());
+                    Voice->bAutoActivate=false;
+                    Voice->bAllowSpatialization=false;
+                    Voice->SetSound(Sound);
+                    Voice->RegisterComponent();
+                    if (auto* Audio=UStarshatterAudioSubsystem::Get(Voice))
+                        Audio->RouteAudioComponent(Voice,EStarshatterAudioChannel::Effects);
+                    return Voice;
+                };
+                Thunder=MakeVoice();
+                Rumble=MakeVoice();
+                Rumble->SetLowPassFilterEnabled(true);
             }
         }
     }
     if (Seconds<=0.) return;
+    // A quiet, filtered roll fills the spaces between strikes. Let the previous
+    // tail finish, then leave a variable gap. No recurring per-frame RNG.
+    if (Rumble && (RumbleWait-=Seconds)<=0. && !Rumble->IsPlaying())
+    {
+        Rumble->SetFloatParameter(TEXT("ThunderPitch"),StormMix.FRandRange(-8.f,-3.f));
+        Rumble->SetLowPassFilterFrequency(StormMix.FRandRange(150.f,420.f));
+        Rumble->FadeIn(2.5f,StormMix.FRandRange(.055f,.13f));
+        RumbleWait=StormMix.FRandRange(9.f,20.f);
+        UE_LOG(LogTemp,Verbose,TEXT("Storm rumble graph=%s playing=%d next=%.2fs"),
+            *GetNameSafe(Rumble->Sound),int32(Rumble->IsPlaying()),RumbleWait);
+    }
     if (ThunderWait>=0. && (ThunderWait-=Seconds)<=0.)
     {
-        if (Thunder) Thunder->Play();
+        if (Thunder)
+        {
+            Thunder->SetVolumeMultiplier(NextGain);
+            Thunder->SetFloatParameter(TEXT("ThunderPitch"),NextPitch);
+            Thunder->Play();
+            UE_LOG(LogTemp,Verbose,TEXT("Storm strike graph=%s playing=%d pitch=%.2f gain=%.3f"),
+                *GetNameSafe(Thunder->Sound),int32(Thunder->IsPlaying()),NextPitch,NextGain);
+        }
         ThunderWait=-1.;
     }
     if (FlashRemaining>0. && (FlashRemaining-=Seconds)<=0.)
@@ -151,7 +184,8 @@ void UHyperCloudController::UpdateStorm(double Seconds,double AGL,bool bActive)
         const double Height=FMath::Max(0.,AGL-5000.);
         const double Distance=FMath::Sqrt(Range*Range+Height*Height);
         ThunderWait=Distance/343.;
-        if (Thunder) Thunder->SetVolumeMultiplier(float(FMath::Clamp(800./Distance,.08,.85)));
+        NextGain=float(FMath::Clamp(800./Distance,.08,.85));
+        NextPitch=StormMix.FRandRange(-2.5f,1.5f);
     }
 }
 

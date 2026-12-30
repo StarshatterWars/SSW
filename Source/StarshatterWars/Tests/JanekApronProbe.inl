@@ -481,6 +481,17 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                         PC->ConsoleCommand(TEXT("quit")); return false;
                     }
                 }
+                // Exercise the same door and collision as a large aircraft. Start
+                // outside and hold for the motor before entering the shelter.
+                auto* Station=Cast<AJanekStationShipActor>(Frame->GetOwner());
+                if (!Station)
+                {
+                    UE_LOG(LogTemp,Error,TEXT("RainWalk missing airfield owner"));
+                    PC->ConsoleCommand(TEXT("quit"));
+                    return false;
+                }
+                if (Leg==1 && !Station->RequestLargeBayForWalk(true)) return true;
+                if (Leg==2 && Feet.X>=-166. && !Station->RequestLargeBayForWalk(false)) return true;
                 const bool Inside=Leg==1;
                 const bool AtMark=Leg==0 || (Inside ? Feet.X<=-179. : Feet.X>=-166.);
                 if (!AtMark)

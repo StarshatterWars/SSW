@@ -67,7 +67,23 @@ bool AJanekStationShipActor::DoorClear() const
 
 void AJanekStationShipActor::SetShutter(bool bOpen)
 {
-    auto& Door=Shutters[Stand.Y < -100. ? 1 : 0];
+    SetLaneShutter(Stand.Y < -100. ? 1 : 0,bOpen);
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+bool AJanekStationShipActor::RequestLargeBayForWalk(bool bOpen)
+{
+    SetLaneShutter(1,bOpen);
+    const auto& Door=Shutters[1];
+    if (!Door.Leaf.IsValid() || !Door.Barrier.IsValid()) return false;
+    return bOpen ? Door.Fraction>=1. && Door.Barrier->GetCollisionEnabled()==ECollisionEnabled::NoCollision
+                 : Door.Fraction<=0. && Door.Barrier->GetCollisionEnabled()==ECollisionEnabled::QueryOnly;
+}
+#endif
+
+void AJanekStationShipActor::SetLaneShutter(int32 Index,bool bOpen)
+{
+    auto& Door=Shutters[Index];
     if (!Door.Leaf.IsValid() || Door.bOpening==bOpen) return;
     Door.bOpening=bOpen;
     if (!GetWorldTimerManager().IsTimerActive(ShutterTimer))

@@ -16,6 +16,10 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> WeatherClouds;
     UPROPERTY(Transient) TObjectPtr<class UTexture2D> HeightProfile;
     UPROPERTY(Transient) TObjectPtr<class UAudioComponent> Thunder;
+    UPROPERTY(Transient) TObjectPtr<class UAudioComponent> Rumble;
+    FRandomStream StormMix;
+    double RumbleWait=0.;
+    float NextGain=0.f,NextPitch=0.f;
     ForecastClouds::FColumn ProfileColumn{};
     uint32 ProfileKey=0;
     double FlashWait=0.,ThunderWait=-1.,FlashRemaining=0.;

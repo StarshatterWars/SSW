@@ -23,6 +23,9 @@ public:
     FString DeparturePrompt(const Ship& Craft) const;
     bool DepartureCamera(const Ship& Craft,FVector& Eye,FVector& Focus) const;
     void FinishDeparture();
+#if WITH_DEV_AUTOMATION_TESTS
+    bool RequestLargeBayForWalk(bool bOpen);
+#endif
 
 private:
     void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -48,6 +51,7 @@ private:
     FShutter Shutters[2];
     void InstallShutters(USceneComponent& Frame,UStaticMesh& Panel);
     void SetShutter(bool bOpen);
+    void SetLaneShutter(int32 Index, bool bOpen);
     void MoveShutters();
     bool DoorClear() const;
     TWeakObjectPtr<USceneComponent> ApronFrame;
