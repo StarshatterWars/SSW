@@ -13,7 +13,15 @@ bool FGraphicsProfilesTest::RunTest(const FString&)
         TestTrue(TEXT("3D scale stays bounded independently of UI"),P.RenderPercent>=50 && P.RenderPercent<=100);
         for(int32 Quality:P.Quality)TestTrue(TEXT("Quality is a supported Unreal level"),Quality>=0 && Quality<=4);
     }
+    const auto& Classic=SSWGraphicsProfiles::Get(SSWGraphicsProfiles::Classic);
+    TestTrue(TEXT("Classic keeps native resolution and direct shadows"),
+        Classic.ClassicLighting && Classic.RenderPercent==100 && Classic.Quality[2]>0);
+    TestTrue(TEXT("Classic does not request Lumen"),
+        Classic.Quality[6]<2 && Classic.Quality[7]<2);
+    TestTrue(TEXT("High and Ultra retain Lumen"),
+        SSWGraphicsProfiles::Get(3).Quality[6]>=2 && SSWGraphicsProfiles::Get(4).Quality[6]>=2);
     const auto& Light=SSWGraphicsProfiles::Get(0);
+    TestTrue(TEXT("Integrated uses classic lighting at reduced resolution"),Light.ClassicLighting && Light.RenderPercent==75);
     TestEqual(TEXT("Integrated GI is off"),Light.Quality[6],0);
     TestEqual(TEXT("Integrated reflections are off"),Light.Quality[7],0);
     TestTrue(TEXT("Hull texture quality remains readable"),Light.Quality[3]>=2);

@@ -1,5 +1,6 @@
 #include "NativeTerrainActor.h"
 #include "SharedSceneBudget.h"
+#include "GraphicsProfiles.h"
 #include "WeatherController.h"
 #include "HyperCloudController.h"
 #include "AltitudeWeather.h"
@@ -158,7 +159,10 @@ void ANativeTerrainActor::ReleaseMissionCloud()
 void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (ClimateRegion && GetNetMode()!=NM_DedicatedServer)
+    {
         SSWRendering::SetSharedSceneBudget(false);
+        SSWGraphicsProfiles::SetSurfaceActive(false);
+    }
     ClimateRegion = nullptr;
     StopLocalEffects();
     BindGroundSky(nullptr);
@@ -200,7 +204,10 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     // Both WorldScape and heightfield airfields own a surface climate.
     // Only cross the budget boundary on entry to or exit from surface mode.
     if ((Region != nullptr) != (ClimateRegion != nullptr) && GetNetMode()!=NM_DedicatedServer)
+    {
         SSWRendering::SetSharedSceneBudget(Region != nullptr);
+        SSWGraphicsProfiles::SetSurfaceActive(Region != nullptr);
+    }
     if (!Region)
     {
         ReleaseMissionCloud();

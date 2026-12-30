@@ -20,6 +20,11 @@ namespace SSWColorGrade
     inline void ApplyOrionInterior(FPostProcessSettings& Settings)
     {
         Apply(Settings);
+        // Keep the duty lighting subdued without lifting the space camera's blacks.
+        Settings.bOverride_ColorContrast = true;
+        Settings.ColorContrast = FVector4(1.,1.,1.,.90);
+        Settings.bOverride_ColorGammaShadows = true;
+        Settings.ColorGammaShadows = FVector4(1.,1.,1.,1.10);
         // Roll off fixture, display and polished metal peaks while preserving cabin midtones.
         Settings.ColorGainHighlights *= FVector4(.76, .78, .80, 1.0);
         Settings.bOverride_FilmShoulder = true;

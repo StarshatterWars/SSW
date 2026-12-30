@@ -372,6 +372,7 @@ void UVideoDlg::PushToModel(bool bApplyRuntimeToo)
             bool Matches=PendingGraphicsPreset>=0;
             for(int32 I=0;I<QualityCombos.Num() && I<int32(Budget.Quality.size());++I)
             { const int32 Level=QualityCombos[I]->GetSelectedIndex();Matches &= Level==Budget.Quality[I];Budget.Quality[I]=Level; }
+            Budget.ClassicLighting &= Matches;
             Budget.ParticleScale=SSWGraphicsProfiles::Get(FMath::Clamp(Budget.Quality[4],0,4)).ParticleScale;
             SSWGraphicsProfiles::ApplyVisualBudget(Budget);
             if(GConfig)GConfig->SetInt(TEXT("Starshatter.Video"),TEXT("GraphicsPreset"),Matches?PendingGraphicsPreset:INDEX_NONE,GGameUserSettingsIni);
