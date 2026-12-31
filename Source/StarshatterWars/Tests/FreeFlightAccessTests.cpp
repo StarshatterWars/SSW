@@ -32,7 +32,7 @@ bool FFreeFlightClearanceTest::RunTest(const FString&)
     FS_PlayerGameInfo Graduate;Graduate.Campaign=1;
     for(int32 Lesson=101;Lesson<=103;++Lesson)Graduate.MarkMissionCompleted(1,Lesson);
     TestFalse(TEXT("Ensign promotion after T3 does not skip the final lesson"),FreeFlightAssignment::Unlocked(EnsignRank,Graduate));
-    Graduate.MarkMissionCompleted(1,104);
+    Graduate.MarkMissionCompleted(1,104);Graduate.MarkMissionCompleted(1,900003);
     TestTrue(TEXT("Graduates receive Free Flight before accepting the next campaign"),FreeFlightAssignment::Unlocked(EnsignRank,Graduate));
     TestFalse(TEXT("Graduation never removes the Ensign rank gate"),FreeFlightAssignment::Unlocked(0,Graduate));
     AgentAI Journal;const FName Pilot(TEXT("Sortie fixture"));const int32 Id=FreeFlightAssignment::Id;
@@ -100,7 +100,7 @@ bool FJanekDeckDesignTest::RunTest(const FString&)
     TestTrue(TEXT("Janek launch deck exists"),Base->FlightDeck.Num()>0 && Base->FlightDeck[0].Slots.Num()>0);
     if(Base->FlightDeck.Num()>0 && Base->FlightDeck[0].Slots.Num()>0)
         TestEqual(TEXT("Janek deck height is 16, not the unrelated Telmera height 4"),double(Base->FlightDeck[0].Slots[0].Location.Y),16.0);
-    for(const TCHAR* Scene:{TEXT("FreeFlightSurface.json"),TEXT("T3.json"),TEXT("T4.json")})
+    for(const TCHAR* Scene:{TEXT("FreeFlightSurface.json"),TEXT("T4.json"),TEXT("T5.json")})
     {
         FS_CampaignMission Row;
         if(!TestTrue(Scene,Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes")/Scene,Row)))continue;

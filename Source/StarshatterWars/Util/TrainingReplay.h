@@ -1,4 +1,5 @@
 #pragma once
+#include "TrainingLessons.h"
 #include "SSWGameInstance.h"
 #include "PlayerCharacter.h"
 
@@ -6,7 +7,7 @@ namespace TrainingReplay
 {
     inline bool Matches(TConstArrayView<AgentAI::FAssignment> Queue,int32 MissionId)
     {
-        return MissionId>=101 && MissionId<=107 && !Queue.IsEmpty() &&
+        return TrainingLessons::IsLesson(MissionId) && !Queue.IsEmpty() &&
             Queue[0].MissionId==MissionId && Queue[0].bTestReplay;
     }
     inline bool IsActive(USSWGameInstance* Game,int32 MissionId)

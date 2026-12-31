@@ -18,7 +18,7 @@ bool FUnassignedPilotTest::RunTest(const FString& Parameters)
     TestNull(TEXT("Unassigned pilot cannot accidentally create a campaign save"),Game->LoadOrCreateSelectedCampaignSave());
     FS_PlayerGameInfo Pilot;
     TestEqual(TEXT("New pilot data starts unassigned"),Pilot.Campaign,0);
-    Pilot.MarkMissionCompleted(Campaign::TRAINING_CAMPAIGN,103);
+    for(int Id : {101,900003,102,103,104}) Pilot.MarkMissionCompleted(Campaign::TRAINING_CAMPAIGN,Id);
     TestTrue(TEXT("Flight School unlocks agent orders without an active campaign"),CampaignPresentationRules::CanSelectCampaign(Pilot));
     TestEqual(TEXT("Training completion does not assign a campaign"),Pilot.Campaign,0);
     TestTrue(TEXT("Credits load the authored team list"),CreditsContent::Load().Contains(TEXT("Carlos Bott")));

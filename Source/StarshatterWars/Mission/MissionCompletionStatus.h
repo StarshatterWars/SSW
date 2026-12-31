@@ -1,4 +1,5 @@
 #pragma once
+#include "TrainingLessons.h"
 #include "CampaignSave.h"
 #include "GameStructs.h"
 
@@ -16,7 +17,7 @@ namespace MissionCompletionStatus
         if(Save.CampaignIndex!=CampaignId)return false;
         bool Changed=false;
         for(int32 Id:Save.CompletedMissionIds)Changed|=Player.MarkMissionCompleted(CampaignId,Id);
-        if(CampaignId==1 && (Save.bTrainingGraduate || Save.CompletedMissionIds.Contains(103)) && !Player.bTrainingGraduate)
+        if(CampaignId==1 && TrainingLessons::Passed(Player) && !Player.bTrainingGraduate)
         {Player.bTrainingGraduate=true;Changed=true;}
         return Changed;
     }

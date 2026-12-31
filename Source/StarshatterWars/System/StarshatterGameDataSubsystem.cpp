@@ -1,5 +1,6 @@
 
 #include "StarshatterGameDataSubsystem.h"
+#include "TrainingLessons.h"
 #include "SSWRuntimeSubsystem.h"
 #include "OOBJsonCatalog.h"
 #include "StandaloneMissionCatalog.h"
@@ -6439,8 +6440,8 @@ bool UStarshatterGameDataSubsystem::RebuildCampaignOneTrainingMissions()
     TMap<int32,FS_CampaignMission> Parsed;
     for(const auto& Entry:ParsedList)
     {
-        if(Entry.Id<101 || Entry.Id>107)continue;
-        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes")/FPaths::ChangeExtension(Entry.Script,TEXT("json"));
+        if(!TrainingLessons::IsLesson(Entry.Id))continue;
+        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes")/(FPaths::GetBaseFilename(Entry.Script)+TEXT(".json"));
         const int32 Count=MissionArray.Num();
         const auto Ansi=StringCast<ANSICHAR>(*Path);ParseMission(Ansi.Get());
         if(MissionArray.Num()!=Count+1)continue;
@@ -6461,23 +6462,23 @@ bool UStarshatterGameDataSubsystem::RebuildCampaignOneTrainingMissions()
     if(bIntroParsed){Intro=MissionArray.Last();Intro.DisplayType=EMissionDisplayType::CutsceneOnly;}
     MissionArray=SavedMissions;MissionElementArray=SavedElements;MissionEventArray=SavedEvents;
     LastParsedMissionEventTime=SavedTime;bParsingStandaloneMission=SavedStandalone;
-    if(Parsed.Num()!=7 || !bIntroParsed){UE_LOG(LogTemp,Error,TEXT("[Campaign1Ingestion] Expected seven training mission IDs, parsed %d"),Parsed.Num());return false;}
+    if(Parsed.Num()!=UE_ARRAY_COUNT(TrainingLessons::Order) || !bIntroParsed){UE_LOG(LogTemp,Error,TEXT("[Campaign1Ingestion] Expected eight training mission IDs, parsed %d"),Parsed.Num());return false;}
     FS_Campaign Updated=Before;
     Updated.MissionList=ParsedList;
     for(const auto& Pair:Parsed)
     {
         const int32 Index=Updated.Missions.IndexOfByPredicate([&Pair](const FS_CampaignMission& M)
-            {return M.Scene.Equals(Pair.Value.Scene,ESearchCase::IgnoreCase);});
-        if(Index==INDEX_NONE)return false;
-        Updated.Missions[Index]=Pair.Value;
+            {return M.Id == Pair.Key;});
+        if(Index==INDEX_NONE)Updated.Missions.Add(Pair.Value);
+        else Updated.Missions[Index]=Pair.Value;
     }
     const int32 IntroIndex=Updated.Missions.IndexOfByPredicate([](const FS_CampaignMission& M)
         {return M.Scene.Equals(TEXT("Intro"),ESearchCase::IgnoreCase);});
     if(IntroIndex==INDEX_NONE)return false;
     Updated.Missions[IntroIndex]=MoveTemp(Intro);
-    // Only Campaign 1's mission list and eight authored scenarios may change.
+    // Only Campaign 1's mission list and nine authored scenarios may change.
     Table->Modify();*Training=MoveTemp(Updated);Table->MarkPackageDirty();
-    UE_LOG(LogTemp,Display,TEXT("[Campaign1Ingestion] Reingested Campaign 1 intro 100 and training missions 101-107; other campaign rows untouched"));
+    UE_LOG(LogTemp,Display,TEXT("[Campaign1Ingestion] Reingested Campaign 1 intro 100 and training missions T1-T5 and AT1-AT3; other campaign rows untouched"));
     return true;
 #else
     return false;

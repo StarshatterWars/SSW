@@ -16,7 +16,17 @@
       "TimeLimitSeconds": 0,
       "CampaignId": 1,
       "MissionId": 101,
-      "CompletionPoints": 75
+      "CompletionPoints": 100
+    },
+    {
+      "BaseCredits": 2500,
+      "RecoveryBonus": 0,
+      "SecondaryObjectiveBonus": 0,
+      "TimeBonus": 0,
+      "TimeLimitSeconds": 0,
+      "CampaignId": 1,
+      "MissionId": 900003,
+      "CompletionPoints": 100
     },
     {
       "BaseCredits": 30000,
@@ -26,7 +36,7 @@
       "TimeLimitSeconds": 0,
       "CampaignId": 1,
       "MissionId": 102,
-      "CompletionPoints": 75
+      "CompletionPoints": 100
     },
     {
       "BaseCredits": 10000,
@@ -36,7 +46,7 @@
       "TimeLimitSeconds": 0,
       "CampaignId": 1,
       "MissionId": 103,
-      "CompletionPoints": 75
+      "CompletionPoints": 100
     },
     {
       "BaseCredits": 15000,
@@ -46,7 +56,7 @@
       "TimeLimitSeconds": 1200,
       "CampaignId": 1,
       "MissionId": 104,
-      "CompletionPoints": 75
+      "CompletionPoints": 100
     },
     {
       "BaseCredits": 20000,

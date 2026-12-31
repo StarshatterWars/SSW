@@ -140,7 +140,7 @@ public:
 
     void SetCreateDate(int32 InUtcSeconds);
     void SetRank(int32 RankId);
-    /** SSW rule: successful T3 completion grants an Ensign rank floor, without bonus score. */
+    /** SSW rule: completion of all five basic lessons grants an Ensign rank floor, without bonus score. */
     void CompleteFlightTraining();
     bool GrantBasicFlightTrainingRibbon(FS_PlayerGameInfo& State);
     void SetPoints(int32 InPoints);
@@ -276,6 +276,7 @@ private:
     // Cached/explicit rank id (optional)
     int32 CachedRankId = 0;
     bool bTrainingGraduate = false;
+    bool bSchoolCadet = false;
     bool bStartedAsEnsign = false;
 
     // Gameplay options

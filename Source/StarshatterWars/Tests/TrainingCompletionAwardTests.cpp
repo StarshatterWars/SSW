@@ -16,6 +16,11 @@ bool FTrainingCompletionAwardTest::RunTest(const FString&)
     ON_SCOPE_EXIT { UAwardInfoRegistry::Initialize(OldRanks.Get(),OldMedals.Get());PlayerCharacter::GWorldContextForSave=OldContext; };
     PlayerCharacter::GWorldContextForSave=nullptr;
     auto* Data=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());Data->LoadAwardsJson();
+    FS_PlayerGameInfo Legacy;
+    Legacy.Rank=1; Legacy.bTrainingGraduate=true; Legacy.MarkMissionCompleted(1,103);
+    TestTrue(TEXT("Legacy T3 flag is migrated"),TrainingCompletion::Normalize(Legacy));
+    TestTrue(TEXT("Commission retained without missing credits"),Legacy.bStartedAsEnsign && !Legacy.bTrainingGraduate && !Legacy.HasCompletedMission(1,900003));
+    TestFalse(TEXT("Migration is idempotent"),TrainingCompletion::Normalize(Legacy));
     FS_PlayerGameInfo State;State.Campaign=1;State.Rank=1;
     for(int32 Lesson=101;Lesson<=103;++Lesson)State.MarkMissionCompleted(1,Lesson);
     TestFalse(TEXT("Promotion alone does not complete training"),TrainingCompletion::Record(State));
@@ -23,8 +28,14 @@ bool FTrainingCompletionAwardTest::RunTest(const FString&)
     PlayerCharacter Pilot;Pilot.FromPlayerInfo(State);
     TestFalse(TEXT("T1 through T3 do not grant the ribbon"), Pilot.GrantBasicFlightTrainingRibbon(State));
     State.MarkMissionCompleted(1,104);
-    TestTrue(TEXT("T1 through T4 grant the ribbon immediately"), Pilot.GrantBasicFlightTrainingRibbon(State));
-    TestTrue(TEXT("All four lessons complete the campaign"), State.IsCampaignComplete(1));
+    TestFalse(TEXT("An old four-lesson record lacks the circuit"),TrainingCompletion::Record(State));
+    Pilot.AddPoints(500);
+    TestEqual(TEXT("Combat points cannot skip the circuit"),Pilot.GetRank(),0);
+    State.MarkMissionCompleted(1,MentorCircuit::MissionId);
+    Pilot.CompleteFlightTraining();
+    TestEqual(TEXT("All five lessons earn Ensign"),Pilot.GetRank(),1);
+    TestTrue(TEXT("T1 through T5 grant the ribbon immediately"), Pilot.GrantBasicFlightTrainingRibbon(State));
+    TestTrue(TEXT("All five lessons complete the campaign"), State.IsCampaignComplete(1));
     TestEqual(TEXT("Ribbon is written into profile progress"), State.MedalsMask & 8, 8);
     TestFalse(TEXT("Repeated completion does not grant it again"), Pilot.GrantBasicFlightTrainingRibbon(State));
     ShipStats Stats("Training award fixture");

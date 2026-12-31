@@ -1,4 +1,5 @@
 #pragma once
+#include "TrainingLessons.h"
 #include "AgentAI.h"
 #include "AwardInfoRegistry.h"
 #include "GameStructs.h"
@@ -10,7 +11,7 @@ namespace FreeFlightAssignment
     inline bool Unlocked(int32 Rank, const FS_PlayerGameInfo& PilotState)
     {
         bool Complete = true;
-        for (int32 Lesson = 101; Lesson <= 104; ++Lesson)
+        for (int32 Lesson : TrainingLessons::Basic)
             Complete &= PilotState.HasCompletedMission(1, Lesson);
         return Unlocked(Rank, PilotState.Campaign == 1, Complete);
     }

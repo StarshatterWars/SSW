@@ -26,7 +26,9 @@ bool FCampaignPresentationRulesTest::RunTest(const FString& Parameters)
     for(int32 Id=101;Id<=103;++Id)Graduate.MarkMissionCompleted(1,Id);
     TestFalse(TEXT("T3 alone does not show the T4 graduation handoff"),NeedsTrainingHandoff(Graduate,[](int32){return false;}));
     Graduate.MarkMissionCompleted(1,104);
-    TestTrue(TEXT("All four initial lessons offer the Campaign 2 handoff"),NeedsTrainingHandoff(Graduate,[](int32){return false;}));
+    TestFalse(TEXT("Circuit is mandatory"),HasPassedFlightSchool(Graduate));
+    Graduate.MarkMissionCompleted(1,900003);
+    TestTrue(TEXT("All five initial lessons offer the Campaign 2 handoff"),NeedsTrainingHandoff(Graduate,[](int32){return false;}));
     Graduate.Campaign=2;
     TestTrue(TEXT("Graduate restored to Janek can recover even after the pending flag was cleared"),NeedsFleetReturnRecovery(Graduate,true,true));
     TestFalse(TEXT("Recovery does not interrupt an active mission"),NeedsFleetReturnRecovery(Graduate,false,true));
@@ -50,6 +52,7 @@ bool FCampaignPresentationRulesTest::RunTest(const FString& Parameters)
     PilotFixture.MarkMissionCompleted(1, 102);
     TestFalse(TEXT("Target Practice does not unlock campaigns"), CanSelectCampaign(PilotFixture));
     PilotFixture.MarkMissionCompleted(1, 103);
+    for(int Id : {101,900003,104}) PilotFixture.MarkMissionCompleted(1,Id);
     TestTrue(TEXT("Saved Flight School completion unlocks the campaign mission tab"), HasPassedFlightSchool(PilotFixture));
     TestTrue(TEXT("Saved Flight School completion unlocks campaign selection"), CanSelectCampaign(PilotFixture));
     TestTrue(TEXT("Unvisited intro due now can play"), IsSceneDue(false,true,0,0));

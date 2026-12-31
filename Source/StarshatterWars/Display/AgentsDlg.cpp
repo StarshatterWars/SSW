@@ -1,5 +1,6 @@
 
 #include "AgentsDlg.h"
+#include "TrainingLessons.h"
 #include "RecordedCutsceneDlg.h"
 #include "HAL/FileManager.h"
 #include "UpcomingMissionsDlg.h"
@@ -113,7 +114,7 @@ void UAgentsDlg::RefreshBoard()
     if(TransferStage)
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
             [SNew(SButton).Text(TransferStage==1?INVTEXT("TDY TO JANEK STATION"):INVTEXT("RETURN TO ORION"))
-                .ToolTip(MissionUIStyle::MakeToolTip(TransferStage==1?INVTEXT("Begin temporary duty at Janek Station for T3 and T4. This does not accept a new campaign."):
+                .ToolTip(MissionUIStyle::MakeToolTip(TransferStage==1?INVTEXT("Begin temporary duty at Janek Station for T4 and T5. This does not accept a new campaign."):
                     INVTEXT("End your TDY and return aboard Orion. Campaign 2 orders and fleet deployment are separate steps.")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                 {Catalog->TransferTrainingPilot(Feedback);RefreshBoard();return FReply::Handled();}))];
@@ -436,7 +437,7 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
             auto* Catalog = Instance ? Instance->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
             if (!Catalog) return;
             const auto* Players=Instance->GetSubsystem<UStarshatterPlayerSubsystem>();
-            const bool bLesson=MissionId>=101 && MissionId<=107;
+            const bool bLesson=TrainingLessons::IsLesson(MissionId);
             const bool bReplay=Catalog->CanReplayTrainingTest(MissionId,Issuer);
             if (bLesson && !bReplay && !Instance->IsTrainingTestSession() && (!Players || Players->GetPlayerInfo().Campaign==0))
             {

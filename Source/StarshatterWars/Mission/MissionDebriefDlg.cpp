@@ -12,6 +12,7 @@
 */
 
 #include "MissionDebriefDlg.h"
+#include "TrainingLessons.h"
 #include "MusicManager.h"
 #include "MissionText.h"
 #include "GuildCareerProgression.h"
@@ -40,6 +41,7 @@
 #include "MenuScreen.h"
 #include "MissionAwardDlg.h"
 #include "CampaignSave.h"
+#include "YardReserve.h"
 #include "DynamicMissionAI.h"
 #include "SSWGameInstance.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -820,7 +822,7 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
             }
         const bool bRegionalAssignment = MissionPtr->IsRegionalAgentMission();
         const bool bTrainingAssignment = MissionPtr->GetMissionType()==int(EMissionType::TRAINING) &&
-            MissionPtr->GetIdentity()>=101 && MissionPtr->GetIdentity()<=107;
+            TrainingLessons::IsLesson(MissionPtr->GetIdentity());
         const bool bRecordCampaignMission = CampaignPtr && (bStoryMission || CampaignPtr->OwnsMission(MissionPtr))
             && !CampaignPtr->IsCutsceneMission(MissionPtr->GetIdentity());
         const bool bPlayableAssignment=MissionPtr->GetPlayer()!=nullptr && MissionPtr->GetIdentity()>0 && !MissionPtr->IsFreeFlight()
@@ -844,7 +846,7 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
                     if (UTextBlock* MissionScore = GetLabel(211))
                         MissionScore->SetText(FText::FromString(FString::Printf(TEXT("%d points (%d mission completion)"), Points, Bonus)));
                 }
-                if(CampaignId==Campaign::TRAINING_CAMPAIGN && MissionPtr->GetIdentity()==103
+                if(CampaignId==Campaign::TRAINING_CAMPAIGN && TrainingLessons::Passed(Info)
                     && MissionPtr->GetMissionType()==int(EMissionType::TRAINING))
                 {
                     Info.bTrainingGraduate=true;
@@ -887,15 +889,35 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
             Record.OrionAircraft = Aircraft;
             Record.Outcome=DebriefResult.Outcome; Record.Evidence=DebriefResult.Reason;
             Record.Points=Points; Record.RecordedAt=FDateTime::UtcNow();
+            YardReserve::FSelection Recalled;
+            if (Record.bStoryCompleted && YardReserve::IsMission(Record.MissionId))
+            {
+                const auto* StoryRow=CampaignPtr->FindStoryMissionData(Record.MissionId);
+                const auto* Commander=PlayerCharacter::GetCurrentPlayer();
+                auto& Fleet=CampaignPtr->GetPersistentFleet();
+                if (Commander && StoryRow)
+                    Recalled=YardReserve::Commission(Fleet,Record.MissionId,Commander->GetEmpire(),
+                        Save->HasPlayedScene(StoryRow->StoryUnlockScene),true);
+                if (!Recalled.Valid()) { Failed(); return; }
+                Record.Evidence+=FString::Printf(TEXT(" Returned to service: %s and %s."),
+                    *Fleet.Hulls.FindChecked(Recalled.Carrier).Name,*Fleet.Hulls.FindChecked(Recalled.Escort).Name);
+            }
             Save->MissionDebriefs.Add(Record);
             if (DebriefResult.bSuccess)
             {
                 if (!bStoryMission) Save->RecordCompletedMission(CampaignPtr,MissionPtr);
-                if(CampaignPtr->GetCampaignId()==Campaign::TRAINING_CAMPAIGN && MissionPtr->GetIdentity()==103
+                if(CampaignPtr->GetCampaignId()==Campaign::TRAINING_CAMPAIGN && TrainingLessons::Passed(ProgressPlayers->GetPlayerInfo())
                     && MissionPtr->GetMissionType()==int(EMissionType::TRAINING)) Save->bTrainingGraduate=true;
             }
             if (!GI->SaveCampaign())
             {
+                if (Recalled.Valid())
+                {
+                    auto& Fleet=CampaignPtr->GetPersistentFleet();
+                    for (auto Id : {Recalled.Carrier, Recalled.Escort})
+                        Fleet.Hulls.FindChecked(Id).ReserveMission=YardReserve::Stored;
+                    Fleet.bDirty=true;
+                }
                 Failed();
                 if(!GI->SaveCampaign())UE_LOG(LogTemp,Error,TEXT("[MissionDebrief] Prior campaign history could not be resaved."));
                 return;

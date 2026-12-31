@@ -11345,7 +11345,46 @@
 					"Y": 0,
 					"Z": 0
 				},
-				"UnitCount": 12,
+				"UnitCount": 6,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "903 Training Squadron [Nightjars]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 903,
+		"Name": "Nightjars",
+		"DisplayName": "903 Training Squadron [Nightjars]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Janus",
+		"Region": "Janek",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "STATION",
+		"ParentId": 901,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Nightjars",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Falcon",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 6,
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
@@ -11535,6 +11574,300 @@
 					"Z": 0
 				},
 				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "Jarnell Fleet Construction Yard - Mothball Fleet",
+		"Type": "FLEET",
+		"Id": 91,
+		"Name": "Jarnell Fleet Construction Yard - Mothball Fleet",
+		"DisplayName": "Jarnell Fleet Construction Yard - Mothball Fleet",
+		"Intel": "RESERVE",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 190000,
+			"Y": 94000,
+			"Z": 34000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Peregrine",
+				"UnitRegnum": "30",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Endeavour",
+				"UnitRegnum": "31",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Longspur",
+				"UnitRegnum": "32",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Greycap",
+				"UnitRegnum": "33",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Belisar",
+				"UnitRegnum": "34",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Wintermere",
+				"UnitRegnum": "35",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Highwater",
+				"UnitRegnum": "36",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Northern Beacon",
+				"UnitRegnum": "37",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Fairhaven",
+				"UnitRegnum": "38",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sable Dawn",
+				"UnitRegnum": "39",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Westmark",
+				"UnitRegnum": "567",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ardent Sun",
+				"UnitRegnum": "568",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ashwick",
+				"UnitRegnum": "950",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Lowfell",
+				"UnitRegnum": "951",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Redhaven",
+				"UnitRegnum": "952",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sundown",
+				"UnitRegnum": "953",
+				"UnitRegion": "Jarnell",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0

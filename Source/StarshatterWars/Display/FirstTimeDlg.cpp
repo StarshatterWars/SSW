@@ -381,13 +381,13 @@ void UFirstTimeDlg::ShowWelcomeLetter(const FS_PlayerGameInfo& Info)
     {
         const FText Reason = bMarakan
             ? INVTEXT("Marakan flight training is currently closed to new applicants.")
-            : INVTEXT("The Separatists recruit from Terellian pilots who have completed all four flight training missions.");
+            : INVTEXT("The Separatists recruit from Terellian pilots who have completed all five flight training missions.");
         Text->SetText(FText::Format(INVTEXT("{0},\n\nYour application has been declined. {1}\n\nAdmissions Office"),
             Surname, Reason));
     }
     else
     {
-        Text->SetText(FText::Format(INVTEXT("Cadet {0},\n\nYour application to {1} has been accepted. You are registered under the callsign {2}.\n\nReport to the shuttle Proteus in Borova orbit for transfer aboard Archon. Your flight training begins in the Janus system.\n\nWelcome to flight school.\n\nAdmissions Office"),
+        Text->SetText(FText::Format(INVTEXT("Cadet {0},\n\nYour application to {1} has been accepted. You are registered under the callsign {2}.\n\nReport to the shuttle Proteus in Borova orbit for transfer aboard Archon. At Janek, transfer to CVL-9 Mentor for flight training.\n\nWelcome to flight school.\n\nAdmissions Office"),
             Surname, School, FText::FromString(Info.Callsign)));
     }
     Text->SetFont(MissionUIStyle::GetRowFont(17));

@@ -23,7 +23,7 @@ bool FMissionCompletionPersistenceTest::RunTest(const FString&)
     TestFalse(TEXT("Same mission ID in another campaign stays incomplete"),MissionCompletionStatus::IsCompleted(CampaignSave,&PlayerSave->PlayerInfo,2,101));
     TestFalse(TEXT("Other assignments stay incomplete"),MissionCompletionStatus::IsCompleted(CampaignSave,&PlayerSave->PlayerInfo,1,102));
     TestFalse(TEXT("Invalid completion ignored"),PlayerSave->PlayerInfo.MarkMissionCompleted(1,0));
-    PlayerSave->PlayerInfo.MarkMissionCompleted(1,103);
+    for (int Id : {900003,102,103,104}) PlayerSave->PlayerInfo.MarkMissionCompleted(1,Id);
     PlayerSave->PlayerInfo.bTrainingGraduate=true;CampaignSave->bTrainingGraduate=true;
     const FString Prefix=TEXT("Automation_Completion_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
     const FString PlayerSlot=Prefix+TEXT("_Player"),CampaignSlot=Prefix+TEXT("_Campaign");
@@ -41,7 +41,7 @@ bool FMissionCompletionPersistenceTest::RunTest(const FString&)
             CampaignPresentationRules::HasPassedFlightSchool(LoadedPlayer->PlayerInfo));
         TestTrue(TEXT("Graduate can select a campaign after reload"),
             CampaignPresentationRules::CanSelectCampaign(LoadedPlayer->PlayerInfo));
-        TestEqual(TEXT("Completion does not duplicate"),LoadedPlayer->PlayerInfo.CompletedMissions.Num(),2);
+        TestEqual(TEXT("Completion does not duplicate"),LoadedPlayer->PlayerInfo.CompletedMissions.Num(),5);
         TestEqual(TEXT("Other player data preserved"),LoadedPlayer->PlayerInfo.Name,FString(TEXT("Completion fixture")));
     }
     auto* EnsignSave = NewObject<UPlayerSaveGame>();

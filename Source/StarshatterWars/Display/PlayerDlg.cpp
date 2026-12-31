@@ -22,6 +22,7 @@
 =============================================================================*/
 
 #include "PlayerDlg.h"
+#include "TrainingLessons.h"
 #include "OrionCharacterViewer.h"
 #include "PlayerWardrobeDlg.h"
 #include "PlatformAvatarWidget.h"
@@ -756,7 +757,7 @@ void UPlayerDlg::RefreshUIFromSubsystem()
 
     if (img_rank)
     {
-        const bool bEnsignFloor = Info.bStartedAsEnsign || Info.bTrainingGraduate || Info.HasCompletedMission(1, 103);
+        const bool bEnsignFloor = Info.bStartedAsEnsign || TrainingLessons::Passed(Info);
         const int32 RankId = bEnsignFloor
             ? FMath::Max(Info.Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Info.Rank;
         const FRankInfo* Rank = UAwardInfoRegistry::FindRank(RankId, static_cast<EEMPIRE_NAME>(Info.Empire));
@@ -1449,7 +1450,7 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
 
     Rows = ServiceRecord;
     AddSection(INVTEXT("Service record"));
-    AddStat(INVTEXT("Flight training"), Pilot.bTrainingGraduate || Pilot.HasCompletedMission(1, 103)
+    AddStat(INVTEXT("Flight training"), TrainingLessons::Passed(Pilot)
         ? INVTEXT("Graduate") : INVTEXT("In progress"));
     AddStat(INVTEXT("Flight time"), FText::FromString(UFormattingUtils::FormatTimeHMS(static_cast<double>(Pilot.FlightTime))));
     AddStat(INVTEXT("Missions flown"), FText::AsNumber(Pilot.PlayerMissions));

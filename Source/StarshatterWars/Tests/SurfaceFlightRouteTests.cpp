@@ -37,7 +37,7 @@ bool FT4SurfaceRouteTest::RunTest(const FString&)
 {
     auto* Data=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
     FS_CampaignMission Mission;
-    if(!TestTrue(TEXT("Actual T4 JSON loads"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T4.json"),Mission)))return false;
+    if(!TestTrue(TEXT("Actual T4 JSON loads"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T5.json"),Mission)))return false;
     const FS_MissionElement* Player=Mission.Element.FindByPredicate([](const auto& E){return E.Player==1;});
     if(!TestNotNull(TEXT("T4 player route"),Player))return false;
     TestEqual(TEXT("T4 retains three flight waypoints"),Player->Navpoint.Num(),3);

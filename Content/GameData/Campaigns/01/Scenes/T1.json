@@ -7,8 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 101,
-	"briefingVoiceOver": "Pilots, today's sortie is carrier qualifications. After launch, raise your gear and follow your instructor through the flight-control and navigation checks.\n\nWhen directed, return to the carrier and follow recovery control's docking instructions.",
-	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T1.VO_C01_T1", "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T1.VO_C01_T1", "Aera": "/Game/Audio/Mission/Aera/VO_C01_T1.VO_C01_T1", "Omari": "/Game/Audio/Mission/Omari/VO_C01_T1.VO_C01_T1", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T1.VO_C01_T1", "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T1.VO_C01_T1", "Lani": "/Game/Audio/Mission/Lani/VO_C01_T1.VO_C01_T1", "Asha": "/Game/Audio/Mission/Asha/VO_C01_T1.VO_C01_T1"},
+	"briefingVoiceOver": "Delta Two, you are on my wing. Launch your Falcon from Mentor after me. Fly the four marked legs, then request clearance and land in our assigned lane.",
+	"briefingVoiceOverAssets": {},
 	"missionName": "Carrier Qualifications",
 	"maxPlayers": 0,
 	"missionRegion": "Janek",
@@ -18,38 +18,71 @@
 	"desc": "",
 	"targetName": "",
 	"wardName": "",
-	"objective": "Training - Practice spaceborne fighter operations.",
-	"sitrep": "The Third Fleet is participating in wargame exercises in the Janus system.\r\n\r\nThe fleet carrier Archon has been detached to Janek orbit to practice spaceborne fighter operations.  As part of the exercise, you have been tasked with flying patrol patterns with your training instructor.",
+	"objective": "Fly the four waypoints and recover aboard Mentor.",
+	"sitrep": "Join the Kestrels in Janek orbit.\n\nThe training carrier Mentor will launch Delta flight. Fly four legs with your instructor, then return at waypoint five for a full stop.",
 	"startTime": "01/09:23:00",
 	"startAfter": "",
 	"group": "NONE",
 	"missionType": "TRAINING",
 	"source": "Scripted",
-	"displayType": "CutsceneOnly",
+	"displayType": "PlayerMission",
 	"team": 0,
 	"stardate": 0,
 	"degrees": false,
 	"once": false,
 	"element": [
-		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
-		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Archon",
+			"name": "Stalwart",
+			"commander": "Mentor",
+			"design": "Courageous",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 80000,
+				"y": -66000,
+				"z": 2400
+			}
+		},
+		{
+			"name": "Gerson",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 48000,
+				"y": -66000,
+				"z": -2400
+			}
+		},
+		{
+			"name": "Mentor",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
-			"text": "",
+			"text": "CVL-9 | Avenger class | Flight Training",
 			"path": "",
-			"design": "Orion",
+			"design": "Mentor",
 			"skinName": "",
 			"roleName": "PATROL",
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
-				"x": 0,
-				"y": 0,
+			"location": {
+				"x": 64000,
+				"y": -48000,
 				"z": 0
 			},
 			"deck": 1,
@@ -61,7 +94,7 @@
 			"commandAI": 0,
 			"respawns": 0,
 			"holdTime": 0,
-			"zoneLock": 0,
+			"zoneLock": 1,
 			"heading": 0,
 			"alert": false,
 			"playable": false,
@@ -86,8 +119,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": 125000,
 				"y": 0,
 				"z": 12000
@@ -126,8 +158,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -30000,
 				"y": 0,
 				"z": 0
@@ -166,8 +197,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -42000,
 				"y": 0,
 				"z": 0
@@ -206,8 +236,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -56000,
 				"y": 0,
 				"z": 10000
@@ -246,8 +275,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -36000,
 				"y": 0,
 				"z": 5500
@@ -286,8 +314,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -36000,
 				"y": 0,
 				"z": -500
@@ -326,8 +353,7 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": -36000,
 				"y": 2000,
 				"z": 2500
@@ -354,8 +380,8 @@
 			"ship": []
 		},
 		{
-			"name": "Stallions",
-			"carrier": "Archon",
+			"name": "Kestrels",
+			"carrier": "Mentor",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -366,15 +392,14 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"deck": 1,
 			"iFFCode": 1,
-			"count": 28,
+			"count": 6,
 			"maintCount": 0,
 			"deadCount": 0,
 			"player": 0,
@@ -417,46 +442,72 @@
 			"ship": []
 		},
 		{
-			"name": "Avengers",
-			"carrier": "Archon",
-			"design": "Stormhawk",
+			"name": "Nightjars",
+			"carrier": "Mentor",
+			"commander": "",
+			"squadron": "",
+			"text": "",
+			"path": "",
+			"design": "Falcon",
+			"skinName": "",
 			"roleName": "PATROL",
 			"regionName": "Janek",
+			"instr": "",
+			"intel": "KNOWN",
+			"location": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
 			"deck": 1,
 			"iFFCode": 1,
-			"count": 28,
+			"count": 6,
+			"maintCount": 0,
+			"deadCount": 0,
+			"player": 0,
 			"commandAI": 1,
-			"playable": false
-		},
-		{
-			"name": "Warbirds",
-			"carrier": "Archon",
-			"design": "Thunderbolt",
-			"roleName": "STRIKE",
-			"regionName": "Janek",
-			"deck": 1,
-			"iFFCode": 1,
-			"count": 14,
-			"commandAI": 1,
-			"playable": false
-		},
-		{
-			"name": "Starlifters",
-			"carrier": "Archon",
-			"design": "Zodiac",
-			"roleName": "TRANSPORT",
-			"regionName": "Janek",
-			"deck": 1,
-			"iFFCode": 1,
-			"count": 10,
-			"commandAI": 1,
-			"playable": false
+			"respawns": 0,
+			"holdTime": 0,
+			"zoneLock": 0,
+			"heading": 0,
+			"alert": false,
+			"playable": false,
+			"rogue": false,
+			"invulnerable": false,
+			"rLoc": [],
+			"loadout": [
+				{
+					"ship": -1,
+					"loadoutName": "ACM Medium Range",
+					"stations": [
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0,
+						0
+					]
+				}
+			],
+			"instruction": [],
+			"navpoint": [],
+			"ship": []
 		},
 		{
 			"name": "Delta",
 			"carrier": "",
 			"commander": "",
-			"squadron": "Stallions",
+			"squadron": "Kestrels",
 			"text": "",
 			"path": "",
 			"design": "Falcon",
@@ -465,10 +516,9 @@
 			"regionName": "Janek",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
-				"x": 1000,
-				"y": 2000,
+			"location": {
+				"x": 65000,
+				"y": -46000,
 				"z": 0
 			},
 			"deck": 1,
@@ -526,10 +576,9 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 10000,
-						"y": -20000,
+					"objectiveLocation": {
+						"x": 74000,
+						"y": -68000,
 						"z": 0
 					},
 					"arrivalRadius": 5000,
@@ -548,10 +597,9 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 30000,
-						"y": -20000,
+					"objectiveLocation": {
+						"x": 94000,
+						"y": -68000,
 						"z": 0
 					},
 					"arrivalRadius": 5000,
@@ -570,10 +618,9 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 40000,
-						"y": 0,
+					"objectiveLocation": {
+						"x": 104000,
+						"y": -48000,
 						"z": 0
 					},
 					"arrivalRadius": 5000,
@@ -592,10 +639,9 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 15000,
-						"y": 20000,
+					"objectiveLocation": {
+						"x": 79000,
+						"y": -28000,
 						"z": 0
 					},
 					"arrivalRadius": 5000,
@@ -609,15 +655,14 @@
 					"orderName": "rtb",
 					"statusName": "",
 					"orderRegionName": "",
-					"objectiveName": "Archon",
+					"objectiveName": "Mentor",
 					"objectiveDesc": "",
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "RTB",
-					"objectiveLocation":
-					{
-						"x": 0,
-						"y": 25000,
+					"objectiveLocation": {
+						"x": 64000,
+						"y": -23000,
 						"z": 0
 					},
 					"arrivalRadius": 5000,
@@ -635,42 +680,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Welcome to training mission one, basic spaceflight. You are flying on my wing today. Wait for me to launch first. Once your fighter reaches launch position aboard Archon, the engines will throttle up and the magnetic catapult will send you clear of the bay.",
+			"eventMessage": "Delta Two, hold for my launch. The magnetic catapult will send you clear of Mentor.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-01",
+			"eventSound": "Train-01-Mentor-01",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 2,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -710,42 +750,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Once you are clear of the carrier, raise your landing gear. Accelerate to five hundred meters per second and follow me through the first waypoint, ahead and to our right.",
+			"eventMessage": "Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-02",
+			"eventSound": "Train-01-Mentor-02",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 35,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -785,42 +820,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "You can fly with a joystick, mouse, or keyboard. The standard fighter controls roll the ship with lateral input. If you prefer spacecraft controls, switch your steering mode to swap roll and yaw.",
+			"eventMessage": "Roll to bank the fighter. You can swap roll and yaw in the steering settings.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-03",
+			"eventSound": "Train-01-Mentor-03",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 50,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -860,42 +890,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Enable mouse steering if you want to fly with the mouse. While steering, the pointer is reserved for flight. Turn mouse steering off to use your HUD controls again.",
+			"eventMessage": "Mouse steering captures the pointer. Release steering to use the cockpit controls.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-04",
+			"eventSound": "Train-01-Mentor-04",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 75,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -935,42 +960,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "The next waypoint is the small white circled cross on your HUD. If you lose your bearings, engage Auto Nav to line up with the next waypoint.",
+			"eventMessage": "Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-05",
+			"eventSound": "Train-01-Mentor-05",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 100,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1010,42 +1030,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Disengage Auto Nav. Fly the waypoints manually and match the planned speed shown on the right side of your HUD.",
+			"eventMessage": "Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-06",
+			"eventSound": "Train-01-Mentor-06",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 125,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1085,42 +1100,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Use the throttle to control your speed. The main engine augmenter gives you a short burst of acceleration, but it burns fuel quickly. Save it for when you need it. If you overshoot your target speed, reduce throttle and use the retro thrusters to slow down.",
+			"eventMessage": "Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-07",
+			"eventSound": "Train-01-Mentor-07",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 135,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1160,42 +1170,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Use lateral thrusters to translate while you keep the fighter pointed at the next waypoint. You can move up, down, or sideways without turning the nose.",
+			"eventMessage": "Use lateral thrust to move sideways without turning your nose.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-08",
+			"eventSound": "Train-01-Mentor-08",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 170,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1235,42 +1240,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Time to return to Archon. Request inbound clearance before you begin your approach. When flight control clears you, the HUD switches to the instrument landing display. Line up with the approach hoops.",
+			"eventMessage": "Waypoint five. Request clearance from Mentor. Gear down. Follow the hoops into your assigned lane.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-09",
+			"eventSound": "Train-01-Mentor-09",
 			"triggerShip": "Delta",
 			"triggerTarget": "",
 			"eventId": 100,
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 170,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1310,42 +1310,37 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Approach Archon at about two hundred and fifty meters per second. Cut throttle and use retro thrust if you need to slow down. Lower your landing gear at the second or third approach hoop. Get below one hundred meters per second before docking and stay clear of the bay walls.",
+			"eventMessage": "Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-Alliance-10",
+			"eventSound": "Train-01-Mentor-10",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 25,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 170,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,

@@ -106,7 +106,7 @@ bool FHangarStoredLocationsTest::RunTest(const FString&)
     TestEqual(TEXT("Carrier identity remains stable across its jumps"), Legacy.Location, OwnedHullLocation::Carrier(TEXT("Orion")));
     TestFalse(TEXT("Before T3, normal career entry is aboard Orion"), TrainingShuttleRules::AtJanek(PilotState));
     TestTrue(TEXT("Unfinished T3 may resume its live checkpoint"), TrainingShuttleRules::CanResumeSavedMission(PilotState,103));
-    PilotState.MarkMissionCompleted(1,102);
+    for(int Id : {101,900003,102}) PilotState.MarkMissionCompleted(1,Id);
     TestEqual(TEXT("After T2, docked pilot receives TDY to Janek"),TrainingShuttleRules::TransferStage(PilotState,true,true,true,false),1);
     TestEqual(TEXT("TDY is not offered again while already at Janek"),TrainingShuttleRules::TransferStage(PilotState,true,true,false,true),0);
     PilotState.MarkMissionCompleted(1, 103);

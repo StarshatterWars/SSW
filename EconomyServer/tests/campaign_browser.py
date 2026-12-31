@@ -47,13 +47,20 @@ def test(exe, data, fixture, state):
                 (other,"Hegemony","Training/Marakan","Raptor",2)]:
             roster=json.loads((data/f"Campaigns/OOB/{navy}.json").read_bytes())
             [school]=[r for r in roster if r["Name"]==station["name"]]
-            [wing]=[r for r in roster if r["ParentType"]==school["Type"] and r["ParentId"]==school["Id"]]
+            wings=[r for r in roster if r["ParentType"]==school["Type"] and r["ParentId"]==school["Id"]]
+            assert len(wings)==2 and all(w["Unit"][0]["UnitCount"]==6 for w in wings)
+            [wing]=[w for w in wings if w["Id"]==school["Id"]]
             assert school["Unit"][0]["UnitClass"]=="Carrier" and school["Unit"][0]["UnitDesign"]==station["design"]
             assert [r["UnitName"] for g in roster for r in g["Unit"] if r["UnitRegnum"]==station["registry"].split("-")[1]]==[station["name"]]
-            assert wing["Unit"][0]["UnitDesign"]==craft and wing["Unit"][0]["UnitCount"]==12
+            assert wing["Unit"][0]["UnitDesign"]==craft and wing["Unit"][0]["UnitCount"]==6
             alliance = station["design"] == "Mentor"
             mobile = "AvengerCVL" if alliance else "VarkeshFCL"
-            [group] = [g for g in roster if any(u["UnitDesign"] == mobile for u in g["Unit"])]
+            [group] = [g for g in roster if g["Type"]=="FLEET" and g["Id"]==(91 if alliance else 92)]
+            assert group["Intel"]=="RESERVE" and group["Region"]==("Jarnell" if alliance else "Marak")
+            assert len(group["Unit"])==16 and sum(u["UnitDesign"]==mobile for u in group["Unit"])==10
+            assert all(sum(u["UnitRegnum"]==v["UnitRegnum"] for r in roster for v in r["Unit"])==1 for u in group["Unit"])
+            if not alliance: assert any(w["EmpireId"]=="Dantari" and w["Id"]==904 for w in wings)
+            [group] = [g for g in roster if g["Type"]=="CARRIER_GROUP" and any(u["UnitDesign"] == mobile for u in g["Unit"])]
             assert group["Type"] == "CARRIER_GROUP" and group["ParentType"] == "FLEET"
             [fleet] = [g for g in roster if g["Type"] == "FLEET" and g["Id"] == group["ParentId"]]
             assert group["Region"] == fleet["Region"]
@@ -77,9 +84,11 @@ def test(exe, data, fixture, state):
                 assert layout["DeathSpiral"] and layout["Shield"] and layout["Power"]
             assert len(catalog[mobile]["Weapon"])==4 and not catalog[station["design"]]["Weapon"]
             print(group["Name"], "mobile carrier, screen, ship systems and squadrons passed")
-            t=json.loads((data/f"Campaigns/{path}/Scenes/T1A.json").read_bytes())
-            assert t["id"]==900003 and t["scene"]=="T1A" and t["missionRegion"]==school["Region"]==wing["Region"]
-            host,squad,student=t["element"]
+            t=json.loads((data/f"Campaigns/{path}/Scenes/T2.json").read_bytes())
+            assert t["id"]==900003 and t["scene"]=="T2" and t["missionRegion"]==school["Region"]==wing["Region"]
+            host,squad,spare,student=t["element"]
+            assert {squad["name"],spare["name"]}=={w["Name"] for w in wings}
+            assert squad["count"]==spare["count"]==6
             assert host["name"]==squad["carrier"]==station["name"]==student["navpoint"][-1]["objectiveName"]
             assert squad["name"]==student["squadron"]==wing["Name"] and student["design"]==craft
             assert student["player"]==student["count"]==1 and student["alert"]
@@ -90,7 +99,7 @@ def test(exe, data, fixture, state):
                 assert out["Slots"][0]["Location"]["Z"]==116*factor
                 assert into["EndPoint"]["Z"]==-30*factor and into["StartPoint"]["Z"]==-30*factor-1670
                 assert into["EndPoint"]["X"]==out["StartPoint"]["X"]==(32 if not lane else -32)*factor
-        print("Both OOB schools, T1A rosters, parked launch and landing positions passed.")
+        print("Both OOB schools, T2 rosters, parked launch and landing positions passed.")
         seed = dict(pilotId="host", mode="coop", campaignId="2", graduate=True)
         call(route+"create", seed, 403)
         private, public, solo = [call(route+"create", dict(seed, mode=m, public=p),

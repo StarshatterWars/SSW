@@ -17,6 +17,7 @@
 
 #include "Campaign.h"
 #include "CampaignFleet.h"
+#include "YardReserve.h"
 #include "CampaignStoryRules.h"
 #include "CampaignPresentationRules.h"
 
@@ -1841,7 +1842,15 @@ void Campaign::LoadFromData(const FS_Campaign& Data)
                 }
             }
 
-            Combatant* NewCombatant = new Combatant(TCHAR_TO_ANSI(*CombatantName), CloneForce);
+            if (const int32 CrisisId=YardReserve::Crisis(GetCampaignId()); CrisisId &&
+            CombatantRow.Name==(CrisisId==3291 ? EEMPIRE_NAME::Terellian : EEMPIRE_NAME::Marakan))
+        {
+            const int32 ReserveId=YardReserve::FleetNumber(CrisisId);
+            if (auto* Yard=SourceForce->FindGroup(ECOMBATGROUP_TYPE::FLEET, ReserveId);
+                Yard && !CloneForce->FindGroup(ECOMBATGROUP_TYPE::FLEET, ReserveId))
+                CloneForce->AddComponent(Yard->Clone());
+        }
+        Combatant* NewCombatant = new Combatant(TCHAR_TO_ANSI(*CombatantName), CloneForce);
             if (NewCombatant)
             {
                 combatants.append(NewCombatant);
@@ -2196,6 +2205,14 @@ void Campaign::LoadCombatantsFromData(const FS_Campaign& Data)
 
         ApplyCombatantGroupsFromData(CombatantRow.Group, SourceForce, CloneForce);
 
+        if (const int32 CrisisId=YardReserve::Crisis(GetCampaignId()); CrisisId &&
+            CombatantRow.Name==(CrisisId==3291 ? EEMPIRE_NAME::Terellian : EEMPIRE_NAME::Marakan))
+        {
+            const int32 ReserveId=YardReserve::FleetNumber(CrisisId);
+            if (auto* Yard=SourceForce->FindGroup(ECOMBATGROUP_TYPE::FLEET, ReserveId);
+                Yard && !CloneForce->FindGroup(ECOMBATGROUP_TYPE::FLEET, ReserveId))
+                CloneForce->AddComponent(Yard->Clone());
+        }
         Combatant* NewCombatant = new Combatant(TCHAR_TO_ANSI(*CombatantName), CloneForce);
         if (NewCombatant)
         {

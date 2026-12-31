@@ -11,6 +11,9 @@
 #include "Instruction.h"
 #include "ShipDesignRegistry.h"
 #include "ShipVisualCatalog.h"
+#include "MentorCarrierActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "WeaponDesignRegistry.h"
 #include "FormattingUtils.h"
 #include "Misc/ScopeExit.h"
@@ -25,6 +28,7 @@ IMPLEMENT_COMPLEX_AUTOMATION_TEST(FCampaignOneMissionAudit, "Starshatter.Campaig
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 void FCampaignOneMissionAudit::GetTests(TArray<FString>& Names,TArray<FString>& Commands) const
 {
+    Names.Add(TEXT("T2 Touch and Go Practice"));Commands.Add(TEXT("900003"));
     const TCHAR* Labels[]={TEXT("101 Carrier Qualifications"),TEXT("102 Target Practice"),TEXT("103 Flight School"),TEXT("104 Ground Strike"),TEXT("105 Training Cruise"),TEXT("106 Advanced Starship Combat"),TEXT("107 Carrier Operations")};
     for(int32 Index=0;Index<7;++Index){Names.Add(Labels[Index]);Commands.Add(FString::FromInt(101+Index));}
 }
@@ -80,7 +84,22 @@ bool FCampaignOneMissionAudit::RunTest(const FString& Parameters)
         {
             const auto* Visual=ShipDesignRegistry::Find(FName(*Element.Design));
             const FString Path=ShipVisualCatalog::CanonicalClassPath(Element.Design,Visual?Visual->Model:FString());
-            if(!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))MissingModels.AddUnique(Element.Design);
+            if(Path.StartsWith(TEXT("/Script/")))
+            {
+                auto* Native=ShipVisualCatalog::Resolve(Element.Design,Visual?Visual->Model:FString());
+                if(!Native || Native->GetPathName()!=Path || !Native->IsChildOf(AActor::StaticClass()))
+                    MissingModels.AddUnique(Element.Design);
+                else if(Element.Design==TEXT("Mentor"))
+                {
+                    TestTrue(TEXT("Native training carrier"),Native==AMentorCarrierActor::StaticClass());
+                    auto* Hull=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Mentor/SM_Mentor.SM_Mentor"));
+                    TArray<UObject*> Parts;
+                    Native->GetDefaultObject()->GetDefaultSubobjects(Parts);
+                    TestTrue(TEXT("Mentor mounts the training hull"),Hull && Parts.ContainsByPredicate(
+                        [Hull](UObject* Part){const auto* Mesh=Cast<UStaticMeshComponent>(Part);return Mesh && Mesh->GetStaticMesh()==Hull;}));
+                }
+            }
+            else if(!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))MissingModels.AddUnique(Element.Design);
         }
     }
     if(Id==107)TestEqual(TEXT("Carrier Operations retains legacy elapsed-hours start"),UFormattingUtils::ParseStarshatterTime(Row->StartTime),466200);
@@ -122,7 +141,7 @@ bool FCampaignOneMissionAudit::RunTest(const FString& Parameters)
     }
     TestTrue(TEXT("Training mission has a player-controlled element"),PlayerElements>0);
     TestEqual(TEXT("Authored training events retained"),Converted.GetEvents().size(),Row->Event.Num());
-    if(!MissingModels.IsEmpty())AddError(FString::Printf(TEXT("Mission %d unresolved model Blueprint mappings (live visual review required): %s"),Id,*FString::Join(MissingModels,TEXT(", "))));
+    if(!MissingModels.IsEmpty())AddError(FString::Printf(TEXT("Mission %d unresolved visual class mappings (live visual review required): %s"),Id,*FString::Join(MissingModels,TEXT(", "))));
     FString ReportDir;
     if(FParse::Value(FCommandLine::Get(),TEXT("Campaign1ReportDir="),ReportDir))
     {

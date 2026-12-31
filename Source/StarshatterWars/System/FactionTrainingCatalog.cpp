@@ -1,4 +1,5 @@
 #include "FactionTrainingCatalog.h"
+#include "TrainingLessons.h"
 #include "MissionListJson.h"
 #include "JsonObjectConverter.h"
 #include "Misc/FileHelper.h"
@@ -36,13 +37,13 @@ const FS_Campaign* FactionTrainingCatalog::Resolve(const FS_Campaign& Original,E
   Candidate->MainImage=H->GetStringField(TEXT("MainImage"));Candidate->Orders.Reset();
   for(const auto& Order:H->GetArrayField(TEXT("Orders")))Candidate->Orders.Add(Order->AsString());HeaderFound=true;break;
  }
- if(!HeaderFound || MissionListJson::ReadMissions(Directory,Candidate->MissionList,Error)!=MissionListJson::EReadResult::Loaded || Candidate->MissionList.Num()!=7)
+ if(!HeaderFound || MissionListJson::ReadMissions(Directory,Candidate->MissionList,Error)!=MissionListJson::EReadResult::Loaded || Candidate->MissionList.Num()!=UE_ARRAY_COUNT(TrainingLessons::Order))
  {if(Error.IsEmpty())Error=TEXT("Incomplete faction training catalog");return nullptr;}
- for(int32 I=0;I<7;++I)
+ for(int32 I=0;I<Candidate->MissionList.Num();++I)
  {
   const auto& Entry=Candidate->MissionList[I];FS_CampaignMission Mission;FString Text;
-  const FString Scene=Directory/TEXT("Scenes")/FString::Printf(TEXT("T%d.json"),I+1);
-  if(Entry.Id!=101+I || !FFileHelper::LoadFileToString(Text,*Scene) || !FJsonObjectConverter::JsonObjectStringToUStruct(Text,&Mission) ||
+  const FString Scene=Directory/TEXT("Scenes")/(Entry.Script+TEXT(".json"));
+  if(Entry.Id!=TrainingLessons::Order[I] || Entry.Script!=TrainingLessons::Codes[I] || !FFileHelper::LoadFileToString(Text,*Scene) || !FJsonObjectConverter::JsonObjectStringToUStruct(Text,&Mission) ||
      Mission.Id!=Entry.Id || Mission.RequiredEmpire!=Empire || Mission.Element.IsEmpty() || Mission.MissionType!=EMissionType::TRAINING)
   {Error=TEXT("Invalid faction training scenario: ")+Scene;return nullptr;}
   Candidate->Missions.Add(MoveTemp(Mission));

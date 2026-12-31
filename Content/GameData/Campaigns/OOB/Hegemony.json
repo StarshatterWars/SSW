@@ -16089,7 +16089,46 @@
 					"Y": 0,
 					"Z": 0
 				},
-				"UnitCount": 12,
+				"UnitCount": 6,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "904 Training Squadron [Ember Drakes]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 904,
+		"Name": "Ember Drakes",
+		"DisplayName": "904 Training Squadron [Ember Drakes]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Dantari",
+		"System": "Isham",
+		"Region": "Garden",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "STATION",
+		"ParentId": 902,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Ember Drakes",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Dantari Raptor",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 6,
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
@@ -16279,6 +16318,300 @@
 					"Z": 0
 				},
 				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "Imperial Marak Naval Yard - Mothball Fleet",
+		"Type": "FLEET",
+		"Id": 92,
+		"Name": "Imperial Marak Naval Yard - Mothball Fleet",
+		"DisplayName": "Imperial Marak Naval Yard - Mothball Fleet",
+		"Intel": "RESERVE",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 190000,
+			"Y": 94000,
+			"Z": 34000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Khar Ven",
+				"UnitRegnum": "40",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ves Korr",
+				"UnitRegnum": "41",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Kal Tir",
+				"UnitRegnum": "42",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ner Vash",
+				"UnitRegnum": "43",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 94000,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Tal Seran",
+				"UnitRegnum": "44",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Kor Maret",
+				"UnitRegnum": "45",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Veyra Tal",
+				"UnitRegnum": "46",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ish Karon",
+				"UnitRegnum": "47",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 98800,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Dral Vesh",
+				"UnitRegnum": "48",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Tur Venn",
+				"UnitRegnum": "49",
+				"UnitRegion": "Marak",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sen Varo",
+				"UnitRegnum": "569",
+				"UnitRegion": "Marak",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Volnaris",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ril Kash",
+				"UnitRegnum": "570",
+				"UnitRegion": "Marak",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Volnaris",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 103600,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Dor Vash",
+				"UnitRegnum": "954",
+				"UnitRegion": "Marak",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 190000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Nar Kir",
+				"UnitRegnum": "955",
+				"UnitRegion": "Marak",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 194000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Vas Reth",
+				"UnitRegnum": "956",
+				"UnitRegion": "Marak",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 198000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Esh Ven",
+				"UnitRegnum": "957",
+				"UnitRegion": "Marak",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 202000,
+					"Y": 108400,
+					"Z": 34000
+				},
+				"UnitCount": 1,
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0

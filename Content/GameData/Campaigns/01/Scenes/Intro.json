@@ -18,7 +18,7 @@
 	"targetName": "",
 	"wardName": "",
 	"objective": "Training Introduction",
-	"sitrep": "",
+	"sitrep": "Rendezvous with Archon aboard the shuttle Proteus. On arrival at Janek, transfer to CVL-9 Mentor for flight school.",
 	"startTime": "01/09:23:00",
 	"startAfter": "",
 	"group": "NONE",
@@ -1751,7 +1751,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Janus System - Janek Orbit",
+			"eventMessage": "Janek orbit  /  Transfer to CVL-9 Mentor",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0.5,

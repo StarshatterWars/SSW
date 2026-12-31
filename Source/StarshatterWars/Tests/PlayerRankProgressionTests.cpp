@@ -33,14 +33,14 @@ bool FPlayerRankProgressionTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Promotion queues rank ceremony"),Player.ShowAward() && Player.IsPendingAwardRank() && Player.GetPendingAwardId()==2);
     Player.SetPoints(MAX_int32);Player.AddPoints(1);TestEqual(TEXT("Points cannot overflow into a demotion"),Player.GetPoints(),MAX_int32);
     PlayerCharacter Graduate;Graduate.SetPoints(10);Graduate.CompleteFlightTraining();
-    TestEqual(TEXT("T3 completion grants Ensign"),Graduate.GetRank(),2);
+    TestEqual(TEXT("Training completion grants Ensign"),Graduate.GetRank(),2);
     TestEqual(TEXT("Graduation does not fabricate score"),Graduate.GetPoints(),10);
     TestTrue(TEXT("Graduation queues promotion ceremony"),Graduate.ShowAward() && Graduate.IsPendingAwardRank());
     FS_PlayerGameInfo GraduateSave;Graduate.ToPlayerInfo(GraduateSave);
     PlayerCharacter RestoredGraduate;RestoredGraduate.FromPlayerInfo(GraduateSave);
     TestEqual(TEXT("Graduation rank survives reload below points threshold"),RestoredGraduate.GetRank(),2);
     RestoredGraduate.ClearShowAward();RestoredGraduate.CompleteFlightTraining();
-    TestFalse(TEXT("Replaying T3 does not repeat rank ceremony"),RestoredGraduate.ShowAward());
+    TestFalse(TEXT("Replaying T5 does not repeat rank ceremony"),RestoredGraduate.ShowAward());
     PlayerCharacter Senior;Senior.SetPoints(2000);Senior.CompleteFlightTraining();
     TestEqual(TEXT("Graduation cannot demote a senior pilot"),Senior.GetRank(),7);
     UAwardInfoRegistry::Reset();Player.SetRank(4);TestEqual(TEXT("Unloaded table preserves profile fallback"),Player.GetRank(),4);

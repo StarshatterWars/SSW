@@ -127,7 +127,7 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     }
 
     const TSet<FName> FreeFlightDesigns = {
-        TEXT("Varkesh"), TEXT("Raptor"), TEXT("Mentor"), TEXT("Orion"), TEXT("Falcon"), TEXT("Station1"), TEXT("Mining Station"),
+        TEXT("Varkesh"), TEXT("Raptor"), TEXT("Dantari Raptor"), TEXT("Mentor"), TEXT("Orion"), TEXT("Falcon"), TEXT("Station1"), TEXT("Mining Station"),
         TEXT("Asteroid Base"), TEXT("Processing Facility")
     };
     if (bNeedsShipRegistry)
@@ -149,23 +149,23 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     TestTrue(TEXT("Pilot starts on a carrier deck with flying start enabled or disabled"), Pilot->IsAlert());
     const auto* Squadron = Model.FindElement(Pilot->GetSquadron());
     if (!TestNotNull(TEXT("The player's squadron is aboard a carrier"), Squadron)) return false;
-    TestEqual(TEXT("Carrier is Archon as in T1"), FString(UTF8_TO_TCHAR(Squadron->GetCarrier().data())), FString(TEXT("Archon")));
+    TestEqual(TEXT("Free Flight preserves Archon"), FString(UTF8_TO_TCHAR(Squadron->GetCarrier().data())), FString(TEXT("Archon")));
     TestTrue(TEXT("Orion mode has its own scene and no training events"), Definition.Scene == TEXT("FreeFlight") && Model.GetEvents().isEmpty());
     FS_CampaignMission Practice;
-    if (!TestTrue(TEXT("Read T1A after T1"), Data->ReadLooseMission(
-        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T1A.json"),Practice))) return false;
+    if (!TestTrue(TEXT("Read T2 after T1"), Data->ReadLooseMission(
+        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T2.json"),Practice))) return false;
     Mission Drill(MentorCircuit::MissionId);
-    if (!TestTrue(TEXT("Parse T1A"),Drill.LoadFromCampaignMissionData(Practice))) return false;
-    TestTrue(TEXT("T1A has its own debrief"),!Drill.IsFreeFlight() && Drill.GetIdentity()==MentorCircuit::MissionId);
+    if (!TestTrue(TEXT("Parse T2"),Drill.LoadFromCampaignMissionData(Practice))) return false;
+    TestTrue(TEXT("T2 has its own debrief"),!Drill.IsFreeFlight() && Drill.GetIdentity()==MentorCircuit::MissionId);
     const auto* Student=Drill.GetPlayer();
-    if (!TestNotNull(TEXT("T1A student"),Student)) return false;
+    if (!TestNotNull(TEXT("T2 student"),Student)) return false;
     const auto* Unit=Drill.FindElement(Student->GetSquadron());
     if (!TestNotNull(TEXT("Practice squadron"),Unit)) return false;
     TestTrue(TEXT("Student launches aboard Mentor"),Student->IsAlert() && Unit->GetCarrier()=="Mentor");
     TestNotNull(TEXT("Mentor is present"),Drill.FindElement("Mentor"));
     FS_CampaignMission Marakan;
     if (!TestTrue(TEXT("Read Marakan practice"), Data->ReadLooseMission(
-        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json"),Marakan))) return false;
+        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T2.json"),Marakan))) return false;
     Mission Other(MentorCircuit::MissionId);
     if (!TestTrue(TEXT("Parse Marakan sortie"),Other.LoadFromCampaignMissionData(Marakan))) return false;
     TestTrue(TEXT("Marakan flight school"),Other.GetPlayer() && Other.FindElement("Varkesh") &&
@@ -298,7 +298,7 @@ bool FAgentCatalogTest::RunTest(const FString&)
     Scenarios->ForeachRow<FS_CampaignMission>(TEXT("No orphan singles"),[this,&RoutedMissions](FName,const FS_CampaignMission& Row)
     { TestTrue(FString::Printf(TEXT("Mission %d has a local officer"),Row.Id),RoutedMissions.Contains(Row.Id)); });
     const auto* Instructor=Catalog->FindAgent(TEXT("JanekFlightTraining"));
-    TestTrue(TEXT("Same instructor introduces all seven lessons"),Instructor && Instructor->MissionIds.Num()==7 && Instructor->MissionIds.Contains(107));
+    TestTrue(TEXT("Same instructor introduces all eight lessons"),Instructor && Instructor->MissionIds.Num()==8 && Instructor->MissionIds.Contains(107));
     TArray<FS_CampaignMissionList> NativeList;TArray<FS_CampaignMission> NativeScenarios;FString NativeError;
     if(!TestTrue(TEXT("Native scenario catalog"),StandaloneMissionCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Missions"),NativeList,NativeScenarios,NativeError)))return false;
     ForEachAgent(TEXT("Verify regional agent postings"),
@@ -306,8 +306,8 @@ bool FAgentCatalogTest::RunTest(const FString&)
         {
             if (Agent.Class == EAgentClass::Training)
             {
-                const FString Carrier=Agent.Empire==EEMPIRE_NAME::Marakan?TEXT("Manticore"):Agent.Empire==EEMPIRE_NAME::Dantari?TEXT("Goliath"):TEXT("Archon");
-                TestEqual(TEXT("Training officer is aboard its own faction carrier"), Agent.Station, Carrier);
+                const FString Carrier=Agent.Empire==EEMPIRE_NAME::Terellian?TEXT("Mentor"):TEXT("Varkesh");
+                TestEqual(TEXT("Training officer is aboard the assigned training carrier"), Agent.Station, Carrier);
                 return;
             }
             for (const int32 Id : Agent.MissionIds)

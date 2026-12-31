@@ -41,7 +41,7 @@ def finish(source: Path, destination: Path, approach: float, final: float, ffmpe
                 ("BOROVA ORBIT  /  TRAINING SHUTTLE PROTEUS", 5.3, 10.2),
                 ("CV-71 ARCHON  /  TASK FORCE 3.7", 30, 35),
                 ("PROTEUS  /  FINAL APPROACH", approach + .35, approach + 4.15),
-                ("JANUS SYSTEM  /  JANEK ORBIT", story_duration - 6.7, story_duration - 1.1),
+                ("JANEK ORBIT  /  TRANSFER TO CVL-9 MENTOR", story_duration - 6.7, story_duration - 1.1),
             )
         )
         + ",format=yuv420p[story];"

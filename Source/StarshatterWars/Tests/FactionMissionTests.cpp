@@ -211,17 +211,19 @@ bool FFactionTrainingNativeTest::RunTest(const FString&)
  for(const auto Empire:{EEMPIRE_NAME::Marakan,EEMPIRE_NAME::Dantari})
  {
   const auto* C=FactionTrainingCatalog::Resolve(*Original,Empire,Error);if(!TestNotNull(TEXT("Native faction catalog resolves"),C)){AddError(Error);continue;}
-  TestEqual(TEXT("All seven lessons available in catalog"),C->Missions.Num(),7);TestEqual(TEXT("Save row identity preserved"),C->RowName,Original->RowName);
+  TestEqual(TEXT("All eight lessons available in catalog"),C->Missions.Num(),8);TestEqual(TEXT("Save row identity preserved"),C->RowName,Original->RowName);
   const FString System=Empire==EEMPIRE_NAME::Marakan?TEXT("Isham"):TEXT("Solus");
   TestTrue(TEXT("Faction system map exists"),FPackageName::DoesPackageExist(TEXT("/Game/Maps/")+System));
   AgentAI Journal;const FName Pilot(*FString::Printf(TEXT("Faction training %d"),int32(Empire)));
   for(const auto& M:C->Missions)
   {
-   TestEqual(TEXT("Correct faction system"),M.MissionSystem,System);TestTrue(TEXT("Own faction gate"),M.RequiredEmpire==Empire);TestTrue(TEXT("Playable training display"),M.DisplayType==EMissionDisplayType::PlayerMission);
+   TestEqual(TEXT("Correct faction system"),M.MissionSystem,Empire==EEMPIRE_NAME::Dantari && (M.Id==101 || M.Id==102 || M.Id==900003) ? FString(TEXT("Isham")) : System);TestTrue(TEXT("Own faction gate"),M.RequiredEmpire==Empire);TestTrue(TEXT("Playable training display"),M.DisplayType==EMissionDisplayType::PlayerMission);
    const auto* P=M.Element.FindByPredicate([](const auto& E){return E.Player>0;});if(TestNotNull(TEXT("Lesson provisions player"),P)){TestEqual(TEXT("Training player uses faction IFF"),P->IFFCode,2);TestNotNull(TEXT("Assigned hull resolves"),ShipDesignRegistry::Find(FName(*P->Design)));}
    for(const auto& E:M.Element)if(!E.Design.IsEmpty())TestNotNull(*FString::Printf(TEXT("Native training design %s"),*E.Design),ShipDesignRegistry::Find(FName(*E.Design)));
    Mission Model(M.Id);TestTrue(TEXT("Actual native mission loader provisions lesson"),Model.LoadFromCampaignMissionData(M));TestNotNull(TEXT("Native mission has player craft"),Model.GetPlayer());
-   CheckMarakanBriefing(*this, Model, M);
+   if (M.BriefingVoiceOverAssets.IsEmpty())
+       TestTrue(TEXT("Caption-first training needs a full script"),!M.BriefingVoiceOver.IsEmpty() && Model.GetBriefingCaptionText()==M.BriefingVoiceOver);
+   else CheckMarakanBriefing(*this, Model, M);
    const int32 Ids[]={M.Id};Journal.Request(Pilot,Ids,TEXT("Faction instructor"));TestTrue(TEXT("Lesson accepted"),Journal.Accept(Pilot,M.Id));TestTrue(TEXT("Lesson started"),Journal.Start(Pilot,M.Id));TestTrue(TEXT("Lesson completed"),Journal.Resolve(Pilot,M.Id,true));
    AgentAI Reload;TestTrue(TEXT("Training progression survives restart"),Reload.RestoreJournal(Journal.SaveJournal()));Journal=MoveTemp(Reload);TestTrue(TEXT("Completed lesson retained"),Journal.IsCompleted(Pilot,M.Id));
    if(M.Id==105)

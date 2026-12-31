@@ -17,6 +17,7 @@
 #include "MissionEvent.h"
 #include "../Mission/AirfieldOperations.h"
 #include "RadioView.h"
+#include "Misc/PackageName.h"
 #include "SimContact.h"
 #include "Shield.h"
 #include "SimSystem.h"
@@ -443,7 +444,10 @@ MissionEvent::Execute(bool silent)
 				const FString Resolved = MissionText::Resolve(UTF8_TO_TCHAR(Message.data()));
 				Message = TCHAR_TO_UTF8(*Resolved);
 			}
-			if (ship) {
+			if (!ship && !elem && !silent && sim->GetMission() &&
+                sim->GetMission()->GetMissionType() == int(EMissionType::TRAINING))
+                RadioView::Message(Message.data());
+            if (ship) {
 				const auto Action = static_cast<RadioMessageAction>(event_param[0]);
 				RadioMessage* msg = new RadioMessage(ship, src, Action);
 
@@ -810,7 +814,11 @@ MissionEvent::Execute(bool silent)
 
     if (!silent && !SoundPlayback.IsValid() && event_sound.length())
     {
-        USoundBase* Asset = SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(event_sound.data()), true);
+        const FString Take = UTF8_TO_TCHAR(event_sound.data());
+        // Revised school calls stay caption-only until the matching Audiate take is imported.
+        const bool Pending = (Take.Contains(TEXT("-Mentor-")) || Take.Contains(TEXT("-Varkesh-"))) &&
+            !FPackageName::DoesPackageExist(TEXT("/Game/Audio/Vox/Train/") + Take);
+        USoundBase* Asset = Pending ? nullptr : SSWAudioRouting::LoadAsset(Take, true);
         UWorld* World = USound::GetWorldFromContext();
         if (Asset && World)
         {

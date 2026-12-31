@@ -1,4 +1,5 @@
 #include "OrionSortieBoard.h"
+#include "TrainingLessons.h"
 #include "MissionUIStyle.h"
 #include "NpcPilotCharacter.h"
 
@@ -206,7 +207,7 @@ TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Inst
                     Row.Sorties += History->Sorties;
                 if (!Pilot.Callsign.IsEmpty())
                     Row.Callsign = Pilot.Callsign;
-                const bool bEnsign = Pilot.bStartedAsEnsign || Pilot.bTrainingGraduate || Pilot.HasCompletedMission(1, 103);
+                const bool bEnsign = Pilot.bStartedAsEnsign || TrainingLessons::Passed(Pilot);
                 const int32 Rank = bEnsign ? FMath::Max(Pilot.Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Pilot.Rank;
                 Row.Rank = UAwardInfoRegistry::RankName(Rank, static_cast<EEMPIRE_NAME>(Pilot.Empire));
             }

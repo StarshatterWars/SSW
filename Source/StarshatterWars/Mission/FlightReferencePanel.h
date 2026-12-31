@@ -35,7 +35,9 @@ public:
         UpdateGazetteerMap = Args._UpdateGazetteerMap;
         for (const auto& [Key, Design] : ShipDesignRegistry::GetAll())
         {
-            if (Design.Secret || Design.Hidden) continue;
+            // School hulls are hidden from normal ship selection but public in the reference.
+            const bool SchoolHull = Key == TEXT("Mentor") || Key == TEXT("Varkesh");
+            if (Design.Secret || (Design.Hidden && !SchoolHull)) continue;
             FString Name, Stats, Description;
             UTacRefDlg::BuildShipTexts(Design, Name, Stats, Description);
             if (Name.TrimStartAndEnd().IsEmpty()) Name = Key.ToString();

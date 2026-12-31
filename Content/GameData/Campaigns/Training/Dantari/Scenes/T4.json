@@ -2,29 +2,31 @@
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
-  "rowName": "Dantari_Training_104",
-  "id": 104,
-  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T4.VO_Dantari_T4"},
-  "briefingVoiceOver": "The training range at Telmera Starport is running a simulated strike on a mining operation. Take your Viper to the objective area, identify the marked ground targets and destroy them. Then recover at base.",
-  "missionName": "Ground Strike",
+  "rowName": "Dantari_Training_103",
+  "id": 103,
+  "briefingVoiceOverAssets": {
+    "Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T3.VO_Dantari_T3"
+  },
+  "briefingVoiceOver": "Today's atmospheric flight school starts at Telmera Starport. Take up a Raptor and fly the assigned training route. Follow the instructor's calls and return to base when the exercise is complete.",
+  "missionName": "Atmospheric Flight School",
   "maxPlayers": 0,
   "missionRegion": "Telmera",
   "missionSystem": "Solus",
   "scene": "T4",
   "subtitles": "",
-  "desc": "Dantari T4: Ground Strike",
+  "desc": "Dantari T4: Atmospheric Flight School",
   "targetName": "",
   "wardName": "",
-  "objective": "Training Strike - Destroy simulated mining operation.",
-  "sitrep": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct surface training from Telmera Starport in Telmera. This facility is under Separatist control for this exercise. Training Strike - Destroy simulated mining operation.",
-  "startTime": "02/05:35:00",
+  "objective": "Training - Practice airborne fighter operations.",
+  "sitrep": "Report to Telmera in Solus for atmospheric flight training.",
+  "startTime": "01/16:23:00",
   "startAfter": "",
   "group": "NONE",
   "missionType": "TRAINING",
   "source": "Scripted",
   "displayType": "PlayerMission",
   "team": 2,
-  "stardate": 1084170240,
+  "stardate": 1084144000,
   "degrees": true,
   "once": false,
   "element": [
@@ -68,13 +70,13 @@
       "ship": []
     },
     {
-      "name": "Stallions",
+      "name": "Avengers",
       "carrier": "Telmera Starport",
       "commander": "",
       "squadron": "",
       "text": "",
       "path": "",
-      "design": "Dantari Viper",
+      "design": "Dantari Raptor",
       "skinName": "",
       "roleName": "PATROL",
       "regionName": "Telmera",
@@ -133,12 +135,12 @@
       "name": "Alpha",
       "carrier": "",
       "commander": "",
-      "squadron": "Stallions",
+      "squadron": "Avengers",
       "text": "",
       "path": "",
-      "design": "Dantari Viper",
+      "design": "Dantari Raptor",
       "skinName": "",
-      "roleName": "STRIKE",
+      "roleName": "SWEEP",
       "regionName": "Telmera",
       "instr": "",
       "intel": "KNOWN",
@@ -166,7 +168,7 @@
       "loadout": [
         {
           "ship": -1,
-          "loadoutName": "Ground Strike",
+          "loadoutName": "ACM Medium Range",
           "stations": [
             0,
             0,
@@ -193,14 +195,14 @@
           "speed": 0,
           "priority": 1,
           "eMCON": 0,
-          "orderName": "strike",
+          "orderName": "intercept",
           "statusName": "",
           "orderRegionName": "",
-          "objectiveName": "Cooling Tower",
+          "objectiveName": "Sierra",
           "objectiveDesc": "",
           "objectiveInfo": "",
           "objectiveType": "",
-          "action": "Strike",
+          "action": "Intercept",
           "objectiveLocation": {
             "x": 0,
             "y": 0,
@@ -211,6 +213,27 @@
         }
       ],
       "navpoint": [
+        {
+          "formation": 0,
+          "speed": 350,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -95000,
+            "y": 17000,
+            "z": 7000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
         {
           "formation": 0,
           "speed": 500,
@@ -225,30 +248,51 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": -80000,
-            "y": -18000,
-            "z": 5000
+            "x": -95000,
+            "y": 2000,
+            "z": 8000
           },
           "arrivalRadius": 5000,
           "rLoc": []
         },
         {
-          "formation": 3,
+          "formation": 0,
           "speed": 500,
           "priority": 1,
           "eMCON": 0,
-          "orderName": "strike",
+          "orderName": "sweep",
           "statusName": "",
           "orderRegionName": "",
           "objectiveName": "",
           "objectiveDesc": "",
           "objectiveInfo": "",
           "objectiveType": "",
-          "action": "Strike",
+          "action": "Sweep",
           "objectiveLocation": {
-            "x": -50000,
-            "y": 7000,
-            "z": 7000
+            "x": -80000,
+            "y": 12000,
+            "z": 10000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 500,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "sweep",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Sweep",
+          "objectiveLocation": {
+            "x": -70000,
+            "y": 12000,
+            "z": 10000
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -267,9 +311,133 @@
           "objectiveType": "",
           "action": "RTB",
           "objectiveLocation": {
-            "x": 50000,
+            "x": 60000,
             "y": 0,
-            "z": 5000
+            "z": 10000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Sierra",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "TargetDrone",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": -30000,
+        "y": 42000,
+        "z": 10000
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 4,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 300,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -60000,
+            "y": 42000,
+            "z": 10000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 300,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -60000,
+            "y": 22000,
+            "z": 10000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 300,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -80000,
+            "y": 2000,
+            "z": 10000
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 300,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -100000,
+            "y": 7000,
+            "z": 10000
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -530,7 +698,7 @@
         "z": 0
       },
       "deck": 1,
-      "iFFCode": 1,
+      "iFFCode": 2,
       "count": 4,
       "maintCount": 0,
       "deadCount": 0,
@@ -567,7 +735,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Cooling Tower 1",
+      "triggerShip": "Sierra 1",
       "triggerTarget": "",
       "eventId": 101,
       "eventChance": 0,
@@ -637,7 +805,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Cooling Tower 2",
+      "triggerShip": "Sierra 2",
       "triggerTarget": "",
       "eventId": 102,
       "eventChance": 0,
@@ -707,7 +875,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Cooling Tower 3",
+      "triggerShip": "Sierra 3",
       "triggerTarget": "",
       "eventId": 103,
       "eventChance": 0,
@@ -777,7 +945,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Cooling Tower 4",
+      "triggerShip": "Sierra 4",
       "triggerTarget": "",
       "eventId": 104,
       "eventChance": 0,
@@ -846,7 +1014,7 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-01",
+      "eventSound": "Train-03-01",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 200,
@@ -916,7 +1084,7 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-02",
+      "eventSound": "Train-03-02",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 210,
@@ -986,7 +1154,7 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-03",
+      "eventSound": "Train-03-03",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 220,
@@ -1049,14 +1217,14 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Set sensor display to HSD mode",
+      "eventMessage": "Engage autonav",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-04",
+      "eventSound": "Train-03-04",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 230,
@@ -1073,7 +1241,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 60,
+      "eventTime": 65,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1119,19 +1287,19 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Air-to-ground combat skills",
+      "eventMessage": "Disengage autonav",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-06",
+      "eventSound": "Train-03-05",
       "triggerShip": "Alpha",
       "triggerTarget": "",
-      "eventId": 250,
+      "eventId": 240,
       "eventChance": 0,
-      "eventDelay": 5,
+      "eventDelay": 0,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1143,7 +1311,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 60,
+      "eventTime": 65,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1189,19 +1357,19 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Sort targets with your wingman",
+      "eventMessage": "Airborne combat skills",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-07",
+      "eventSound": "Train-03-06",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 260,
+      "eventId": 250,
       "eventChance": 0,
-      "eventDelay": 15,
+      "eventDelay": 14,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1213,7 +1381,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 60,
+      "eventTime": 65,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1238,147 +1406,7 @@
         0
       ],
       "triggerParam": [
-        250,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Engage your target",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-04-08",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 270,
-      "eventChance": 0,
-      "eventDelay": 12,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 60,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        260,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Engage a second target",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-04-09",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 300,
-      "eventChance": 0,
-      "eventDelay": 12,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 60,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        270,
+        240,
         0,
         0,
         0,
@@ -1399,17 +1427,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Resume nav route",
+      "eventMessage": "Well done!",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-10",
+      "eventSound": "Train-03-07",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 310,
+      "eventId": 260,
       "eventChance": 0,
       "eventDelay": 1,
       "eventScale": 1,
@@ -1423,7 +1451,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 60,
+      "eventTime": 65,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1464,24 +1492,24 @@
     },
     {
       "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
+      "eventTrigger": "TRIGGER_NAVPT",
       "eventShip": "",
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Return to base",
+      "eventMessage": "Order your wingman to head for home",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-04-11",
-      "triggerShip": "",
+      "eventSound": "Train-03-08",
+      "triggerShip": "Alpha",
       "triggerTarget": "",
-      "eventId": 311,
+      "eventId": 270,
       "eventChance": 0,
-      "eventDelay": 20,
+      "eventDelay": 0,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1493,7 +1521,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 60,
+      "eventTime": 65,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1518,7 +1546,217 @@
         0
       ],
       "triggerParam": [
-        310,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_NAVPT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Return to base",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-09",
+      "triggerShip": "Alpha",
+      "triggerTarget": "",
+      "eventId": 300,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 65,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_RANGE",
+      "eventShip": "Alpha 1",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Landing procedure",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-10",
+      "triggerShip": "Telmera Starport",
+      "triggerTarget": "",
+      "eventId": 310,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 120,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        15000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_RANGE",
+      "eventShip": "Alpha 1",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Final approach",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-11",
+      "triggerShip": "Telmera Starport",
+      "triggerTarget": "",
+      "eventId": 311,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 120,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        10000,
         0,
         0,
         0,

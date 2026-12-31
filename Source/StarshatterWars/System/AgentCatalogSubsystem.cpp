@@ -1,5 +1,6 @@
 
 #include "AgentCatalogSubsystem.h"
+#include "TrainingLessons.h"
 #include "Ship.h"
 #include "ShipDesignRegistry.h"
 #include "SimElement.h"
@@ -27,6 +28,7 @@
 
 #include "Campaign.h"
 #include "CampaignSave.h"
+#include "YardReserve.h"
 #include "CampaignStoryRules.h"
 #include "Mission.h"
 #include "MissionInfo.h"
@@ -183,6 +185,16 @@ TArray<int32> UAgentCatalogSubsystem::GetEligibleMissions(FName AgentId) const
 
     if(Players && !Game->IsTrainingTestSession())
         for(int32 Id:DynamicMissionAI::Offers(Players->GetPlayerInfo(),AgentId,FDateTime::UtcNow().ToUnixTimestamp()))Eligible.AddUnique(Id);
+    // Local crisis officers can issue their single emergency order without acquiring
+    // campaign activation rights or opening the Alliance campaign board.
+    if (!Game->IsTrainingTestSession() && (AgentId == TEXT("FortTalasWatch") || AgentId == TEXT("MarakWatch")))
+    {
+        const int32 CampaignId=AgentId==TEXT("FortTalasWatch") ? 2 : 5;
+        const int32 OriginalId=YardReserve::Crisis(CampaignId);
+        if (auto* Active=Campaign::GetCampaign(); Active && Active->IsActive() &&
+            Active->GetCampaignId()==CampaignId && Active->FindMissionMetadata(OriginalId) && IsStoryUnlocked(*Active,OriginalId))
+            Eligible.AddUnique(AgentMissionRules::Encode(CampaignId,OriginalId));
+    }
     // Authored campaign assignments remain owned by their original campaign.
     if (!Game->IsTrainingTestSession())
         if (auto* Active = Campaign::GetCampaign(); Active && Active->IsActive() && !NeedsCampaignDeployment(Active->GetCampaignId()) && IsCampaignIssuer(AgentId, Active->GetCampaignId()))
@@ -289,7 +301,11 @@ bool UAgentCatalogSubsystem::CanAccept(int32 MissionId, FName AgentId) const
         if (AgentMissionRules::Decode(MissionId, CampaignId, OriginalId))
         {
             auto* Active = Campaign::GetCampaign();
-            if (!Active || Active->GetCampaignId() != CampaignId || !Active->IsActive() || !IsCampaignIssuer(AgentId, CampaignId)) return false;
+            if (!Active || Active->GetCampaignId() != CampaignId || !Active->IsActive()) return false;
+            if (OriginalId==YardReserve::Crisis(CampaignId) &&
+                ((AgentId==TEXT("FortTalasWatch") && CampaignId==2) || (AgentId==TEXT("MarakWatch") && CampaignId==5)))
+                return Active->FindMissionMetadata(OriginalId) && IsStoryUnlocked(*Active,OriginalId);
+            if (!IsCampaignIssuer(AgentId, CampaignId)) return false;
             const auto* Info = Active->FindMissionMetadata(OriginalId);
             if (!Info || Active->IsCutsceneMission(OriginalId) || !IsStoryUnlocked(*Active, OriginalId)) return false;
             const auto* Action = Info->action_id ? Active->FindAction(Info->action_id) : nullptr;
@@ -323,7 +339,14 @@ FText UAgentCatalogSubsystem::GetMissionTitle(int32 MissionId) const
     if (const auto* Scenario = FindScenario(MissionId)) return FText::FromString(Scenario->MissionName);
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()))
         if (auto* Training = Game->GetAgentTrainingCampaign())
-            if (const auto* Info = Training->FindMissionMetadata(MissionId)) return FText::FromString(UTF8_TO_TCHAR(Info->name.data()));
+            if (const auto* Info = Training->FindMissionMetadata(MissionId))
+            {
+                const FString Title = UTF8_TO_TCHAR(Info->name.data());
+                for (int32 Index=0; Index<UE_ARRAY_COUNT(TrainingLessons::Order); ++Index)
+                    if (TrainingLessons::Order[Index]==MissionId)
+                        return FText::FromString(FString(TrainingLessons::Codes[Index]) + TEXT("  ") + Title);
+                return FText::FromString(Title);
+            }
     return FText::GetEmpty();
 }
 
@@ -421,7 +444,7 @@ FText UAgentCatalogSubsystem::GetTrainingRequirement(int32 Id) const
         if(!Character || !FreeFlightAssignment::Unlocked(Character->GetRank()))return INVTEXT("Requires Ensign rank or higher.");
         const auto* Progress=Context?Context->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;
         if(!Progress || !FreeFlightAssignment::Unlocked(Character->GetRank(),Progress->GetPlayerInfo()))
-            return INVTEXT("Complete T1–T4 before requesting independent flight.");
+            return INVTEXT("Complete T1–T5 before requesting independent flight.");
         if(!FStationServices::IsDocked())return INVTEXT("Dock at a friendly base to request departure clearance.");
         return INVTEXT("Accept and start this clearance, then use Launch. Fly your active craft in the live universe. Repeatable; no mission rewards.");
     }
@@ -438,7 +461,15 @@ FText UAgentCatalogSubsystem::GetTrainingRequirement(int32 Id) const
     };
     if (Completed(Id)) return INVTEXT("COMPLETE");
     TArray<FString> Reasons;
-    if (Id > 101 && !Completed(Id-1)) Reasons.Add(FString::Printf(TEXT("Complete T%d first"), Id-101));
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(TrainingLessons::Order); ++Index)
+    {
+        if (TrainingLessons::Order[Index] == Id) break;
+        if (!Completed(TrainingLessons::Order[Index]))
+        {
+            Reasons.Add(FString::Printf(TEXT("Complete %s first"), TrainingLessons::Codes[Index]));
+            break;
+        }
+    }
     if (Pilot->GetRank() < FTrainingTestRules::RequiredRank(Id))
         Reasons.Add(MissionRankRules::Requirement(FTrainingTestRules::RequiredRank(Id)));
     const FName Skill = FTrainingTestRules::RequiredSkill(Id);
@@ -476,6 +507,14 @@ bool UAgentCatalogSubsystem::IsStoryUnlocked(const Campaign& Active, int32 Missi
     if (!Row) return true; // Existing generated/story mission gates stay unchanged.
     const auto* Game=Cast<USSWGameInstance>(GetGameInstance());
     const auto* Save=Game ? Game->CampaignSave : nullptr;
+    if (YardReserve::IsMission(MissionId))
+    {
+        const auto* Pilot=PlayerCharacter::GetCurrentPlayer();
+        auto* Live=Campaign::GetCampaign();
+        if (!Pilot || Live!=&Active || !YardReserve::Authorized(Active.GetCampaignId(),MissionId,Pilot->GetEmpire())) return false;
+        FCampaignFleet::Prepare(*Live);
+        if (!YardReserve::Select(Live->GetPersistentFleet(),MissionId).Valid()) return false;
+    }
     return CampaignStoryRules::IsUnlocked(*Row,Active.GetCampaignId(),Save &&
         Save->CampaignIndex==Active.GetCampaignId() && !Save->CompletedMissionIds.Contains(MissionId) && Save->HasPlayedScene(Row->StoryUnlockScene));
 }
@@ -577,7 +616,7 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
     auto* Simulation=Sim::GetSim();
     const int32 Stage=GetTrainingTransferStage();
     if(!Players || !Data || !Simulation || !Stage)
-    {Reason=INVTEXT("Training shuttle orders are unavailable. Complete T2 for TDY to Janek Station, or T4 to return to Orion, then dock.");return false;}
+    {Reason=INVTEXT("Training shuttle orders are unavailable. Complete T3 for TDY to Janek Station, or T5 to join Orion, then dock.");return false;}
     auto* Pilot=Simulation->GetPlayerShip();
     Ship* Destination=nullptr;
     if(Stage==1)
@@ -590,7 +629,7 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
         for(ListIter<SimRegion> Region=Simulation->GetRegions();++Region;)
             for(ListIter<Ship> Vessel=Region->GetShips();++Vessel;)
                 if(!Vessel->IsStatic() && !Vessel->IsDead() && !Vessel->IsDying() && Vessel->GetIFF()==Pilot->GetIFF() &&
-                    Vessel->Design() && FCStringAnsi::Stricmp(Vessel->Design()->name,"Orion")==0)Destination=Vessel.value();
+                    Vessel->Design() && FCStringAnsi::Stricmp(Vessel->Design()->name,"Orion")==0 && FCStringAnsi::Stricmp(Vessel->GetName(),"Orion")==0)Destination=Vessel.value();
         if(!Destination)
         {
             FS_CampaignMission Entry;
@@ -602,8 +641,8 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
                 Authored->RegionName.IsEmpty()?Entry.MissionRegion:Authored->RegionName):nullptr;
             if(Region && Design)
             {
-                Destination=Simulation->CreateShip(TCHAR_TO_UTF8(*Authored->Name),"",Design,Region->GetName(),Authored->Location,Pilot->GetIFF(),Authored->CommandAI);
-                if(Destination)if(auto* Group=Simulation->CreateElement(TCHAR_TO_UTF8(*Authored->Name),Pilot->GetIFF()))Group->AddShip(Destination);
+                Destination=Simulation->CreateShip("Orion","",Design,Region->GetName(),Authored->Location+FVector(0,16000,0),Pilot->GetIFF(),Authored->CommandAI);
+                if(Destination)if(auto* Group=Simulation->CreateElement("Orion",Pilot->GetIFF()))Group->AddShip(Destination);
             }
         }
     }
@@ -615,8 +654,8 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
     auto* State=GetGameInstance()->GetSubsystem<ULocalGameStateSubsystem>();
     if(!(State?State->SaveCheckpointNow():Players->SaveActivePlayerProgress()))
     {Reason=INVTEXT("Shuttle arrival completed, but the checkpoint could not be saved. Save before exiting.");return false;}
-    Reason=Stage==1?INVTEXT("TDY to Janek Station. Report to the training agent for T3 and T4."):
-        INVTEXT("Returned to Orion. Your TDY is complete. Review Campaign 2 orders with the agent when ready.");
+    Reason=Stage==1?INVTEXT("TDY to Janek Station. Report to the training agent for T4 and T5."):
+        INVTEXT("Posted to Orion. Your TDY is complete. Review Campaign 2 orders with the agent when ready.");
     AgentAI::OnJournalChanged().Broadcast();
     return true;
 }
@@ -718,7 +757,7 @@ bool UAgentCatalogSubsystem::AssignTrainingOperation(FName AgentId, bool bRequir
     const auto* Pilot=PlayerCharacter::GetCurrentPlayer();
     if(!Game || !Agent || Agent->Class!=EAgentClass::Training || !Pilot || !CanContact(AgentId))return false;
     const auto Queue=Game->GetTrainingAgent().GetQueue(AgentAI::PilotKey(*Pilot));
-    if(bRequireAcceptedMission && !Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return Item.MissionId>=101 && Item.MissionId<=107 && (Item.State==AgentAI::EState::Accepted || Item.State==AgentAI::EState::InProgress);}))return false;
+    if(bRequireAcceptedMission && !Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return TrainingLessons::IsLesson(Item.MissionId) && (Item.State==AgentAI::EState::Accepted || Item.State==AgentAI::EState::InProgress);}))return false;
     if(Game->IsTrainingTestSession() && bRequireAcceptedMission)
     {
         UE_LOG(LogTemp,Display,TEXT("[Agents] Operation Live Fire accepted in test session; career unchanged"));
@@ -766,7 +805,7 @@ FText UAgentCatalogSubsystem::GetCurrentOperationName() const
     if(Game && Game->IsTrainingTestSession() && Pilot)
     {
         const auto Queue=Game->GetTrainingAgent().GetQueue(AgentAI::PilotKey(*Pilot));
-        if(Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return Item.MissionId>=101 && Item.MissionId<=107;}))
+        if(Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return TrainingLessons::IsLesson(Item.MissionId);}))
             return INVTEXT("Operation Live Fire (Test)");
     }
     const auto* Active=Campaign::GetCampaign();

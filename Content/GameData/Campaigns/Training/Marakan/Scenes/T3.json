@@ -2,50 +2,84 @@
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
-  "rowName": "Marakan_Training_103",
-  "id": 103,
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T3.VO_Marakan_T3"
-  },
-  "briefingVoiceOver": "Tiger Base has cleared your Raptor for atmospheric training. Follow the prescribed route and your instructor’s calls. Return to base on completion.",
-  "missionName": "Atmospheric Flight School",
+  "rowName": "Marakan_Training_102",
+  "id": 102,
+  "briefingVoiceOverAssets": {},
+  "briefingVoiceOver": "Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg.",
+  "missionName": "Target Practice",
   "maxPlayers": 0,
-  "missionRegion": "Tiger Bay",
+  "missionRegion": "Garden",
   "missionSystem": "Isham",
   "scene": "T3",
   "subtitles": "",
-  "desc": "Marakan T3: Atmospheric Flight School",
+  "desc": "Marakan T3: Target Practice",
   "targetName": "",
   "wardName": "",
-  "objective": "Training - Practice airborne fighter operations.",
-  "sitrep": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct surface training from Tiger Base in Tiger Bay. This facility is under Hegemony control for this exercise. Training - Practice airborne fighter operations.",
-  "startTime": "01/16:23:00",
+  "objective": "Clear both drone groups and the Vampire pair. Recover on Varkesh.",
+  "sitrep": "The Ash Talons are on range duty aboard Varkesh. Follow Echo One through the Alpha and Bravo drone groups. The last pair will fight back.",
+  "startTime": "01/11:15:00",
   "startAfter": "",
   "group": "NONE",
   "missionType": "TRAINING",
   "source": "Scripted",
   "displayType": "PlayerMission",
   "team": 2,
-  "stardate": 1084144000,
-  "degrees": true,
+  "stardate": 0,
+  "degrees": false,
   "once": false,
   "element": [
     {
-      "name": "Tiger Base",
+      "name": "Rapier",
+      "commander": "Varkesh",
+      "design": "Broadsword",
+      "roleName": "ESCORT",
+      "regionName": "Garden",
+      "iFFCode": 2,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 80000,
+        "y": -66000,
+        "z": 2400
+      }
+    },
+    {
+      "name": "Silas Cave",
+      "commander": "Varkesh",
+      "design": "Tiger",
+      "roleName": "ESCORT",
+      "regionName": "Garden",
+      "iFFCode": 2,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 48000,
+        "y": -66000,
+        "z": -2400
+      }
+    },
+    {
+      "name": "Varkesh",
       "carrier": "",
       "commander": "",
       "squadron": "",
-      "text": "",
+      "text": "FCL-19 | Flight Training",
       "path": "",
-      "design": "Airbase2",
+      "design": "Varkesh",
       "skinName": "",
       "roleName": "PATROL",
-      "regionName": "Tiger Bay",
+      "regionName": "Garden",
       "instr": "",
       "intel": "KNOWN",
       "location": {
-        "x": 55000,
-        "y": -8000,
+        "x": 64000,
+        "y": -48000,
         "z": 0
       },
       "deck": 1,
@@ -57,8 +91,8 @@
       "commandAI": 0,
       "respawns": 0,
       "holdTime": 0,
-      "zoneLock": 0,
-      "heading": 90,
+      "zoneLock": 1,
+      "heading": 0,
       "alert": false,
       "playable": false,
       "rogue": false,
@@ -70,8 +104,8 @@
       "ship": []
     },
     {
-      "name": "Avengers",
-      "carrier": "Tiger Base",
+      "name": "Ash Talons",
+      "carrier": "Varkesh",
       "commander": "",
       "squadron": "",
       "text": "",
@@ -79,17 +113,17 @@
       "design": "Raptor",
       "skinName": "",
       "roleName": "PATROL",
-      "regionName": "Tiger Bay",
+      "regionName": "Garden",
       "instr": "",
       "intel": "KNOWN",
       "location": {
-        "x": 30000,
-        "y": -8000,
+        "x": 0,
+        "y": 0,
         "z": 0
       },
       "deck": 1,
       "iFFCode": 2,
-      "count": 20,
+      "count": 6,
       "maintCount": 5,
       "deadCount": 5,
       "player": 0,
@@ -132,34 +166,96 @@
       "ship": []
     },
     {
-      "name": "Alpha",
+      "name": "Ember Drakes",
+      "carrier": "Varkesh",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Dantari Raptor",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Garden",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 6,
+      "maintCount": 5,
+      "deadCount": 5,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [
+        {
+          "ship": -1,
+          "loadoutName": "ACM Medium Range",
+          "stations": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Echo",
       "carrier": "",
       "commander": "",
-      "squadron": "Avengers",
+      "squadron": "Ash Talons",
       "text": "",
       "path": "",
       "design": "Raptor",
       "skinName": "",
       "roleName": "SWEEP",
-      "regionName": "Tiger Bay",
+      "regionName": "",
       "instr": "",
       "intel": "KNOWN",
       "location": {
-        "x": 45000,
-        "y": -13000,
-        "z": 5000
+        "x": 65000,
+        "y": -46000,
+        "z": 0
       },
       "deck": 1,
       "iFFCode": 2,
       "count": 2,
       "maintCount": 0,
       "deadCount": 0,
-      "player": 1,
+      "player": 2,
       "commandAI": 1,
       "respawns": 0,
       "holdTime": 0,
       "zoneLock": 0,
-      "heading": -90,
+      "heading": 0,
       "alert": true,
       "playable": false,
       "rogue": false,
@@ -198,7 +294,49 @@
           "orderName": "intercept",
           "statusName": "",
           "orderRegionName": "",
-          "objectiveName": "Sierra",
+          "objectiveName": "Alpha",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Intercept",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 0,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "intercept",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "Bravo",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Intercept",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 0,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "intercept",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "Delta",
           "objectiveDesc": "",
           "objectiveInfo": "",
           "objectiveType": "",
@@ -215,7 +353,7 @@
       "navpoint": [
         {
           "formation": 0,
-          "speed": 350,
+          "speed": 500,
           "priority": 1,
           "eMCON": 0,
           "orderName": "vector",
@@ -227,9 +365,9 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 15000,
-            "y": -13000,
-            "z": 7000
+            "x": 69000,
+            "y": -58000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -248,9 +386,9 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 15000,
-            "y": -28000,
-            "z": 8000
+            "x": 76000,
+            "y": -73000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -269,9 +407,9 @@
           "objectiveType": "",
           "action": "Sweep",
           "objectiveLocation": {
-            "x": 30000,
-            "y": -18000,
-            "z": 10000
+            "x": 104000,
+            "y": -48000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -290,30 +428,30 @@
           "objectiveType": "",
           "action": "Sweep",
           "objectiveLocation": {
-            "x": 40000,
+            "x": 94000,
             "y": -18000,
-            "z": 10000
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
         },
         {
           "formation": 0,
-          "speed": 400,
+          "speed": 250,
           "priority": 1,
           "eMCON": 0,
           "orderName": "rtb",
           "statusName": "",
           "orderRegionName": "",
-          "objectiveName": "Tiger Base",
+          "objectiveName": "Varkesh",
           "objectiveDesc": "",
           "objectiveInfo": "",
           "objectiveType": "",
           "action": "RTB",
           "objectiveLocation": {
-            "x": 60000,
-            "y": 0,
-            "z": 10000
+            "x": 64000,
+            "y": -18000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -322,7 +460,7 @@
       "ship": []
     },
     {
-      "name": "Sierra",
+      "name": "Alpha",
       "carrier": "",
       "commander": "",
       "squadron": "",
@@ -331,13 +469,13 @@
       "design": "TargetDrone",
       "skinName": "",
       "roleName": "PATROL",
-      "regionName": "Tiger Bay",
+      "regionName": "",
       "instr": "",
       "intel": "KNOWN",
       "location": {
-        "x": 80000,
-        "y": 12000,
-        "z": 10000
+        "x": 52000,
+        "y": -98000,
+        "z": 0
       },
       "deck": 1,
       "iFFCode": 1,
@@ -360,7 +498,7 @@
       "navpoint": [
         {
           "formation": 0,
-          "speed": 300,
+          "speed": 400,
           "priority": 1,
           "eMCON": 0,
           "orderName": "vector",
@@ -372,16 +510,16 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 50000,
-            "y": 12000,
-            "z": 10000
+            "x": 56000,
+            "y": -98000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
         },
         {
           "formation": 0,
-          "speed": 300,
+          "speed": 400,
           "priority": 1,
           "eMCON": 0,
           "orderName": "vector",
@@ -393,16 +531,16 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 50000,
-            "y": -8000,
-            "z": 10000
+            "x": 94000,
+            "y": -78000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
         },
         {
           "formation": 0,
-          "speed": 300,
+          "speed": 400,
           "priority": 1,
           "eMCON": 0,
           "orderName": "vector",
@@ -414,16 +552,16 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 30000,
-            "y": -28000,
-            "z": 10000
+            "x": 94000,
+            "y": -48000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
         },
         {
           "formation": 0,
-          "speed": 300,
+          "speed": 400,
           "priority": 1,
           "eMCON": 0,
           "orderName": "vector",
@@ -435,9 +573,9 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": 10000,
-            "y": -23000,
-            "z": 10000
+            "x": 114000,
+            "y": 2000,
+            "z": 0
           },
           "arrivalRadius": 5000,
           "rLoc": []
@@ -446,259 +584,25 @@
       "ship": []
     },
     {
-      "name": "Building",
+      "name": "Bravo",
       "carrier": "",
       "commander": "",
       "squadron": "",
       "text": "",
       "path": "",
-      "design": "Bldg00",
+      "design": "TargetDrone",
       "skinName": "",
       "roleName": "PATROL",
-      "regionName": "Tiger Bay",
+      "regionName": "",
       "instr": "",
-      "intel": "LOCATED",
+      "intel": "KNOWN",
       "location": {
-        "x": 11000,
-        "y": 20000,
+        "x": 69000,
+        "y": 2000,
         "z": 0
       },
       "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Building",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Bldg00",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 9000,
-        "y": 21000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Office Block",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Bldg01",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 14000,
-        "y": 24000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Dome",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Tank00",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 11000,
-        "y": 23000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Office Block",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Bldg01",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 12000,
-        "y": 22000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Building",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Fact03",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 13000,
-        "y": 21000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": -13,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [],
-      "ship": []
-    },
-    {
-      "name": "Cooling Tower",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "Cool00",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Tiger Bay",
-      "instr": "",
-      "intel": "LOCATED",
-      "location": {
-        "x": 100000,
-        "y": -18000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 2,
+      "iFFCode": 1,
       "count": 4,
       "maintCount": 0,
       "deadCount": 0,
@@ -715,7 +619,176 @@
       "rLoc": [],
       "loadout": [],
       "instruction": [],
-      "navpoint": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 400,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 74000,
+            "y": -8000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 400,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 84000,
+            "y": -23000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 400,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 114000,
+            "y": -48000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 400,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 114000,
+            "y": -98000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Delta",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Falcon",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 104000,
+        "y": 12000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 2,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [
+        {
+          "ship": -1,
+          "loadoutName": "ACM Medium Range",
+          "stations": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 750,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "sweep",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Sweep",
+          "objectiveLocation": {
+            "x": 79000,
+            "y": -88000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
       "ship": []
     }
   ],
@@ -735,7 +808,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Sierra 1",
+      "triggerShip": "Alpha 1",
       "triggerTarget": "",
       "eventId": 101,
       "eventChance": 0,
@@ -805,7 +878,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Sierra 2",
+      "triggerShip": "Alpha 2",
       "triggerTarget": "",
       "eventId": 102,
       "eventChance": 0,
@@ -875,7 +948,7 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Sierra 3",
+      "triggerShip": "Alpha 3",
       "triggerTarget": "",
       "eventId": 103,
       "eventChance": 0,
@@ -945,9 +1018,429 @@
         "z": 0
       },
       "eventSound": "",
-      "triggerShip": "Sierra 4",
+      "triggerShip": "Alpha 4",
       "triggerTarget": "",
       "eventId": 104,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Bravo 1",
+      "triggerTarget": "",
+      "eventId": 106,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Bravo 2",
+      "triggerTarget": "",
+      "eventId": 107,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Bravo 3",
+      "triggerTarget": "",
+      "eventId": 108,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Bravo 4",
+      "triggerTarget": "",
+      "eventId": 109,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Delta 1",
+      "triggerTarget": "",
+      "eventId": 120,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Delta 2",
+      "triggerTarget": "",
+      "eventId": 121,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1007,17 +1500,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Please wait",
+      "eventMessage": "Echo Two, wait for Echo One to clear the catapult on Varkesh.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-01",
+      "eventSound": "Train-03-Varkesh-151",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 200,
+      "eventId": 151,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1077,17 +1570,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Taking off",
+      "eventMessage": "Gear up. Check your speed and close on my wing.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-02",
+      "eventSound": "Train-03-Varkesh-152",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 210,
+      "eventId": 152,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1101,7 +1594,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 20,
+      "eventTime": 25,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1147,17 +1640,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Raise your langing gear",
+      "eventMessage": "Hold formation until we reach the range.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-03",
+      "eventSound": "Train-03-Varkesh-153",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 220,
+      "eventId": 153,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1171,7 +1664,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 40,
+      "eventTime": 42,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1217,17 +1710,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Engage autonav",
+      "eventMessage": "Check the contact markers. Confirm the target before you fire.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-04",
+      "eventSound": "Train-03-Varkesh-154",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 230,
+      "eventId": 154,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1241,7 +1734,77 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 65,
+      "eventTime": 55,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_TIME",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Select a missile, hold the drone in your sights and wait for a lock.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-155",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 155,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1287,17 +1850,17 @@
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Disengage autonav",
+      "eventMessage": "Alpha flight ahead. Cycle your targets and destroy all four drones.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-05",
-      "triggerShip": "Alpha",
+      "eventSound": "Train-03-Varkesh-193",
+      "triggerShip": "Echo",
       "triggerTarget": "",
-      "eventId": 240,
+      "eventId": 193,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1311,7 +1874,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 65,
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1352,24 +1915,24 @@
     },
     {
       "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
+      "eventTrigger": "TRIGGER_NAVPT",
       "eventShip": "",
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Airborne combat skills",
+      "eventMessage": "",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-06",
-      "triggerShip": "",
+      "eventSound": "",
+      "triggerShip": "Echo",
       "triggerTarget": "",
-      "eventId": 250,
+      "eventId": 194,
       "eventChance": 0,
-      "eventDelay": 14,
+      "eventDelay": 0,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1381,7 +1944,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 65,
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1406,7 +1969,217 @@
         0
       ],
       "triggerParam": [
-        240,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "SPAWN",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "Alpha",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 195,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        193,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "SPAWN",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "Bravo",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 196,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        194,
+        101,
+        102,
+        103,
+        104,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 5
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Bravo in range. Track and destroy all four drones.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-197",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 197,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        196,
         0,
         0,
         0,
@@ -1422,92 +2195,22 @@
     },
     {
       "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT_ALL",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Well done!",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-03-07",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 260,
-      "eventChance": 0,
-      "eventDelay": 1,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 65,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        101,
-        102,
-        103,
-        104,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 4
-    },
-    {
-      "eventType": "MESSAGE",
       "eventTrigger": "TRIGGER_NAVPT",
       "eventShip": "",
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Order your wingman to head for home",
+      "eventMessage": "",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-08",
-      "triggerShip": "Alpha",
+      "eventSound": "",
+      "triggerShip": "Echo",
       "triggerTarget": "",
-      "eventId": 270,
+      "eventId": 198,
       "eventChance": 0,
       "eventDelay": 0,
       "eventScale": 1,
@@ -1521,7 +2224,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 65,
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1562,20 +2265,650 @@
     },
     {
       "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_NAVPT",
+      "eventTrigger": "TRIGGER_EVENT_ANY",
       "eventShip": "",
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Return to base",
+      "eventMessage": "",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-09",
-      "triggerShip": "Alpha",
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 199,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        101,
+        102,
+        103,
+        104,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 4
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Good hit. Check for another target.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-200",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 200,
+      "eventChance": 0,
+      "eventDelay": 1,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        155,
+        199,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 2
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Switch to guns. Lead the target and fire short bursts.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-201",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 201,
+      "eventChance": 0,
+      "eventDelay": 5,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        200,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-205",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 205,
+      "eventChance": 0,
+      "eventDelay": 1,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        101,
+        102,
+        103,
+        104,
+        201,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 5
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Bravo clear. Proceed to waypoint four for the Vampire pair.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-210",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 210,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        196,
+        106,
+        107,
+        108,
+        109,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 5
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Engage both Vampires. Cover your wingman.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-211",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 211,
+      "eventChance": 0,
+      "eventDelay": 3,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        198,
+        210,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 2
+    },
+    {
+      "eventType": "SPAWN",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "Delta",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 212,
+      "eventChance": 0,
+      "eventDelay": 3,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        211,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Watch your warning display. Break away and use countermeasures if a missile tracks you.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-213",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 213,
+      "eventChance": 0,
+      "eventDelay": 25,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        211,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Vampires down. Engage Auto Nav and return to Varkesh.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-215",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 215,
+      "eventChance": 0,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 90,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        120,
+        121,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 2
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_NAVPT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Request inbound clearance from Varkesh. Follow the hoops once cleared.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-03-Varkesh-300",
+      "triggerShip": "Echo",
       "triggerTarget": "",
       "eventId": 300,
       "eventChance": 0,
@@ -1591,7 +2924,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 65,
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1632,24 +2965,24 @@
     },
     {
       "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_RANGE",
-      "eventShip": "Alpha 1",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
       "eventSource": "",
       "eventTarget": "",
       "eventImage": "",
-      "eventMessage": "Landing procedure",
+      "eventMessage": "Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.",
       "eventCaption": "",
       "eventFade": {
         "x": 0,
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-03-10",
-      "triggerShip": "Tiger Base",
+      "eventSound": "Train-03-Varkesh-301",
+      "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 310,
+      "eventId": 301,
       "eventChance": 0,
-      "eventDelay": 0,
+      "eventDelay": 18,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1661,7 +2994,7 @@
         "y": 0,
         "z": 0
       },
-      "eventTime": 120,
+      "eventTime": 90,
       "eventPoint": {
         "x": 0,
         "y": 0,
@@ -1686,77 +3019,7 @@
         0
       ],
       "triggerParam": [
-        15000,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_RANGE",
-      "eventShip": "Alpha 1",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Final approach",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-03-11",
-      "triggerShip": "Tiger Base",
-      "triggerTarget": "",
-      "eventId": 311,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 120,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        10000,
+        300,
         0,
         0,
         0,

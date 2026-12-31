@@ -21,12 +21,12 @@ bool FTrainingRankAccessTest::RunTest(const FString& Parameters)
         if(!Event.EventSound.StartsWith(TEXT("Train-01-")))continue;
         ++VoiceCount;
         if(VoiceCount<=8) TestTrue(TEXT("Timed narration uses time trigger"),Event.EventTrigger==MISSIONEVENT_TRIGGER::TRIGGER_TIME);
-        if(Event.EventSound==TEXT("Train-01-09"))
+        if(VoiceCount==9)
         {
             TestTrue(TEXT("RTB narration uses navpoint trigger"),Event.EventTrigger==MISSIONEVENT_TRIGGER::TRIGGER_NAVPT);
             TestTrue(TEXT("RTB narration retains waypoint 5"),Event.TriggerNParams>0&&Event.TriggerParam.Num()>0&&Event.TriggerParam[0]==5);
         }
-        if(Event.EventSound==TEXT("Train-01-10"))
+        if(VoiceCount==10)
             TestTrue(TEXT("Docking narration retains event 100 dependency"),Event.TriggerNParams>0&&Event.TriggerParam.Num()>0&&Event.TriggerParam[0]==100);
     }
     TestEqual(TEXT("All ten T1 narration events imported"),VoiceCount,10);
@@ -40,7 +40,7 @@ bool FTrainingRankAccessTest::RunTest(const FString& Parameters)
         Player.SetRank(Rank);
         for(int32 Id=101;Id<=107;++Id)
         {
-            const int32 Required=Id==104?1:Id==105?3:Id==106?4:Id==107?6:0;
+            const int32 Required=Id==105?3:Id==106?4:Id==107?6:0;
             TestEqual(FString::Printf(TEXT("Mission %d at rank %d"),Id,Rank),Training.IsMissionRankUnlocked(Id),Rank>=Required);
         }
     }

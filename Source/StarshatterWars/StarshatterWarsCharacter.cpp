@@ -229,7 +229,11 @@ bool AStarshatterWarsCharacter::SetOrionPilotInsignia(const FText& PilotName, co
     if (AppliedOrionClothing==OrionArmorVariants::FlightSuit && PilotWardrobe)
     {
         const bool Female = Roster && Roster->GetPlayerInfo().PilotSex==TEXT("F");
-        const FName Unit = Squadron.IsNone() && Roster ? FName(*Roster->GetPlayerInfo().Squadron) : Squadron;
+        FName Unit = Squadron.IsNone() && Roster ? FName(*Roster->GetPlayerInfo().Squadron) : Squadron;
+        if (Squadron.IsNone())
+            if (auto* Craft=Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr)
+                if (Craft->GetElement() && Craft->GetElement()->GetSquadron().length())
+                    Unit=FName(UTF8_TO_TCHAR(Craft->GetElement()->GetSquadron().data()));
         const auto Empire = Roster ? static_cast<EEMPIRE_NAME>(Roster->GetPlayerInfo().Empire) : EEMPIRE_NAME::Terellian;
         const FString PatchName = OrionArmorVariants::SquadronMaterial(Unit, Empire);
         const FString Prefix = Empire == EEMPIRE_NAME::Terellian ? TEXT("SKM_Alliance_") : TEXT("SKM_");

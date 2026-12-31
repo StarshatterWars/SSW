@@ -1,4 +1,5 @@
 #include "CampaignFleet.h"
+#include "YardReserve.h"
 #include "../Mission/AirfieldOperations.h"
 #include "Game.h"
 #include "Campaign.h"
@@ -51,15 +52,25 @@ void FCampaignFleet::Prepare(Campaign& Story)
 {
  auto& Fleet=Story.GetPersistentFleet();
  if(Fleet.bInitialized && !Fleet.bDirty)return;
- if(!Fleet.bInitialized)
+ const bool Initializing=!Fleet.bInitialized;
+ if(Initializing)
  {
   if(Story.GetCombatants().size()==0)return;
   Fleet.FleetId=FGuid::NewGuid();
   Fleet.CampaignId=Story.GetCampaignId();
+ }
+ if(Fleet.CampaignId!=Story.GetCampaignId())return;
+ {
+  // Old saves may predate the yard roster. Only backfill these specific units.
+  const int32 CrisisId=YardReserve::Crisis(Fleet.CampaignId);
   VisitUnits(Story,[&](CombatUnit& Unit)
   {
    if(Unit.GetShipClass()==int32(CLASSIFICATION::MINE))return;
    const FString Key=UnitKey(Unit);if(Key.IsEmpty())return;
+   const auto* Parent=Unit.GetCombatGroup();
+   const bool Stored=CrisisId && Parent && Parent->GetType()==ECOMBATGROUP_TYPE::FLEET &&
+       Parent->GetID()==YardReserve::FleetNumber(CrisisId);
+   if(!Initializing && (!Stored || Fleet.Units.Contains(Key)))return;
    auto& Slots=Fleet.Units.FindOrAdd(Key).HullIds;
    Fleet.LastAppliedUnavailable.Add(Key,Unit.DeadCount());
    for(int32 Index=0;Index<Unit.GetCount();++Index)
@@ -68,12 +79,13 @@ void FCampaignFleet::Prepare(Campaign& Story)
     Row.Name=UTF8_TO_TCHAR(Unit.GetName().data());Row.Design=FName(UTF8_TO_TCHAR(Unit.GetDesignName().data()));
     Unit.GetDesign();Row.Position=Unit.GetLocation();Row.bStatic=Unit.IsStatic() || Unit.IsGroundUnit();Row.Faction=Unit.GetIFF();Row.Region=UTF8_TO_TCHAR(Unit.GetRegion().data());
     if(auto* Group=Unit.GetCombatGroup()){Row.Assignment=UTF8_TO_TCHAR(Group->GetName().data());Row.System=UTF8_TO_TCHAR(Group->GetAssignedSystem().data());if(Row.Region.IsEmpty())Row.Region=UTF8_TO_TCHAR(Group->GetRegion().data());}
+    if(Stored){Row.ReserveMission=YardReserve::Stored;Row.System=Row.Region;}
     Row.bHero=Row.Faction==1 && (Row.Name.Equals(TEXT("Orion"),ESearchCase::IgnoreCase) || Row.Name.Equals(TEXT("CV6-Orion"),ESearchCase::IgnoreCase) || Row.Name.Equals(TEXT("Archon"),ESearchCase::IgnoreCase));
     Row.bDestroyed=Index>=Unit.GetCount()-Unit.DeadCount();if(Row.bHero && Row.bDestroyed)Fleet.bHeroLost=true;
     if(const auto* Design=Unit.GetDesign();Design && Design->integrity>0 && Unit.GetSustainedDamage()>0)
     {Row.Condition.bHasCondition=true;Row.Condition.HullCondition=FMath::Clamp(float(1.-Unit.GetSustainedDamage()/Design->integrity),0.f,1.f);}
     // Already quoted warehouse hulls retain their pre-existing physical VIN.
-    if(auto* Simulation=Sim::GetSim())
+    if(!Stored)if(auto* Simulation=Sim::GetSim())
     {
         const FSerializedHullStock* Match=nullptr;
         for(const auto& Pair:Simulation->ReadEconomy().SerializedHulls)
@@ -109,6 +121,8 @@ void FCampaignFleet::Prepare(Campaign& Story)
  if(auto* Simulation=Sim::GetSim())for(auto& Pair:Fleet.Hulls)
      if(const auto* Stock=Simulation->ReadEconomy().SerializedHulls.Find(Pair.Key);Stock && Stock->SoldReceipt.IsValid())Pair.Value.bTransferred=true;
 
+ bool Released=false;
+ for(const auto& Entry:Fleet.Hulls)if(Entry.Value.ReserveMission>0){Released=true;break;}
  VisitUnits(Story,[&](CombatUnit& Unit)
  {
   if(Unit.GetShipClass()==int32(CLASSIFICATION::MINE)){Unit.SetDeadCount(Fleet.ClearedMinefields.Contains(UnitKey(Unit))?Unit.GetCount():0);return;}
@@ -119,7 +133,13 @@ void FCampaignFleet::Prepare(Campaign& Story)
   {Row->bDestroyed=true;--ExtraLoss;if(Row->bHero)Fleet.bHeroLost=true;}
   int32 Dead=0,ReadyHulls=0,Away=0;double Damage=0;
   for(const auto Id:Slots->HullIds)if(const auto* Row=Fleet.Hulls.Find(Id))
-  {if(Row->bTransferred){++Away;continue;}if(Row->bDestroyed)++Dead;else {if(CanMove(*Row))++ReadyHulls;if(Row->Condition.bHasCondition && Unit.GetDesign())Damage=FMath::Max(Damage,(1.-Row->Condition.HullCondition)*Unit.GetDesign()->integrity);}}
+  {
+   if(Row->ReserveMission!=0 && Unit.GetCombatGroup())
+   {
+    if(Unit.GetCombatGroup()->IsReserve()==Released)
+        Unit.GetCombatGroup()->SetIntelLevel(Released ? EIntel::KNOWN : EIntel::RESERVE);
+   }
+   if(Row->bTransferred || Row->ReserveMission==YardReserve::Stored){++Away;continue;}if(Row->bDestroyed)++Dead;else {if(CanMove(*Row))++ReadyHulls;if(Row->Condition.bHasCondition && Unit.GetDesign())Damage=FMath::Max(Damage,(1.-Row->Condition.HullCondition)*Unit.GetDesign()->integrity);}}
   Unit.SetDeadCount(Dead);Unit.SetAssignedAway(Away);Unit.SetReadyCount(ReadyHulls);Fleet.LastAppliedUnavailable.Add(UnitKey(Unit),Dead);Unit.SetSustainedDamage(Damage);
  });
  Fleet.bDirty=false;
@@ -220,7 +240,7 @@ FGuid FCampaignFleet::ResolveSlot(Campaign& Story,const CombatUnit* Unit,int32 S
 
 bool FCampaignFleet::CanMove(const FCampaignFleetHull& Hull)
 {
- if(Hull.bDestroyed || Hull.bTransferred)return false;
+ if(Hull.bDestroyed || Hull.bTransferred || Hull.ReserveMission==YardReserve::Stored)return false;
  if(Hull.bStatic)return true;
  if(!Hull.Condition.bHasCondition)return true;
  if(!FMath::IsFinite(Hull.Condition.HullCondition) || Hull.Condition.HullCondition<.35f)return false;
@@ -298,6 +318,7 @@ bool FCampaignFleet::CanMove(Ship& Vessel)
 
 FString FCampaignFleet::Status(const FCampaignFleetHull& Hull)
 {
+ if(Hull.ReserveMission==YardReserve::Stored && !Hull.bDestroyed)return TEXT("MOTHBALLED");
  if(Hull.bTransferred)return TEXT("TRANSFERRED");
  if(Hull.bDestroyed)return Hull.bRepairing?TEXT("REBUILDING"):TEXT("DESTROYED");
  if(Hull.bRepairing)return CanMove(Hull)?TEXT("REPAIRING"):TEXT("REPAIRING / IMMOBILIZED");

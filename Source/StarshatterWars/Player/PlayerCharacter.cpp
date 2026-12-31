@@ -8,6 +8,7 @@
 */
 
 #include "PlayerCharacter.h"
+#include "TrainingLessons.h"
 #include "TrainingCompletion.h"
 #include <map>
 #include <string>
@@ -109,7 +110,7 @@ FString FS_PlayerGameInfo::GetRankedDisplayName() const
     if (Name.IsEmpty() || Name.Equals(TEXT("NEW PILOT"), ESearchCase::IgnoreCase))
         return Name;
 
-    const bool bEnsignFloor = bStartedAsEnsign || bTrainingGraduate || HasCompletedMission(1, 103);
+    const bool bEnsignFloor = bStartedAsEnsign || TrainingLessons::Passed(*this);
     const int32 DisplayRank = bEnsignFloor
         ? FMath::Max(Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Rank;
     return FString::Printf(TEXT("%s %s"), UAwardInfoRegistry::RankName(DisplayRank, static_cast<EEMPIRE_NAME>(Empire)), *(PilotLastName.IsEmpty() ? Name : PilotLastName));
@@ -117,6 +118,7 @@ FString FS_PlayerGameInfo::GetRankedDisplayName() const
 
 int32 PlayerCharacter::GetRank() const
 {
+    if (bSchoolCadet && !bTrainingGraduate && !bStartedAsEnsign) return 0;
     const int32 PointsRank=UAwardInfoRegistry::RankForPoints(PlayerPoints, CachedRankId);
     return (bTrainingGraduate || bStartedAsEnsign) ? FMath::Max(PointsRank,UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : PointsRank;
 }
@@ -877,7 +879,8 @@ void PlayerCharacter::FromPlayerInfo(const FS_PlayerGameInfo& InInfo)
 
     CachedRankId = InInfo.Rank;
     bStartedAsEnsign = InInfo.bStartedAsEnsign;
-    bTrainingGraduate = InInfo.bTrainingGraduate || InInfo.HasCompletedMission(1,103);
+    bSchoolCadet = InInfo.Campaign == 1 || (InInfo.Campaign == 0 && InInfo.Rank == 0);
+    bTrainingGraduate = TrainingLessons::Passed(InInfo) || (!bSchoolCadet && InInfo.bTrainingGraduate);
 
     FlightModelMode = InInfo.FlightModel;
     LandingMode = InInfo.LandingMode;

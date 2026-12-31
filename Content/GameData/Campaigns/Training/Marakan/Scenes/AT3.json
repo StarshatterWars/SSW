@@ -2,22 +2,24 @@
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
-  "rowName": "Dantari_Training_106",
-  "id": 106,
-  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T6.VO_Dantari_T6"},
-  "briefingVoiceOver": "Take command of Mahan for the destroyer qualification. Locate and engage the opposing ship, Tarkis, during the exercise. Keep track of nearby traffic and positively identify the target before opening fire.",
-  "missionName": "Destroyer Qualifications",
+  "rowName": "Marakan_Training_107",
+  "id": 107,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T7.VO_Marakan_T7"
+  },
+  "briefingVoiceOver": "The bridge of Manticore is yours for this trial. Direct the fighter wings against Isham’s training drones and keep the deck operating.",
+  "missionName": "Carrier Command Qualifications",
   "maxPlayers": 0,
-  "missionRegion": "Trellis",
-  "missionSystem": "Solus",
-  "scene": "T6",
+  "missionRegion": "Senesca",
+  "missionSystem": "Isham",
+  "scene": "AT3",
   "subtitles": "",
-  "desc": "Dantari T6: Destroyer Qualifications",
+  "desc": "Marakan AT3: Carrier Command Qualifications",
   "targetName": "",
   "wardName": "",
-  "objective": "Training - Practice advanced starship combat maneuvers.",
-  "sitrep": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice advanced starship combat maneuvers.",
-  "startTime": "04/11:00:00",
+  "objective": "Training - Practice orbital carrier operations.",
+  "sitrep": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice orbital carrier operations.",
+  "startTime": "06/09:30:00",
   "startAfter": "",
   "group": "NONE",
   "missionType": "TRAINING",
@@ -29,21 +31,21 @@
   "once": false,
   "element": [
     {
-      "name": "Mahan",
+      "name": "Manticore",
       "carrier": "",
       "commander": "",
       "squadron": "",
       "text": "",
       "path": "",
-      "design": "Wolf",
+      "design": "Dragon",
       "skinName": "",
-      "roleName": "TRAINING",
-      "regionName": "Trellis",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
       "instr": "",
       "intel": "SECRET",
       "location": {
-        "x": 0,
-        "y": 0,
+        "x": -60000,
+        "y": -25000,
         "z": 0
       },
       "deck": 1,
@@ -68,21 +70,438 @@
       "ship": []
     },
     {
-      "name": "Tarkis",
+      "name": "Avengers",
+      "carrier": "Manticore",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Raptor",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 24,
+      "maintCount": 6,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Stallions",
+      "carrier": "Manticore",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Cobra",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 24,
+      "maintCount": 6,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Warbirds",
+      "carrier": "Manticore",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Cobra",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 12,
+      "maintCount": 2,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Starlifters",
+      "carrier": "Manticore",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Jackal",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 8,
+      "maintCount": 0,
+      "deadCount": 2,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Gerson",
+      "carrier": "",
+      "commander": "Manticore",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Volnaris",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": -75000,
+        "y": -31000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 1,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Simmons",
+      "carrier": "",
+      "commander": "Manticore",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Volnaris",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Senesca",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": -45000,
+        "y": -24000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 1,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Tarpon",
       "carrier": "",
       "commander": "",
       "squadron": "",
       "text": "",
       "path": "",
-      "design": "Asher",
+      "design": "TargetDrone",
       "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Trellis",
+      "roleName": "INTERCEPT",
+      "regionName": "",
       "instr": "",
       "intel": "SECRET",
       "location": {
-        "x": -258000,
-        "y": -47000,
+        "x": -130000,
+        "y": -215000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 4,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 600,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "Vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -60000,
+            "y": -25000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Sculpin",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "TargetDrone",
+      "skinName": "",
+      "roleName": "INTERCEPT",
+      "regionName": "",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 250000,
+        "y": 230000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 4,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 750,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "Vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -60000,
+            "y": -25000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Rockeye",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "TargetDrone",
+      "skinName": "",
+      "roleName": "INTERCEPT",
+      "regionName": "",
+      "instr": "",
+      "intel": "SECRET",
+      "location": {
+        "x": 250000,
+        "y": 125000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 4,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 550,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "Vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -60000,
+            "y": -25000,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Pompano",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "IM3500",
+      "skinName": "Red",
+      "roleName": "PATROL",
+      "regionName": "",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 260000,
+        "y": 125000,
         "z": 0
       },
       "deck": 1,
@@ -106,10 +525,10 @@
       "navpoint": [
         {
           "formation": 0,
-          "speed": 500,
+          "speed": 550,
           "priority": 1,
           "eMCON": 0,
-          "orderName": "Vector",
+          "orderName": "vector",
           "statusName": "",
           "orderRegionName": "",
           "objectiveName": "",
@@ -118,69 +537,8 @@
           "objectiveType": "",
           "action": "Vector",
           "objectiveLocation": {
-            "x": -132000,
-            "y": -175000,
-            "z": 0
-          },
-          "arrivalRadius": 5000,
-          "rLoc": []
-        }
-      ],
-      "ship": []
-    },
-    {
-      "name": "DTS Equinox",
-      "carrier": "",
-      "commander": "",
-      "squadron": "",
-      "text": "",
-      "path": "",
-      "design": "IM4300",
-      "skinName": "",
-      "roleName": "PATROL",
-      "regionName": "Trellis",
-      "instr": "",
-      "intel": "SECRET",
-      "location": {
-        "x": 5000,
-        "y": -195000,
-        "z": 0
-      },
-      "deck": 1,
-      "iFFCode": 0,
-      "count": 1,
-      "maintCount": 0,
-      "deadCount": 0,
-      "player": 0,
-      "commandAI": 1,
-      "respawns": 0,
-      "holdTime": 0,
-      "zoneLock": 0,
-      "heading": 0,
-      "alert": false,
-      "playable": false,
-      "rogue": false,
-      "invulnerable": false,
-      "rLoc": [],
-      "loadout": [],
-      "instruction": [],
-      "navpoint": [
-        {
-          "formation": 0,
-          "speed": 400,
-          "priority": 1,
-          "eMCON": 0,
-          "orderName": "Vector",
-          "statusName": "",
-          "orderRegionName": "",
-          "objectiveName": "",
-          "objectiveDesc": "",
-          "objectiveInfo": "",
-          "objectiveType": "",
-          "action": "Vector",
-          "objectiveLocation": {
-            "x": -190000,
-            "y": -125000,
+            "x": -50000,
+            "y": -50000,
             "z": 0
           },
           "arrivalRadius": 5000,
@@ -205,7 +563,7 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-01",
+      "eventSound": "Train-07-01",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 1,
@@ -275,12 +633,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-02",
+      "eventSound": "Train-07-02",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 2,
       "eventChance": 0,
-      "eventDelay": 22,
+      "eventDelay": 18,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -345,12 +703,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-03",
+      "eventSound": "Train-07-03",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 3,
       "eventChance": 0,
-      "eventDelay": 16,
+      "eventDelay": 15,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -415,12 +773,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-04",
+      "eventSound": "Train-07-04",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 4,
       "eventChance": 0,
-      "eventDelay": 2,
+      "eventDelay": 12,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -457,7 +815,7 @@
         0
       ],
       "triggerParam": [
-        50,
+        3,
         0,
         0,
         0,
@@ -485,7 +843,7 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-05",
+      "eventSound": "Train-07-05",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 5,
@@ -555,12 +913,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-06",
+      "eventSound": "Train-07-06",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 6,
       "eventChance": 0,
-      "eventDelay": 17,
+      "eventDelay": 12,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -625,12 +983,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-07",
+      "eventSound": "Train-07-07",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 7,
       "eventChance": 0,
-      "eventDelay": 25,
+      "eventDelay": 18,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -695,12 +1053,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-08",
+      "eventSound": "Train-07-08",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 8,
       "eventChance": 0,
-      "eventDelay": 30,
+      "eventDelay": 20,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -765,12 +1123,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-09",
+      "eventSound": "Train-07-09",
       "triggerShip": "",
       "triggerTarget": "",
       "eventId": 9,
       "eventChance": 0,
-      "eventDelay": 25,
+      "eventDelay": 30,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -835,12 +1193,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "Train-06-10",
+      "eventSound": "Train-07-10",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 13,
+      "eventId": 10,
       "eventChance": 0,
-      "eventDelay": 0,
+      "eventDelay": 16,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -877,652 +1235,22 @@
         0
       ],
       "triggerParam": [
-        51,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-06-11",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 14,
-      "eventChance": 0,
-      "eventDelay": 30,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        13,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-06-12",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 15,
-      "eventChance": 0,
-      "eventDelay": 17,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        14,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-06-13",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 16,
-      "eventChance": 0,
-      "eventDelay": 30,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_DESTROYED",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "Train-06-14",
-      "triggerShip": "Tarkis",
-      "triggerTarget": "",
-      "eventId": 20,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 0
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_DETECT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Tarkis Detected",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "",
-      "triggerShip": "Mahan",
-      "triggerTarget": "Tarkis",
-      "eventId": 50,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 0
-    },
-    {
-      "eventType": "MESSAGE",
-      "eventTrigger": "TRIGGER_TARGET",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "Tarkis Locked",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "",
-      "triggerShip": "Mahan",
-      "triggerTarget": "Tarkis",
-      "eventId": 51,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 0,
-      "triggerNParams": 0
-    },
-    {
-      "eventType": "SKIP",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 80,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        1,
-        2,
-        3,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        50,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 3,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "SKIP",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 81,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "triggerParam": [
-        51,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "eventNParams": 5,
-      "triggerNParams": 1
-    },
-    {
-      "eventType": "SKIP",
-      "eventTrigger": "TRIGGER_EVENT",
-      "eventShip": "",
-      "eventSource": "",
-      "eventTarget": "",
-      "eventImage": "",
-      "eventMessage": "",
-      "eventCaption": "",
-      "eventFade": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventSound": "",
-      "triggerShip": "",
-      "triggerTarget": "",
-      "eventId": 82,
-      "eventChance": 0,
-      "eventDelay": 0,
-      "eventScale": 1,
-      "eventRotator": {
-        "pitch": 0,
-        "yaw": 0,
-        "roll": 0
-      },
-      "eventOffset": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventTime": 2,
-      "eventPoint": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "eventRect": {
-        "x": 0,
-        "y": 0,
-        "z": 0,
-        "w": 0
-      },
-      "eventParam": [
-        5,
-        6,
-        7,
-        8,
         9,
         0,
         0,
         0,
         0,
-        0
-      ],
-      "triggerParam": [
-        13,
-        0,
-        0,
-        0,
-        0,
         0,
         0,
         0,
         0,
         0
       ],
-      "eventNParams": 5,
+      "eventNParams": 0,
       "triggerNParams": 1
     },
     {
-      "eventType": "SKIP",
+      "eventType": "MESSAGE",
       "eventTrigger": "TRIGGER_EVENT",
       "eventShip": "",
       "eventSource": "",
@@ -1535,12 +1263,12 @@
         "y": 0,
         "z": 0
       },
-      "eventSound": "",
+      "eventSound": "Train-07-11",
       "triggerShip": "",
       "triggerTarget": "",
-      "eventId": 83,
+      "eventId": 11,
       "eventChance": 0,
-      "eventDelay": 0,
+      "eventDelay": 12,
       "eventScale": 1,
       "eventRotator": {
         "pitch": 0,
@@ -1565,19 +1293,509 @@
         "w": 0
       },
       "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-12",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 12,
+      "eventChance": 0,
+      "eventDelay": 18,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-13",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 13,
+      "eventChance": 0,
+      "eventDelay": 20,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-14",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 14,
+      "eventChance": 0,
+      "eventDelay": 17,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
         13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-15",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 15,
+      "eventChance": 0,
+      "eventDelay": 16,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
         14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-16",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 16,
+      "eventChance": 0,
+      "eventDelay": 18,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
         15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-17",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 17,
+      "eventChance": 0,
+      "eventDelay": 30,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
         16,
         0,
         0,
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "Train-07-18",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 18,
+      "eventChance": 0,
+      "eventDelay": 30,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0
       ],
       "triggerParam": [
-        20,
+        17,
         0,
         0,
         0,
@@ -1588,10 +1806,10 @@
         0,
         0
       ],
-      "eventNParams": 4,
+      "eventNParams": 0,
       "triggerNParams": 1
     }
   ],
-  "requiredEmpire": "Dantari",
+  "requiredEmpire": "Marakan",
   "narrativeCampaignId": 1
 }

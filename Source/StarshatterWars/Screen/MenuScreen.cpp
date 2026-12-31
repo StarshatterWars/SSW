@@ -613,6 +613,58 @@ void UMenuScreen::StartFreeFlight()
             StationEntry ? TEXT("FreeFlightStation.json") : TEXT("FreeFlight.json");
         bool Loaded = Data && Data->ReadLooseMission(
             FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/01/Scenes") / Scene, Row);
+        // Use the training carrier until graduation. Respect saved stations and other
+        // campaign deployments. Only replace the temporary carrier entry on a new posting.
+        if (Loaded && EntryProfile && EntryProfile->Campaign==1 && !SurfaceEntry && !StationEntry &&
+            (Dock.IsEmpty() || Dock.Contains(TEXT("Archon")) || Dock.Contains(TEXT("Varkesh")) ||
+             Dock.Contains(TEXT("Mentor")) || Dock.Contains(TEXT("Orion")) || Dock.Contains(TEXT("Manticore")) || Dock.Contains(TEXT("Goliath"))))
+        {
+            const bool Graduated=TrainingLessons::Passed(*EntryProfile);
+            const bool Marakan=EntryProfile->Empire==int32(EEMPIRE_NAME::Marakan);
+            const bool Dantari=EntryProfile->Empire==int32(EEMPIRE_NAME::Dantari);
+            if (Marakan || Dantari)
+            {
+                FS_CampaignMission Posting;
+                const FString Folder=Dantari ? TEXT("Training/Dantari") : TEXT("Training/Marakan");
+                const FString BaseName=Graduated ? (Dantari ? TEXT("Goliath") : TEXT("Manticore")) : TEXT("Varkesh");
+                const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns")/Folder/TEXT("Scenes")/
+                    (Graduated ? TEXT("AT1.json") : TEXT("T2.json"));
+                Loaded=Data->ReadLooseMission(Path,Posting);
+                const auto* Host=Posting.Element.FindByPredicate([&](const auto& E){return E.Name==BaseName;});
+                const auto* Unit=Posting.Element.FindByPredicate([&](const auto& E){return E.Carrier==BaseName;});
+                auto* Flyer=Row.Element.FindByPredicate([](const auto& E){return E.Player>0;});
+                Loaded=Loaded && Host && Unit && Flyer;
+                if (Loaded)
+                {
+                    Row.MissionSystem=Posting.MissionSystem;
+                    Row.MissionRegion=Host->RegionName.IsEmpty()?Posting.MissionRegion:Host->RegionName;
+                    Row.Sitrep=FString::Printf(TEXT("Report aboard %s."),*BaseName);
+                    Flyer->RegionName=Row.MissionRegion;
+                    Flyer->Squadron=Unit->Name;
+                    Flyer->Design=Unit->Design;
+                    Flyer->IFFCode=Unit->IFFCode;
+                    const FS_MissionElement PilotEntry=*Flyer;
+                    Row.Element={*Host,*Unit,PilotEntry};
+                }
+            }
+            else if (Graduated)
+            {
+                for(auto& E:Row.Element)
+                {
+                    if(E.Name==TEXT("Archon"))E.Name=TEXT("Orion");
+                    if(E.Carrier==TEXT("Archon"))E.Carrier=TEXT("Orion");
+                }
+            }
+            else if (!EntryProfile->bStartedAsEnsign)
+            {
+                Row.Sitrep=TEXT("Flight school aboard Mentor in Janek orbit.");
+                for(auto& E:Row.Element)
+                {
+                    if(E.Carrier==TEXT("Archon")){E.Carrier=TEXT("Mentor");E.Name=TEXT("Kestrels");}
+                    if(E.Player>0)E.Squadron=TEXT("Kestrels");
+                }
+            }
+        }
         if (Loaded && StationEntry)
         {
             // Resolve the saved dock against the authored local station scenery. Never use
@@ -687,7 +739,7 @@ void UMenuScreen::StartFreeFlight()
             !Row.Element.ContainsByPredicate([](const auto& E){return E.Name==TEXT("Varkesh");}))
         {
             FS_CampaignMission Garden;
-            if (Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json"),Garden))
+            if (Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T2.json"),Garden))
                 if (const auto* Trainer=Garden.Element.FindByPredicate([](const auto& E){return E.Design==TEXT("Varkesh");}))
                     Row.Element.Add(*Trainer);
         }
@@ -722,8 +774,9 @@ void UMenuScreen::StartTestMission(bool bResume, bool bPractice)
         const bool Hegemony=Pilot && Pilot->GetEmpire()==EEMPIRE_NAME::Marakan;
         const FString Path = FPaths::ProjectContentDir() /
             (!bPractice ? TEXT("GameData/Tests/JanekTest.json") :
-                Hegemony ? TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json") :
-                TEXT("GameData/Campaigns/01/Scenes/T1A.json"));
+                Pilot && Pilot->GetEmpire()==EEMPIRE_NAME::Dantari ? TEXT("GameData/Campaigns/Training/Dantari/Scenes/T2.json") :
+                Hegemony ? TEXT("GameData/Campaigns/Training/Marakan/Scenes/T2.json") :
+                TEXT("GameData/Campaigns/01/Scenes/T2.json"));
         auto Model = MakeShared<Mission>(ExerciseId);
         if (!Data || !Data->ReadLooseMission(Path,Row) || !Model->LoadFromCampaignMissionData(Row) || !Model->GetPlayer())
         { UE_LOG(LogTemp, Error, TEXT("[TestMission] Invalid Janek test environment.")); return; }

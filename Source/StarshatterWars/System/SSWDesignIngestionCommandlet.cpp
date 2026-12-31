@@ -280,6 +280,18 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
     }
 
 
+    if (FParse::Param(*Params, TEXT("WriteFlightSchool")))
+    {
+        auto* Data=NewObject<UStarshatterGameDataSubsystem>(NewObject<USSWGameInstance>());
+        if (!Data->RebuildCampaignOneTrainingMissions()) return 90;
+        auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_Campaign.DT_Campaign"));
+        if (!Table) return 91;
+        const FString File=FPackageName::LongPackageNameToFilename(TEXT("/Game/Game/DT_Campaign"),FPackageName::GetAssetPackageExtension());
+        FSavePackageArgs Args;
+        Args.TopLevelFlags=RF_Public | RF_Standalone;
+        if (!UPackage::SavePackage(Table->GetOutermost(),Table,*File,Args)) return 92;
+        if (!FParse::Param(*Params,TEXT("WriteOOBJsonTables"))) return 0;
+    }
     if (FParse::Param(*Params, TEXT("WriteOOBJsonTables")))
     {
         const FString Directory = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/OOB");

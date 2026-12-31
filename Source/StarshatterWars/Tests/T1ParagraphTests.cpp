@@ -17,7 +17,7 @@ bool FT1ParagraphTest::RunTest(const FString&)
     TestEqual(TEXT("Multiline text retains mission identity"), Mission.Id, 101);
     TestTrue(TEXT("Parsed situation has a real blank line"), Mission.Sitrep.Contains(TEXT("\n\n")));
     TestFalse(TEXT("Parsed situation has no literal backslash-n"), Mission.Sitrep.Contains(TEXT("\\n")));
-    TestTrue(TEXT("Second paragraph retained"), Mission.Sitrep.Contains(TEXT("fleet carrier Archon")));
+    TestTrue(TEXT("Second paragraph retained"), Mission.Sitrep.Contains(TEXT("training carrier Mentor")));
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FT1FactionCalloutsTest, "Starshatter.Mission.T1FactionCallouts",
@@ -41,8 +41,7 @@ bool FT1FactionCalloutsTest::RunTest(const FString&)
         for (int32 Index = 0; Index < Mission.Event.Num(); ++Index)
         {
             const auto& Cue = Mission.Event[Index];
-            const bool bSharedLesson = Index >= 2 && Index <= 7;
-            const TCHAR* RecordingFaction = bSharedLesson ? TEXT("Alliance") : Faction;
+            const TCHAR* RecordingFaction = bMarakan ? TEXT("Varkesh") : TEXT("Mentor");
             const FString Name = FString::Printf(TEXT("Train-01-%s-%02d"), RecordingFaction, Index + 1);
             TestEqual(TEXT("Uses the expected shared lesson or carrier call"), Cue.EventSound, Name);
             TestEqual(TEXT("Original cue time"), Cue.EventTime, OriginalTimes[Index]);
@@ -56,12 +55,15 @@ bool FT1FactionCalloutsTest::RunTest(const FString&)
             if (Index == 9)
                 TestTrue(TEXT("Docking cue follows the return cue"),
                     Cue.TriggerParam.IsValidIndex(0) && Cue.TriggerParam[0] == 100);
-            const auto* Recording = Cast<USoundWave>(SSWAudioRouting::LoadAsset(Cue.EventSound));
-            if (TestNotNull(Name, Recording))
-                TestTrue(TEXT("The narration has playable audio"), Recording->GetDuration() > 0.f);
+            TestTrue(TEXT("Caption fits the ten-second message window"), !Cue.EventMessage.IsEmpty() && Cue.EventMessage.Len() <= 135);
+            if (FPackageName::DoesPackageExist(TEXT("/Game/Audio/Vox/Train/") + Name))
+            {
+                const auto* Take = Cast<USoundWave>(SSWAudioRouting::LoadAsset(Name));
+                TestTrue(TEXT("Imported take is playable"),Take && Take->GetDuration()>0.f);
+            }
         }
         TestTrue(TEXT("The return cue identifies its own carrier"),
-            Mission.Event[8].EventMessage.Contains(bMarakan ? TEXT("Manticore") : TEXT("Archon")));
+            Mission.Event[8].EventMessage.Contains(bMarakan ? TEXT("Varkesh") : TEXT("Mentor")));
     }
     return true;
 }

@@ -22,6 +22,7 @@ struct FCampaignFleetHull
  UPROPERTY(SaveGame) FVector Position=FVector::ZeroVector;
  UPROPERTY(SaveGame) int32 Faction=0;
  UPROPERTY(SaveGame) int32 Slot=0;
+ UPROPERTY(SaveGame) int32 ReserveMission=0;
  UPROPERTY(SaveGame) bool bRepairPriority=false;
  UPROPERTY(SaveGame) bool bDestroyed=false;
  UPROPERTY(SaveGame) bool bRepairing=false;

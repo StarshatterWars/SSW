@@ -1,5 +1,6 @@
 #pragma once
 
+#include "TrainingLessons.h"
 #include "CoreMinimal.h"
 
 class PlayerCharacter;
@@ -12,7 +13,7 @@ class AgentAI
 {
 public:
     static FOnAgentJournalChanged& OnJournalChanged();
-    static bool IsTrainingMission(int32 Id) { return Id>=101 && Id<=107; }
+    static bool IsTrainingMission(int32 Id) { return TrainingLessons::IsLesson(Id); }
     FString SaveJournal() const;
     bool RestoreJournal(const FString& Json);
     static FName PilotKey(const PlayerCharacter& Pilot);

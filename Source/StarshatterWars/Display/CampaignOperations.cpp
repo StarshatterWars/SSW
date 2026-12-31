@@ -265,7 +265,7 @@ public:
             +SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
                 .Visibility_Lambda([this]{return Lobby?EVisibility::Collapsed:EVisibility::Visible;})
                 +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Back"),[this]{Close(0);})]
-                +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("T1A  Touch and Go Practice"),[this]{Close(2);},Info.HasCompletedMission(1,101))]
+                +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("T2  Rehearsal (no credit)"),[this]{Close(2);},Info.HasCompletedMission(1,101))]
                 +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Training / Freeverse"),[this]{Close(1);})]]
             ]]]];
         Draw();

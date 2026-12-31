@@ -11,6 +11,7 @@
 #include "MissionCompletionStatus.h"
 #include "SSWGameInstance.h"
 #include "PlayerCharacter.h"
+#include "YardReserve.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -66,6 +67,18 @@ static FString StoryUnavailableReason(const FS_CampaignMission& Scenario, UGameI
     if (!MissionRankRules::Unlocked(RequiredRank))
         return MissionRankRules::Requirement(RequiredRank);
     auto* Pilot = PlayerCharacter::GetCurrentPlayer();
+    if (YardReserve::IsMission(Scenario.Id))
+    {
+        const auto* History=GI ? GI->CampaignSave : nullptr;
+        if (!Pilot || !YardReserve::Authorized(Scenario.StoryCampaignId,Scenario.Id,Pilot->GetEmpire()))
+            return TEXT("Reserved for the fleet facing this crisis.");
+        if (!History || History->CampaignIndex!=Scenario.StoryCampaignId || !History->HasPlayedScene(Scenario.StoryUnlockScene))
+            return TEXT("Awaiting an emergency order from fleet command.");
+        FCampaignFleet::Prepare(*Active);
+        if (!YardReserve::Select(Active->GetPersistentFleet(),Scenario.Id).Valid())
+            return TEXT("No further reactivation authorised for this crisis.");
+        return FString();
+    }
     auto* GameData = Instance ? Instance->GetSubsystem<UStarshatterGameDataSubsystem>() : nullptr;
     const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
     if (const UDataTable* Table = GameData ? GameData->GetStoryMissionsDataTable() : nullptr)
@@ -74,7 +87,7 @@ static FString StoryUnavailableReason(const FS_CampaignMission& Scenario, UGameI
         {
             const auto& Previous = *reinterpret_cast<const FS_CampaignMission*>(Row.Value);
             if (Previous.Id > 0 && Previous.StoryCampaignId == Scenario.StoryCampaignId &&
-                StoryComesBefore(Previous, Scenario) &&
+                !YardReserve::IsMission(Previous.Id) && StoryComesBefore(Previous, Scenario) &&
                 (!Players || !Players->GetPlayerInfo().HasCompletedMission(Scenario.StoryCampaignId, Previous.Id)))
                 return TEXT("Complete the earlier story mission first.");
         }

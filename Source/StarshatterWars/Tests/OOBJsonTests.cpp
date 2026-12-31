@@ -100,6 +100,12 @@ bool FOOBJsonParityTest::RunTest(const FString&)
    {
     const auto& Group = *reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
     if (Group.Type != ECOMBATGROUP_TYPE::FLEET) continue;
+    if (Group.Id == (bAlliance ? 91 : 92))
+    {
+     TestTrue(TEXT("Stored at the home shipyard"), Group.Intel == EIntel::RESERVE && Group.Region == Home && Group.Unit.Num()==16);
+     TestEqual(TEXT("Ten mothballed light carriers"),Group.Unit.FilterByPredicate([](const auto& U){return U.UnitClass==TEXT("Carrier");}).Num(),10);
+     continue;
+    }
     for (const int32 BaseId : {MedicalBase, EscortBase})
     {
      const bool bMedical = BaseId == MedicalBase;
@@ -184,7 +190,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons plus two light carrier groups"),Units,1012+2+44+48+4+12);
+ TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons plus two light carrier groups"),Units,1012+2+44+48+6+12+32);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {

@@ -1,4 +1,5 @@
 #pragma once
+#include "TrainingLessons.h"
 #include "CoreMinimal.h"
 #include "GameStructs.h"
 
@@ -15,7 +16,7 @@ namespace CampaignPresentationRules
     inline bool NeedsTrainingHandoff(const FS_PlayerGameInfo& Player, TFunctionRef<bool(int32)> Completed)
     {
         if(Player.Campaign!=1)return false;
-        for(int32 Id=101;Id<=104;++Id)
+        for(int32 Id : TrainingLessons::Basic)
             if(!Player.HasCompletedMission(1,Id) && !Completed(Id))return false;
         return true;
     }
@@ -31,7 +32,7 @@ namespace CampaignPresentationRules
         if (!bDantariRecruitmentEnabled || Player.Empire != static_cast<int32>(EEMPIRE_NAME::Terellian) ||
             Player.IsCampaignComplete(2))
             return false;
-        for (int32 Mission = 101; Mission <= 104; ++Mission)
+        for (int32 Mission : TrainingLessons::Basic)
             if (!Player.HasCompletedMission(1, Mission))
                 return false;
         return true;
@@ -39,7 +40,7 @@ namespace CampaignPresentationRules
 
     inline bool HasPassedFlightSchool(const FS_PlayerGameInfo& Player)
     {
-        return Player.bTrainingGraduate || Player.HasCompletedMission(1, 103);
+        return TrainingLessons::Passed(Player);
     }
     inline bool CanSelectCampaign(const FS_PlayerGameInfo& Player)
     {

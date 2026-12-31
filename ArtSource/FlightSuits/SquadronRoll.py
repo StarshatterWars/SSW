@@ -14,10 +14,11 @@ def roll():
         count=Counter(r['Name'] for r in units)
         for r in units:
             name=r['Name']
-            key=side+'_'+re.sub('[^A-Za-z0-9]','',name)
+            unit_side='Dantari' if r.get('EmpireId')=='Dantari' else side
+            key=unit_side+'_'+re.sub('[^A-Za-z0-9]','',name)
             if side=='Alliance' and name in ORIGINAL:
                 key=name
-            yield side,r['Row'],name,key+('_'+str(r['Id']) if count[name]>1 else ''),r['Type'],r['Id']
+            yield unit_side,r['Row'],name,key+('_'+str(r['Id']) if count[name]>1 else ''),r['Type'],r['Id']
         # Nickname-only crew records must never assert an unverified unit number.
         for name,n in count.items():
             if n>1:

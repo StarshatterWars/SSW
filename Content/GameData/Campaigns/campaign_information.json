@@ -99,8 +99,8 @@
       "CampaignId": 1,
       "Empire": "Marakan",
       "Name": "Hegemony Flight Induction",
-      "Description": "Hegemony Flight Induction: seven qualification flights from carrier operations to capital-ship command.",
-      "Situation": "Cmdr. Varen Keth assigns the pilot to Manticore. Surface exercises operate from Tiger Base. Complete lessons in order; advanced commands require rank and the appropriate ship-command skill.",
+      "Description": "Hegemony Flight Induction: five basic and three advanced flights from carrier operations to capital-ship command.",
+      "Situation": "Train aboard Varkesh in Garden with the Ash Talons. Transfer to Tiger Base for surface training. Report to Manticore after graduation.",
       "Start": "01/00:00:00",
       "System": "Isham",
       "Region": "Garden",
@@ -109,28 +109,28 @@
       "Sequential": true,
       "Available": true,
       "Orders": [
-        "Complete carrier qualifications, target practice and atmospheric flight school.",
-        "Conduct the ground strike exercise at Tiger Base.",
-        "Return for advanced frigate, destroyer and carrier command training as rank and skills allow."
+        "T1 to T3 - Carrier qualification, circuits and target practice.",
+        "T4 and T5 - Atmospheric flight and ground strike.",
+        "AT1 to AT3 - Frigate, destroyer and carrier command."
       ]
     },
     {
       "CampaignId": 1,
       "Empire": "Dantari",
       "Name": "Separatist Flight Induction",
-      "Description": "Separatist Flight Induction: seven qualification flights from carrier operations to capital-ship command.",
-      "Situation": "Lt. Sera Vann assigns the pilot to Goliath. Surface exercises operate from Telmera Starport. Complete lessons in order; advanced commands require rank and the appropriate ship-command skill.",
+      "Description": "Separatist Flight Induction: five basic and three advanced flights from carrier operations to capital-ship command.",
+      "Situation": "Train aboard Varkesh in Garden with the Ember Drakes. Transfer to Telmera for surface training and join Goliath after graduation.",
       "Start": "01/00:00:00",
-      "System": "Solus",
-      "Region": "Solus",
+      "System": "Isham",
+      "Region": "Garden",
       "MainImage": "main",
       "Scripted": true,
       "Sequential": true,
       "Available": true,
       "Orders": [
-        "Complete carrier qualifications, target practice and atmospheric flight school.",
-        "Conduct the ground strike exercise at Telmera Starport.",
-        "Return for advanced frigate, destroyer and carrier command training as rank and skills allow."
+        "T1 to T3 - Carrier qualification, circuits and target practice.",
+        "T4 and T5 - Atmospheric flight and ground strike.",
+        "AT1 to AT3 - Frigate, destroyer and carrier command."
       ]
     },
     {

@@ -1,4 +1,5 @@
 #include "StarshatterPlayerSubsystem.h"
+#include "TrainingCompletion.h"
 #include "../Actors/OrionArmorVariants.h"
 #include "GuildCareerProgression.h"
 #include "StarterCraftOwnership.h"
@@ -236,7 +237,8 @@ bool UStarshatterPlayerSubsystem::LoadPlayer()
         }
 
         if(auto* State=GetGameInstance()->GetSubsystem<ULocalGameStateSubsystem>())State->RestoreAccount(PlayerInfo,GetActiveSavedPlayerSlot().IsEmpty()?GetSlotName():GetActiveSavedPlayerSlot());
-        if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
+        if(TrainingCompletion::Normalize(PlayerInfo))bDirty=true;
+    if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
     if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
         if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) Game->GetPersistentTrainingAgent().RestoreJournal(PlayerInfo.AgentJournalJson);
         PlayerCharacter::Initialize();
@@ -265,6 +267,7 @@ bool UStarshatterPlayerSubsystem::LoadPlayer()
 bool UStarshatterPlayerSubsystem::SavePlayer(bool bForce)
 {
     if (!RecoverPlayerProgress()) return false;
+    if(TrainingCompletion::Normalize(PlayerInfo))bDirty=true;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
     if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) PlayerInfo.AgentJournalJson = Game->GetPersistentTrainingAgent().SaveJournal();
@@ -309,6 +312,7 @@ bool UStarshatterPlayerSubsystem::SaveActivePlayerProgressWithGuildExperience(EG
 bool UStarshatterPlayerSubsystem::SaveActivePlayerProgress()
 {
     if (!RecoverPlayerProgress()) return false;
+    if(TrainingCompletion::Normalize(PlayerInfo))bDirty=true;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
     if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     FOwnedHullCondition::CaptureActive(PlayerInfo);
@@ -548,6 +552,7 @@ bool UStarshatterPlayerSubsystem::LoadSavedPlayer(const FString& SavedSlot)
     if(!SaveGameInternal(SlotName,UserIndex,Loaded,CURRENT_SAVE_VERSION)) return false;
     PlayerInfo=MoveTemp(Loaded);bLoaded=true;bDirty=false;bHadExistingSave=true;
     if(PlayerProgressSaveTransaction::IsMutableProfile(SlotName,SavedSlot))if(auto* State=GetGameInstance()->GetSubsystem<ULocalGameStateSubsystem>())State->RestoreAccount(PlayerInfo,SavedSlot);
+    if(TrainingCompletion::Normalize(PlayerInfo))bDirty=true;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
     if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) Game->GetPersistentTrainingAgent().RestoreJournal(PlayerInfo.AgentJournalJson);

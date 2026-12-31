@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from SquadronRoll import roll
 
-def bake(out,twill,cord,rim):
+def bake(out,twill,cord,rim,only=None):
     # Distinct heraldry for units which share callsigns, even without the lettering.
     glyphs={'Windriders':['wing','bolt'],'Chargers':['bolt','lance'],
             'Razorbacks':['fang','shield'],'Artemis':['star','moon'],
@@ -13,6 +13,7 @@ def bake(out,twill,cord,rim):
     seen={}
     for side,row,name,key,kind,num in roll():
 
+        if only and key not in only:continue
         red=side=='Marakan'
         index=seen.get((side,name),0)
         seen[side,name]=index+1
@@ -94,7 +95,36 @@ def bake(out,twill,cord,rim):
                 ImageDraw.Draw(tile).text((35,35),ch,font=font,anchor='mm',fill=light)
                 tile=tile.rotate(math.degrees(a)*(1 if lower else -1),Image.Resampling.BICUBIC)
                 im.paste(tile,(221+round(190*math.sin(a)),221+round(190*math.cos(a))*(1 if lower else -1)),tile)
-        if side=='Alliance':
+        if name in ('Kestrels','Nightjars','Ash Talons','Ember Drakes'):
+            circle(155,field)
+            gold='#ffc35a'
+            def pair(points,colour):
+                for sign in (-1,1):poly([(sign*x,y) for x,y in points],colour)
+            if name=='Kestrels':
+                # Diving kestrel with swept primaries and a gold beak.
+                pair([(0,6),(47,-61),(113,-92),(78,-42),(129,-64),(97,-16),(125,-29),(92,21),(33,49),(0,81)],light)
+                pair([(13,32),(92,-41),(62,6)],field)
+                poly([(-35,-8),(2,-47),(37,-18),(28,38),(0,66),(-27,43)],dark)
+                pair([(4,-7),(29,-16),(14,5)],light)
+                poly([(-13,15),(0,4),(15,14),(0,55)],gold)
+            elif name=='Nightjars':
+                circle(111,gold);d.ellipse((198,138,389,329),field)
+                pair([(0,-29),(36,1),(121,-61),(143,-56),(59,34),(13,37),(38,102),(0,79)],dark)
+                pair([(0,-28),(43,3),(118,-53),(49,15)],light)
+                d.regular_polygon((322,185,17),4,fill=light)
+            elif name=='Ash Talons':
+                poly([(0,-132),(23,-58),(54,-82),(42,-12),(78,24),(0,122),(-63,44),(-48,-45),(-19,-24)],'#eb5637')
+                for x in (-54,0,54):
+                    poly([(x+40,-92),(x+53,-49),(x-11,57),(x-74,88),(x-32,38)],dark)
+                    poly([(x+40,-82),(x+44,-48),(x-13,51),(x-54,72),(x-29,36)],light)
+            else:
+                pair([(0,-60),(40,-32),(111,-108),(86,-19),(134,-45),(86,32),(47,13),(0,103)],gold)
+                pair([(0,-24),(76,-65),(46,27),(0,101)],dark)
+                pair([(8,5),(49,-18),(28,11)],light)
+                poly([(-9,70),(0,103),(12,65),(0,128)],'#ff6037')
+            arc(name.upper(),False)
+            arc('VT '+str(num) if side=='Alliance' else str(num)+' TRAINING',True)
+        elif side=='Alliance':
             from NavalInsignia import embroider
             upper,lower=embroider(d,name,num,kind,seed,poly,star,circle)
             arc(upper,False)

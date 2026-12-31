@@ -586,7 +586,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
     TestTrue(TEXT("Vegetation teardown preserves city instances"),IsValid(District) && District->IsRegistered());
  auto* Catalog=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
  FS_CampaignMission T4;
- if(!TestTrue(TEXT("T4 JSON loads for live-planet route check"),Catalog->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T4.json"),T4)))return false;
+ if(!TestTrue(TEXT("T4 JSON loads for live-planet route check"),Catalog->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T5.json"),T4)))return false;
  const auto* Player=T4.Element.FindByPredicate([](const auto& E){return E.Player==1;});
  if(!TestNotNull(TEXT("T4 route available"),Player))return false;
  Terrain Ground(nullptr);

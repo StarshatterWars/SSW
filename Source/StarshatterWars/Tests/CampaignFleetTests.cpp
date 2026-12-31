@@ -2,6 +2,13 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "CampaignFleet.h"
+#include "YardReserve.h"
+#include "CampaignStoryRules.h"
+#include "WeaponDesignRegistry.h"
+#include "Engine/DataTable.h"
+#include "JsonObjectConverter.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Campaign.h"
 #include "CampaignSave.h"
 #include "Combatant.h"
@@ -26,6 +33,94 @@ CombatUnit* AddFleetFixture(Campaign& Story)
  Unit->SetCombatGroup(Group);Group->GetUnits().append(Unit);
  Story.GetCombatants().append(new Combatant("Fixture alliance",Group));return Unit;
 }
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReserveSorties,"Starshatter.Campaign.YardReserveSorties",
+ EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FReserveSorties::RunTest(const FString&)
+{
+ const auto OldWeapons=WeaponDesignRegistry::GetAll();
+ const auto OldShips=ShipDesignRegistry::GetAll();
+ ON_SCOPE_EXIT
+ {
+  ShipDesignRegistry::Clear();
+  WeaponDesignRegistry::Clear();
+  for(const auto& P:OldWeapons)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);
+  for(const auto& P:OldShips)ShipDesignRegistry::RegisterDesign(P.Key,P.Value);
+ };
+ auto* Weapons=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_WeaponDesign.DT_WeaponDesign"));
+ auto* Ships=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
+ if(!Weapons || !Ships){AddError(TEXT("Missing ship or weapon catalog"));return false;}
+ for(const auto& P:Weapons->GetRowMap())
+  WeaponDesignRegistry::RegisterDesign(P.Key,*reinterpret_cast<const FWeaponDesign*>(P.Value));
+ for(const TCHAR* File:{TEXT("02/Story/BorrowedWingsReserve"),TEXT("03/Story/SecondWatchReserve"),TEXT("05/Story/LastStandardReserve")})
+ {
+  const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns")/(FString(File)+TEXT(".json"));
+  FString Json;
+  FS_CampaignMission Row;
+  if(!TestTrue(File,FFileHelper::LoadFileToString(Json,*Path) && FJsonObjectConverter::JsonObjectStringToUStruct(Json,&Row)))return false;
+  TestTrue(TEXT("Playable authored crisis"),CampaignStoryRules::IsPlayable(Row,Row.StoryCampaignId) &&
+      YardReserve::Authorized(Row.StoryCampaignId,Row.Id,Row.RequiredEmpire));
+  for(const auto& E:Row.Element)
+  {
+   const FName Key(*E.Design);
+   const auto* Design=Ships->FindRow<FShipDesign>(Key,TEXT("Reserve ship"));
+   if(!TestNotNull(*E.Design,Design))return false;
+   ShipDesignRegistry::RegisterDesign(Key,*Design);
+  }
+  Mission Scenario(Row.Id);
+  if(!TestTrue(File,Scenario.LoadFromCampaignMissionData(Row)))return false;
+  TestNotNull(TEXT("Player flight"),Scenario.GetPlayer());
+  TestTrue(TEXT("Yard and raiders"),Scenario.GetElements().size()>=3);
+ }
+ return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReserveCrisisTest,"Starshatter.Campaign.YardReserve",
+ EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FReserveCrisisTest::RunTest(const FString&)
+{
+ for(int32 Number:{2,3,5})
+ {
+  const int32 Id=YardReserve::Crisis(Number);
+  const auto Empire=Number==3 ? EEMPIRE_NAME::Terellian : Number==2 ? EEMPIRE_NAME::Dantari : EEMPIRE_NAME::Marakan;
+  TStrongObjectPtr<UCampaignSave> History(NewObject<UCampaignSave>());
+  auto& Fleet=History->Fleet;
+  Fleet.CampaignId=Number;
+  for(int32 Index=0;Index<16;++Index)
+  {
+   FCampaignFleetHull Hull;
+   Hull.HullId=FGuid::NewGuid();
+   Hull.UnitKey=FString::FromInt(Index);
+   Hull.Region=Number==3 ? TEXT("Jarnell") : TEXT("Marak");
+   Hull.Design=Index<10 ? (Number==3 ? TEXT("AvengerCVL") : TEXT("VarkeshFCL")) :
+       (Number==3 ? TEXT("Berents") : TEXT("Tiger"));
+   Hull.ReserveMission=YardReserve::Stored;
+   Hull.bDestroyed=Index==0;
+   Hull.bRepairing=Index>=10;
+   Fleet.Hulls.Add(Hull.HullId,Hull);
+   TestFalse(TEXT("Stored hull cannot deploy"),FCampaignFleet::CanMove(Hull));
+  }
+  TestFalse(TEXT("No partial release without escort"),YardReserve::Commission(Fleet,Id,Empire,true,true).Valid());
+  for(auto& Pair:Fleet.Hulls)if(Pair.Value.UnitKey==TEXT("15"))Pair.Value.bRepairing=false;
+  TestFalse(TEXT("No crisis"),YardReserve::Commission(Fleet,Id,Empire,false,true).Valid());
+  TestFalse(TEXT("Failed defence"),YardReserve::Commission(Fleet,Id,Empire,true,false).Valid());
+  TestFalse(TEXT("Wrong faction"),YardReserve::Commission(Fleet,Id,EEMPIRE_NAME::Independent,true,true).Valid());
+  const auto Pair=YardReserve::Commission(Fleet,Id,Empire,true,true);
+  if(!TestTrue(TEXT("Both returned"),Pair.Valid()))return false;
+  TestTrue(TEXT("Released carrier mobile"),FCampaignFleet::CanMove(Fleet.Hulls.FindChecked(Pair.Carrier)));
+  TestEqual(TEXT("Only available escort"),Fleet.Hulls.FindChecked(Pair.Escort).UnitKey,FString(TEXT("15")));
+  Fleet.Hulls.FindChecked(Pair.Carrier).bDestroyed=true;
+  for(auto& Entry:Fleet.Hulls)Entry.Value.bRepairing=false;
+  TArray<uint8> Bytes;
+  if(!TestTrue(TEXT("Record reserve"),UGameplayStatics::SaveGameToMemory(History.Get(),Bytes)))return false;
+  TStrongObjectPtr<UCampaignSave> Reload(Cast<UCampaignSave>(UGameplayStatics::LoadGameFromMemory(Bytes)));
+  if(!TestNotNull(TEXT("Reload reserve"),Reload.Get()))return false;
+  TestFalse(TEXT("Loss and reload do not duplicate a release"),YardReserve::Commission(Reload->Fleet,Id,Empire,true,true).Valid());
+  int32 Count=0;
+  for(const auto& Entry:Reload->Fleet.Hulls)if(Entry.Value.ReserveMission==Id)++Count;
+  TestEqual(TEXT("Exactly two hulls"),Count,2);
+ }
+ return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignFleetPersistenceTest,"Starshatter.Campaign.PersistentFleet",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

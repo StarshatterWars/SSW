@@ -1,0 +1,77 @@
+Faction,Scene,Take,Audiate script
+Alliance,Introduction,Intro-1,"Proteus, this is Archon. We have you on approach over Borova. You are cleared to land."
+Alliance,Introduction,Intro-2,"Cadets, welcome aboard. Archon is taking you to Janek. Your flight school is aboard Mentor."
+Alliance,Introduction,Intro-3,Flight deck secured. Stand by for the jump to Janek.
+Alliance,Introduction,Intro-4,"Janek orbit. Cadets, report for transfer to Mentor. Your instructors will meet you in the briefing room."
+Marakan,Introduction,Varkesh-Induction,Welcome aboard Varkesh. Report to the Ash Talons for three carrier exercises. Your final two lessons take place at Tiger Base. Complete all five and report to Manticore.
+Dantari,Introduction,Ember-Induction,"Ember Drakes, welcome to Garden. You will qualify aboard Varkesh alongside the Ash Talons, then transfer to Telmera Starport. On graduation you will join Goliath."
+Alliance,T1,Brief-Alliance-T1,"Delta Two, you are on my wing. Launch your Falcon from Mentor after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Alliance,T1,Train-01-Mentor-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Mentor."
+Alliance,T1,Train-01-Mentor-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
+Alliance,T1,Train-01-Mentor-03,Roll to bank the fighter. You can swap roll and yaw in the steering settings.
+Alliance,T1,Train-01-Mentor-04,Mouse steering captures the pointer. Release steering to use the cockpit controls.
+Alliance,T1,Train-01-Mentor-05,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.
+Alliance,T1,Train-01-Mentor-06,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.
+Alliance,T1,Train-01-Mentor-07,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.
+Alliance,T1,Train-01-Mentor-08,Use lateral thrust to move sideways without turning your nose.
+Alliance,T1,Train-01-Mentor-09,Waypoint five. Request clearance from Mentor. Gear down. Follow the hoops into your assigned lane.
+Alliance,T1,Train-01-Mentor-10,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.
+Alliance,T2,Brief-Alliance-T2,"Launch from Mentor and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Alliance,T3,Brief-Alliance-T3,"Echo Two, launch your Falcon from Mentor on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Alliance,T3,Train-03-Mentor-151,"Echo Two, wait for Echo One to clear the catapult on Mentor."
+Alliance,T3,Train-03-Mentor-152,Gear up. Check your speed and close on my wing.
+Alliance,T3,Train-03-Mentor-153,Hold formation until we reach the range.
+Alliance,T3,Train-03-Mentor-154,Check the contact markers. Confirm the target before you fire.
+Alliance,T3,Train-03-Mentor-155,"Select a missile, hold the drone in your sights and wait for a lock."
+Alliance,T3,Train-03-Mentor-193,Alpha flight ahead. Cycle your targets and destroy all four drones.
+Alliance,T3,Train-03-Mentor-197,Bravo in range. Track and destroy all four drones.
+Alliance,T3,Train-03-Mentor-200,Good hit. Check for another target.
+Alliance,T3,Train-03-Mentor-201,Switch to guns. Lead the target and fire short bursts.
+Alliance,T3,Train-03-Mentor-205,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.
+Alliance,T3,Train-03-Mentor-210,Bravo clear. Proceed to waypoint four for the Vampire pair.
+Alliance,T3,Train-03-Mentor-211,Engage both Vampires. Cover your wingman.
+Alliance,T3,Train-03-Mentor-213,Watch your warning display. Break away and use countermeasures if a missile tracks you.
+Alliance,T3,Train-03-Mentor-215,Vampires down. Engage Auto Nav and return to Mentor.
+Alliance,T3,Train-03-Mentor-300,Request inbound clearance from Mentor. Follow the hoops once cleared.
+Alliance,T3,Train-03-Mentor-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
+Alliance,T4,Brief-Alliance-T4,Take the shuttle from Mentor to Janek Station. Your Falcon is waiting on the surface. Follow your instructor through the atmospheric circuit and land at the airfield.
+Alliance,T5,Brief-Alliance-T5,Fly the simulated strike from Janek Station. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Orion.
+Alliance,AT3,Brief-Alliance-AT3,Orion is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.
+Marakan,T1,Brief-Marakan-T1,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Marakan / Dantari,T1,Train-01-Varkesh-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Varkesh."
+Marakan / Dantari,T1,Train-01-Varkesh-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
+Marakan / Dantari,T1,Train-01-Varkesh-03,Roll to bank the fighter. You can swap roll and yaw in the steering settings.
+Marakan / Dantari,T1,Train-01-Varkesh-04,Mouse steering captures the pointer. Release steering to use the cockpit controls.
+Marakan / Dantari,T1,Train-01-Varkesh-05,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.
+Marakan / Dantari,T1,Train-01-Varkesh-06,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.
+Marakan / Dantari,T1,Train-01-Varkesh-07,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.
+Marakan / Dantari,T1,Train-01-Varkesh-08,Use lateral thrust to move sideways without turning your nose.
+Marakan / Dantari,T1,Train-01-Varkesh-09,Waypoint five. Request clearance from Varkesh. Gear down. Follow the hoops into your assigned lane.
+Marakan / Dantari,T1,Train-01-Varkesh-10,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.
+Marakan,T2,Brief-Marakan-T2,"Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Marakan,T3,Brief-Marakan-T3,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Marakan / Dantari,T3,Train-03-Varkesh-151,"Echo Two, wait for Echo One to clear the catapult on Varkesh."
+Marakan / Dantari,T3,Train-03-Varkesh-152,Gear up. Check your speed and close on my wing.
+Marakan / Dantari,T3,Train-03-Varkesh-153,Hold formation until we reach the range.
+Marakan / Dantari,T3,Train-03-Varkesh-154,Check the contact markers. Confirm the target before you fire.
+Marakan / Dantari,T3,Train-03-Varkesh-155,"Select a missile, hold the drone in your sights and wait for a lock."
+Marakan / Dantari,T3,Train-03-Varkesh-193,Alpha flight ahead. Cycle your targets and destroy all four drones.
+Marakan / Dantari,T3,Train-03-Varkesh-197,Bravo in range. Track and destroy all four drones.
+Marakan / Dantari,T3,Train-03-Varkesh-200,Good hit. Check for another target.
+Marakan / Dantari,T3,Train-03-Varkesh-201,Switch to guns. Lead the target and fire short bursts.
+Marakan / Dantari,T3,Train-03-Varkesh-205,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.
+Marakan / Dantari,T3,Train-03-Varkesh-210,Bravo clear. Proceed to waypoint four for the Vampire pair.
+Marakan / Dantari,T3,Train-03-Varkesh-211,Engage both Vampires. Cover your wingman.
+Marakan / Dantari,T3,Train-03-Varkesh-213,Watch your warning display. Break away and use countermeasures if a missile tracks you.
+Marakan / Dantari,T3,Train-03-Varkesh-215,Vampires down. Engage Auto Nav and return to Varkesh.
+Marakan / Dantari,T3,Train-03-Varkesh-300,Request inbound clearance from Varkesh. Follow the hoops once cleared.
+Marakan / Dantari,T3,Train-03-Varkesh-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
+Marakan,T5,Brief-Marakan-T5,Fly the simulated strike from Tiger Base. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Manticore.
+Dantari,T1,Brief-Dantari-T1,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Dantari,T2,Brief-Dantari-T2,"Report to the Dantari detachment aboard Varkesh in Garden. Remain aboard for target practice.
+
+Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Dantari,T3,Brief-Dantari-T3,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Dantari,Marak / Borrowed Wings,BorrowedWingsReserve,Our squadrons are falling back to Jalah. Marakan command has granted us a carrier and escort if we can get them out of storage. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships.
+Terellian,Jarnell / Second Watch,SecondWatchReserve,"Titan is gone. While Fourth Fleet regroups, the yard has orders to bring an older light carrier and its escort back into service. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships."
+Marakan,Marak / Last Standard,LastStandardReserve,Our line at Trocanther has broken. The Imperial reserve is our last chance to reinforce the home defence. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships.
