@@ -130,6 +130,10 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         }
         belt_sizes_.emplace(id,rows.size());
         fields_[id]=field;
+        std::set<std::string> products;
+        for(const auto& mine:economy.mines)
+            if(mine.system==entry.first && mine.region==key)products.insert(mine.item);
+        fields_[id]["products"]=products;
         region["asteroidField"]=field;
     }
     if(ids.size()!=fields.size()) throw std::runtime_error("Unassigned asteroid field");

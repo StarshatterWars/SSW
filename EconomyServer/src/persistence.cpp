@@ -154,7 +154,62 @@ void Universe::locate(json& system,double time)const{
         site["systemPositionM"]=v;
     }
 }
+namespace {
+// All day boundaries are derived from the authoritative clock for this timeline.
+json pressure(const json& state,const S& id,std::int64_t today){
+    json current={{"day",today},{"used",0.},{"stress",0}};
+    if(!state.contains("beltPressure") || !state.at("beltPressure").contains(id))return current;
+    const auto& last=state.at("beltPressure").at(id);
+    const auto days=today-last.at("day").get<std::int64_t>();
+    check(days>=0,"Mining clock regressed");
+    if(!days)return last;
+    // Last mining day has already been charged. Only complete idle days count.
+    current["stress"]=std::max<std::int64_t>(0,last.at("stress").get<int>()-(days-1));
+    return current;
+}
+S grade(const json& field,std::size_t index,int stress){
+    const auto hash=digest(field.at("seed").dump()+"/"+std::to_string(index));
+    const int draw=static_cast<int>(std::stoull(hash,nullptr,16)%100);
+    const int baseline=draw<10?2:draw<40?1:0;
+    const int effective=baseline-(stress>=7?2:stress>=4?1:0);
+    return effective>=2?"rare":effective==1?"uncommon":"common";
+}
+}
+void Universe::record_extraction(json& state,const json& cmd,json& reply)const{
+    const S id=cmd.at("fieldId");
+    const auto index=cmd.at("rock").get<std::size_t>();
+    const auto& field=fields_.at(id);
+    const auto& rock=field.at("rocks").at(index);
+    const auto& products=field.at("products");
+    const double fraction=cmd.at("fraction");
+    auto row=pressure(state,id,cmd.at("asteroidDay"));
+    const double used=row.at("used");
+    const double threshold=std::max(1.,belt_size(id)*.1);
+    row["used"]=used+fraction;
+    reply["grade"]=grade(field,index,row.at("stress"));
+    if(used<threshold && used+fraction>=threshold)row["stress"]=std::min(7,row.at("stress").get<int>()+1);
+    state["beltPressure"][id]=row;
+    reply["radiusScale"]=std::cbrt(reply.at("remaining").get<double>());
+    if(!products.empty() && !cmd.value("actor","").empty()){
+        reply["mineral"]=products.at(index%products.size());
+        reply["rawMass"]=rock.at(3).get<double>()*fraction;
+    }
+}
 void Universe::project(json& frame,const json& state)const{
+    auto& status=frame["beltStatus"]=json::object();
+    const auto day=frame.at("asteroidDay").get<std::int64_t>();
+    for(const auto& body:frame.at("system").at("bodies"))for(const auto& region:body.at("regions")){
+        if(!region.contains("asteroidField"))continue;
+        const S id=region.at("asteroidField").at("id");
+        auto& info=status[id]=pressure(state,id,day);
+        const auto& field=fields_.at(id);
+        auto& scales=info["radiusScale"]=json::object();
+        if(state.contains("beltDay") && state.at("beltDay")==day && state.at("beltRemaining").contains(id))
+            for(const auto& [index,left]:state.at("beltRemaining").at(id).items())
+                scales[index]=std::cbrt(left.get<double>());
+        auto& grades=info["grades"]=json::array();
+        for(std::size_t i=0;i<belt_size(id);++i)grades.push_back(grade(field,i,info.at("stress")));
+    }
     if(state.contains("siteChanges"))for(auto& site:frame.at("system").at("sites")){
         const auto& changes=state.at("siteChanges");
         const S id=site.at("id");
@@ -236,6 +291,10 @@ void Universe::register_fleets(const std::filesystem::path& root){
 void Universe::seed(json& state)const{
     if(!state.contains("losses"))state["losses"]=wrecks_;
     if(!state.contains("formations"))state["formations"]=formations_;
+    else for(auto& [id,formation]:state.at("formations").items()){
+        // Refresh labels only. Never seed lost hulls back into an existing campaign.
+        if(formations_.contains(id))formation["name"]=formations_.at(id).at("name");
+    }
 }
 json Universe::fleets(const json& state,const json& request,double now)const{
     const S local=request.value("region","");
@@ -272,6 +331,24 @@ json Universe::fleets(const json& state,const json& request,double now)const{
 }
 json Universe::change(json& state,const json& cmd,double now)const{
     const S op=cmd.at("action");
+    if(op=="redeem_ore"){
+        const S extraction=cmd.at("extractionId"),cargo=cmd.at("cargoReceipt"),actor=cmd.at("actor");
+        const auto& receipt=state.at("receipts").at(extraction);
+        const auto& request=state.at("commandRequests").at(extraction);
+        check(receipt.at("action")=="extract_asteroid" && receipt.at("worldId")==state.at("worldId") &&
+              request.at("actor")==actor && !actor.empty() && !cargo.empty() && cargo.size()<=128 &&
+              !state["oreAwards"].contains(extraction) && !state["cargoClaims"].contains(cargo),
+              "Invalid or duplicate delivery");
+        const double mass=receipt.at("rawMass");
+        check(mass>0 && std::isfinite(mass) && cmd.at("acceptedMass")==mass &&
+              cmd.at("mineral")==receipt.at("mineral"),"Cargo mismatch");
+        // Only regional authorities attest transfer. No client-supplied yield or credit grant.
+        json award={{"actor",actor},{"extractionId",extraction},{"cargoReceipt",cargo},{"rawMass",mass},
+                    {"mineral",receipt.at("mineral")},{"grade",receipt.at("grade")}};
+        state["oreAwards"][extraction]=award;
+        state["cargoClaims"][cargo]=extraction;
+        return {{"award",award}};
+    }
     if(op=="update_site"){
         const S id=cmd.at("siteId");
         check(sites_.contains(id) && cmd.at("siteVersion")==site_version_,"Unknown site or stale catalog");

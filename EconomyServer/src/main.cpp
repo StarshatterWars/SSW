@@ -122,9 +122,13 @@ int run(int argc,char** argv){
         const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,writer_name);if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
         if(!await_bootstrap||world.state().value("npcAuthorityActive",false))claim_writer();
 #endif
-        if(!world.state().contains("formations")){
-            auto initial=world.state();universe.seed(initial);
-            world.restore(std::move(initial));world.checkpoint(checkpoint);
+        {
+            auto initial=world.state();
+            universe.seed(initial);
+            if(initial!=world.state()){
+                world.restore(std::move(initial));
+                world.checkpoint(checkpoint);
+            }
         }
         const auto regional_key=token();
         {std::ofstream secret(state_directory/"regional.key",std::ios::trunc);if(!(secret<<regional_key))throw std::runtime_error("Could not write regional key");}

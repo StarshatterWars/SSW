@@ -100,7 +100,8 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
     // Never fall back to an older membership list after a revocation.
     try {
         if (!run->world.load_checkpoint(file,false)) throw Error{503,"Missing campaign"};
-        if(!run->world.state_.contains("formations")){universe_.seed(run->world.state_);run->dirty=true;}
+        universe_.seed(run->world.state_);
+        run->dirty=true;
         const auto& state=run->world.state();
         const auto& meta=state.at("campaign");
         if (state.at("worldId")!=id || meta.at("schema")!=1 ||
@@ -230,7 +231,12 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
            action!="return_fleet" && action!="combat_checkpoint" && action!="update_site" && action!="redeem_ore")
             throw Error{400,"Invalid regional operation"};
         json reply;
-        try{reply=run->world.execute(input,&universe_,nowUtc);}
+        auto request=input;
+        if(action=="redeem_ore"){
+            request["actor"]=pilot;
+            request["extractionId"]=json::array({pilot,label(input,"extractionId")}).dump();
+        }
+        try{reply=run->world.execute(request,&universe_,nowUtc);}
         catch(const std::exception&){throw Error{409,"Campaign conflict"};}
         run->dirty=true;
         run->save();
@@ -265,9 +271,10 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             command.at("rock")>=universe_.belt_size(label(command,"fieldId")))
             throw Error{409,"Invalid campaign mining request"};
         command["action"]="extract_asteroid";
+        command["actor"]=pilot;
         command["id"]=json::array({pilot,label(command,"id")}).dump();
         json result;
-        try { result=run->world.execute(command); }
+        try { result=run->world.execute(command,&universe_,instant); }
         catch (const std::exception&) { throw Error{409,"Campaign claim conflict"}; }
         run->dirty=true;
         run->save();

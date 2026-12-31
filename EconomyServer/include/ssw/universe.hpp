@@ -17,6 +17,7 @@ public:
     Universe(const std::filesystem::path& file, const Catalog& economy);
     void seed(json& state) const;
     json fleets(const json&,const json&,double) const;
+    void record_extraction(json&,const json&,json&) const;
     json change(json&,const json&,double) const;
     void project(json&,const json&) const;
     json clock(std::int64_t utc) const;

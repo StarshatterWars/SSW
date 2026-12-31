@@ -89,6 +89,23 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert len(hits)==1,(region,name)
                 return hits[0]
             if not restart:
+                field="belt-001"
+                test=dict(fieldId=field,rock=0,expectedRemaining=1.,fraction=.875,
+                          catalogVersion=header["catalogVersion"],asteroidDay=header["asteroidDay"],actor="Pilot/Test")
+                def mine(name):
+                    try:return send("extract_asteroid",id=name,**test)
+                    except AssertionError as exc:assert exc.args[0][1]==400
+                with ThreadPoolExecutor(2) as pool:
+                    winners=list(filter(None,pool.map(mine,["ore-a","ore-b"])))
+                assert len(winners)==1
+                extraction=winners[0]
+                assert math.isclose(extraction["radiusScale"],.5)
+                cargo=dict(actor="Pilot/Test",extractionId=extraction["id"],cargoReceipt="hold-1",
+                           acceptedMass=extraction["rawMass"],mineral=extraction["mineral"])
+                send("redeem_ore",403,False,id="untrusted",**cargo)
+                send("redeem_ore",400,id="forged",**dict(cargo,acceptedMass=1))
+                send("redeem_ore",400,id="wrong-owner",**dict(cargo,actor="Pilot/Other"))
+                award=send("redeem_ore",id="cargo",**cargo)
                 send("fleet_view",403,False)
                 assert group("Janek","Mentor")["fixed"] and group("Garden","Varkesh")["fixed"]
                 escort=group("Jarnell","Orison")
@@ -127,6 +144,10 @@ with tempfile.TemporaryDirectory() as tmp:
                 update=dict(worker=worker,positionM=goal,region="Jarnell",hulls=manifest)
                 order("combat_checkpoint",3,"combat",**update)
             elif restart==1:
+                assert award==send("redeem_ore",id="cargo",**cargo)
+                send("redeem_ore",400,id="twice",**dict(cargo,cargoReceipt="hold-2"))
+                assert math.isclose(read("Jarnell")["beltStatus"][field]["radiusScale"]["0"],.5)
+                print("Concurrent extraction, ore receipts and restart passed")
                 resumed=group("Jarnell","Orison")
                 assert resumed["owner"]=="regional" and resumed["hulls"]==manifest
                 order("return_fleet",3,"stale-return",400,**update)

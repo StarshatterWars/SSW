@@ -596,6 +596,8 @@ json World::execute(const json& command,const Universe* space,double instant){
             changed[key]=left-amount;
             reply["remaining"]=left-amount;
             reply["asteroidDay"]=day;
+            require(space,"Mining needs an authoritative catalog");
+            space->record_extraction(state_,command,reply);
         }else if(action=="prepare_hull_trade"||action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
         }else if(action=="queue_player_job"){

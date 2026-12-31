@@ -31,14 +31,21 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 
 ## 2. Persistent geography
 
+[Offline service checks and remaining integration](../../EconomyServer/PersistentUniverse.md)
+
+- [x] Validate 199 globally unique squadron names and numbers across eight rosters. Keep other formations unique per navy and type. See [identity changes](Formation-Migrations.csv) and [voice review](Formation-Voice-Review.md).
+
 - [ ] Synchronize the server epoch, orbital elements and catalog version. Check planets, moons and inclined regions at several times against authoritative samples.
 - [ ] Register settlements, warehouses, bases, stations, outposts and paired Farcasters by permanent ID. Anchor orbital sites by region offsets and ground sites by rotating body coordinates.
-- [ ] Check Janek Port, a secondary settlement, an orbital base and both ends of a gate after reconnect, restart and a catalog change.
-- [ ] Save ownership, damage and repairs separately. Exclude temporary mission objects.
+- [x] Check Janek Port, a secondary settlement, an orbital base and both ends of a gate after reconnect, restart and a catalog change.
+- [x] Save ownership, damage and repairs separately. Exclude temporary mission objects.
 
 ## 3. Fleet simulation
 
-- [ ] Seed the order of battle once. Persist hull membership, formation slots, routes, velocity, orders, damage, ammunition, fuel, cargo and repairs.
+- [x] Check destruction, detached hulks, manifest retries and rejection of restored casualties after restart with simulated workers in WSL.
+- [ ] Verify the same behaviour from Unreal and implement hulk salvage and cleanup.
+
+- [x] Seed the order of battle once. Persist hull membership, formation slots, routes, velocity, orders, damage, ammunition, fuel, cargo and repairs.
 - [ ] Advance distant fleets on timestamped routes. Prioritize nearby contacts, then system traffic, then galaxy summaries. Measure traffic, drift and corrections.
 - [ ] Transfer authority to the regional Unreal server for combat and back afterwards. Require versioned acknowledgement, reject stale writes and recover an interrupted handoff.
 - [ ] Test late join, disconnect during combat, duplicate messages, region crossings and paired gate transit. Confirm a single owner and a single visible instance of every hull.
@@ -47,7 +54,7 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 
 - [ ] Register permanent fields with stable seeds, layout versions and rock indices. Preserve existing layouts when renaming regions.
 - [ ] Persist depletion by rock and shrink its rendered size. Verify mining and cargo receipts before awarding ore.
-- [ ] Refill once per UTC day. Simulate seven days of heavy extraction and seven quiet days. Recover up to the original grade profile. Test concurrent claims and missed reset days.
+- [x] Refill once per UTC day. Simulate seven days of heavy extraction and seven quiet days. Recover up to the original grade profile. Test concurrent claims and missed reset days.
 
 ## 5. Missions and sound
 
