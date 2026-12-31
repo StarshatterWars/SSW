@@ -2,6 +2,7 @@ param(
     [string]$EngineRoot = 'C:\UE\UnrealEngine-5.8.4',
     [string]$Cooker = '',
     [string]$ArchiveRoot = '',
+    [string]$WorkRoot = '',
     [switch]$SkipCompiledTarget,
     [ValidateSet('Win64','Linux')][string]$ServerPlatform = 'Win64',
     [ValidateRange(1,64)][int]$ParallelActions = 4
@@ -17,6 +18,10 @@ $ServerPlatform = if ($LinuxTarget) { 'Linux' } else { 'Win64' }
 $ServerFolder = if ($LinuxTarget) { 'LinuxServer' } else { 'WindowsServer' }
 $CookRoot = Join-Path $ProjectRoot "Saved/Cooked/FractalVerse58/$ServerFolder"
 $StageRoot = Join-Path $ProjectRoot 'Saved/StagedBuilds/FractalVerse58'
+if ($WorkRoot) {
+    $CookRoot = Join-Path $WorkRoot "Cooked/$ServerFolder"
+    $StageRoot = Join-Path $WorkRoot 'Stage'
+}
 $LogPath = Join-Path $ProjectRoot ('Saved/Logs/FractalVersePackage-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
 # Build and cook with the same engine. Keep the Phase 5 cook separate.
 # UE validates client level-visibility messages against the server's cooked packages.
@@ -29,6 +34,13 @@ foreach ($System in $Galaxy.systems) {
     }
     $Maps += "/Game/Maps/$Name"
 }
+# Startup and belt creation look these up by name. SkipSoftReferences cannot discover them.
+$RuntimePackages = @('/Game/Audio/Sounds/click','/Game/Audio/Sounds/BUTTON',
+    '/Game/Font/Limerick-Serial_Bold_Font','/Game/UI/Button17_0','/Game/UI/Button17_1','/Game/UI/Button17_2')
+foreach ($Mesh in 'SM_Asteroid_Barren_1','SM_Asteroid_Barren_2','SM_Asteroid_Barren_3',
+                  'SM_AsteroidMineral_1','SM_AsteroidFragment_1','SM_AsteroidBarren_4') {
+    $RuntimePackages += "/Game/Asteroid_Library/Static_Meshes/$Mesh"
+}
 $Options = @(
     'BuildCookRun', ('-project=' + $ProjectFile), '-target=FractalVerse',
     '-server', '-noclient', "-serverplatform=$ServerPlatform", '-serverconfig=Development',
@@ -37,7 +49,7 @@ $Options = @(
     ('-CookOutputDir=' + $CookRoot), ('-unrealexe=' + $Cooker),
     ("-map=" + ($Maps -join "+")), '-SkipCookingEditorContent', '-nodebuginfo',
     '-nobootstrapexe', '-unattended', '-utf8output', '-nop4',
-    '-AdditionalCookerOptions=-NullRHI -DisablePython -CookProcessCount=1 -CustomConfig=FractalVerse -DisablePlugins=Landmass -SkipSoftReferences'
+    ("-AdditionalCookerOptions=-NullRHI -DisablePython -CookProcessCount=1 -CustomConfig=FractalVerse -DisablePlugins=Landmass -SkipSoftReferences -Package=" + ($RuntimePackages -join '+'))
 )
 Push-Location $ProjectRoot
 try {

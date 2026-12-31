@@ -1543,6 +1543,28 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         PendingTranslation = FVector::ZeroVector;
         bPrimaryPressed = false;
     }
+#if UE_BUILD_DEVELOPMENT
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePair")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) && !HasAuthority() && IsA<AFractalVerseController>())
+    {
+        if (OwnerMotion.ShipId!=MissionShipId || OwnerMotion.Region!=Fighter->Region) return;
+        FVector Prediction=Fighter->VisualPosition;
+        FQuat Orientation=FQuat::Identity;
+        const double T=GetWorld()->GetTimeSeconds();
+        const bool Predicted=LocalMotion.Present(OwnerMotion,T,PlayerState?PlayerState->GetPingInMilliseconds()*.0005:0.,Prediction,Orientation);
+        if (Now-LastFlightInput<.05) return;
+        LastFlightInput=Now;
+        SendFlightControls(FVector(0.,.08*FMath::Sin(T),0.),FVector::ZeroVector,
+            35.f+15.f*FMath::Sin(T*.65),false,false);
+        UE_LOG(LogTemp,Display,TEXT("[PairFlight] t=%.3f hull=%lld sent=%lld ack=%lld speed=%.3f pending=%u predicted=%d offset=%.4f pos=%s"),
+            T,MissionShipId,NextFlightSequence,OwnerMotion.Ack,Fighter->Velocity.Size(),LocalMotion.History.Count,
+            Predicted,LocalMotion.Offset.Size(),*OwnerMotion.Position.ToString());
+        for (const auto& Peer : State->MissionShips)
+            if (Peer.ObjectId!=MissionShipId && Peer.Velocity.Size()>1.)
+                UE_LOG(LogTemp,Display,TEXT("[PairPeer] hull=%lld time=%.4f speed=%.3f"),Peer.ObjectId,Peer.SampleSeconds,Peer.Velocity.Size());
+        return;
+    }
+#endif
     if (!ShouldPollFlightInput() || MissionChatPanel || ResignDialog || Fighter->bDestroyed || Fighter->bRetired)
     {
         UpdateFlightView(*State, *Fighter, DeltaTime);

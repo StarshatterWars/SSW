@@ -9,7 +9,7 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart")) return 2;
+        if (args.Length != 4 || args[1] is not ("pair" or "ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart")) return 2;
         bool restart=args[1]=="agent-restart";
         var phase=Environment.GetEnvironmentVariable("SSW_AGENT_RESTART");
         if (restart && phase is not ("1" or "2" or "3")) return 2;
@@ -52,9 +52,9 @@ internal static class UniverseProbe
             start.ArgumentList.Add("-SSWLiveGateAudit");
         }
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
-        using var link = restart || janek || walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = restart || janek || walk || args[1] is "pair" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
-        else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
+        else if (args[1] is "guest" or "pair") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
             "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : (walk || janek) ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
             "-UserDir="+(restart || walk || janek ? isolated : Path.Combine(folder,"User")),"-abslog="+Path.Combine(folder,"client.log")})
@@ -191,6 +191,18 @@ internal static class UniverseProbe
             foreach(var arg in new[]{"-NullRHI","-unattended","-NoSound","-ExecCmds=Automation RunTests Starshatter.Travel.LiveGate",
                 "-TestExit=Automation Test Queue Empty","-ReportExportPath="+Path.Combine(folder,"report")})
                 start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="pair")
+        {
+            string config=Path.Combine(folder,"services.json");
+            File.WriteAllText(config, """{"schema":1,"revision":1,"economy":{"endpoint":"http://127.0.0.1:18989","autoStartLocal":false}}""");
+            foreach (var option in new[]{"-NullRHI","-unattended","-NoEOS","-NoSteam","-NoAnalytics",
+                "-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:GameInstanceClass=/Script/StarshatterWars.SSWGameInstance",
+                "-SSWOfflinePair","-ExecCmds=t.MaxFPS 60","-SSWServicesConfig="+config,
+                "-SSWEconomyStateDir="+Path.Combine(folder,"adapter"),
+                "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
+                "-ini:Engine:[OnlineSubsystemEOS]:bEnabled=false"})
+                start.ArgumentList.Add(option);
         }
         else if (args[1]=="guest")
         {

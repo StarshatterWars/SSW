@@ -99,6 +99,14 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     Directory = FPaths::ProjectSavedDir() / TEXT("FractalVerse/LocalUniverse");
     FString Override;
     if (FParse::Value(FCommandLine::Get(), TEXT("FractalVerseSaveDir="), Override)) Directory = FPaths::ConvertRelativePathToFull(Override);
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+    FString Adapter;
+    const bool PairTest = FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePair")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) &&
+        FParse::Value(FCommandLine::Get(),TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1");
+    if (PairTest)
+        Directory=FPaths::ProjectSavedDir()/TEXT("OfflinePair")/FGuid::NewGuid().ToString();
+#endif
     auto& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
     PlatformFile.CreateDirectoryTree(*Directory);
     WriterLock.Reset(PlatformFile.OpenWrite(*(Directory / TEXT("writer.lock")), false, false));
@@ -114,6 +122,26 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         bReady = true;
     if (!bReady)
     { UE_LOG(LogTemp, Error, TEXT("[FractalVerse] Refusing to replace unreadable universe: %s"), *Reason); return; }
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+    if (PairTest && Authority.Read().Pilots.IsEmpty())
+    {
+        for (int32 Slot=1; Slot<=2; ++Slot)
+        {
+            const FName Key(*FString::Printf(TEXT("OfflineSeat%d"),Slot));
+            if (!Authority.EnsurePilot(Key,Reason)) return;
+            auto& Record=Authority.World.PlayerShips.Add(Key);
+            Record.System=TEXT("Janus");
+            Record.Region=TEXT("Janek");
+            Record.Hull.HullId=FGuid::NewGuid();
+            Record.Hull.Design=TEXT("Falcon");
+            Record.Hull.Name=Key.ToString();
+            Record.Position=FVector(3000.*(Slot-1),250.*(Slot-1),30000.);
+            Record.Heading=FVector(0,0,1);
+            Record.Up=FVector(0,1,0);
+        }
+        OfflineSeats=2;
+    }
+#endif
     Authority.SynchronizeClock(FDateTime::UtcNow().ToUnixTimestamp());
     bPersistenceReady = Save();
     PreExitHandle = FCoreDelegates::OnEnginePreExit.AddUObject(this, &UFractalVerseSubsystem::SaveBeforeEngineExit);
@@ -221,6 +249,14 @@ bool UFractalVerseSubsystem::ReadPilot(FName Principal, FFractalVersePilotView& 
 {
     return Role==EFractalVerseRole::Server && bReady && bPersistenceReady && Authority.PilotView(Principal,View);
 }
+
+#if UE_BUILD_DEVELOPMENT
+FName UFractalVerseSubsystem::TakeOfflineSeat()
+{
+    if (!bReady || !bPersistenceReady || OfflineSeats<=0) return NAME_None;
+    return FName(*FString::Printf(TEXT("OfflineSeat%d"),OfflineSeats--));
+}
+#endif
 
 bool UFractalVerseSubsystem::BindVerifiedPilot(FName Principal,const FString& VerifiedLegacySlot,FFractalVersePilotView& View)
 {

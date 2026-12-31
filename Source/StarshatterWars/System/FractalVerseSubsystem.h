@@ -41,6 +41,9 @@ public:
     void UpdateMiningSurvey(const class FJsonObject& Frame);
     void ForgetShipObject(uint32 ObjectId);
 
+#if UE_BUILD_DEVELOPMENT
+    FName TakeOfflineSeat();
+#endif
     bool BindVerifiedPilot(FName Principal,const FString& VerifiedLegacySlot,FFractalVersePilotView& View);
     bool ReadPilot(FName Principal, FFractalVersePilotView& View) const;
     void ReceivePilot(const FFractalVersePilotView& View) { if (Role==EFractalVerseRole::Client) {RemotePilot=View; if(!View.bAuthenticated) RemoteShip=FFractalVerseShipView();} }
@@ -87,6 +90,7 @@ private:
     FFractalVerseStatus Remote;
     FFractalVersePilotView RemotePilot;
     FFractalVerseShipView RemoteShip;
+    int32 OfflineSeats=0;
     FString Directory;
     bool bReady = false;
     bool bPersistenceReady = false;

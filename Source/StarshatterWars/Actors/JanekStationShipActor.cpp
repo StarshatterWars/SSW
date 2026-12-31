@@ -523,13 +523,13 @@ bool AJanekStationShipActor::InstallGroundAirbase(GroundAirfield::EMark Mark, FN
                         &AJanekStationShipActor::RefreshGroundCrew,.5f,true);
                 }
                 const float Units=GetPresentationUnitsPerMeter();
-                auto Downlight=[&](FVector Position,float Radius)
+                auto Downlight=[&](FVector LightPosition,float Radius)
                 {
                     auto* Light=NewObject<USpotLightComponent>(this);
                     AddInstanceComponent(Light);
                     Light->SetupAttachment(Building);
                     Light->SetMobility(EComponentMobility::Movable);
-                    Light->SetRelativeLocationAndRotation(Position*100.,FRotator(-90.,0.,0.));
+                    Light->SetRelativeLocationAndRotation(LightPosition*100.,FRotator(-90.,0.,0.));
                     Light->SetUseInverseSquaredFalloff(false);
                     Light->SetAttenuationRadius(Radius*Units);
                     Light->SetLightFalloffExponent(2.f);

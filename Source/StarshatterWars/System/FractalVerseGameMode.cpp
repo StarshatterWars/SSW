@@ -31,6 +31,19 @@ AFractalVerseController::AFractalVerseController() { bReplicates = true; Primary
 void AFractalVerseController::BeginPlay()
 {
     APlayerController::BeginPlay();
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+    if (auto* TestService=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>())
+    {
+        const FName Seat=TestService->TakeOfflineSeat();
+        FFractalVersePilotView Pilot;
+        if (!Seat.IsNone() && TestService->BindVerifiedPilot(Seat,FString(),Pilot) &&
+            Session.Bind(Seat,FPlatformTime::Seconds()))
+        {
+            UE_LOG(LogTemp,Display,TEXT("[PairSeat] %s"),*Seat.ToString());
+            ClientPilot(Pilot);
+        }
+    }
+#endif
     if (IsLocalController() && GetNetMode() == NM_Client)
     {
         if (FParse::Param(FCommandLine::Get(),TEXT("FractalVerseSignIn")))
