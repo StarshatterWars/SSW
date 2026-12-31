@@ -70,7 +70,7 @@
       "ship": []
     },
     {
-      "name": "Avengers",
+      "name": "Adanis",
       "carrier": "Telmera Starport",
       "commander": "",
       "squadron": "",
@@ -135,7 +135,7 @@
       "name": "Alpha",
       "carrier": "",
       "commander": "",
-      "squadron": "Avengers",
+      "squadron": "Adanis",
       "text": "",
       "path": "",
       "design": "Dantari Raptor",

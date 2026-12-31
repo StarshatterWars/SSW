@@ -70,7 +70,7 @@
       "ship": []
     },
     {
-      "name": "Avengers",
+      "name": "Osprey",
       "carrier": "Tiger Base",
       "commander": "",
       "squadron": "",
@@ -135,7 +135,7 @@
       "name": "Alpha",
       "carrier": "",
       "commander": "",
-      "squadron": "Avengers",
+      "squadron": "Osprey",
       "text": "",
       "path": "",
       "design": "Raptor",

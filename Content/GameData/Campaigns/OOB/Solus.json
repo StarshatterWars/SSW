@@ -971,11 +971,12 @@
 		]
 	},
 	{
-		"Row": "2211th Civilian [City Block]",
+		"Row": "2211th Civilian [Telmera City Block]",
 		"Type": "CIVILIAN",
 		"Id": 2211,
-		"Name": "City Block",
-		"DisplayName": "2211th Civilian [City Block]",
+		"PersistentRow": "2211th Civilian [City Block]",
+		"Name": "Telmera City Block",
+		"DisplayName": "2211th Civilian [Telmera City Block]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Solus",
@@ -1012,11 +1013,12 @@
 		]
 	},
 	{
-		"Row": "2212th Civilian [City Block]",
+		"Row": "2212th Civilian [Telmera City Block 2212]",
 		"Type": "CIVILIAN",
 		"Id": 2212,
-		"Name": "City Block",
-		"DisplayName": "2212th Civilian [City Block]",
+		"PersistentRow": "2212th Civilian [City Block]",
+		"Name": "Telmera City Block 2212",
+		"DisplayName": "2212th Civilian [Telmera City Block 2212]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Solus",
@@ -1053,11 +1055,12 @@
 		]
 	},
 	{
-		"Row": "2215th Civilian [City Block]",
+		"Row": "2215th Civilian [Telmera City Block 2215]",
 		"Type": "CIVILIAN",
 		"Id": 2215,
-		"Name": "City Block",
-		"DisplayName": "2215th Civilian [City Block]",
+		"PersistentRow": "2215th Civilian [City Block]",
+		"Name": "Telmera City Block 2215",
+		"DisplayName": "2215th Civilian [Telmera City Block 2215]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Solus",
@@ -1094,11 +1097,12 @@
 		]
 	},
 	{
-		"Row": "2216th Civilian [City Block]",
+		"Row": "2216th Civilian [Telmera City Block 2216]",
 		"Type": "CIVILIAN",
 		"Id": 2216,
-		"Name": "City Block",
-		"DisplayName": "2216th Civilian [City Block]",
+		"PersistentRow": "2216th Civilian [City Block]",
+		"Name": "Telmera City Block 2216",
+		"DisplayName": "2216th Civilian [Telmera City Block 2216]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Solus",

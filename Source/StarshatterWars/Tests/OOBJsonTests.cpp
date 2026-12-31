@@ -195,7 +195,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   {
    auto Row=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
    if(Row.Id==8579){TestTrue(TEXT("Historical Sintar reference is blank or corrected"),Row.System.IsEmpty() || Row.System==TEXT("Tarsus"));Row.System=TEXT("Tarsus");}
-   // Compare the historical table after applying only the declared ordinal migrations.
+   // Compare the historical table after applying only the declared formation migrations.
    FName CurrentKey=Pair.Key;
    if(const FName* Migrated=Renumbered.Find(Pair.Key))
    {
@@ -203,13 +203,14 @@ bool FOOBJsonParityTest::RunTest(const FString&)
     const auto* Current=Expected->FindRow<FS_CombatGroup>(CurrentKey,TEXT("Renumbered formation"),false);
     if(!Current) return false;
     Row.Id=Current->Id;
+    Row.Name=Current->Name;
     Row.DisplayName=Current->DisplayName;
     if(Row.ParentId==5000 && Current->ParentId==6000) Row.ParentId=6000;
    }
    Reference->AddRow(CurrentKey,Row);
   }
   for (const auto& Support : AddedSupport) Reference->AddRow(Support.Key,Support.Value);
-  TestTrue(TEXT("Saved table contains the converted OOBs, with the Sintar correction and declared formation renumbering"),DesignTableJson::Compare(*Expected,*Reference));
+  TestTrue(TEXT("Saved table contains the converted OOBs, with the Sintar correction and declared formation migrations"),DesignTableJson::Compare(*Expected,*Reference));
  }
  TMap<FName,FS_CombatGroup> Native;
  TestTrue(TEXT("Native reader requires no DataTable"),OOBJsonCatalog::LoadDirectory(Native,Base/TEXT("OOB"),Error));

@@ -1,0 +1,144 @@
+Navy,Type,Original key,Current key,System,Region,Parent type,Parent number
+Alliance,FIGHTER_SQUADRON,25th Fighter Squadron [Nighthawks],301st Fighter Squadron [Nighthawks],,Jarnell,WING,15
+Alliance,DESTROYER_SQUADRON,53rd DESRON [Morlock],302nd DESRON [Morlock],,Dawn,FLEET,1
+Alliance,INTERCEPT_SQUADRON,91st Intercept Squadron [Bearcats],303rd Intercept Squadron [Bearcats],,Thrale,WING,12
+Alliance,FIGHTER_SQUADRON,37th Fighter Squadron [Vipers],304th Fighter Squadron [Vipers],,Thrale,WING,12
+Alliance,ATTACK_SQUADRON,45th Attack Squadron [Lancers],47th Attack Squadron [Lancers],,Thrale,WING,12
+Alliance,LCA_SQUADRON,101st LCA Squadron [Starlifters],305th LCA Squadron [Starlifters],,Trellis,WING,18
+Alliance,FIGHTER_SQUADRON,51st Fighter Squadron [Wolfhounds],306th Fighter Squadron [Wolfhounds],,Danova,WING,21
+Alliance,INTERCEPT_SQUADRON,133rd Intercept Squadron [Windriders],133rd Intercept Squadron [Crosswinds],,Jarnell,WING,29
+Alliance,FIGHTER_SQUADRON,53rd Fighter Squadron [Chargers],53rd Fighter Squadron [Javelins],,Jarnell,WING,29
+Alliance,ATTACK_SQUADRON,75th Attack Squadron [Razorbacks],75th Attack Squadron [Iron Tusks],,Jarnell,WING,29
+Alliance,LCA_SQUADRON,113th LCA Squadron [Artemis],113th LCA Squadron [Moon Arrows],,Jarnell,WING,29
+Alliance,BATTLE_GROUP,14th BG [Relentless],16th BG [Relentless],,Borova,FLEET,4
+Alliance,DESTROYER_SQUADRON,45th DESRON [Warlock],307th DESRON [Warlock],,Maraner,FLEET,4
+Alliance,ATTACK_SQUADRON,46th Attack Squadron [Rangers],308th Attack Squadron [Rangers],,Athenar,WING,27
+Alliance,DESTROYER_SQUADRON,47th DESRON [Phantom],309th DESRON [Phantom],,Pallas,FLEET,5
+Alliance,INTERCEPT_SQUADRON,7th Intercept Squadron [Altair],310th Intercept Squadron [Altair],,Janek Station,STARBASE,3
+Alliance,ATTACK_SQUADRON,5th Attack Squadron [Bristol],311th Attack Squadron [Bristol],,Janek Station,STARBASE,3
+Alliance,BATTERY,2nd Battery [Telmera SAM],2nd Battery [Telmera SAM 2],,Telmera,BATTALION,5
+Alliance,BATTERY,3rd Battery [Telmera SAM],3rd Battery [Telmera SAM 3],,Telmera,BATTALION,5
+Alliance,BATTLE_GROUP,15th BG [Typhoon],18th BG [Typhoon],,Dorrath,FLEET,6
+Alliance,DESTROYER_SQUADRON,45th DESRON [Nightmare],49th DESRON [Nightmare],,Bryn,FLEET,6
+Alliance,DESTROYER_SQUADRON,46th DESRON [Orknies],51st DESRON [Orknies],,Atlan,FLEET,6
+Alliance,DESTROYER_SQUADRON,61st DESRON [Bear],62nd DESRON [Bear],,Paragon,FLEET,6
+Alliance,WING,24th Tactical Fighter Wing [Paragon],24th Tactical Fighter Wing [Heracles Air Wing],,Paragon,CARRIER_GROUP,11
+Alliance,FIGHTER_SQUADRON,39th Fighter Squadron [Trailblazers],312th Fighter Squadron [Trailblazers],,Paragon,WING,24
+Alliance,ATTACK_SQUADRON,49th Attack Squadron [Kings],313th Attack Squadron [Kings],,Paragon,WING,24
+Alliance,LCA_SQUADRON,113th LCA Squadron [Perseus],114th LCA Squadron [Perseus],,Paragon,WING,24
+Alliance,DESTROYER_SQUADRON,54th DESRON [Ogre],314th DESRON [Ogre],,Atlan,FLEET,7
+Alliance,CIVILIAN,2105th Civilian [Office Block],2105th Civilian [Janek Station Office Block],,Janek Station,CIVILIAN,2100
+Alliance,FREIGHT,3001st Freight [Roika Starlift],3001st Freight [Roika Starlift 3001],,,NON_COM,4000
+Alliance,FREIGHT,3002nd Freight [Roika Starlift],3002nd Freight [Roika Starlift 3002],,,NON_COM,4000
+Alliance,FREIGHT,3101st Freight [ChemStar],3101st Freight [ChemStar 3101],,,NON_COM,4000
+Alliance,CIVILIAN,2201st Civilian [Vestapol],2201st Civilian [Vestapol 2201],,Vestapol,CIVILIAN,2200
+Alliance,CIVILIAN,2202nd Civilian [Vestapol],2202nd Civilian [Vestapol 2202],,Vestapol,CIVILIAN,2200
+Dantari,INTERCEPT_SQUADRON,17th Intercept Squadron [Dragons],501st Intercept Squadron [Jade Drakes],,Adantar,WING,5
+Dantari,FIGHTER_SQUADRON,19th Fighter Squadron [Lions],502nd Fighter Squadron [Lions],,Adantar,WING,5
+Dantari,INTERCEPT_SQUADRON,5th Intercept Squadron [Rapiers],503rd Intercept Squadron [Rapiers],,Jalah,STATION,5
+Dantari,FIGHTER_SQUADRON,6th Fighter Squadron [Sabers],504th Fighter Squadron [Sabers],,Jalah,STATION,5
+Dantari,ATTACK_SQUADRON,7th Attack Squadron [Long Lance],505th Attack Squadron [Long Lance],,Jalah,STATION,5
+Dantari,BATTERY,2nd Battery [SAM],2nd Battery [Telmera Defence 2],,Telmera,BATTALION,2
+Dantari,BATTERY,3rd Battery [SAM],3rd Battery [Telmera Defence 3],,Telmera,BATTALION,2
+Dantari,BATTERY,4th Battery [SAM],4th Battery [Telmera Defence 4],,Telmera,BATTALION,2
+Dantari,BATTERY,32nd Battery [SAM],32nd Battery [Tanis Defence 32],,Tanis,BATTALION,3
+Dantari,BATTERY,33rd Battery [SAM],33rd Battery [Tanis Defence 33],,Tanis,BATTALION,3
+Dantari,INTERCEPT_SQUADRON,3rd Intercept Squadron [Istari],506th Intercept Squadron [Istari],,Tanis,STARBASE,2
+Dantari,ATTACK_SQUADRON,4th Attack Squadron [Sandstorm],507th Attack Squadron [Sandstorm],,Tanis,STARBASE,2
+Hegemony,FIGHTER_SQUADRON,28th Fighter Squadron [Raptors],401st Fighter Squadron [Raptors],,Marak,WING,1
+Hegemony,ATTACK_SQUADRON,41st Attack Squadron [Avengers],402nd Attack Squadron [Vengeful Suns],,Marak,WING,1
+Hegemony,DESTROYER_SQUADRON,28th DESRON [Hal Rifa],403rd DESRON [Hal Rifa],,Marak,FLEET,1
+Hegemony,DESTROYER_SQUADRON,30th DESRON [Broadsword],404th DESRON [Broadsword],,Marak,FLEET,1
+Hegemony,DESTROYER_SQUADRON,49th DESRON [Warsign],405th DESRON [Warsign],,Marak,FLEET,1
+Hegemony,INTERCEPT_SQUADRON,91st Intercept Squadron [Dragons],406th Intercept Squadron [Dragons],,Narcissus,WING,2
+Hegemony,FIGHTER_SQUADRON,30th Fighter Squadron [Vultures],407th Fighter Squadron [Vultures],,Narcissus,WING,2
+Hegemony,ATTACK_SQUADRON,45th Attack Squadron [Vampires],408th Attack Squadron [Vampires],,Narcissus,WING,2
+Hegemony,LCA_SQUADRON,101st LCA Squadron [Deimos],409th LCA Squadron [Deimos],,Narcissus,WING,2
+Hegemony,DESTROYER_SQUADRON,16th DESRON [Warhammer],410th DESRON [Warhammer],,Volante,FLEET,2
+Hegemony,DESTROYER_SQUADRON,51st DESRON [Joran Kas],411th DESRON [Joran Kas],,Volante,FLEET,2
+Hegemony,INTERCEPT_SQUADRON,90th Intercept Squadron [Assassins],97th Intercept Squadron [Assassins],,Trocanther,WING,19
+Hegemony,FIGHTER_SQUADRON,28th Fighter Squadron [Midnight],29th Fighter Squadron [Midnight],,Trocanther,WING,19
+Hegemony,ATTACK_SQUADRON,41st Attack Squadron [Rogue],412th Attack Squadron [Rogue],,Trocanther,WING,19
+Hegemony,LCA_SQUADRON,100th LCA Squadron [Callas],102nd LCA Squadron [Callas],,Trocanther,WING,19
+Hegemony,NON_COM,114th Non-Com [Unknown],114th Non-Com [Marak Unknown],,Marak,FLEET,10
+Hegemony,NON_COM,115th Non-Com [Unknown],115th Non-Com [Xanthe Unknown],,Xanthe,FLEET,10
+Hegemony,NON_COM,158th Non-Com [Unknown],158th Non-Com [Marak Unknown 158],,Marak,FLEET,10
+Hegemony,FIGHTER_SQUADRON,36th Fighter Squadron [Cougars],413th Fighter Squadron [Cougars],,Garrison,CARRIER_GROUP,3
+Hegemony,ATTACK_SQUADRON,47th Attack Squadron [Lions],414th Attack Squadron [Sunclaws],,Garrison,CARRIER_GROUP,3
+Hegemony,LCA_SQUADRON,101st LCA Squadron [Hades],415th LCA Squadron [Hades],,Garrison,CARRIER_GROUP,3
+Hegemony,DESTROYER_SQUADRON,52nd DESRON [Galinas],416th DESRON [Galinas],,Garrison,FLEET,3
+Hegemony,INTERCEPT_SQUADRON,93rd Intercept Squadron [Sharks],417th Intercept Squadron [Sharks],,Lornas,CARRIER_GROUP,4
+Hegemony,FIGHTER_SQUADRON,33rd Fighter Squadron [Vandals],418th Fighter Squadron [Vandals],,Lornas,CARRIER_GROUP,4
+Hegemony,ATTACK_SQUADRON,49th Attack Squadron [Demons],419th Attack Squadron [Demons],,Lornas,CARRIER_GROUP,4
+Hegemony,LCA_SQUADRON,103rd LCA Squadron [Wasp],420th LCA Squadron [Wasp],,Lornas,CARRIER_GROUP,4
+Hegemony,INTERCEPT_SQUADRON,94th Intercept Squadron [Demons],421st Intercept Squadron [Night Fiends],,Garden,CARRIER_GROUP,5
+Hegemony,FIGHTER_SQUADRON,37th Fighter Squadron [Vigilantes],422nd Fighter Squadron [Vigilantes],,Garden,CARRIER_GROUP,5
+Hegemony,LCA_SQUADRON,101st LCA Squadron [Ariadne],105th LCA Squadron [Ariadne],,Garden,CARRIER_GROUP,5
+Hegemony,BATTLE_GROUP,15th BG [Fury],21st BG [Fury],,Senesca,FLEET,5
+Hegemony,DESTROYER_SQUADRON,33rd DESRON [Boneclaw],423rd DESRON [Boneclaw],,Relay,FLEET,5
+Hegemony,DESTROYER_SQUADRON,55th DESRON [Galen Teras],424th DESRON [Galen Teras],,Relay,FLEET,5
+Hegemony,INTERCEPT_SQUADRON,95th Intercept Squadron [Vipers],425th Intercept Squadron [Asps],,Kolchev,CARRIER_GROUP,6
+Hegemony,FIGHTER_SQUADRON,39th Fighter Squadron [Wolfpack],426th Fighter Squadron [Wolfpack],,Kolchev,CARRIER_GROUP,6
+Hegemony,ATTACK_SQUADRON,48th Attack Squadron [Bounty Hunters],427th Attack Squadron [Bounty Hunters],,Kolchev,CARRIER_GROUP,6
+Hegemony,LCA_SQUADRON,101st LCA Squadron [Arachne],106th LCA Squadron [Arachne],,Kolchev,CARRIER_GROUP,6
+Hegemony,DESTROYER_SQUADRON,35th DESRON [Sabre],428th DESRON [Sabre],,Kolchev,FLEET,6
+Hegemony,DESTROYER_SQUADRON,37th DESRON [Shield],429th DESRON [Shield],,Volova,FLEET,6
+Hegemony,DESTROYER_SQUADRON,62nd DESRON [Elos],430th DESRON [Elos],,Volova,FLEET,6
+Hegemony,ATTACK_SQUADRON,44th Attack Squadron [Panthers],431st Attack Squadron [Panthers],,Loris,CARRIER_GROUP,7
+Hegemony,LCA_SQUADRON,101st LCA Squadron [Apollo],107th LCA Squadron [Apollo],,Loris,CARRIER_GROUP,7
+Hegemony,DESTROYER_SQUADRON,25th DESRON [Longsword],27th DESRON [Longsword],,Duna,FLEET,7
+Hegemony,BATTERY,42nd Battery [Tantalus SAM],42nd Battery [Tantalus SAM 42],,Tantalus,BATTALION,8
+Hegemony,BATTERY,43rd Battery [Tantalus SAM],43rd Battery [Tantalus SAM 43],,Tantalus,BATTALION,8
+Hegemony,INTERCEPT_SQUADRON,3rd Intercept Squadron [Kurgans],432nd Intercept Squadron [Kurgans],,Lovo,STARBASE,1
+Hegemony,ATTACK_SQUADRON,4th Attack Squadron [Korbas],433rd Attack Squadron [Korbas],,Lovo,STARBASE,1
+Hegemony,BATTERY,2nd Battery [Lovo AAA],2nd Battery [Lovo AAA 2],,Lovo,BATTALION,10
+Hegemony,BATTERY,4th Battery [Lovo AAA],4th Battery [Lovo AAA 4],,Lovo,BATTALION,10
+Hegemony,ATTACK_SQUADRON,14th Attack Squadron [Heron],434th Attack Squadron [Heron],,Tiger Bay,STARBASE,15
+Hegemony,BATTERY,14th Battery [AAA],14th Battery [Tiger Bay AAA 14],,Tiger Bay,BATTALION,10
+Hegemony,ATTACK_SQUADRON,67th Attack Squadron [Rhinos],67th Attack Squadron [Iron Horns],,Ramek,STATION,44
+Hegemony,INTERCEPT_SQUADRON,13th Intercept Squadron [Rattlers],435th Intercept Squadron [Rattlers],,Shadow Canyon,STARBASE,19
+Hegemony,ATTACK_SQUADRON,14th Attack Squadron [Dragons],436th Attack Squadron [Ember Wyrms],,Shadow Canyon,STARBASE,19
+Hegemony,SUPPORT,15th Support [Radix Barracks],16th Support [Radix Barracks],,Shadow Canyon,BATTALION,19
+Hegemony,BATTERY,11th Battery [Shadow Canyon AAA],15th Battery [Shadow Canyon AAA],,Shadow Canyon,BATTALION,19
+Hegemony,BATTERY,13th Battery [Shadow Canyon SAM],16th Battery [Shadow Canyon SAM],,Shadow Canyon,BATTALION,19
+Hegemony,RESOURCE,3001st Resource [Tantalus Mining Station],3001st Resource [Tantalus Mining Station 3001],,Tantalus,RESOURCE,3000
+Hegemony,RESOURCE,4004th Resource [Reactor],4004th Resource [Lovo Reactor],,Lovo,RESOURCE,4000
+Hegemony,RESOURCE,4012th Resource [Factory],4012th Resource [Lovo Factory],,Lovo,RESOURCE,4000
+Hegemony,RESOURCE,5051st Resource [Platforms],5051st Resource [Tiger Bay Platforms],,Tiger Bay,RESOURCE,5000
+Hegemony,RESOURCE,6004th Resource [Reactor],6004th Resource [Hell's Kitchen Reactor],,Hell's Kitchen,RESOURCE,6000
+Hegemony,CIVILIAN,6015th Civilian [Downtown],6015th Civilian [Hell's Kitchen Downtown],,Hell's Kitchen,RESOURCE,6000
+Hegemony,INFRASTRUCTURE,5000th Infrastructure [Isham Farcaster Network],6000th Infrastructure [Isham Farcaster Network],,Garden,CIVILIAN,1
+Hegemony,INFRASTRUCTURE,5001st Infrastructure [Garden-Senesca],6001st Infrastructure [Garden-Senesca],,Garden,INFRASTRUCTURE,6000
+Hegemony,INFRASTRUCTURE,5002nd Infrastructure [Senesca-Garden],6002nd Infrastructure [Senesca-Garden],,Senesca,INFRASTRUCTURE,6000
+Hegemony,INFRASTRUCTURE,5001st Infrastructure [Garden-Relay],6003rd Infrastructure [Garden-Relay],,Garden,INFRASTRUCTURE,6000
+Hegemony,INFRASTRUCTURE,5002nd Infrastructure [Relay-Garden],6004th Infrastructure [Relay-Garden],,Relay,INFRASTRUCTURE,6000
+Hegemony,INFRASTRUCTURE,7001st Infrastructure [Radix-Cavenda],7003rd Infrastructure [Radix-Cavenda],,Radix,INFRASTRUCTURE,7000
+Hegemony,INFRASTRUCTURE,7002nd Infrastructure [Cavenda-Radix],7004th Infrastructure [Cavenda-Radix],,Cavenda,INFRASTRUCTURE,7000
+Pirates,DESTROYER_SQUADRON,5th DESRON [Marauders],601st DESRON [Marauders],,Prosenar,FLEET,1
+Pirates,DESTROYER_SQUADRON,6th DESRON [Raiders],602nd DESRON [Raiders],,Vesta,FLEET,1
+Pirates,DESTROYER_SQUADRON,7th DESRON [Vengeance],603rd DESRON [Vengeance],,Nero,FLEET,1
+Pirates,FIGHTER_SQUADRON,9th Fighter Squadron [Flaming Arrows],604th Fighter Squadron [Flaming Arrows],,Vesta,STATION,1
+Pirates,DESTROYER_SQUADRON,15th DESRON [Royals],605th DESRON [Royals],,Duna,FLEET,2
+Pirates,DESTROYER_SQUADRON,16th DESRON [Crossbones],606th DESRON [Crossbones],,Duna,FLEET,2
+Pirates,DESTROYER_SQUADRON,17th DESRON [Terror],607th DESRON [Terror],,Duna,FLEET,2
+Pirates,FIGHTER_SQUADRON,18th Fighter Squadron [Hellforge],608th Fighter Squadron [Hellforge],,Duna,STATION,2
+Pirates,FIGHTER_SQUADRON,19th Fighter Squadron [Daggers],609th Fighter Squadron [Daggers],,Duna,STATION,2
+Pirates,DESTROYER_SQUADRON,25th DESRON [Marauders],610th DESRON [Reavers],,Casalle,FLEET,3
+Pirates,DESTROYER_SQUADRON,26th DESRON [Hook],611th DESRON [Hook],,Duna,FLEET,3
+Pirates,DESTROYER_SQUADRON,27th DESRON [Thunder],612th DESRON [Thunder],,Nergal,FLEET,3
+Pirates,FIGHTER_SQUADRON,28th Fighter Squadron [Spawn],613th Fighter Squadron [Spawn],,Loris,STATION,3
+Pirates,FIGHTER_SQUADRON,29th Fighter Squadron [Blades],614th Fighter Squadron [Blades],,Loris,STATION,3
+Solus,CIVILIAN,2211th Civilian [City Block],2211th Civilian [Telmera City Block],,Telmera,CIVILIAN,2200
+Solus,CIVILIAN,2212th Civilian [City Block],2212th Civilian [Telmera City Block 2212],,Telmera,CIVILIAN,2200
+Solus,CIVILIAN,2215th Civilian [City Block],2215th Civilian [Telmera City Block 2215],,Telmera,CIVILIAN,2200
+Solus,CIVILIAN,2216th Civilian [City Block],2216th Civilian [Telmera City Block 2216],,Telmera,CIVILIAN,2200
+Zolons,DESTROYER_SQUADRON,1st DESRON [Zolon],1st DESRON [First Chorus],,Sintar,FLEET,1
+Zolons,FIGHTER_SQUADRON,8th Fighter Squadron [Krill],701st Fighter Squadron [Krill],,Sintar,FLEET,1
+Zolons,FIGHTER_SQUADRON,9th Fighter Squadron [Sculpin],702nd Fighter Squadron [Sculpin],,Sintar,FLEET,1
+Zolons,FLEET,2nd Fleet [Nephrys],2nd Fleet [Nethra],,Nergal,FORCE,1
+Zolons,DESTROYER_SQUADRON,2nd DESRON [Zolon],2nd DESRON [Second Chorus],,Sintar,FLEET,2
+Zolons,FIGHTER_SQUADRON,3rd Fighter Squadron [Moray],703rd Fighter Squadron [Moray],,Sintar,FLEET,2
+Zolons,FIGHTER_SQUADRON,4th Fighter Squadron [Lamprey],704th Fighter Squadron [Lamprey],,Sintar,FLEET,2
+Zolons,FLEET,3rd Fleet [Nephrys],3rd Fleet [Zereth],,Nergal,FORCE,1
+Zolons,DESTROYER_SQUADRON,3rd DESRON [Zolon],705th DESRON [Third Chorus],,Sintar,FLEET,3
+Zolons,FIGHTER_SQUADRON,15th Fighter Squadron [Steelhead],706th Fighter Squadron [Steelhead],,Sintar,FLEET,3
