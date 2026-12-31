@@ -291,16 +291,20 @@ bool FAgentCatalogTest::RunTest(const FString&)
     Pilot.SetRank(0);
     auto* Scenarios = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_SingleMissions.DT_SingleMissions"));
     if (!TestNotNull(TEXT("Standalone scenarios are available"), Scenarios)) return false;
-    TestEqual(TEXT("Expanded single mission pool has forty sorties"),Scenarios->GetRowMap().Num(),40);
+
     TSet<int32> RoutedMissions;
     ForEachAgent(TEXT("Collect agent routing"),[&RoutedMissions](FName,const FS_AgentCatalogRow& Row)
     { if(Row.Class!=EAgentClass::Training) for(int32 Id:Row.MissionIds)RoutedMissions.Add(Id); });
     Scenarios->ForeachRow<FS_CampaignMission>(TEXT("No orphan singles"),[this,&RoutedMissions](FName,const FS_CampaignMission& Row)
-    { TestTrue(FString::Printf(TEXT("Mission %d has a local officer"),Row.Id),RoutedMissions.Contains(Row.Id)); });
+    {
+        // Open Passage is a standalone scenario without an issuing officer.
+        if (Row.Id!=61) TestTrue(FString::Printf(TEXT("Mission %d has a local officer"),Row.Id),RoutedMissions.Contains(Row.Id));
+    });
     const auto* Instructor=Catalog->FindAgent(TEXT("JanekFlightTraining"));
     TestTrue(TEXT("Same instructor introduces all eight lessons"),Instructor && Instructor->MissionIds.Num()==8 && Instructor->MissionIds.Contains(107));
     TArray<FS_CampaignMissionList> NativeList;TArray<FS_CampaignMission> NativeScenarios;FString NativeError;
     if(!TestTrue(TEXT("Native scenario catalog"),StandaloneMissionCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Missions"),NativeList,NativeScenarios,NativeError)))return false;
+    TestEqual(TEXT("Cooked and native scenario counts"),Scenarios->GetRowMap().Num(),NativeScenarios.Num());
     ForEachAgent(TEXT("Verify regional agent postings"),
         [this, &NativeScenarios](FName Key, const FS_AgentCatalogRow& Agent)
         {
@@ -345,15 +349,25 @@ bool FAgentLocalSortieTest::RunTest(const FString&)
     int32 Count=0;
     Scenarios->ForeachRow<FS_CampaignMission>(TEXT("Load local sorties"),[this,&Count](FName,const FS_CampaignMission& Row)
     {
-        if(Row.Id<11)return;
+        if(Row.Id<11 || (Row.Id>40 && Row.Id!=62 && Row.Id!=63))return;
         Mission Model(Mission::RegionalAgentMissionOffset+Row.Id);
         TestTrue(FString::Printf(TEXT("Sortie %d provisions successfully"),Row.Id),Model.LoadFromCampaignMissionData(Row));
         TestNotNull(TEXT("Player fighter is provisioned"),Model.GetPlayer());
         TestTrue(TEXT("Sortie has friendly and hostile elements"),Model.GetElements().size()>=4);
         TestTrue(TEXT("Sortie has objective update events"),!Model.GetEvents().isEmpty());
+        if ((Row.Id==62 || Row.Id==63) && Model.GetPlayer())
+        {
+            const char* Home=Row.Id==62 ? "Orison" : "Tir Varen";
+            const auto* Wing=Model.FindElement(Model.GetPlayer()->GetSquadron());
+            const auto* Carrier=Model.FindElement(Home);
+            TestTrue(TEXT("Optional CVL assignment"),Row.StoryCampaignId==0 && Row.StoryPoints==0);
+            TestTrue(TEXT("Pilot recovers to local CVL"),Wing && Wing->IsSquadron() && Wing->GetCarrier()==Home &&
+                Carrier && Carrier->IsCarrier() && Carrier->GetIFF()==Model.GetPlayer()->GetIFF());
+            TestNull(TEXT("No Orion fallback"),Model.FindElement("Orion"));
+        }
         ++Count;
     });
-    TestEqual(TEXT("Thirty new local sorties validated"),Count,30);
+    TestEqual(TEXT("Thirty local sorties and both CVL assignments validated"),Count,32);
     return true;
 }
 

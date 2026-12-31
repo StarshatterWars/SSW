@@ -82,16 +82,19 @@ CarrierAI::ExecFrame(double secs)
 	const int INIT_HOLD = 15000;
 	const int EXEC_PERIOD = 3000;
 
-	if (!sim || !ship || !hangar)
+	if (!sim || !ship || !hangar || !sim->HasSimulationAuthority() ||
+		ship->IsDead() || ship->IsDying() || ship->IsPlayer() || sim->GetPlayerShip()==ship)
 		return;
 
-	if (((int)Game::GetGameTime() - hold_time >= INIT_HOLD) &&
-		((int)Game::GetGameTime() - exec_time > EXEC_PERIOD)) {
-
-		CheckHostileElements();
-		CheckPatrolCoverage();
-
-		exec_time = (int)Game::GetGameTime();
+	const int Now = (int)Game::GetGameTime();
+	const bool Normal = Now - hold_time >= INIT_HOLD;
+	const bool Incoming = ship->GetThreatList().size()>0;
+	if ((Normal || Incoming) && Now - exec_time > EXEC_PERIOD) {
+		// A strike hold must not delay the deck crew when missiles are inbound.
+		if (Incoming) CheckPatrolCoverage();
+		if (Normal) CheckHostileElements();
+		if (!Incoming) CheckPatrolCoverage();
+		exec_time = Now;
 	}
 }
 
@@ -101,6 +104,12 @@ bool
 CarrierAI::CheckPatrolCoverage()
 {
 	const DWORD PATROL_PERIOD = 900 * 1000;
+
+	// Remove stale references before matching live patrols, including packages
+	// still in preparation. A salvo is one reason to scramble, not one per round.
+	for (auto& Patrol : patrol_elem)
+		if (Patrol && (!sim->GetElements().contains(Patrol) || Patrol->IsFinished()))
+			Patrol = nullptr;
 
 	// pick up existing patrol elements:
 
@@ -133,6 +142,13 @@ CarrierAI::CheckPatrolCoverage()
 		}
 	}
 
+	const DWORD LastLaunch = hangar->GetLastPatrolLaunch();
+	const DWORD SinceLaunch = static_cast<DWORD>(Game::GetGameTime()) - LastLaunch;
+	constexpr DWORD EmergencyInterval = 120 * 1000;
+	const bool UncoveredAttack = ship->GetThreatList().size()>0 &&
+		(!LastLaunch || SinceLaunch >= EmergencyInterval) &&
+		!patrol_elem[0] && !patrol_elem[1] && !patrol_elem[2] && !patrol_elem[3];
+
 	// manage the four screening patrols:
 
 	for (int i = 0; i < 4; i++) {
@@ -147,18 +163,19 @@ CarrierAI::CheckPatrolCoverage()
 			}
 		}
 
-		else if (Game::GetGameTime() - hangar->GetLastPatrolLaunch() > PATROL_PERIOD ||
-			hangar->GetLastPatrolLaunch() == 0) {
-			SimElement* patrol = CreatePackage(0, 2, (int)EMissionType::PATROL, 0, "ACM Medium Range");
-			if (patrol) {
-				patrol_elem[i] = patrol;
-
-				if (flight_planner)
-					flight_planner->CreatePatrolRoute(patrol, i);
-
-				hangar->SetLastPatrolLaunch(Game::GetGameTime());
-				return true;
+		else if (UncoveredAttack || SinceLaunch > PATROL_PERIOD || !LastLaunch) {
+			SimElement* patrol = nullptr;
+			for (int S=0; S<hangar->NumSquadrons() && !patrol; ++S) {
+				const auto* Design = hangar->SquadronDesign(S);
+				if (Design && Design->type == (int)CLASSIFICATION::FIGHTER)
+					patrol = CreatePackage(S, 2, (int)EMissionType::PATROL, nullptr, "ACM Medium Range");
 			}
+			if (!patrol) return false;
+			patrol_elem[i] = patrol;
+			if (flight_planner)
+				flight_planner->CreatePatrolRoute(patrol, i);
+			hangar->SetLastPatrolLaunch(Game::GetGameTime());
+			return true;
 		}
 	}
 

@@ -93,6 +93,8 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
     TArray<FString> UnverifiedHulls;
     TArray<ShipVisualCatalog::FEntry> Fixtures;
     Fixtures.Append(ShipVisualCatalog::Entries().GetData(),ShipVisualCatalog::Entries().Num());
+    Fixtures.Add({TEXT("AvengerCVL"), TEXT("AvengerCVL"), TEXT("Mentor"), TEXT(""), TEXT("carrier")});
+    Fixtures.Add({TEXT("VarkeshFCL"), TEXT("VarkeshFCL"), TEXT("Varkesh"), TEXT(""), TEXT("carrier")});
     Fixtures.Add({TEXT("Aegis"), TEXT("Aegis"), TEXT("Spectre"), TEXT(""), TEXT("variant")});
     Fixtures.Add({TEXT("BaikalMedical"), TEXT("BaikalMedical"), TEXT("Baikal"), TEXT(""), TEXT("variant")});
     Fixtures.Add({TEXT("BerentsMedical"), TEXT("BerentsMedical"), TEXT("Berents"), TEXT(""), TEXT("variant")});

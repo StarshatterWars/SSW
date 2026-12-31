@@ -122,6 +122,19 @@ internal static class UniverseProbe
                 "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 24,r.VolumetricCloud 1","-SSWJanekCloudQA"})
                 start.ArgumentList.Add(arg);
         }
+        else if (args[1]=="orion-salvo" && Environment.GetEnvironmentVariable("SSW_CVL_REVIEW") is "Orison" or "TirVaren")
+        {
+            // Isolated editor-only firing range. This follows the offline Janek probe.
+            start.ArgumentList.Add(Environment.GetEnvironmentVariable("SSW_CVL_REVIEW")=="Orison" ? "-SSWOrison" : "-SSWTirVaren");
+            foreach (var option in new[]{"-windowed","-ResX=1920","-ResY=1080","-ForceRes","-unattended",
+                "-NoVSync","-d3d12","-sm6","-preferNvidia","-ddc=InstalledNoZenLocalFallback",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ExecCmds=t.MaxFPS 30,r.DynamicRes.OperationMode 0,r.ScreenPercentage 75,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.ShadowQuality 0,r.VolumetricFog 0,r.MotionBlurQuality 0,r.AntiAliasingMethod 2",
+                "-SSWPerfCapture",Environment.GetEnvironmentVariable("SSW_CVL_REVIEW")=="Orison" ? "-SSWPerfMission=62" : "-SSWPerfMission=63",
+                "-SSWPerfScenario=CVLSalvo",
+                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=6","-SSWPerfSeconds=106","-SSWOrionSalvo","-SSWSalvoFilm"})
+                start.ArgumentList.Add(option);
+        }
         else if (args[1]=="orion-salvo")
         {
             // Authenticate before starting the GPU workload. Use the editor engine's EOS

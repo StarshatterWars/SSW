@@ -11,6 +11,9 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [x] Station FCL-19 Varkesh at Garden in Isham. Mentor hosts 901 Kestrels and 903 Nightjars. Varkesh hosts 902 Ash Talons and the visiting 904 Ember Drakes. Each squadron has six aircraft.
 - [x] Add mandatory T2 Touch and Go Practice after Carrier Qualifications for each faction. The sequence is a normal landing, a wave-off and go-around to landing, then a rolling touch-and-go followed by a full stop and side parking. All five basic lessons are required for graduation.
 - [x] Assign CVL-10 Orison (Avenger class) to the Alliance First Fleet and FCL-20 Tir Varen (Varkesh class) to the Hegemony First Fleet. Each operational carrier has one area-defence destroyer, two frigates and two 12-aircraft squadrons. Only the mobile variants carry quantum drives.
+- [x] Offer Outer Picket and Ashen Gate through agents outside the story campaign. Verify the player fighter's home ship and embarked squadrons on Orison and Tir Varen.
+- [x] Scramble a two-fighter patrol when an operational carrier is threatened and uncovered. Respect preparation time, available aircraft, patrols in preparation and the emergency launch interval. Orison launched two Falcons after 15 seconds of preparation and deck handling.
+- [ ] Check both operational carriers under fire with their assigned screens. The isolated firing range removes their escorts, so losses there do not establish battle group survival.
 - [x] Keep the original save IDs for T1, T3 to T5 and AT1 to AT3. T2 retains circuit ID 900003. Each basic lesson awards 100 points on first completion. Existing officers retain their commission.
 - [ ] Record [Audiate retakes](FlightSchool-Retakes.csv), update the introduction masters and verify timing with the new captions.
 - [x] List ten older light carriers and six escorts per yard in the OOB and the tactical reference. Dantari uses the Marakan yard.

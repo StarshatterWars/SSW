@@ -326,6 +326,7 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
     //-------------------------------------------------------------
     // AI
     //-------------------------------------------------------------
+    Legacy->prep_time = FMath::Max(0.f, Row.PrepTime);
     Legacy->avoid_time = Row.AvoidTime;
     Legacy->avoid_fighter = Row.AvoidFighter;
     Legacy->avoid_strike = Row.AvoidStrike;

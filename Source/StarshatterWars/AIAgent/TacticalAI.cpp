@@ -111,6 +111,18 @@ TacticalAI::ExecFrame(double secs)
 	{
 		exec_time = Now;
 
+		// Mission squadrons are assigned after ship construction. Operational
+		// carriers with a staffed hangar can run CAP without a command override.
+		if (!carrier_ai && ship->GetClassification()==CLASSIFICATION::CARRIER &&
+			ship->GetHangar() && ship->GetHangar()->NumSquadrons()>0 &&
+			!ship->IsPlayer() && !ship->IsDead() && ship->Design())
+		{
+			auto* Context = Sim::GetSim();
+			const FName HullName(UTF8_TO_TCHAR(ship->Design()->name));
+			if (Context && Context->HasSimulationAuthority() && Context->GetPlayerShip()!=ship &&
+				HullName!=TEXT("Mentor") && HullName!=TEXT("Varkesh"))
+				carrier_ai = new CarrierAI(ship, ship_ai->GetAILevel());
+		}
 		element_index = ship->GetElementIndex();
 
 		UE_LOG(LogTemp, VeryVerbose,

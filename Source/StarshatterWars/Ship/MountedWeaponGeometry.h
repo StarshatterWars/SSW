@@ -119,6 +119,8 @@ namespace MountedWeaponGeometry
             {{TEXT("S7"),TEXT("Rail-12 Inverted")},6.0775959135},
             {{TEXT("Tiger"),TEXT("Helicon")},0.7559393396},
             {{TEXT("Vendetta"),TEXT("Mag-18")},1.0219240878},
+            {{TEXT("VarkeshFCL"),TEXT("Rail-12")},0.2688135373},
+            {{TEXT("VarkeshFCL"),TEXT("Rail-12 Inverted")},0.2688135149},
             {{TEXT("Vendetta"),TEXT("Rail-12")},1.6838593556},
             {{TEXT("Vendetta"),TEXT("Rostov")},0.8640348675},
             {{TEXT("Vendetta"),TEXT("Rostov-Starboard")},0.8640348675},

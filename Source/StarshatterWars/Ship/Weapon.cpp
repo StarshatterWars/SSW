@@ -583,6 +583,13 @@ void Weapon::SetTarget(SimObject* targ, SimSystem* sub)
 
 // +--------------------------------------------------------------------+
 
+// Use the same precision gate when slewing and when refining a bolt's launch axis.
+static bool PrecisionDefenceGun(const WeaponDesign& Gun)
+{
+    return Gun.name == "Phalanx Cannon" || Gun.name == "Vanguard" ||
+           Gun.name == "Rail-12" || Gun.name == "Rail-12 Inverted";
+}
+
 static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
     const FVector& BaseVelocity, double Speed)
 {
@@ -1040,7 +1047,7 @@ SimShot* Weapon::FireBarrel(int n)
         shot = CreateShot(shotpos, aim_cam, design, ship);
 
         if (shot) {
-            if (Defending && (CloseIn || (orders == WeaponsOrders::POINT_DEFENSE && design->name == "Vanguard")))
+            if (Defending && (CloseIn || (orders == WeaponsOrders::POINT_DEFENSE && PrecisionDefenceGun(*design))))
             {
                 const FVector AimPoint = (InterceptPoint(*target, shotpos, base_vel, shot_speed) - shotpos).GetSafeNormal();
                 if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985 && InsideDeckArc(ship,design,mount_rel.Y,AimPoint))
@@ -1433,7 +1440,7 @@ void Weapon::Aim()
                 if (orders == WeaponsOrders::MANUAL)
                     firing_cone = 30 * DEGREES;
 
-                if (Defense && (design->name == "Phalanx Cannon" || design->name == "Vanguard"))
+                if (Defense && PrecisionDefenceGun(*design))
                     centered = tloc.GetSafeNormal().Z > .99985;
                 else if (az < firing_cone && el < firing_cone)
                     centered = true;

@@ -96,7 +96,7 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
 {
  TArray<FS_CampaignMissionList> Lists;TArray<FS_CampaignMission> Rows;FString Error;
  if(!TestTrue(TEXT("All standalone missions load directly from JSON"),StandaloneMissionCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Missions"),Lists,Rows,Error))){AddError(Error);return false;}
- TestEqual(TEXT("Standalone catalog including Open Passage"),Rows.Num(),86);
+ TestEqual(TEXT("Standalone catalog including both light carriers"),Rows.Num(),88);
  const auto* Passage = Rows.FindByPredicate([](const auto& Row){ return Row.Id == 61; });
  if (!TestNotNull(TEXT("Open Passage loads"), Passage)) return false;
  TestTrue(TEXT("Selectable escort"), Passage->DisplayType == EMissionDisplayType::PlayerMission &&
@@ -157,6 +157,22 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
  int32 Factions=0,Dantari=0;TSet<int32> MarakanCampaigns;
  for(const auto& Row:Rows)
  {
+  if (Row.Id==62 || Row.Id==63)
+  {
+   const bool Alliance=Row.Id==62;
+   const auto Owner=Alliance?EEMPIRE_NAME::Terellian:EEMPIRE_NAME::Marakan;
+   const auto* Officer=Agents->FindAgent(Alliance?TEXT("JarnellWatch"):TEXT("MarakWatch"));
+   TestTrue(TEXT("Optional carrier mission has a local officer"),Officer && Officer->MissionIds.Contains(Row.Id) &&
+       Officer->System==Row.MissionSystem && Officer->Empire==Owner && Row.RequiredEmpire==Owner);
+   TestTrue(TEXT("Flight is faction exclusive"),AgentMissionRules::FactionAllows(Owner,Row) &&
+       !AgentMissionRules::FactionAllows(Alliance?EEMPIRE_NAME::Marakan:EEMPIRE_NAME::Terellian,Row));
+   TestTrue(TEXT("No campaign progression or story prerequisite"),Row.StoryCampaignId==0 && Row.NarrativeCampaignId==0 &&
+       Row.StoryPoints==0 && Row.CounterpartMissionId==0 &&
+       !FMissionArcCatalog::Get().Evaluate(910000+Row.Id,[](int32){return false;}).Arc);
+   const auto* Crew=Row.Element.FindByPredicate([](const auto& E){return E.Player>0;});
+   TestTrue(TEXT("Assigned flight has home fleet IFF"),Crew && Crew->IFFCode==(Alliance?1:2));
+   continue;
+  }
   if(Row.RequiredEmpire==EEMPIRE_NAME::Neutral)continue;++Factions;
   TestTrue(TEXT("Owning empire may use its mission"),AgentMissionRules::FactionAllows(Row.RequiredEmpire,Row));
   TestFalse(TEXT("Alliance cannot claim other empire story"),AgentMissionRules::FactionAllows(EEMPIRE_NAME::Terellian,Row));

@@ -31,6 +31,7 @@
 #include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "OrionDefenseExercise.h"
+#include "Hangar.h"
 #include "SceneViewExtension.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -55,7 +56,9 @@ struct FSalvoView final : FSceneViewExtensionBase
         const auto* Hull = Carrier.Get();
         if (!Hull || !Player || Player->GetWorld()!=Hull->GetWorld()) return;
         const FVector Center = Hull->GetActorLocation();
-        const FVector Offset = Hull->GetActorQuat().RotateVector(FVector(1500.,-4400.,1500.));
+        const bool Close = FParse::Param(FCommandLine::Get(), TEXT("SSWOrison")) ||
+                           FParse::Param(FCommandLine::Get(), TEXT("SSWTirVaren"));
+        const FVector Offset = Hull->GetActorQuat().RotateVector(Close ? FVector(490.,-1040.,1540.) : FVector(1500.,-4400.,1500.));
         View.Location = Center + Offset * Hull->GetPresentationUnitsPerMeter();
         View.Rotation = (-Offset).Rotation();
         View.FOV = 52.f;
@@ -94,17 +97,25 @@ struct FOrionSalvoReview
     double MaxTravel = 0.;
     bool Ready = false;
     bool Measuring = false;
+    int LastAirborne = -1;
+    int LastState = -1;
     bool Run(Sim& Simulation, Ship& Pilot, double Elapsed)
     {
         auto* Area = Pilot.GetRegion();
         if (!Area || !Simulation.HasSimulationAuthority()) return false;
+        const bool Orison = FParse::Param(FCommandLine::Get(), TEXT("SSWOrison"));
+        const bool TirVaren = FParse::Param(FCommandLine::Get(), TEXT("SSWTirVaren"));
+        const bool LightCarrier = Orison || TirVaren;
+        const char* TargetName = Orison ? "Orison" : TirVaren ? "Tir Varen" : "Orion";
         if (!Ready) ObserverStart = Pilot.GetLocation();
         MaxTravel = FMath::Max(MaxTravel, FVector::Distance(Pilot.GetLocation(),ObserverStart));
         if (!Ready)
         {
             const auto* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
-            const auto* Group = Table ? Table->FindRow<FS_CombatGroup>(TEXT("4th CVBG [Orion]"),TEXT("Salvo")) : nullptr;
-            if (!Group || Group->Unit.Num()!=5) return false;
+            const auto* Group = Table ? Table->FindRow<FS_CombatGroup>(
+                Orison ? TEXT("81st Light Carrier Group [Orison]") :
+                TirVaren ? TEXT("82nd Light Carrier Group [Tir Varen]") : TEXT("4th CVBG [Orion]"),TEXT("Salvo")) : nullptr;
+            if (!Group || Group->Unit.Num()!=(LightCarrier ? 4 : 5)) return false;
             const auto& Cam = Pilot.GetCam();
             // Present the incoming streams across the frame rather than along the lens.
             Camera Formation;
@@ -115,6 +126,8 @@ struct FOrionSalvoReview
             int Index=0;
             for (const auto& Unit : Group->Unit)
             {
+                // Isolate the CVL so screen ships cannot mask failed gun tracking.
+                if (LightCarrier && Unit.UnitName != ANSI_TO_TCHAR(TargetName)) continue;
                 auto* Hull = ShipDesignRegistry::FindLegacy(FName(*Unit.UnitDesign));
                 if (!Hull)
                 {
@@ -123,9 +136,32 @@ struct FOrionSalvoReview
                 }
                 const auto Position = Center + Offsets[Index++];
                 auto* Vessel = Area->FindShip(TCHAR_TO_UTF8(*Unit.UnitName));
-                if (!Vessel) Vessel = Simulation.CreateShip(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),
+                if (!Vessel && !LightCarrier) Vessel = Simulation.CreateShip(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),
                     Hull, Area->GetName(),Position,Pilot.GetIFF());
                 if (!Vessel || Vessel==&Pilot || Vessel->GetIFF()!=Pilot.GetIFF()) return false;
+                if (LightCarrier)
+                {
+                    auto* Bay = Vessel->GetHangar();
+                    Ship* Home=Pilot.GetElement()?Pilot.GetElement()->GetCarrier():nullptr;
+                    if (!Home) Home=Pilot.GetCarrier();
+                    UE_LOG(LogTemp,Display,TEXT("[CVLHome] expected=%hs actual=%hs squadrons=%d"),TargetName,
+                        Home?Home->GetName():"none",Bay?Bay->NumSquadrons():0);
+                    if (Home!=Vessel || !Bay || Bay->NumSquadrons()!=2) return false;
+                    const TCHAR* Wings[] = {
+                        Orison ? TEXT("281st Intercept Squadron [Black Kites]") : TEXT("282nd Intercept Squadron [Moonlances]"),
+                        Orison ? TEXT("291st Fighter Squadron [Star Owls]") : TEXT("292nd Fighter Squadron [Night Arrows]")};
+                    for (const TCHAR* Row : Wings)
+                    {
+                        const auto* Wing = Table->FindRow<FS_CombatGroup>(FName(Row),TEXT("CVL"));
+                        if (!Wing || Wing->Unit.Num()!=1) return false;
+                        const auto& Craft = Wing->Unit[0];
+                        const auto* Fighter=ShipDesignRegistry::FindLegacy(FName(*Craft.UnitDesign));
+                        const int S = Row == Wings[0] ? 0 : 1;
+                        if (!Fighter || Bay->SquadronDesign(S)!=Fighter || Bay->SquadronSize(S)!=Craft.UnitCount ||
+                            FCStringAnsi::Stricmp(Bay->SquadronName(S).data(),TCHAR_TO_UTF8(*Wing->Name))!=0) return false;
+                        UE_LOG(LogTemp,Display,TEXT("[CVLWing] %s %s x%d"),*Wing->Name,*Craft.UnitDesign,Craft.UnitCount);
+                    }
+                }
                 Vessel->CloneCam(Formation);
                 Vessel->MoveTo(Position);
                 Vessel->SetVelocity(Pilot.GetVelocity());
@@ -147,21 +183,29 @@ struct FOrionSalvoReview
             }
             auto* Raider = ShipDesignRegistry::FindLegacy("Broadsword");
             if (!Raider || !Simulation.CreateShip("Exercise Raider","",Raider,Area->GetName(),
-                Center+Cam.vrt()*40000.,2)) return false;
+                Center+Cam.vrt()*40000.,LightCarrier ? 3 : 2)) return false;
             UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] Formation staged"));
             Ready=true;
             Sequence=Area->LastCombatSequence();
         }
-        auto* Carrier=Area->FindShip("Orion");
+        auto* Carrier=Area->FindShip(TargetName);
         auto* Attacker=Area->FindShip("Exercise Raider");
         auto* Round=WeaponDesignRegistry::FindLegacy("Hammer");
-        if (!Carrier || !Attacker || !Round || Carrier->IsDead()) return false;
+        if (!Carrier || !Attacker || !Round || Carrier->IsDead())
+        {
+            if (LightCarrier)
+                UE_LOG(LogTemp,Display,TEXT("[CVLEnd] target=%hs present=%d dead=%d waves=%d"),TargetName,
+                    Carrier!=nullptr,Carrier && Carrier->IsDead(),Wave);
+            return false;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")))
         {
             if (auto* Hull = Carrier->GetNativePresentation(); IsValid(Hull))
             {
                 if (!ReviewCamera)
                     ReviewCamera = FSceneViewExtensions::NewExtension<FSalvoView>();
+                if (LightCarrier && !ReviewCamera->Carrier.IsValid())
+                    UE_LOG(LogTemp,Display,TEXT("[CVLCheck] ship=%hs actor=%s"),TargetName,*Hull->GetClass()->GetPathName());
                 ReviewCamera->Carrier = Hull;
             }
         }
@@ -183,7 +227,34 @@ struct FOrionSalvoReview
             if (auto* Limit=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
                 Limit->Set(FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) ? 30.f : 90.f,ECVF_SetByConsole);
         }
-        if (Wave<OrionExercise::Waves && Elapsed>=6.+.75*Wave)
+        if (LightCarrier)
+        {
+            auto* Bay=Carrier->GetHangar();
+            int Airborne=0;
+            for (int S=0; S<Bay->NumSquadrons(); ++S)
+                for (int I=0; I<Bay->SquadronSize(S); ++I)
+                {
+                    const auto* Slot=Bay->GetSlot(S,I);
+                    auto* Fighter=Bay->GetShip(Slot);
+                    if (Bay->GetState(Slot)==Hangar::ACTIVE && Fighter && Fighter!=&Pilot && !Fighter->IsDead() &&
+                        Fighter->GetFlightPhase()==EOPSMode::ACTIVE &&
+                        FVector::Distance(Fighter->GetLocation(),Carrier->GetLocation())>700.) ++Airborne;
+                }
+            const int State=Bay->GetState(Bay->GetSlot(0,0));
+            if (LastState!=State || LastAirborne!=Airborne)
+            {
+                UE_LOG(LogTemp,Display,TEXT("[CVLFlight] ship=%hs time=%.1f state=%d airborne=%d"),TargetName,Elapsed,State,Airborne);
+                if (Airborne>=2 && LastAirborne<2)
+                    FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() /
+                        FString::Printf(TEXT("CVL-%hs-CAP.png"),TargetName),false,false);
+                LastState=State;
+                LastAirborne=Airborne;
+            }
+        }
+        // First wave triggers scramble during the normal 15-second hold.
+        // Wait for realistic preparation and launch before the sustained raid.
+        const double WaveStart = LightCarrier && Wave>0 ? 90. : 6.;
+        if (Wave<OrionExercise::Waves && Elapsed>=WaveStart+.75*Wave)
         {
             OrionExercise::Launch(*Area,*Attacker,*Carrier,*Round,Wave++,true);
             // Provide the same verified inbound tracks as the headless exercise.
@@ -195,12 +266,15 @@ struct FOrionSalvoReview
                 Fix->UpdateTrack();
                 Carrier->GetContactList().append(Fix);
             }
+            if (LightCarrier && (Wave==2 || Wave==4 || Wave==6 || Wave==8))
+                FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() /
+                    FString::Printf(TEXT("CVL-%hs-%d.png"),TargetName,Wave),false,false);
             if (!FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) && (Wave==4 || Wave==7))
                 FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
                     FPaths::ProjectSavedDir()/FString::Printf(TEXT("OrionSalvo-%d.png"),Wave)),true,false);
             UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] wave=%d incoming=%d"),Wave,Wave*OrionExercise::PerWave);
         }
-        if (Elapsed>=17.)
+        if (Elapsed>=(LightCarrier ? 101. : 17.))
         {
             int Live=0;
             for (auto* Shot:Area->GetProjectiles())
@@ -302,7 +376,8 @@ void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
         Scenario->GetEvents().destroy();
         auto& Elements=Scenario->GetElements();
         for (int I=Elements.size()-1; I>=0; --I)
-            if (Elements[I]->GetIFF()==2) delete Elements.removeIndex(I);
+            if (Elements[I]->GetIFF()==(FParse::Param(FCommandLine::Get(),TEXT("SSWOrison")) ||
+                FParse::Param(FCommandLine::Get(),TEXT("SSWTirVaren")) ? 3 : 2)) delete Elements.removeIndex(I);
         if (auto* Flight=Scenario->GetPlayer())
         {
             Flight->SetAlert(false);
