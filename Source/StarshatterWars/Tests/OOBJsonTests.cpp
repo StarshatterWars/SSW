@@ -146,6 +146,11 @@ bool FOOBJsonParityTest::RunTest(const FString&)
  {
   const auto& Group=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
   if (Group.Type!=ECOMBATGROUP_TYPE::BATTLE_GROUP && Group.Type!=ECOMBATGROUP_TYPE::CARRIER_GROUP) continue;
+  if (Group.Unit.Num() && (Group.Unit[0].UnitDesign==TEXT("AvengerCVL") || Group.Unit[0].UnitDesign==TEXT("VarkeshFCL")))
+  {
+   TestTrue(TEXT("Light carrier has a destroyer and two frigates"),Group.Unit.Num()==4 &&
+    Group.Unit[1].UnitClass==TEXT("Destroyer") && Group.Unit[2].UnitClass==TEXT("Frigate") && Group.Unit[3].UnitClass==TEXT("Frigate"));
+  }
   int32 Count=0;
   for (const auto& Unit : Group.Unit)
   {
@@ -157,7 +162,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   }
   TestEqual(*Pair.Key.ToString(),Count,1);
  }
- TestEqual(TEXT("Every current carrier and battle group covered"),EscortNames.Num(),45);
+ TestEqual(TEXT("Every current carrier and battle group covered"),EscortNames.Num(),47);
  auto* Saved=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
  if(TestNotNull(TEXT("Same saved combat-group table"),Saved))
  {
@@ -179,7 +184,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons"),Units,1012+2+44+48+4);
+ TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons plus two light carrier groups"),Units,1012+2+44+48+4+12);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {

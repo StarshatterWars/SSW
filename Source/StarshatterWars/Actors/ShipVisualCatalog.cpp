@@ -128,6 +128,7 @@ const ShipVisualCatalog::FEntry Definitions[] = {
 FString ClassPath(const FString& Name)
 {
     if (Name==TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass()->GetPathName();
+    if (Name==TEXT("AvengerCVL")) return AAvengerCarrierActor::StaticClass()->GetPathName();
     if (Name==TEXT("Mentor")) return AMentorCarrierActor::StaticClass()->GetPathName();
     if (Name==TEXT("GOD")) return AOrbitalDefenceActor::StaticClass()->GetPathName();
     const bool bGround = [&]() { for (const auto& E : Definitions)
@@ -140,6 +141,8 @@ FString ClassPath(const FString& Name)
 TConstArrayView<ShipVisualCatalog::FEntry> ShipVisualCatalog::Entries() { return MakeArrayView(Definitions); }
 FString ShipVisualCatalog::DefinitionName(const FString& DesignName, const FString& ModelName)
 {
+    if (DesignName.Equals(TEXT("AvengerCVL"), ESearchCase::IgnoreCase)) return TEXT("AvengerCVL");
+    if (DesignName.Equals(TEXT("VarkeshFCL"), ESearchCase::IgnoreCase)) return TEXT("Varkesh");
     if(DesignName.Equals(TEXT("Marakan Farcaster"),ESearchCase::IgnoreCase))return TEXT("Farcaster2");
     if (const TCHAR* Hull=SSWFleetDefense::Hull(DesignName)) return Hull;
     for (const auto& Entry : Definitions)
@@ -181,6 +184,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
     }
     // Prefer the authored Blueprint; retain the original native fallback for older packs.
     if (Names[0] == TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass();
+    if (Names[0] == TEXT("AvengerCVL")) return AAvengerCarrierActor::StaticClass();
     if (Names[0] == TEXT("Mentor")) return AMentorCarrierActor::StaticClass();
     if (Names[0] == TEXT("GOD")) return AOrbitalDefenceActor::StaticClass();
     if (Names[0] == TEXT("Shipyard")) return AShipyardActor::StaticClass();
@@ -190,8 +194,8 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
 
 FString ShipVisualCatalog::IconFolder(const FString& DesignName)
 {
-    if (DesignName.Equals(TEXT("Mentor"))) return TEXT("Orion");
-    if (DesignName.Equals(TEXT("Varkesh"))) return TEXT("Dragon");
+    if (DesignName.Equals(TEXT("Mentor")) || DesignName.Equals(TEXT("AvengerCVL"))) return TEXT("Orion");
+    if (DesignName.Equals(TEXT("Varkesh")) || DesignName.Equals(TEXT("VarkeshFCL"))) return TEXT("Dragon");
     if (DesignName.Equals(TEXT("GOD"))) return TEXT("Relay1");
     if (DesignName.Equals(TEXT("Shipyard"))) return TEXT("Station1");
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");

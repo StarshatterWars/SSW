@@ -479,7 +479,7 @@ FlightDeck::ExecFrame(double Seconds)
         if (Ground && Slot->state==QUEUED && Ground->WaitingForRunway(*SlotShip))
             Ground->FinishDeparture();
         if (SlotShip && IsLaunchDeck() && (Slot->state==READY || Slot->state==QUEUED) &&
-            TrainingCarrier::IsPermanent(*carrier))
+            TrainingCarrier::HasThroughDeck(*carrier))
         {
             const double Scale=TrainingCarrier::IsMarakan(*carrier) ? 2. : 1.;
             const double Side=index==0 ? 1. : -1.;
@@ -1577,7 +1577,7 @@ FlightDeck::Dock(Ship* s)
 
 	auto* Airfield=Cast<AJanekStationShipActor>(carrier->GetNativePresentation());
     slots[slotIndex].taxi_home=Airfield && Airfield->CanTaxiHome(*s);
-    slots[slotIndex].mentor_roll=TrainingCarrier::IsPermanent(*carrier);
+    slots[slotIndex].mentor_roll=TrainingCarrier::HasThroughDeck(*carrier);
     slots[slotIndex].maneuver=MentorCircuit::Action::Park;
     if (IsMentorDrill(carrier,s))
         if (FlightDeck* Lead=carrier->GetFlightDeck(0))
@@ -1660,7 +1660,7 @@ FlightDeck::Inbound(InboundSlot*& s)
 bool FlightDeck::HasRecoveryDoorStop() const
 {
     const auto* CarrierActor = carrier ? Cast<ACarrierActor>(carrier->GetNativePresentation()) : nullptr;
-    return IsRecoveryDeck() && CarrierActor && !TrainingCarrier::IsPermanent(*carrier) && CarrierActor->HasRecoveryBay(index);
+    return IsRecoveryDeck() && CarrierActor && !TrainingCarrier::HasThroughDeck(*carrier) && CarrierActor->HasRecoveryBay(index);
 }
 
 bool FlightDeck::IsRecoveryTransferring(const Ship* Fighter) const

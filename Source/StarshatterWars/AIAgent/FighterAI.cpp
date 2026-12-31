@@ -207,7 +207,7 @@ FighterAI::ExecFrame(double s)
                 const FVector Approach = deck->StartPoint() - Dst;
 
                 const Ship* carrier = deck->GetCarrier();
-                const bool bMentor=carrier && TrainingCarrier::IsPermanent(*carrier);
+                const bool bMentor=carrier && TrainingCarrier::HasThroughDeck(*carrier);
                 if (bMentor && time_to_dock<=22. && deck->PracticeWaveOff(ship))
                 {
                     time_to_dock=0.;
@@ -1673,7 +1673,7 @@ FighterAI::SeekTarget()
                     }
 
                     inbound->SetFinal(true);
-                    if (const FlightDeck* Deck = inbound->GetDeck(); Deck && !ship->IsAirborne() && (Deck->HasRecoveryDoorStop() || (Deck->GetCarrier() && TrainingCarrier::IsPermanent(*Deck->GetCarrier()))))
+                    if (const FlightDeck* Deck = inbound->GetDeck(); Deck && !ship->IsAirborne() && (Deck->HasRecoveryDoorStop() || (Deck->GetCarrier() && TrainingCarrier::HasThroughDeck(*Deck->GetCarrier()))))
                         inbound->SetGuidedFinal(true);
                     if (!ship->IsAutoLandEngaged()) ship->LowerGear();
                     result.brake = 1;

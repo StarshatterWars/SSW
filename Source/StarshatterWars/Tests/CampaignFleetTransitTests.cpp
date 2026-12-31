@@ -10,6 +10,8 @@
 #include "QuantumDrive.h"
 #include "Farcaster.h"
 #include "FlightDeck.h"
+#include "RecoveryGuidance.h"
+#include "Camera.h"
 #include "Hangar.h"
 #include "LocalGameStateSave.h"
 #include "StarSystem.h"
@@ -65,6 +67,25 @@ bool FTrainerCircuitTest::RunTest(const FString&)
         Lane->SetEndPoint(FVector(Offset,4,-30));
         Lane->AddSlot(FVector(Offset,4,-30),static_cast<uint32>(CLASSIFICATION::FIGHTER));
         Lane->Orient(School);
+        if (Lane->IsRecoveryDeck())
+        {
+            const FVector Start=Lane->StartPoint(),End=Lane->EndPoint(),Up=School->GetCam().vup();
+            const FVector Mid=(Start+End)*.5;
+            double Value=0.;
+            TestTrue(TEXT("Ball on datum"),RecoveryGuidance::Ball(Start,End,Up,Mid,Value) && FMath::IsNearlyZero(Value));
+            TestTrue(TEXT("Ball high"),RecoveryGuidance::Ball(Start,End,Up,Mid+Up*5.,Value) && Value>0.);
+            TestTrue(TEXT("Ball low red"),RecoveryGuidance::Ball(Start,End,Up,Mid-Up*20.,Value) && Value<-.75);
+            TestFalse(TEXT("Ball clears at touchdown"),RecoveryGuidance::Ball(Start,End,Up,End,Value));
+            TestEqual(TEXT("Four ILS hoops on each through-deck lane"),Lane->NumHoops(),4);
+            for (int32 Ring=0;Ring<4;++Ring)
+            {
+                FVector Corners[4]{};
+                if (!TestTrue(TEXT("Recovery hoop exists"),Lane->GetILSHoopCorners(Ring,Corners))) return false;
+                const FVector Center=(Corners[0]+Corners[1]+Corners[2]+Corners[3])*.25;
+                const FVector Expected=FMath::Lerp(Lane->EndPoint(),Lane->StartPoint(),(Ring+1)*.25);
+                TestTrue(TEXT("ILS hoop follows the assigned centerline"),Center.Equals(Expected,.001));
+            }
+        }
     }
     for(int Landing=0;Landing<4;++Landing)
     {

@@ -51,6 +51,32 @@ def test(exe, data, fixture, state):
             assert school["Unit"][0]["UnitClass"]=="Carrier" and school["Unit"][0]["UnitDesign"]==station["design"]
             assert [r["UnitName"] for g in roster for r in g["Unit"] if r["UnitRegnum"]==station["registry"].split("-")[1]]==[station["name"]]
             assert wing["Unit"][0]["UnitDesign"]==craft and wing["Unit"][0]["UnitCount"]==12
+            alliance = station["design"] == "Mentor"
+            mobile = "AvengerCVL" if alliance else "VarkeshFCL"
+            [group] = [g for g in roster if any(u["UnitDesign"] == mobile for u in g["Unit"])]
+            assert group["Type"] == "CARRIER_GROUP" and group["ParentType"] == "FLEET"
+            [fleet] = [g for g in roster if g["Type"] == "FLEET" and g["Id"] == group["ParentId"]]
+            assert group["Region"] == fleet["Region"]
+            screen = ["Aegis", "Berents", "Berents"] if alliance else ["Praesidium", "Tiger", "Tiger"]
+            assert [u["UnitDesign"] for u in group["Unit"]] == [mobile, *screen]
+            [airwing] = [g for g in roster if g["ParentType"] == group["Type"] and g["ParentId"] == group["Id"]]
+            squadrons = [g for g in roster if g["ParentType"] == "WING" and g["ParentId"] == airwing["Id"]]
+            assert len(squadrons) == 2 and all(g["Region"] == group["Region"] for g in squadrons)
+            aircraft = {u["UnitDesign"]: u["UnitCount"] for g in squadrons for u in g["Unit"]}
+            assert aircraft == ({"Falcon": 12, "Stormhawk": 12} if alliance else {"Viper": 12, "Raptor": 12})
+            catalog = {r["Row"]: r for r in json.loads((data/"Ships/ships.json").read_bytes())}
+            assert catalog[mobile]["Quantum"] and not catalog[station["design"]]["Quantum"]
+            assert catalog[mobile]["FlightDeck"] == catalog[station["design"]]["FlightDeck"]
+            for layout in (catalog[mobile],catalog[station["design"]]):
+                assert len(layout["Drive"][0]["Ports"]) == 4
+                assert len(layout["Navlight"][0]["Beacons"]) == 8
+                jets=layout["Thruster"][0]["Ports"]
+                assert len(jets)==28 and len({port["PointName"] for port in jets})==28
+                assert {j["Direction"] for j in jets}=={"LEFT","RIGHT","FORE","AFT","TOP","BOTTOM"}
+                assert all(sum(c["Type"]==kind for c in layout["Computer"])==3 for kind in ("TACTICAL","COMMUNICATIONS"))
+                assert layout["DeathSpiral"] and layout["Shield"] and layout["Power"]
+            assert len(catalog[mobile]["Weapon"])==4 and not catalog[station["design"]]["Weapon"]
+            print(group["Name"], "mobile carrier, screen, ship systems and squadrons passed")
             t=json.loads((data/f"Campaigns/{path}/Scenes/T1A.json").read_bytes())
             assert t["id"]==900003 and t["scene"]=="T1A" and t["missionRegion"]==school["Region"]==wing["Region"]
             host,squad,student=t["element"]

@@ -10,6 +10,8 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [x] Station the Avenger-class light carrier CVL-9 Mentor in the Janek orbital region. Use a dedicated straight-through light carrier derived from Orion systems and exclude the training hull from fleet deployment.
 - [x] Station FCL-19 Varkesh at Garden in Isham. Attach 901 Kestrels to Mentor and 902 Ash Talons to Varkesh in the OOB.
 - [x] Add optional T1A Touch and Go Practice after Carrier Qualifications for each faction. The sequence is a normal landing, a wave-off and go-around to landing, then a rolling touch-and-go followed by a full stop and side parking. Practice does not grant graduation.
+- [x] Assign CVL-10 Orison (Avenger class) to the Alliance First Fleet and FCL-20 Tir Varen (Varkesh class) to the Hegemony First Fleet. Each operational carrier has one area-defence destroyer, two frigates and two 12-aircraft squadrons. Only the mobile variants carry quantum drives.
+- [ ] Verify mobile light-carrier group deployment, simultaneous escort operations and recovery against a moving deck.
 - [ ] Fly both trainers in a rendered build. Check the two briefing-room handoffs, shutter timing, landing gear and external stores at the turnouts. Verify both trainers stay on station during a campaign deployment.
 - [ ] Connect authenticated multiplayer sortie travel and debriefs to the selected campaign session.
 - [ ] Give Freeverse a shared persistent timeline. Save a separate timeline per solo or co-op campaign, with its own clock, progression, fleet orders and casualties. Keep arena sessions isolated.

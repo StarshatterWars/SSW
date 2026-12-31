@@ -4673,7 +4673,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     const FlightDeck* LaunchDeck = Player.GetDock();
     SimRegion* Region = Player.GetRegion();
     // Trainer interiors use the same character-scale streaming and boarding handoff as ground bases.
-    const bool bTrainer = Carrier && TrainingCarrier::IsPermanent(*Carrier);
+    const bool bTrainer = Carrier && TrainingCarrier::HasThroughDeck(*Carrier);
     const bool bGroundBase = MissionPtr && !MissionPtr->IsFreeFlight() &&
         GetWorld()->GetNetMode() == NM_Standalone && Region && (bTrainer || Region->GetTerrain()) &&
         Carrier && Carrier->GetRegion() == Region;

@@ -1008,6 +1008,20 @@
       "AzimuthUnit": "Degrees",
       "DeckOverrides": [],
       "CoordinateScale": 1
+    },
+    {
+      "Name": "AvengerCVL",
+      "Mode": "FlightOperations",
+      "AzimuthUnit": "Degrees",
+      "DeckOverrides": [],
+      "CoordinateScale": 1
+    },
+    {
+      "Name": "VarkeshFCL",
+      "Mode": "FlightOperations",
+      "AzimuthUnit": "Degrees",
+      "DeckOverrides": [],
+      "CoordinateScale": 1
     }
   ]
 }

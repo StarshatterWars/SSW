@@ -134,11 +134,67 @@ for side in [-1,1]:
         bay(x,35,54,6,70,2,3)
         for y in range(5,68,7):
             bay(x,y,52.9,3,3,1,5 if x>0 else 6)
+    # Clad the visible end of the arresting deck without intruding above the sill.
+    bay(-440.3,39,-7,1.4,76,11,3,1)
+    for j in range(6):
+        y=7+j*13
+        bay(-441.2,y,-7,1.4,11.9,9.6,0,.9)
+        bay(-442,y,-8,1,9.2,4.6,2,.6)
+        for z in (-9,-7):
+            bay(-442.6,y,z,.55,8,.6,3)
+        bay(-442,y,-3.8,1,8,1,4)
+    for y in (6,32,58):
+        bay(-442.7,y,-3.8,.6,4,1.1,5)
+    for j in range(5):
+        y=8+j*15
+        bay(-425.5,y,61,1.6,14,9,3,.9)
+        bay(-426.5,y,61,1.4,13,7,0,.6)
+        bay(-427.5,y,61,1,9,3,2,.3)
+        bay(-428.1,y,61,.5,7,1.1,6 if j in (0,4) else 5)
+    # Flush taxi lights and caution studs straddle the retracting blast shields.
+    for j in range(22):
+        x=112+j*14
+        for y in (28,36):
+            bay(x,y,.075,2.6,1.2,.08,3)
+            bay(x,y,.115,1.8,.7,.008,5)
+    for x in (94,108):
+        for dy in range(-15,16,3):
+            bay(x,32+dy,.08,.65,1.5,.07,6)
+    bay(-431,80,26,9,6,65,3,1)
     # Four recessed engines clear of the landing vector.
     for z in [7,44]:
-        for x,l,r,i,m in [(-442,13,17,12,3),(-447,7,16,12,0),(-449,3,15,12,1),
-                          (-443,5,12,9,5),(-441,10,9,1,3),(-444,4,6,2,5)]:
-            ring(x,side*104,z,l,r,i,m)
+        # Revolved metal throat. Each axial step has a different radial profile.
+        def annulus(path,slot,n=32):
+            start=len(verts)
+            for xx,r in path:
+                verts.extend((xx,side*104+r*cos(tau*j/n),z+r*sin(tau*j/n)) for j in range(n))
+            for i in range(len(path)):
+                a=start+n*i
+                b=start+n*((i+1)%len(path))
+                for j in range(n):
+                    k=(j+1)%n
+                    faces.append((a+j,a+k,b+k,b+j))
+                    ids.append(slot)
+        annulus([(-448,15),(-442,17.6),(-430,17.6),(-430,2),(-438,2),(-441,9),(-448,12)],3)
+        annulus([(-449,14.8),(-447,16),(-445,16),(-445,13),(-449,12.4)],0)
+        annulus([(-448.8,12.7),(-443,11),(-440,8),(-441,7),(-444,9),(-448.8,11.5)],2)
+        annulus([(-446,10.8),(-445,10.6),(-445,9.6),(-446,10)],5)
+        annulus([(-442,8.6),(-440,8.1),(-440,3),(-442,3)],5)
+        annulus([(-445,2),(-441,4),(-437,4),(-437,.2),(-445,.2)],1)
+        for j in range(24):
+            # Alternating ceramic petals and heat gaps inside each annular rim.
+            def petal(xx,r,R):
+                return xx,[(side*104+a*cos(tau*(j+k)/24),z+a*sin(tau*(j+k)/24))
+                           for a,k in ((r,.06),(R,.06),(R,.94),(r,.94))]
+            loft([petal(-448.9,11.4,12.6),petal(-446.5,10.5,12.1)],4 if j%6==0 else 3)
+            loft([petal(-448.5,14.9,15.3),petal(-444,16,17.2)],1 if j%3==0 else 2)
+        for y in (83,125):
+            bay(-422,y,z,11,4,26,3,.8)
+            for h in (-8,0,8):
+                bay(-428,y,z+h,2,3,4,0,.5)
+        # Inner recovery jamb markers stay visible outside the exhaust discs.
+        for h in (-11,-5,1,7,13):
+            bay(-434,79,z+h,8,2.5,3,5 if h!=13 else 6,.4)
     for j in range(9):
         bay(-305+j*70,55,72,62,8,9,0,2)
         for k in range(6):
@@ -317,18 +373,42 @@ if not marakan:
         box(-10,y,98,26,5,1.4,5)
 
 if marakan:
-    # Swept lateral vanes and an armoured double dorsal spine.
+    # Recessed lateral jets in the Marakan shoulder bands.
+    # Six-sided plan: flat stern and bow, four facets meeting at the turnouts.
+    # Y doubles below. Compute the edge in final metres to avoid a kink at x=-30.
+    def station(x):
+        return x+max(-30,min(134,x))
+    def beam(x):
+        t=station(x)
+        return 200-abs(t-80)*(49/542 if t<80 else 50/490)
     for side in (-1,1):
-        for x in [-315,-229,-143,-57,29,115,201,287]:
-            loft([(x-47,section(side*153,28,8,74,3)),
-                  (x+6,section(side*170,4,14,49,5)),
-                  (x+22,section(side*174,-6,7,26,2))],1)
-            box(x+15,side*174,-5,13,1,14,5)
+        def armour(x,extra):
+            b=beam(x)+extra
+            profile=[(134,-18),(b-10,-18),(b,12),(b,37),(b-11,68),(134,68)]
+            if side<0: profile.reverse()
+            return x,[(side*y,25+(z-25)*(.83 if extra==-4 else 1)) for y,z in profile]
+        loft([armour(x,-4) for x in (-432,40,436)],3)
+        for x in (-370,-260,-150,-40,40,139,253,367):
+            loft([armour(x+d,q) for d,q in [(-22,-3),(-17,0),(0,0),(17,0),(22,-3)]],0)
+            for z,sz,mat in [(25,17,1),(25,6,3),(25,2,5)]:
+                loft([(a,section(side*(beam(a)-.35+(mat-1)*.12),z,1.1,sz,0))
+                      for a in (x-12,x,x+12)],mat)
+            box(x,side*143,68,28,15,3,1,.6)
+            if x in (-260,-150,139,253):
+                for dx in (-7,7):
+                    begin=len(verts)
+                    ring(-1,0,0,3,5,3,3,12)
+                    ring(1,0,0,.6,3,1,5,12)
+                    for k in range(begin,len(verts)):
+                        u,v,w=verts[k]
+                        verts[k]=(x+dx-side*v,side*(beam(x+dx)+u),35+w)
+        # Subdivide the collision envelope at the widest point.
+        for a,b in [(-415,-238),(-238,-80),(-80,40),(40,155),(155,300),(300,396)]:
+            width=min(beam(a),beam(b))-138
+            colliders.append(((a+b)/2,side*(134+width/2),24,b-a,width,65))
         for j in range(8):
             x=-350+j*90
             loft([(x,section(side*34,87,14,26,4)),(x+85,section(side*34,80,10,10,3))],1)
-    def station(x):
-        return x+max(-30,min(134,x))
     verts=[(station(x),2*y,z) for x,y,z in verts]
     colliders=[((station(x-l/2)+station(x+l/2))/2,2*y,z,station(x+l/2)-station(x-l/2),2*w,h) for x,y,z,l,w,h in colliders]
 
@@ -380,6 +460,32 @@ def verify():
                 assert (max(v.x for v in points)<=(84 if marakan else 42) or min(v.x for v in points)>=(264 if marakan else 132) or
                         min(v.y for v in points)>=(266 if marakan else 133) or max(v.y for v in points)<=(-266 if marakan else -133)),o.name
     obj=bpy.data.objects[name]
+    # Identify individual capped rib shells by their full vertical section,
+    # including after FBX triangulation. Reject a sheet or inverted component.
+    bm=bmesh.new()
+    bm.from_mesh(obj.data)
+    unseen=set(bm.verts)
+    ribs=[]
+    while unseen:
+        part=[unseen.pop()]
+        for point in part:
+            for edge in point.link_edges:
+                other=edge.other_vert(point)
+                if other in unseen:
+                    unseen.remove(other)
+                    part.append(other)
+        z=[v.co.z for v in part]
+        if abs(min(z)+18)>.02 or abs(max(z)-(68 if marakan else 74))>.02:
+            continue
+        volume=0.
+        for face in {f for v in part for f in v.link_faces}:
+            a,*tail=[v.co-part[0].co for v in face.verts]
+            volume+=sum(a.dot(b.cross(c))/6 for b,c in zip(tail,tail[1:]))
+        assert volume>1000,volume
+        ribs.append(volume)
+    bm.free()
+    assert len(ribs)==(16 if marakan else 34),len(ribs)
+    print("SOLID_RIBS",len(ribs),"minimum cubic metres",round(min(ribs)))
     assert abs(obj.dimensions.x-(1053 if marakan else 976))<.05 and len(obj.data.uv_layers)==1
     assert [m.name for m in obj.data.materials]==['Titanium','FleetBlue','FlightDeck','Machinery','Ivory','Guidance','Amber']
     print(name+'_VERIFIED',tuple(obj.dimensions),len(obj.data.loop_triangles),len(bpy.context.scene.objects)-1)

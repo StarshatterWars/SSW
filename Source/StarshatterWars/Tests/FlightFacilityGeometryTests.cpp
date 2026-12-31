@@ -4,6 +4,9 @@
 #include "ShipVisualCatalog.h"
 #include "NativeShipGeometry.h"
 #include "ShipActor.h"
+#include "AvengerCarrierActor.h"
+#include "FlightDeckShield.h"
+#include "Components/TextRenderComponent.h"
 #include "Camera.h"
 #include "GameStructs.h"
 #include "FlightFacilityCatalog.h"
@@ -50,6 +53,37 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
         auto* Actor=World->SpawnActorDeferred<AShipActor>(Class,FTransform::Identity,nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if(!TestNotNull(TEXT("Facility preview actor"),Actor))continue;
         Actor->bAutoRebuildGeneratedComponents=false;Actor->FinishSpawning(FTransform::Identity);
+        if(Name==TEXT("AvengerCVL") || Name==TEXT("Mentor") || Name==TEXT("Varkesh") || Name==TEXT("VarkeshFCL"))
+        {
+            auto* Light=Cast<AThroughDeckCarrierActor>(Actor);
+            if(!TestNotNull(TEXT("Light carrier actor"),Light)) return false;
+            Light->SetRegistryText(Light->bWideHull ? TEXT("FCL-20   TIR VAREN") : TEXT("CVL-9   MENTOR"));
+            const FVector Label=Light->SternRegistry->GetTextLocalSize();
+            TestTrue(TEXT("Registry fits transom stripe"),Label.Y>0 && Label.Y<=112.1 && Label.Z>0 && Label.Z<=5.6);
+            Light->InstallPassageFields();
+            if(!TestEqual(TEXT("Two launch and two recovery fields"),Light->Fields.Num(),4)) return false;
+            for(int32 Index=0;Index<4;++Index)
+            {
+                auto* Ripple=Light->Fields[Index].Get();
+                if(!TestNotNull(TEXT("Orion ripple field"),Ripple)) return false;
+                const auto Transform=Ripple->GetRootComponent()->GetRelativeTransform();
+                const double Y=(Index%2 ? -1. : 1.)*(Light->bWideHull ? 64. : 32.);
+                const double X=Transform.GetLocation().X;
+                TestTrue(TEXT("Field at correct end"),Index<2 ? X>400. : X< -400.);
+                TestTrue(TEXT("Assigned lane triggers passage"),Ripple->CheckPassage(
+                    Transform.InverseTransformPosition(FVector(X-5.,Y,12.)),
+                    Transform.InverseTransformPosition(FVector(X+5.,Y,12.))));
+                TestFalse(TEXT("Neighbouring lane cannot trigger this field"),Ripple->CheckPassage(
+                    Transform.InverseTransformPosition(FVector(X-5.,-Y,12.)),
+                    Transform.InverseTransformPosition(FVector(X+5.,-Y,12.))));
+            }
+            for(const auto& Gear:Light->Gear)
+            {
+                TestTrue(TEXT("Rail, sled and deflector fitted"),Gear.Track->GetStaticMesh() &&
+                    Gear.Sled->GetStaticMesh() && Gear.Shield->GetStaticMesh() && Gear.Travel>240.);
+                TestFalse(TEXT("Stowed deflector clears recovery"),Gear.Shield->IsVisible());
+            }
+        }
         if (Field)
         {
             Actor->SetActorScale3D(FVector(O->GetNumberField(TEXT("Scale"))));
@@ -139,7 +173,7 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
         Entry->SetArrayField(TEXT("decks"),Decks);Report.Add(MakeShared<FJsonValueObject>(Entry));Actor->Destroy();
     }
     auto Root=MakeShared<FJsonObject>();Root->SetStringField(TEXT("scope"),TEXT("Read-only spawned Blueprint/primary cooked hull centerline inventory. Center rays are diagnostic, not full craft-clearance or a flown launch/recovery certification. Compound hulls/doors may require additional component testing."));Root->SetArrayField(TEXT("facilities"),Report);FString Out;FJsonSerializer::Serialize(Root,TJsonWriterFactory<>::Create(&Out));
-    TestEqual(TEXT("Every authored carrier/base/station inventoried"),Report.Num(),25);
+    TestEqual(TEXT("Every authored carrier/base/station inventoried"),Report.Num(),27);
     TestTrue(TEXT("Geometry evidence written"),FFileHelper::SaveStringToFile(Out,*(FPaths::ProjectSavedDir()/TEXT("Analysis/FlightFacilityGeometry.json"))));return true;
 }
 #endif

@@ -11351,5 +11351,194 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "81st Light Carrier Group [Orison]",
+		"Type": "CARRIER_GROUP",
+		"Id": 81,
+		"Name": "Orison",
+		"DisplayName": "81st Light Carrier Group [Orison]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 235000,
+			"Y": -157000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Orison",
+				"UnitRegnum": "10",
+				"UnitRegion": "",
+				"UnitClass": "Carrier",
+				"UnitDesign": "AvengerCVL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Halberd",
+				"UnitRegnum": "411",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Shearwater",
+				"UnitRegnum": "640",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Northwake",
+				"UnitRegnum": "641",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Berents",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "181st Tactical Fighter Wing [Orison Air Wing]",
+		"Type": "WING",
+		"Id": 181,
+		"Name": "Orison Air Wing",
+		"DisplayName": "181st Tactical Fighter Wing [Orison Air Wing]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 235000,
+			"Y": -157000,
+			"Z": 0
+		},
+		"ParentType": "CARRIER_GROUP",
+		"ParentId": 81,
+		"UnitIndex": 0,
+		"Unit": []
+	},
+	{
+		"Row": "281st Intercept Squadron [Black Kites]",
+		"Type": "INTERCEPT_SQUADRON",
+		"Id": 281,
+		"Name": "Black Kites",
+		"DisplayName": "281st Intercept Squadron [Black Kites]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 235000,
+			"Y": -157000,
+			"Z": 0
+		},
+		"ParentType": "WING",
+		"ParentId": 181,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Black Kite",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Falcon",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "291st Fighter Squadron [Star Owls]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 291,
+		"Name": "Star Owls",
+		"DisplayName": "291st Fighter Squadron [Star Owls]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Jarnell",
+		"Location": {
+			"X": 235000,
+			"Y": -157000,
+			"Z": 0
+		},
+		"ParentType": "WING",
+		"ParentId": 181,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Star Owl",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Stormhawk",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

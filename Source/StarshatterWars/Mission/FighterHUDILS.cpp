@@ -6,6 +6,7 @@
 #include "StationServicesAI.h"
 #include "FlightDeck.h"
 #include "RecoveryGuidance.h"
+#include "Camera.h"
 #include "Styling/CoreStyle.h"
 #include "Sim.h"
 #include "SimRegion.h"
@@ -134,6 +135,34 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
         }
         if(Assigned && Assigned->GetDeck()==Deck)
         {
+            double Deviation=0.;
+            if(Carrier->GetClassification()==CLASSIFICATION::CARRIER && Assigned->Cleared() &&
+                Assigned->Approach()<=0 && Player->GetFlightPhase()!=EOPSMode::DOCKING &&
+                RecoveryGuidance::Ball(Start,Deck->EndPoint(),Carrier->GetCam().vup(),Player->GetLocation(),Deviation))
+            {
+                // Keep the optical landing aid readable on the pilot's left,
+                // independent of how small the recovery aperture projects.
+                const FVector2D Size=Geometry.GetLocalSize();
+                const FVector2D Datum(Size.X*.31,Size.Y*.52);
+                const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+                auto Lamp=[&](double X,double Y,double W,double H,FLinearColor Tint)
+                {
+                    FSlateDrawElement::MakeBox(Elements,Layer+5,
+                        Geometry.ToPaintGeometry(FVector2D(W,H),FSlateLayoutTransform(Datum+FVector2D(X-W*.5,Y-H*.5))),
+                        White,ESlateDrawEffect::None,Tint);
+                };
+                Lamp(0,0,18,92,FLinearColor(0,0,.01f,.62f));
+                for(int Side:{-1,1})
+                    for(int Light=0;Light<4;++Light)
+                        Lamp(Side*(15+8*Light),0,6,4,FLinearColor(.08f,1.f,.26f));
+                const FLinearColor Lens=Deviation<-.75 ? FLinearColor(1.f,.035f,.01f) : FLinearColor(1.f,.54f,.025f);
+                for(int Row=-5;Row<=5;++Row)
+                    Lamp(0,Row-38.*Deviation,2.*FMath::Sqrt(31.-Row*Row),1.25,Lens);
+                FSlateDrawElement::MakeText(Elements,Layer+6,
+                    Geometry.ToPaintGeometry(FVector2D(130,20),FSlateLayoutTransform(Datum+FVector2D(-42,49))),
+                    FString(TEXT("CALL THE BALL")),FCoreStyle::GetDefaultFontStyle("Bold",9),
+                    ESlateDrawEffect::None,FLinearColor::White);
+            }
             const FVector Aim=Assigned->Approach()>0 || !Assigned->Cleared()
                 ? Deck->ApproachPoint(Assigned->Approach())+Assigned->Offset()
                 : Assigned->Final()?Deck->EndPoint():Start;

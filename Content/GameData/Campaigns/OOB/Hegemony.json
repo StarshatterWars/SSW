@@ -16095,5 +16095,194 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "82nd Light Carrier Group [Tir Varen]",
+		"Type": "CARRIER_GROUP",
+		"Id": 82,
+		"Name": "Tir Varen",
+		"DisplayName": "82nd Light Carrier Group [Tir Varen]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": -233000,
+			"Y": 125000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Tir Varen",
+				"UnitRegnum": "20",
+				"UnitRegion": "",
+				"UnitClass": "Carrier",
+				"UnitDesign": "VarkeshFCL",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ish Var",
+				"UnitRegnum": "522",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Tal Venn",
+				"UnitRegnum": "776",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sul Kareth",
+				"UnitRegnum": "777",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "182nd Tactical Fighter Wing [Tir Varen Air Wing]",
+		"Type": "WING",
+		"Id": 182,
+		"Name": "Tir Varen Air Wing",
+		"DisplayName": "182nd Tactical Fighter Wing [Tir Varen Air Wing]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": -233000,
+			"Y": 125000,
+			"Z": 0
+		},
+		"ParentType": "CARRIER_GROUP",
+		"ParentId": 82,
+		"UnitIndex": 0,
+		"Unit": []
+	},
+	{
+		"Row": "282nd Intercept Squadron [Moonlances]",
+		"Type": "INTERCEPT_SQUADRON",
+		"Id": 282,
+		"Name": "Moonlances",
+		"DisplayName": "282nd Intercept Squadron [Moonlances]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": -233000,
+			"Y": 125000,
+			"Z": 0
+		},
+		"ParentType": "WING",
+		"ParentId": 182,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Moonlance",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Viper",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "292nd Fighter Squadron [Night Arrows]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 292,
+		"Name": "Night Arrows",
+		"DisplayName": "292nd Fighter Squadron [Night Arrows]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": -233000,
+			"Y": 125000,
+			"Z": 0
+		},
+		"ParentType": "WING",
+		"ParentId": 182,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Night Arrow",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Raptor",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]
