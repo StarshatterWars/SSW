@@ -37,6 +37,7 @@ public:
     virtual void      FindObjective() override;
 
 protected:
+    bool bHoldingCarrierScreen=false;
     // accumulate behaviors:
     virtual void      Navigator() override;
     virtual Steer     SeekTarget() override;

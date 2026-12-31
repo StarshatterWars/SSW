@@ -38,8 +38,10 @@ def summarize(root):
     combat=(root/"run1.combat").exists()
     areas={"Janek"} if (root/"run1.single").exists() else {"Janek","Trellis"}
     size=64//len(areas)
+    fleet=(root/"run1.fleet").exists()
+    defenders=5 if fleet else int(combat)
     # A destroyed guard can leave the final snapshot during recovery.
-    assert all(p["visible"] in ((size,size+1) if combat else (size,)) for p in flights)
+    assert all(size<=p["visible"]<=size+defenders for p in flights)
     assert all(sum(p["region"]==region for p in flights)==size for region in areas)
     # Discovery publishes every two seconds. Discard the first publication
     # interval in both clean windows to exclude stale seat counts.
@@ -82,7 +84,7 @@ def summarize(root):
                     if " systems=" in line:
                         assert int(re.search(r"systems=(\d+)",line)[1])>0,line
                         cockpit.add(log.parent.name)
-                        if combat and f" visible={size+1} " in line:
+                        if combat and f" visible={size+defenders} " in line:
                             saw_guard.add(log.parent.name)
     attempted,dropped=map(sum,zip(*run["packets"].values()))
     assert len(cockpit) in (0,64)
@@ -102,14 +104,40 @@ def summarize(root):
             pilotsRequestingMissiles=sum(p["combat"]["volleys"]>0 for p in flights))
         from collections import Counter
         summary["combat"]["impactReasons"]=dict(Counter(
-            line.split("[ScreenImpact] ")[1] for line in lines if "[ScreenImpact] " in line))
+            line.split("[ScreenImpact] ")[1].split(" victim=")[0] for line in lines if "[ScreenImpact] " in line))
         summary["combat"]["killsByWeapon"]=dict(Counter(
             line.split("[ScreenKill] ")[1].split(" target=")[0] for line in lines if "[ScreenKill] " in line))
+        if fleet:
+            escorts={m[1]:int(m[2]) for line in lines if (m:=re.search(
+                r"\[RangeEscort\] name=(\S+).* mounts=(\d+)",line))}
+            assert set(escorts)=={"Courageous","Asher","Shaw","Wardstone"} and min(escorts.values())>0,escorts
+            oob=Path(__file__).resolve().parents[2]/"Content/GameData/Campaigns/OOB/Alliance.json"
+            group=next(g for g in json.loads(oob.read_text(encoding="utf-8-sig")) if g["Row"]=="4th CVBG [Orion]")
+            expected={(u["UnitName"],str(u["UnitRegnum"]),u["UnitDesign"]) for u in group["Unit"]}
+            actual={m.groups() for line in lines if (m:=re.search(
+                r"\[RangeEscort\] name=(\S+) registry=(\S+) design=(\S+)",line))}
+            assert actual|{("Orion","6","Orion")}==expected,(actual,expected)
+            destroyed=[line for line in lines if "[ScreenKill]" in line]
+            assert len({line.split(" target=")[1].split()[0] for line in destroyed})==len(destroyed)
+            kills=Counter(line.split(" source=")[1].strip() for line in destroyed)
+            summary["combat"]["carrierSpawns"]=sum("[RangeStart]" in line for line in lines)
+            summary["combat"]["escortLastHull"]={m[1]:float(m[2]) for line in lines if (m:=re.search(
+                r"\[RangeCredits\] ship=(\S+) hits=\d+ hull=([0-9.]+)",line))}
+            summary["combat"]["escortMounts"]=escorts
+            summary["combat"]["firesByHull"]=dict(Counter(line.split(" from=")[1].split()[0]
+                for line in lines if "[ScreenFire] " in line))
+            summary["combat"]["impactsByHull"]=dict(Counter(line.split(" victim=")[1].strip()
+                for line in lines if "[ScreenImpact] " in line and " victim=" in line))
+            summary["combat"]["killsByHull"]=dict(kills)
+            summary["combat"]["carrierCredits"]=guards["Janek"]["intercepts"]
+            summary["combat"]["fleetKills"]=sum(kills.values())
         summary["combat"]["verified"]=(
             set(guards)==areas and len(saw_guard)==64 and
             all(g.get("gunners")==size and g.get("launchers")==size and
-                all(g.get(key,0)>0 for key in ("bolts","missiles","defense","intercepts","damage"))
+                all(g.get(key,0)>0 for key in ("bolts","missiles","defense","damage"))
                 for g in guards.values()) and
+            (any(kills[name]>0 for name in escorts) if fleet else
+             all(g.get("intercepts",0)>0 for g in guards.values())) and
             summary["combat"]["pilotsRequestingMissiles"]==64 and
             summary["combat"]["clientsWithShots"]==64 and
             summary["combat"]["clientsWithMissiles"]==64)

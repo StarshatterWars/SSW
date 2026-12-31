@@ -25,4 +25,14 @@ inline bool Inbound(const Ship& Hull, const SimShot& Round)
     const double Time=FMath::Min(Closing/SpeedSq,double(Round.GetLife()));
     return (Offset+Relative*Time).SizeSquared() <= FMath::Square(double(Hull.GetRadius()+Round.GetRadius()));
 }
+
+// An escort can screen its assigned hull even when a boresight launch
+// has no seeker lock. Never use a stale assignment across region changes.
+inline bool InboundToWard(const Ship& Escort, const SimShot& Round)
+{
+    const Ship* Ward=Escort.GetWard();
+    return Ward && Ward!=&Escort && Ward->GetIFF()==Escort.GetIFF() &&
+        Ward->GetRegion()==Escort.GetRegion() && !Ward->IsDead() && !Ward->IsDying() &&
+        Inbound(*Ward,Round);
+}
 }

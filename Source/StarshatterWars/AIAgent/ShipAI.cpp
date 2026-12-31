@@ -17,7 +17,7 @@
 
 #include "ShipAI.h"
 #include "TransportDefense.h"
-#include "EscortTactics.h"
+#include "ScreenStation.h"
 #include "HAL/IConsoleManager.h"
 #include "SimRegion.h"
 #include "Weapon.h"
@@ -1001,13 +1001,13 @@ ShipAI::ReviewScreen(Ship* Lead)
     LastScreenReview = Game::GetGameTime();
     AssignedSector = -1;
     if (!Lead || !Lead->GetRegion() || !Lead->CanShareTracks() || !ship->CanShareTracks()) return;
-    int32 Slot = 0;
+    TArray<Ship*,TInlineAllocator<16>> Earlier;
     for (ListIter<Ship> It=Lead->GetRegion()->GetShips(); ++It;) {
         Ship* Other=It.value();
         if (Other && Other!=ship && Other->GetWard()==Lead && Other->IsStarship() &&
             Other->GetIFF()==ship->GetIFF() && Other->GetIdentity()<ship->GetIdentity() &&
             !Other->IsDead() && !Other->IsDying() && !Other->IsPlayer() && !Other->HasNetworkPilot())
-            ++Slot;
+            Earlier.Add(Other);
     }
     uint16 Covered=0;
     bool HasScreen=false;
@@ -1031,7 +1031,12 @@ ShipAI::ReviewScreen(Ship* Lead)
             }
         }
     }
-    if (HasScreen) AssignedSector=SSWEscort::GapForSlot(Covered,Slot);
+    if (HasScreen || Lead->GetClassification()==CLASSIFICATION::CARRIER) {
+        Earlier.Sort([](const Ship& A,const Ship& B){return A.GetIdentity()<B.GetIdentity();});
+        uint16 Taken=0;
+        for (Ship* Other:Earlier) SSWEscort::ReserveStation(*Other,Covered,Taken);
+        AssignedSector=SSWEscort::ReserveStation(*ship,Covered,Taken);
+    }
 }
 
 static TAutoConsoleVariable<int32> CVarAdaptiveScreen(TEXT("ssw.AI.AdaptiveScreen"),1,
@@ -1080,9 +1085,9 @@ ShipAI::FindObjectiveFormation()
         if (!ScreenReviewed || uint32(Game::GetGameTime()-LastScreenReview)>=5000u)
             ReviewScreen(lead);
         if (AssignedSector>=0) {
-            const auto D=SSWEscort::Sector(AssignedSector);
+            const auto D=SSWEscort::StationOffset(*ship,*lead,AssignedSector,f.Size());
             const auto& Basis=lead->GetCam();
-            obj_w += (Basis.vrt()*D.X + Basis.vup()*D.Y + Basis.vpn()*D.Z)*f.Size();
+            obj_w += (Basis.vrt()*D.X + Basis.vup()*D.Y + Basis.vpn()*D.Z);
             f=FVector::ZeroVector;
         }
     }

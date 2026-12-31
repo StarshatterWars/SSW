@@ -120,6 +120,7 @@ StarshipAI::~StarshipAI()
 void
 StarshipAI::FindObjective()
 {
+    bHoldingCarrierScreen=false;
     distance =
         0.0;
 
@@ -243,6 +244,17 @@ StarshipAI::FindObjective()
         if(!FCampaignFleet::CanMove(*ship))
         {ship->SetThrottle(0);ship->SetThrottleRequest(0);obj_w=ship->GetLocation();objective=Transform(obj_w);return;}
         HeroWithdraw=Hull->bHero && ship->Design() && ship->GetIntegrity()<.5*ship->Design()->integrity && threat;
+    }
+    // Track and fire independently while holding the carrier screen.
+    if (bNoOrder && !HeroWithdraw && !bDirected && !navpt && !farcaster && !patrol &&
+        Ward && Ward->GetClassification()==CLASSIFICATION::CARRIER && !Ward->IsDead() &&
+        !Ward->IsDying() && Ward->GetRegion()==ship->GetRegion() && Ward->GetIFF()==ship->GetIFF())
+    {
+        bHoldingCarrierScreen=true;
+        ship->SetDirectorInfo("Carrier Screen");
+        FindObjectiveFormation();
+        objective=Transform(obj_w);
+        return;
     }
     if (bHold || HeroWithdraw ||
         (!bDirected &&
@@ -685,7 +697,13 @@ StarshipAI::ThrottleControl()
     // Target pursuit or retreat
     //-------------------------------------------------------------
 
-    if (target ||
+    if (Ward && bHoldingCarrierScreen)
+    {
+        const double Desired=Ward->GetVelocity().Size()+FMath::Clamp((distance-100.)*.05,0.,150.);
+        throttle=FMath::Clamp(old_throttle+FMath::Clamp((Desired-ship_speed)*.2,-5.,5.),0.,100.);
+        brakes=ship_speed>Desired+5. ? .3 : 0.;
+    }
+    else if (target ||
         StrongThreat)
     {
         throttle =

@@ -25,7 +25,7 @@ def local_logs(work,out,name):
                 shutil.copyfile(src,out/src.name)
 
 
-def run(service,out,count,combat=False,single=False,patrol=False):
+def run(service,out,count,combat=False,single=False,patrol=False,fleet=False):
     if combat and count!=64: raise ValueError("Combat requires 64 seats")
     assert count in (2,64)
     out.mkdir(parents=True)
@@ -49,10 +49,11 @@ def run(service,out,count,combat=False,single=False,patrol=False):
                     config.write_text(json.dumps(settings))
                 samples=[]
                 with local_logs(work,out,name) as logs, worker(binary,pilots,state,logs,name,17883,
-                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}"]+([] if single else ["-SSWOfflineSplit"])+(["-SSWOfflineCombat"] if combat else [])+(["-SSWOfflinePatrolRange"] if patrol else []),instance,720) as p:
+                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}"]+([] if single else ["-SSWOfflineSplit"])+(["-SSWOfflineCombat"] if combat else [])+(["-SSWOfflinePatrolRange"] if patrol else [])+(["-SSWOfflineCVBG"] if fleet else []),instance,720) as p:
                     ready=out/(name+".ready")
                     pending=ready.with_suffix(".pending")
                     pending.write_text(str(count))
+                    if fleet: (out/(name+".fleet")).touch()
                     if single: (out/(name+".single")).touch()
                     if combat: (out/(name+".combat")).touch()
                     pending.replace(ready)
@@ -104,5 +105,5 @@ def run(service,out,count,combat=False,single=False,patrol=False):
 
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
-    if sys.argv[4:] not in ([],["--combat"],["--combat","--single"],["--combat","--single","--patrol"]): raise SystemExit("Expected optional --combat [--single [--patrol]]")
-    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3]),combat="--combat" in sys.argv,single="--single" in sys.argv,patrol="--patrol" in sys.argv)
+    if sys.argv[4:] not in ([],["--combat"],["--combat","--single"],["--combat","--single","--patrol"],["--combat","--single","--fleet"]): raise SystemExit("Expected optional --combat [--single [--patrol|--fleet]]")
+    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3]),combat="--combat" in sys.argv,single="--single" in sys.argv,patrol="--patrol" in sys.argv,fleet="--fleet" in sys.argv)

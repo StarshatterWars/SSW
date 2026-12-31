@@ -1,16 +1,37 @@
 // Development-only, loopback-only. Never used in persistent player worlds.
 #include "Game.h"
+#include "ScreenStation.h"
 namespace
 {
 struct FOfflineGuard
 {
     uint32 Id=0;
+    TArray<uint32> Escorts;
     int32 Wave=0, PriorHits=0, CurrentHits=0;
     double LostHull=0.;
     double InitialHull=0.;
     TSet<uint32> Seen, Gunners, Launchers;
     int32 Bolts=0, Missiles=0, Defense=0, Peak=0;
 };
+
+static int32 PrepareRangeDefender(Ship* Hull)
+{
+    Hull->SetNetworkPilot(true);
+    Hull->SetFlightPhase(EOPSMode::ACTIVE);
+    Hull->SetManualThrottle(0);
+    Hull->SetVelocity(FVector::ZeroVector);
+    Hull->SetEMCON(3);
+    int32 Mounts=0;
+    for (ListIter<WeaponGroup> Group=Hull->GetWeapons();++Group;)
+        for (ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
+            if (Gun->CanTarget(uint32(CLASSIFICATION::DRONE)))
+            {
+                Gun->SetPowerOn();
+                Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+                ++Mounts;
+            }
+    return Mounts;
+}
 
 void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
 {
@@ -45,20 +66,45 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
             if (!Guard->GetLocation().Equals(Centre,.1) || (!Row.Wave && FMath::Abs(Range-(FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePatrolRange")) ? 15000. : 4500.))>5.))
                 UE_LOG(LogTemp,Error,TEXT("[Range] Invalid spawn distance %.3f"),Range);
             // Hold station. Native point defence chooses its own tracks and fires.
-            Guard->SetNetworkPilot(true);
-            Guard->SetFlightPhase(EOPSMode::ACTIVE);
-            Guard->SetManualThrottle(0);
-            Guard->SetVelocity(FVector::ZeroVector);
-            Guard->SetEMCON(3);
-            int32 Mounts=0;
-            for (ListIter<WeaponGroup> Group=Guard->GetWeapons();++Group;)
-                for (ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
-                    if (Gun->CanTarget(uint32(CLASSIFICATION::DRONE)))
+            const int32 Mounts=PrepareRangeDefender(Guard);
+            if (!Row.Wave && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCVBG")))
+            {
+                // Alliance OOB, 4th CVBG. Opposite heights give overlapping
+                // fields of fire without allowing any gun to fire through its deck.
+                struct FScreen { const char* Name; const char* Number; const TCHAR* Class; };
+                const FScreen Screen[]={
+                    {"Courageous","100",TEXT("Courageous")},
+                    {"Asher","300",TEXT("Asher")},
+                    {"Shaw","301",TEXT("Asher")},
+                    {"Wardstone","390",TEXT("Aegis")}
+                };
+                uint16 Taken=0;
+                for (const auto& Unit:Screen)
+                {
+                    auto* Hull=ShipDesignRegistry::FindLegacy(FName(Unit.Class));
+                    Ship* Escort=Hull ? Simulation->CreateShip(Unit.Name,Unit.Number,Hull,Area->GetName(),
+                        OtherHand(Centre),2,0,nullptr) : nullptr;
+                    if (!Escort || Escort->GetRegion()!=Area)
                     {
-                        Gun->SetPowerOn();
-                        Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
-                        ++Mounts;
+                        UE_LOG(LogTemp,Error,TEXT("[Range] Invalid escort %hs"),Unit.Name);
+                        continue;
                     }
+                    const int32 Count=PrepareRangeDefender(Escort);
+                    const int Sector=SSWEscort::ReserveStation(*Escort,0,Taken);
+                    if (Sector<0) { UE_LOG(LogTemp,Error,TEXT("[Range] No station")); continue; }
+                    const FVector Station=SSWEscort::StationOffset(*Escort,*Guard,Sector,
+                        SSWEscort::Station(1,Guard->GetNavigationHullRadius()+Escort->GetNavigationHullRadius()).Size());
+                    Escort->MoveTo(Centre+Station);
+                    if (!Escort->GetLocation().Equals(Centre+Station,.1))
+                        UE_LOG(LogTemp,Error,TEXT("[Range] Invalid screen position"));
+                    Row.Escorts.Add(Escort->GetObjID());
+                    UE_LOG(LogTemp,Display,TEXT("[RangeEscort] name=%hs registry=%hs design=%s mounts=%d"),
+                        Unit.Name,Unit.Number,Unit.Class,Count);
+                }
+            }
+            // Rebind surviving escorts when the sustained load fixture replaces Orion.
+            for (uint32 Id:Row.Escorts)
+                if (Ship* Escort=Simulation->FindShipByObjID(Id)) Escort->SetWard(Guard);
             if (Row.Wave) { Row.PriorHits+=Row.CurrentHits; Row.LostHull+=Row.InitialHull; }
             ++Row.Wave;
             Row.CurrentHits=0;
@@ -78,9 +124,19 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
             int32 Hits=0,Locked=0,Tracking=0;
             for (ListIter<WeaponGroup> Group=Guard->GetWeapons();++Group;)
                 for (ListIter<Weapon> Gun=Group->GetWeapons();++Gun;) { Hits+=Gun->GetInterceptCount(); if(Gun->GetTarget()) ++Tracking; }
+            for (uint32 Id:Row.Escorts)
+                if (Ship* Escort=Simulation->FindShipByObjID(Id))
+                {
+                    int32 Credits=0;
+                    for (ListIter<WeaponGroup> Group=Escort->GetWeapons();++Group;)
+                        for (ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
+                            Credits+=Gun->GetInterceptCount();
+                    UE_LOG(LogTemp,Display,TEXT("[RangeCredits] ship=%hs hits=%d hull=%.1f position=%s"),
+                        Escort->GetName(),Credits,Escort->GetIntegrity(),*Escort->GetLocation().ToString());
+                }
             for (ListIter<Ship> Fighter=Area->GetShips();++Fighter;)
             {
-                if (Fighter.value()==Guard || !Fighter->HasNetworkPilot()) continue;
+                if (Fighter->GetIFF()==Guard->GetIFF() || !Fighter->HasNetworkPilot()) continue;
                 if (Fighter->GetTarget()!=Guard) { Fighter->SetEMCON(3); Fighter->LockTarget(Guard); }
                 if (Fighter->GetTarget()==Guard) ++Locked;
             }

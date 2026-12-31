@@ -292,7 +292,7 @@ void SimShot::ReportScreenImpact(Ship* Victim) const
 #if UE_SERVER && UE_BUILD_DEVELOPMENT
     static const bool RangeTest=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat"));
     if (RangeTest)
-        UE_LOG(LogTemp,Display,TEXT("[ScreenImpact] %hs %hs"),design->name.data(),ScreenOutcome(Victim->GetIFF()));
+        UE_LOG(LogTemp,Display,TEXT("[ScreenImpact] %hs %hs victim=%hs"),design->name.data(),ScreenOutcome(Victim->GetIFF()),Victim->GetName());
 #endif
     if (auto* Stats=ShipStats::Find(Victim->GetName())) {
         const FString Detail = FString::Printf(TEXT("#%d  %hs"),GetIdentity(),ScreenOutcome(Victim->GetIFF()));
@@ -312,6 +312,12 @@ void SimShot::AssignInterceptor(SimShot* Incoming)
             FMath::Max(1.0, double(design->speed));
         // A miss must not suppress close-in backup all the way to impact.
         Incoming->NoteScreen(GetIFF(),7);
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+        static const bool TraceRange=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat"));
+        if (TraceRange && owner)
+            UE_LOG(LogTemp,Display,TEXT("[ScreenFire] %hs from=%hs range=%.1f target=%d"),
+                design->name.data(),owner->GetName(),FVector::Distance(GetLocation(),Incoming->GetLocation()),Incoming->GetIdentity());
+#endif
         if (owner) {
             if (auto* Stats=ShipStats::Find(owner->GetName())) {
                 const FString Detail=FString::Printf(TEXT("#%d  %hs  fired %d"),Incoming->GetIdentity(),design->name.data(),GetIdentity());
@@ -354,7 +360,7 @@ bool SimShot::TryIntercept()
             EExplosionType::SHOT_BLAST, 20.f, 1.f, GetRegion());
 #if UE_SERVER && UE_BUILD_DEVELOPMENT
     if (FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
-        UE_LOG(LogTemp,Display,TEXT("[ScreenKill] %hs target=%d"),design->name.data(),Incoming->GetIdentity());
+        UE_LOG(LogTemp,Display,TEXT("[ScreenKill] %hs target=%d source=%hs"),design->name.data(),Incoming->GetIdentity(),owner ? owner->GetName() : "unknown");
 #endif
 #if WITH_EDITOR
     if (FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))

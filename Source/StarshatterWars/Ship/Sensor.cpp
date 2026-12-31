@@ -308,7 +308,9 @@ void Sensor::ExecFrame(double seconds)
             {
                 if (It->IsPrimary() || It->HasSeekerAssignment(ship) ||
                     FVector::DistSquared(It->GetLocation(),ship->GetLocation())>RangeSq) continue;
-                if (SSWPointDefence::Inbound(*ship,*It.value())) ProcessContact(It.value(),az1,az2);
+                if (SSWPointDefence::Inbound(*ship,*It.value()) ||
+                    SSWPointDefence::InboundToWard(*ship,*It.value()))
+                    ProcessContact(It.value(),az1,az2);
             }
         }
 
@@ -724,7 +726,8 @@ void Sensor::ProcessContact(SimShot* c_shot, double az1, double az2)
     // acquire an inbound hostile within the powered local sensor envelope.
     const bool Launch = rng <= sensor_range && capacity>0 &&
         energy*GetOperatingAvailability()>capacity*SENSOR_THRESHOLD &&
-        SSWPointDefence::Inbound(*ship,*c_shot);
+        (SSWPointDefence::Inbound(*ship,*c_shot) ||
+         (ship->IsStarship() && SSWPointDefence::InboundToWard(*ship,*c_shot)));
     const bool threat = Launch || c_shot->IsTracking(ship);
 
     // clip:

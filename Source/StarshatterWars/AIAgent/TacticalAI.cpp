@@ -23,6 +23,7 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "SimElement.h"
+#include "SimRegion.h"
 #include "Instruction.h"
 #include "RadioMessage.h"
 #include "RadioTraffic.h"
@@ -283,9 +284,30 @@ bool TacticalAI::CheckObjectives()
 
 	}
 
-	ship_ai->SetWard(ward);
+    // Only idle escorts in this element or its own battle group default
+    // to the carrier. Ship orders and flight plans have already taken priority.
+    if (!processed && elem && ship->GetRegion() && !ship->IsPlayer() && !ship->HasNetworkPilot() &&
+        !ship->IsAirborne() && ship->GetIFF()>0 &&
+        (ship->GetClassification()==CLASSIFICATION::FRIGATE ||
+         ship->GetClassification()==CLASSIFICATION::DESTROYER ||
+         ship->GetClassification()==CLASSIFICATION::CRUISER))
+    {
+        double Best=UE_DOUBLE_BIG_NUMBER;
+        for (ListIter<Ship> It=ship->GetRegion()->GetShips(); ++It;)
+        {
+            if (It->GetClassification()!=CLASSIFICATION::CARRIER || It->GetIFF()!=ship->GetIFF() ||
+                It->IsDead() || It->IsDying() || It->InTransition()) continue;
+            auto* Group=It->GetElement();
+            if (!Group || (Group!=elem && (!elem->GetCombatGroup() ||
+                Group->GetCombatGroup()!=elem->GetCombatGroup()))) continue;
+            const double Distance=FVector::DistSquared(It->GetLocation(),ship->GetLocation());
+            if (Distance<Best) { Best=Distance; ward=It.value(); }
+        }
+        if (ward) { roe=DEFENSIVE; processed=true; }
+    }
+    ship_ai->SetWard(ward);
 
-	return processed;
+    return processed;
 }
 
 // +--------------------------------------------------------------------+
@@ -515,7 +537,7 @@ bool TacticalAI::CheckFlightPlan()
 		}
 	}
 
-	if (ship_ai)
+	if (ship_ai && navpt)
 		ship_ai->SetWard(ward);
 
 	return (navpt != 0);

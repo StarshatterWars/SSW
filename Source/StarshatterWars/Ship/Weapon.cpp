@@ -597,6 +597,45 @@ static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
     const FVector Position = Incoming.GetLocation();
     const FVector R = Position - Muzzle;
     const FVector V = Incoming.GetVelocity() - BaseVelocity;
+    // At crossing angles a constant-speed lead can miss a boosting
+    // missile by several hull lengths. Project its motor and drag over
+    // the short bolt flight only, using Physical's integration order.
+    if (Incoming.GetType()==ESimObject::SHOT && Speed>0. && R.SizeSquared()<=FMath::Square(Speed*.45))
+    {
+        const auto& Round=static_cast<const SimShot&>(Incoming);
+        const auto* Motor=Round.GetDesign();
+        const double Slice=Physical::GetSubFrameLength();
+        if (Motor && Motor->guided && Round.GetMass()>0. && Slice>0. && !Round.IsPrimary())
+        {
+            const double Frame=FMath::Clamp(Game::FrameTime(),1./120.,.05);
+            const double Drag=Round.GetDrag();
+            const double Decay=FMath::Exp(-Drag*Slice);
+            const FVector Axis=Round.GetCam().vpn()/Round.GetMass();
+            FVector Delta=R, Velocity=Round.GetVelocity();
+            double Force=Round.GetThrust(), Time=0.;
+            double Gap=R.Size();
+            // Bound prediction cost even at unusual substep settings.
+            for (int Step=0; Step<64 && Time<.45; ++Step)
+            {
+                const FVector Before=Delta;
+                double Remaining=Frame;
+                while (Remaining>1.e-8 && Step<64)
+                {
+                    const double Dt=FMath::Min(Slice,Remaining);
+                    Velocity=(Velocity+Axis*(Force*Dt))*(Dt==Slice ? Decay : FMath::Exp(-Drag*Dt));
+                    Delta+=(Velocity-BaseVelocity)*Dt;
+                    Remaining-=Dt;
+                    if (Remaining>1.e-8) ++Step;
+                }
+                Time+=Frame;
+                const double NextGap=Delta.Size()-Speed*Time;
+                if (NextGap<=0.)
+                    return Muzzle+FMath::Lerp(Before,Delta,Gap/FMath::Max(UE_SMALL_NUMBER,Gap-NextGap));
+                Gap=NextGap;
+                Force=Force<Motor->thrust ? Force+Frame*5000. : Motor->thrust;
+            }
+        }
+    }
     const double Closing = -FVector::DotProduct(R, V);
     const double D = Closing*Closing + (Speed*Speed - V.SizeSquared()) * R.SizeSquared();
     if (D < 0.) return Position;
@@ -638,10 +677,11 @@ void Weapon::SelectTarget()
         const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
 
         double BestCost = 1.e30;
-        bool BestDirect = false;
+        int BestPriority = 0;
         // Shared contacts can support another ship only under point-defence
         // orders. Do not broaden general AI threat or warning queries.
         const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
+        const bool InterceptorOnly = Defense && design->name == "Mk7 Interceptor";
         const bool Assist = Defense && ship->IsStarship() && ship->GetIFF() > 0 &&
             ship->CanShareTracks();
         if (design->target_type & (int)CLASSIFICATION::DRONE) {
@@ -658,16 +698,46 @@ void Weapon::SelectTarget()
                             c_shot->IsDecoy() || !c_shot->GetDesign() || !c_shot->GetDesign()->guided ||
                             c_shot->GetDesign()->probe || c_shot->GetDesign()->decoy_type ||
                             c_shot->GetDesign()->damage <= 0) continue;
-                        const auto* Aim = c_shot->GetTarget();
+                        const auto* Aim = SSWPointDefence::InboundToWard(*ship,*c_shot)
+                            ? static_cast<const SimObject*>(ship->GetWard()) : c_shot->GetTarget();
                         if (!Aim || Aim->GetType() != ESimObject::SHIP) continue;
                         const auto* Ally = static_cast<const Ship*>(Aim);
                         if (Ally->GetRegion() != ship->GetRegion() || Ally->GetIFF() != ship->GetIFF() ||
                             Ally->IsDead() || Ally->IsDying()) continue;
                     }
-                    if (Defense && BestDirect && !Direct) continue;
+                    const Ship* WardHull=ship->GetWard();
+                    const bool CarrierThreat=Defense && WardHull &&
+                        WardHull->GetClassification()==CLASSIFICATION::CARRIER &&
+                        SSWPointDefence::InboundToWard(*ship,*c_shot);
+                    const int Priority=Defense ? (CarrierThreat ? 2 : Direct ? 1 : 0) : 0;
+                    if (Priority<BestPriority) continue;
                     TraceGate(c_shot,2);
                     const double Distance = FVector::Dist(c_shot->GetLocation(), muzzle_pts[0]);
-                    if (Distance < design->min_range || Distance > design->max_range) continue;
+                    if (Distance < design->min_range) continue;
+                    const bool PreTrack=Distance>design->max_range;
+                    if (PreTrack)
+                    {
+                        // Slew in advance for a closing contact. FireBarrel
+                        // still checks actual muzzle range at release.
+                        if (!CloseIn || !Defense) continue;
+                        const FVector R=c_shot->GetLocation()-muzzle_pts[0];
+                        const FVector V=c_shot->GetVelocity()-ship->GetVelocity();
+                        const double Closing=-FVector::DotProduct(R,V);
+                        if (Closing<=0. || (R+V*FMath::Min(.4,Closing/FMath::Max(1.,V.SizeSquared()))).SizeSquared()>
+                            FMath::Square(double(design->max_range))) continue;
+                    }
+                    // A Mk7 cannot arm during the first second. Do not
+                    // reserve a terminal track that needs immediate gunfire.
+                    if (InterceptorOnly)
+                    {
+                        const Ship* Protected=Direct ? ship : ship->GetWard();
+                        if (Protected && SSWPointDefence::Inbound(*Protected,*c_shot))
+                        {
+                            const FVector R=c_shot->GetLocation()-Protected->GetLocation();
+                            const FVector V=c_shot->GetVelocity()-Protected->GetVelocity();
+                            if (-FVector::DotProduct(R,V)<=V.SizeSquared()) continue;
+                        }
+                    }
                     TraceGate(c_shot,3);
                     const FVector Point = Defense && design->primary && !design->beam && shot_speed > 0
                         ? InterceptPoint(*c_shot, muzzle_pts[0], ship->GetVelocity(), shot_speed)
@@ -681,7 +751,8 @@ void Weapon::SelectTarget()
 
                     // Both axes slew concurrently. Charge the distance the threat can
                     // travel during traverse, retaining a small margin for a track in hand.
-                    double Cost = Distance;
+                    // Prefer shots that can be taken right now.
+                    double Cost = Distance + (PreTrack ? design->max_range : 0.);
                     if (Defense && design->slew_rate > 0)
                     {
                         const double Turn = FMath::Max(fabs(FMath::FindDeltaAngleRadians(double(old_azimuth),az)), fabs(el+old_elevation));
@@ -690,9 +761,9 @@ void Weapon::SelectTarget()
                     }
                     if (Defense && !CloseIn && !guided && c_shot->OtherStationTracking(ship->GetIFF(),ship->GetIdentity(),index))
                         Cost += .30 * (c_shot->GetVelocity()-ship->GetVelocity()).Size();
-                    if ((Defense && Direct && !BestDirect) || Cost < BestCost)
+                    if (Priority>BestPriority || Cost < BestCost)
                     {
-                        BestDirect = Direct;
+                        BestPriority = Priority;
                         BestCost = Cost;
                         targ = c_shot;
                         dist = Distance;
@@ -705,7 +776,7 @@ void Weapon::SelectTarget()
         dist *= 0.2;
         contact.reset();
         // A nearby ship cannot preempt an eligible missile on a defensive mount.
-        const bool MissilePriority = orders == WeaponsOrders::POINT_DEFENSE && (CloseIn || targ);
+        const bool MissilePriority = orders == WeaponsOrders::POINT_DEFENSE && (CloseIn || InterceptorOnly || targ);
         const bool RankShips = !ship->IsPlayer() && !ship->HasNetworkPilot();
         Ship* Ward = ship->GetWard();
         double BestShipScore = 0.;
@@ -872,6 +943,9 @@ SimShot* Weapon::Fire()
     {
         const bool DefensiveRelease = orders == WeaponsOrders::POINT_DEFENSE && target &&
             target->GetType() == ESimObject::SHOT;
+        if (DefensiveRelease && design->name=="Phalanx Cannon" &&
+            FVector::DistSquared(target->GetLocation(),muzzle_pts[0])>FMath::Square(double(design->max_range)))
+            return nullptr;
         refire = design->refire_delay;
 
         // The authoritative simulation creates gun and missile shots.
@@ -994,6 +1068,8 @@ SimShot* Weapon::FireBarrel(int n)
         return nullptr;
 
     const bool Defending = target && target->GetType() == ESimObject::SHOT;
+    if (orders==WeaponsOrders::POINT_DEFENSE && design->name=="Mk7 Interceptor" && !Defending)
+        return nullptr;
     if (Defending)
     {
         const auto* Incoming = static_cast<const SimShot*>(target);
