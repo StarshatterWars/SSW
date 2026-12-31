@@ -71,12 +71,15 @@ void FSSWPilotReplay::Advance(const FSSWPilotFrame& F,ssw::prediction::Move Comm
 
 bool FSSWPilotReplay::Present(const FSSWPilotFrame& F,double Now,double Latency,FVector& Point,FQuat& Facing)
 {
-    if (!F.ShipId || F.Stamp<0. || F.Mass<=0. || Now<Last) return false;
+    if (!F.ShipId || !FMath::IsFinite(F.Stamp) || !FMath::IsFinite(Now) ||
+        !FMath::IsFinite(Latency) || F.Stamp<0. || F.Mass<=0.) return false;
     if (Hull!=F.ShipId || Region!=F.Region)
     {
         *this=FSSWPilotReplay{};
         Hull=F.ShipId; Region=F.Region;
     }
+    // Reject stale frames before advancing the previous orientation or touching the pose.
+    if (Now<Last || F.Ack<History.Ack || F.Stamp<History.Sample) return false;
     const bool Fresh=F.Stamp>History.Sample;
     const double Dt=Last<0.?0.:Now-Last;
     const bool Smooth=Last>=0. && Dt<.25 && Now-Arrival<.5;
@@ -90,7 +93,6 @@ bool FSSWPilotReplay::Present(const FSSWPilotFrame& F,double Now,double Latency,
             const FQuat Continued=FRotationMatrix::MakeFromXZ(PilotAxes(Body.cam.vpn()),PilotAxes(Body.cam.vup())).ToQuat();
             Facing=LastFacing*Previous.Inverse()*Continued;
         }
-        if (F.Ack<History.Ack) return false;
         Body=FNativeFlightState{};
         Body.cam.SetOrientation(FVector::CrossProduct(F.Up,F.Forward).GetSafeNormal(),F.Up,F.Forward);
         Body.cam.MoveTo(F.Position);
@@ -103,7 +105,7 @@ bool FSSWPilotReplay::Present(const FSSWPilotFrame& F,double Now,double Latency,
         if (!History.Replay(F.Ack,F.Stamp,Now,Latency,[&](auto Move,double Duration){Advance(F,Move,Duration);})) return false;
         Arrival=Now;
     }
-    else if (Now-Arrival>.4 || F.Stamp<History.Sample) return false;
+    else if (Now-Arrival>.4) return false;
     else Advance(F,Preview.Id && Preview.Time==Now?Preview:History.Latest(),Dt);
     Last=Now;
     const FVector Predicted=F.Origin+PilotAxes(Body.cam.Pos()-F.Position);

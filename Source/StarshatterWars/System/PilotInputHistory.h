@@ -18,6 +18,7 @@ struct InputHistory {
     Move Active{};
     std::int64_t Ack=0;
     double Sample=-1.;
+    double Received=-1., Horizon=0.;
     const Move& At(unsigned index) const { return Moves[(Head+index)%Moves.size()]; }
     bool Push(Move m) {
         if (!std::isfinite(m.Time) || m.Id<=Ack ||
@@ -31,7 +32,12 @@ struct InputHistory {
     bool Replay(std::int64_t ack,double stamp,double now,double latency,Step step) {
         if (ack<Ack || stamp<=Sample || !std::isfinite(now) || !std::isfinite(stamp) ||
             !std::isfinite(latency)) return false;
+        const double elapsed=now-Received;
+        const double interval=stamp-Sample;
+        const bool continuous=Received>=0. && elapsed>=0. && elapsed<=.4 && interval<=.5 && Ack>0;
+        if (Received>=0. && elapsed<0.) return false;
         Sample=stamp;
+        Received=now;
         Ack=ack;
         while(Count && At(0).Id<=ack) {
             Active=At(0);
@@ -39,8 +45,21 @@ struct InputHistory {
             --Count;
         }
         if (Active.Id!=ack) Active={};
-        const double start=Count?At(0).Time:now-std::clamp(latency,0.,.15);
-        double t=std::clamp(start,now-.4,now);
+        // The oldest pending input jumps whenever acknowledgements arrive in batches.
+        // Advance the prior presentation clock using timestamp differences only:
+        // server stamp + horizon advances by local elapsed time, regardless of jitter.
+        // Ease toward the input backlog by at most 25 ms per second. Reset after
+        // outages, before the first applied control, and on a new hull/region.
+        const double backlog=Count?std::clamp(now-At(0).Time,0.,.4):std::clamp(latency,0.,.15);
+        if (continuous) {
+            // Backlog includes the outbound trip. Aim for the age of the incoming
+            // state plus half a 20 Hz control step when a ping estimate exists.
+            const double target=latency>0.?std::min(backlog,latency+.025):backlog;
+            const double carried=Horizon+elapsed-interval;
+            const double slew=.025*elapsed;
+            Horizon=std::clamp(carried+std::clamp(target-carried,-slew,slew),0.,.4);
+        } else Horizon=backlog;
+        double t=now-Horizon;
         auto command=Active;
         for(unsigned i=0;i<Count;++i) {
             const auto& next=At(i);

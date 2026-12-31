@@ -27,6 +27,27 @@ int main(int argc, char** argv)
     check(!history.Replay(13,1.,1.25,.12,step) && !history.Replay(11,2.,1.25,.12,step));
     check(history.Replay(24,2.,1.3,.1,step) && !history.Count && history.Latest().Id==24);
     check(!history.Push({23,1.4,0,0}));
+    // At 500 m/s, a 100 ms change in queue age used to displace a ship by
+    // 50 m even if the server reported perfectly uniform motion.
+    InputHistory timing;
+    for(int i=1;i<=8;++i) check(timing.Push({i,i*.05,0,100}));
+    auto seconds=[&](int ack,double stamp,double now) {
+        double duration=0.;
+        check(timing.Replay(ack,stamp,now,.12,[&](Move move,double dt){
+            check(move.Id>=ack && dt>0.);
+            duration+=dt;
+        }));
+        check(std::abs(duration-timing.Horizon)<1.e-9 && duration<=.400000001);
+        return duration;
+    };
+    const double a=seconds(1,2001.,.35);
+    const double b=seconds(5,2001.1,.48);
+    check(std::abs(500.*(.1+b-a-.13))<1.63);
+    const double c=seconds(8,2001.3,.55);
+    check(std::abs(500.*(.2+c-b-.07))<.88);
+    check(!timing.Replay(9,2001.4,.54,.12,step));
+    check(timing.Sample==2001.3 && timing.Ack==8 && std::abs(timing.Horizon-c)<1.e-9);
+    check(std::abs(seconds(8,2002.,1.3)-.12)<1.e-9);
     const auto begin=std::chrono::steady_clock::now();
     double checksum=0.;
     InputHistory full;
