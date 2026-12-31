@@ -54,12 +54,14 @@ struct Body {
             {"periodSeconds",period},{"eccentricity",eccentricity},
             {"inclinationDeg",std::clamp(row.value("inclination",0.),-180.,180.)},
             {"retrograde",row.value("retro",false)},{"rotationSeconds",row.value("rot",0.)*3600.},
-            {"tiltDeg",row.value("tilt",0.)},{"regions",json::array()}};
+            {"tiltRad",row.value("tilt",0.)},{"regions",json::array()}};
         if(row.contains("region")) for(const auto& region:row.at("region")) {
             body["regions"].push_back({{"name",region.at("name")},{"parent",name},{"type",region.at("type")},
-                {"orbitM",region.at("orbit")},{"inclinationDeg",region.at("inclination")},
+                {"orbitM",region.at("orbit")},{"inclinationRad",region.at("inclination")},
                 {"asteroidCount",region.at("asteroids")},{"asteroidType",region.at("asteroidType")},
                 {"gateDestinations",region.value("link",std::vector<std::string>{})}});
+            const double orbit=region.at("orbit");
+            body["regions"].back()["periodSeconds"]=orbit>0 && mass>0 ? tau*orbit/std::sqrt(gravity*mass/orbit) : 0.;
             if (region.contains("trainingCarrier")) {
                 const auto& carrier=region.at("trainingCarrier");
                 if (carrier.at("offsetM").get<std::vector<double>>().size()!=3 || !carrier.at("permanent").get<bool>())
@@ -201,10 +203,30 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
     // Fleet assignments do not change orbital topology or invalidate existing rock claims.
     for(const auto& entry:systems_) {
         auto topology=entry.second;
-        for(auto& body:topology.at("bodies")) for(auto& region:body.at("regions")) region.erase("trainingCarrier");
+        // Preserve the v1 topology hash for saved timelines and mining claims.
+        // Only this disposable hash input uses the old mislabelled keys.
+        for(auto& body:topology.at("bodies")) {
+            body["tiltDeg"]=body.at("tiltRad");
+            body.erase("tiltRad");
+            for(auto& region:body.at("regions")) {
+                region["inclinationDeg"]=region.at("inclinationRad");
+                region.erase("inclinationRad");
+                region.erase("trainingCarrier");
+                region.erase("periodSeconds");
+            }
+        }
         for(unsigned char byte:topology.dump()) hash=(hash^byte)*1099511628211ULL;
     }
     version_="fv1-"+std::to_string(hash);
+    // Normalize once after hashing the historical topology projection. A unit
+    // correction must not orphan campaign timelines or existing mining claims.
+    for(auto& entry:systems_) for(auto& body:entry.second.at("bodies")) {
+        body["inclinationRad"]=body.at("inclinationDeg").get<double>()*(tau/360.);
+        body.erase("inclinationDeg");
+        // Body tilt and legacy region inclinations are already radians.
+        for(auto& region:body.at("regions"))
+            region["inclinationRad"]=std::clamp(region.at("inclinationRad").get<double>(),-tau/2,tau/2);
+    }
 }
 json Universe::clock(std::int64_t utc) const {
     return {{"protocol",1},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},
@@ -222,7 +244,7 @@ json Universe::sample(const std::string& name,std::int64_t utc) const {
         if(parent>=0 && period>0) {
             p=positions.at(parent);
             const double a=body.at("axisM"), e=body.at("eccentricity");
-            const double i=body.at("inclinationDeg").get<double>()*tau/360.;
+            const double i=body.at("inclinationRad");
             const double mean=std::fmod((body.at("retrograde").get<bool>()?tau:-tau)*time/period,tau);
             double anomaly=mean;
             for(int j=0;j<16;++j) {
@@ -236,6 +258,19 @@ json Universe::sample(const std::string& name,std::int64_t utc) const {
             p[2]+=y*std::sin(i);
         }
         body["systemPositionM"]=p;
+        for(auto& region:body.at("regions")) {
+            const double periodSeconds=region.at("periodSeconds");
+            auto point=p;
+            if(periodSeconds>0.) {
+                const double phase=std::fmod(-tau*time/periodSeconds,tau);
+                const double radius=region.at("orbitM"), inc=region.at("inclinationRad");
+                const double y=radius*std::sin(phase);
+                point[0]+=radius*std::cos(phase);
+                point[1]+=y*std::cos(inc);
+                point[2]+=y*std::sin(inc);
+            }
+            region["systemPositionM"]=point;
+        }
         positions.push_back(p);
     }
     return result;

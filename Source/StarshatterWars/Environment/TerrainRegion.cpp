@@ -147,7 +147,7 @@ TerrainRegion::Update()
         // the planet's stellar orbit and its own spin axis.
         const double Tilt=static_cast<const OrbitalBody*>(primary)->Tilt();
         ToStar=BodyRotation::EquatorialSun(Planet->Primary()->Location()-Planet->Location(),
-            FMath::DegreesToRadians(Planet->InclinationDegrees()),Planet->Retrograde() ? -Tilt : Tilt);
+            Planet->InclinationRadians(),Planet->Retrograde() ? -Tilt : Tilt);
     }
     day_phase = BodyRotation::SolarHour(Meridian,ToStar);
 

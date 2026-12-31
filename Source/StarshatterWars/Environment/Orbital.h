@@ -97,11 +97,11 @@ public:
     double      Orbit() const { return orbit; }
     double      Periapsis() const { return orbit * (1.0 - eccentricity); }
     double      Eccentricity() const { return eccentricity; }
-    double      InclinationDegrees() const { return orbit_inclination * 180.0 / 3.14159265358979323846; }
+    double      InclinationRadians() const { return orbit_inclination; }
     double      ClearanceRadius() const { return clearance_radius > radius ? clearance_radius : radius; }
     FVector     SampleOrbit(double MeanAnomaly) const { return OrbitOffset(MeanAnomaly); }
     double      Apoapsis() const { return orbit * (1.0 + eccentricity); }
-    void SetOrbitShape(double AuthoredEccentricity, double InclinationDegrees);
+    void SetOrbitShapeRadians(double AuthoredEccentricity, double Radians);
     void BoundOrbit(ListIter<OrbitalBody> Siblings);
     bool        Retrograde() const { return retro; }
     double      Phase() const;

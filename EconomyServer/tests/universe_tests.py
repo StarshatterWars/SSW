@@ -29,6 +29,13 @@ def call(path, key="", body=None, expected=200):
         error.close()
 
 
+def authored_bodies(node):
+    yield node
+    for key in ("planet", "moon"):
+        for child in node.get(key, []):
+            yield from authored_bodies(child)
+
+
 def verify(frame):
     rows = frame["system"]["bodies"]
     for i, body in enumerate(rows):
@@ -54,7 +61,7 @@ def verify(frame):
             else:
                 hi = mid
         y = a*math.sqrt(1-e*e)*math.sin(mid)
-        inc = math.radians(body["inclinationDeg"])
+        inc = body["inclinationRad"]
         target = [origin[0]+a*(math.cos(mid)-e), origin[1]+y*math.cos(inc), origin[2]+y*math.sin(inc)]
         assert math.dist(p,target) < .05, (body["name"],p,target)
 
@@ -112,14 +119,28 @@ with tempfile.TemporaryDirectory() as temp:
                     verify(frame)
                     assert frame["system"]["farcasters"]==[g for g in gates if g["system"]==name]
                     routes[name] = set(frame["system"]["links"])
+                    profile = next(s for s in catalog["systems"] if s["name"]==name)
+                    originals = {b["name"]:b for star in profile["stellar"] for b in authored_bodies(star)}
                     for body in frame["system"]["bodies"]:
+                        src = originals[body["name"]]
+                        assert math.isclose(body["inclinationRad"],math.radians(src.get("inclination",0)))
+                        assert body["tiltRad"] == src.get("tilt",0)
                         assert body["regions"], (name, body.get("name"), "missing orbital region")
                         for r in body["regions"]:
                             a = authored[r["name"]]
                             assert r["parent"]==body["name"]==a["parent"]
-                            assert r["orbitM"]==a["orbit"] and r["inclinationDeg"]==a["inclination"]
+                            assert r["orbitM"]==a["orbit"] and r["inclinationRad"]==a["inclination"]
+                            assert "inclinationDeg" not in r and "inclinationDeg" not in body
+                            assert "tiltRad" in body and "tiltDeg" not in body
+                            point = r["systemPositionM"]
+                            delta = [v-u for v,u in zip(point,body["systemPositionM"])]
+                            assert math.isclose(math.hypot(*delta), a["orbit"], abs_tol=.05)
+                            inc = a["inclination"]
+                            assert abs(delta[2]*math.cos(inc)-delta[1]*math.sin(inc)) < .05
+                            if r["periodSeconds"] > 0:
+                                phase = math.fmod(-math.tau*frame["stardateSeconds"]/r["periodSeconds"],math.tau)
+                                assert abs(delta[0]-a["orbit"]*math.cos(phase)) < .05
                             assert r["asteroidCount"]==a["asteroids"] and r["asteroidType"]==a["asteroidType"]
-                            profile = next(s for s in catalog["systems"] if s["name"]==name)
                             assert r["effectiveAsteroidType"]==(a["asteroidType"] or profile.get("asteroidType",""))
                             assert r.get("asteroidField")==fields.get(r["name"])
                             owners[r["name"]] = name
@@ -209,6 +230,14 @@ with tempfile.TemporaryDirectory() as temp:
                 time.sleep(1.2)
             else:
                 current=call(route+"/systems/Janus",key)
+                verify(current)
+                previous = {r["name"]:r for b in first["system"]["bodies"] for r in b["regions"]}
+                for b in current["system"]["bodies"]:
+                    for r in b["regions"]:
+                        old = previous[r["name"]]
+                        assert old["inclinationRad"] == r["inclinationRad"]
+                        if r["orbitM"] > 0:
+                            assert old["systemPositionM"] != r["systemPositionM"]
                 assert current["worldId"]==first["worldId"] and current["catalogVersion"]==first["catalogVersion"]
                 assert current["elapsedSeconds"]>first["elapsedSeconds"]
                 assert current["system"]["bodies"][1]["systemPositionM"]!=first["system"]["bodies"][1]["systemPositionM"]

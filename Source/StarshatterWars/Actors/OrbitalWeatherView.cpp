@@ -127,7 +127,7 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     const double Spin=BodyRotation::Phase(*Target,Now);
     const double Phase=bFixed ? 0. : Spin;
     const FVector Equatorial=BodyRotation::EquatorialSun(Star->Location()-Planet->Location(),
-        FMath::DegreesToRadians(Planet->InclinationDegrees()),Planet->Retrograde() ? -Target->Tilt() : Target->Tilt());
+        Planet->InclinationRadians(),Planet->Retrograde() ? -Target->Tilt() : Target->Tilt());
     if (State.SeasonBody!=Key || FMath::Abs(Now-State.SeasonTime)>=300.)
     {
         State.SeasonBody=Key;

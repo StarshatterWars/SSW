@@ -225,7 +225,7 @@ OrbitalRegion* StarSystem::LoadTerrainRegion(const FString& CatalogPath, const c
         auto* Region=new TerrainRegion(this,TCHAR_TO_UTF8(*Name),Radius,Primary);
         auto TextField=[&](const TCHAR* Key,Text& Target){FString V;if(Row->TryGetStringField(Key,V))Target=TCHAR_TO_UTF8(*V);};
         auto Number=[&](const TCHAR* Key,double Fallback){double V=Fallback;Row->TryGetNumberField(Key,V);return FMath::IsFinite(V)?V:Fallback;};
-        Region->grid=Number(TEXT("grid"),25000);Region->inclination=Number(TEXT("inclination"),0);
+        Region->grid=Number(TEXT("grid"),25000);Region->SetInclinationRadians(Number(TEXT("inclination"),0));
         Region->scale=Number(TEXT("scale"),10000);Region->mtnscale=Number(TEXT("mtnscale"),1000);
         Region->fog_density=Number(TEXT("fog_density"),0);Region->fog_scale=Number(TEXT("fog_scale"),0);Region->haze_fade=Number(TEXT("haze_fade"),0);
         Region->clouds_alt_high=Number(TEXT("clouds_alt_high"),0);Region->clouds_alt_low=Number(TEXT("clouds_alt_low"),0);
@@ -593,16 +593,9 @@ void StarSystem::ExecFrame()
 			Game::SetScreenColor(FColor::Black);
 		}
 
-		double star_alt = 0;
-
 		ListIter<OrbitalBody> star_iter = bodies;
 		while (++star_iter) {
 			OrbitalBody* star_body = star_iter.value();
-
-			if (active_region->GetInclination() != 0) {
-				const double distance = (active_region->Location() - star_body->Location()).Size();
-				star_alt = FMath::Sin(active_region->GetInclination()) * distance;
-			}
 
 			if (terrain) {
 				const FVector sloc = TerrainTransform(star_body->Location());
@@ -632,8 +625,8 @@ void StarSystem::ExecFrame()
 				}
 			}
 			else {
-				FVector sloc = OtherHand(star_body->Location() - active_region->Location());
-				sloc.Y = (float)star_alt;
+				// The orbit already includes its inclination. Preserve its actual height.
+				const FVector sloc = OtherHand(star_body->Location() - active_region->Location());
 
 				if (star_body->rep) {
 					star_body->rep->MoveTo(sloc);
@@ -972,13 +965,13 @@ Orbital::~Orbital()
 
 // +--------------------------------------------------------------------+
 
-void Orbital::SetOrbitShape(double AuthoredEccentricity, double InclinationDegrees)
+void Orbital::SetOrbitShapeRadians(double AuthoredEccentricity, double Radians)
 {
     authored_eccentricity = FMath::IsFinite(AuthoredEccentricity)
         ? FMath::Clamp(AuthoredEccentricity, 0.0, 0.75) : 0.0;
     eccentricity = authored_eccentricity;
-    orbit_inclination = FMath::IsFinite(InclinationDegrees)
-        ? FMath::DegreesToRadians(FMath::Clamp(InclinationDegrees,-180.0,180.0)) : 0.0;
+    orbit_inclination = FMath::IsFinite(Radians)
+        ? FMath::Clamp(Radians, -UE_DOUBLE_PI, UE_DOUBLE_PI) : 0.0;
 }
 
 void Orbital::BoundOrbit(ListIter<OrbitalBody> Siblings)
@@ -1062,8 +1055,8 @@ double Orbital::OrbitPhaseAt(double Stardate) const
 
 double Orbital::Phase() const
 {
-    const bool bPlanetOrMoon = type == PLANET || type == MOON;
-    return bPlanetOrMoon && system && primary && period > 0 && system->UsesOnDemandOrbitPositions()
+    const bool bOrbiting = type == PLANET || type == MOON || type == REGION;
+    return bOrbiting && system && primary && period > 0 && system->UsesOnDemandOrbitPositions()
         ? OrbitPhaseAt(StarSystem::GetStardate()) : phase;
 }
 
@@ -1148,7 +1141,6 @@ void OrbitalBody::Update()
 OrbitalRegion::OrbitalRegion(StarSystem* s, const char* n, double m, double r, double o, Orbital* p)
 	: Orbital(s, n, REGION, m, r, o, p)
 	, grid(25.0e3f)
-	, inclination(0)
 	, asteroids(0)
 	, links()
 {
@@ -1438,7 +1430,7 @@ OrbitalBody* StarSystem::HydratePlanet(OrbitalBody* ParentStar, const FPlanet& R
 	PlanetBody->ring_max = Row.Maxrad;
 	PlanetBody->tscale = Row.Tscale;
 	PlanetBody->tilt = Row.Tilt;
-	PlanetBody->SetOrbitShape(Row.Eccentricity, Row.Inclination);
+	PlanetBody->SetOrbitShapeRadians(Row.Eccentricity, FMath::DegreesToRadians(double(Row.Inclination)));
 	PlanetBody->retro = Row.Retro;
 	PlanetBody->rotation = Row.Rot * 3600.0;
 	PlanetBody->atmosphere = Row.Atmos;
@@ -1467,7 +1459,7 @@ OrbitalBody* StarSystem::HydrateMoon(OrbitalBody* ParentPlanet, const FMoon& Row
 	MoonBody->tex_name = TCHAR_TO_ANSI(*Row.Texture);
 	MoonBody->tscale = Row.Tscale;
 	MoonBody->tilt = Row.Tilt;
-	MoonBody->SetOrbitShape(Row.Eccentricity, Row.Inclination);
+	MoonBody->SetOrbitShapeRadians(Row.Eccentricity, FMath::DegreesToRadians(double(Row.Inclination)));
 	MoonBody->retro = Row.Retro;
 	MoonBody->rotation = Row.Rot * 3600.0;
 	MoonBody->atmosphere = Row.Atmos;
@@ -1492,7 +1484,7 @@ OrbitalRegion* StarSystem::HydrateRegion(Orbital* Parent, const FRegion& Row)
 		Parent);
 
 	Region->grid = Row.Grid;
-	Region->inclination = Row.Inclination;
+	Region->SetInclinationRadians(Row.Inclination);
 	Region->asteroids = Row.Asteroids;
 
 	for (const FString& LinkName : Row.Link)

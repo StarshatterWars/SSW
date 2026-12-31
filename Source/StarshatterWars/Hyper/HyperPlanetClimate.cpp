@@ -223,7 +223,7 @@ HyperPlanetClimate::FSolarYear HyperPlanetClimate::SolarYear(const OrbitalBody* 
     const double Mean = UE_TWO_PI * (FMath::Fmod(Stardate,Year) / Year);
     const FVector Position = Planet->SampleOrbit(Mean);
     if (Position.ContainsNaN() || Position.IsNearlyZero()) return {};
-    const double Inclination = FMath::DegreesToRadians(Planet->InclinationDegrees());
+    const double Inclination = Planet->InclinationRadians();
     const double Along = Position.Y*FMath::Cos(Inclination) + Position.Z*FMath::Sin(Inclination);
     // No equinox epoch is authored. Use periapsis as the reference crossing.
     const double TiltSin = FMath::Sin(Body->Tilt());

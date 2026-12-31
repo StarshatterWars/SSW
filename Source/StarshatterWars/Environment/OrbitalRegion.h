@@ -51,7 +51,6 @@ public:
 
     // Accessors:
     double      GetGridSpace()   const { return grid; }
-    double      GetInclination() const { return inclination; }
     int         GetAsteroids()   const { return asteroids; }
     const FString& MiningInstallationDesign() const { return MiningDesign; }
 
@@ -59,7 +58,7 @@ public:
     const List<Text>& GetLinks() const { return links; }
      
     void SetGrid(double In) { grid = In; }
-	void SetInclination(double In) { inclination = In; }
+	void SetInclinationRadians(double In) { SetOrbitShapeRadians(0.0, In); }
 	void SetAsteroids(int In) { asteroids = In; }
     void AddLink(const char* InLink)    
 	{
@@ -70,7 +69,6 @@ protected:
     FString MiningDesign;
     // Region parameters:
     double      grid;          // grid spacing for nav / encounter logic
-    double      inclination;   // orbital inclination (radians or degrees, legacy-defined)
     int         asteroids;     // asteroid density / count hint
 
     // Linked regions or zones:

@@ -334,7 +334,7 @@ bool FSSWKeplerSeasons::RunTest(const FString&)
     TestTrue(TEXT("Moon uses parent year and local tilt"),
         FMath::IsNearlyEqual(SolarYear(&Moon,Year*.25).Declination,.2,1.e-6));
     TestEqual(TEXT("Zero tilt has no seasonal declination"),SolarYear(&Outer,Year).Declination,0.);
-    Inner.SetOrbitShape(.5,71.);
+    Inner.SetOrbitShapeRadians(.5, FMath::DegreesToRadians(double(71.)));
     const auto Early=SolarYear(&Inner,Year*.125);
     TestTrue(TEXT("Inverse square heating at periapsis and apoapsis"),
         FMath::IsNearlyEqual(SolarYear(&Inner,0.).FluxRatio/SolarYear(&Inner,Year*.5).FluxRatio,9.,1.e-5));

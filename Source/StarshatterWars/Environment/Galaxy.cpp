@@ -93,7 +93,7 @@ static OrbitalRegion* BuildRegionFromTable(
     }
 
     Region->SetGrid(RegionRow.Grid);
-    Region->SetInclination(RegionRow.Inclination);
+    Region->SetInclinationRadians(RegionRow.Inclination);
     Region->SetAsteroids(RegionRow.Asteroids);
 
     for (const FString& LinkName : RegionRow.Link)
@@ -139,7 +139,7 @@ static OrbitalRegion* BuildRegionFromMap(
     }
 
     Region->SetGrid(RegionRow.Grid);
-    Region->SetInclination(RegionRow.Inclination);
+    Region->SetInclinationRadians(RegionRow.Inclination);
     Region->SetAsteroids(RegionRow.Asteroids);
 
     for (const FString& LinkName : RegionRow.Link)
@@ -183,6 +183,7 @@ static OrbitalBody* BuildMoonFromMap(
         return nullptr;
     }
 
+    Moon->SetOrbitShapeRadians(MoonRow.Eccentricity, FMath::DegreesToRadians(double(MoonRow.Inclination)));
     Moon->SetMapName(TCHAR_TO_ANSI(*MoonRow.Icon));
     Moon->SetTexture(TCHAR_TO_ANSI(*MoonRow.Texture));
     Moon->SetRotation(MoonRow.Rot * 3600.0);
@@ -225,6 +226,7 @@ static OrbitalBody* BuildPlanetFromMap(
         return nullptr;
     }
 
+    Planet->SetOrbitShapeRadians(PlanetRow.Eccentricity, FMath::DegreesToRadians(double(PlanetRow.Inclination)));
     Planet->SetMapName(TCHAR_TO_ANSI(*PlanetRow.Icon));
     Planet->SetTexture(TCHAR_TO_ANSI(*PlanetRow.Texture));
     Planet->SetRingTexture(TCHAR_TO_ANSI(*PlanetRow.Ring));

@@ -3,6 +3,7 @@
 #include "Galaxy.h"
 #include "StarSystem.h"
 #include "OrbitalBody.h"
+#include "OrbitalRegion.h"
 #include "GameStructs.h"
 #include "JsonObjectConverter.h"
 #include "Misc/FileHelper.h"
@@ -19,10 +20,10 @@ bool FKeplerOrbitTest::RunTest(const FString&)
     StarSystem System("Kepler test",FVector::ZeroVector);
     auto* Star=new OrbitalBody(&System,"Star",Orbital::STAR,2e30,7e8,0);System.AddBody(Star);
     auto* A=new OrbitalBody(&System,"Inner",Orbital::PLANET,6e24,6e6,1.5e11,Star);Star->AddSatellite(A);
-    A->SetOrbitShape(.1,23);
-    auto* B=new OrbitalBody(&System,"Outer",Orbital::PLANET,6e24,6e6,1.501e11,Star);Star->AddSatellite(B);B->SetOrbitShape(.2,7);
-    auto* Moon1=new OrbitalBody(&System,"Moon1",Orbital::MOON,7e22,1e6,5e6,A);A->AddSatellite(Moon1);Moon1->SetOrbitShape(.1,15);
-    auto* Moon2=new OrbitalBody(&System,"Moon2",Orbital::MOON,7e22,1e6,5e6,A);A->AddSatellite(Moon2);Moon2->SetOrbitShape(.1,30);
+    A->SetOrbitShapeRadians(.1, FMath::DegreesToRadians(double(23)));
+    auto* B=new OrbitalBody(&System,"Outer",Orbital::PLANET,6e24,6e6,1.501e11,Star);Star->AddSatellite(B);B->SetOrbitShapeRadians(.2, FMath::DegreesToRadians(double(7)));
+    auto* Moon1=new OrbitalBody(&System,"Moon1",Orbital::MOON,7e22,1e6,5e6,A);A->AddSatellite(Moon1);Moon1->SetOrbitShapeRadians(.1, FMath::DegreesToRadians(double(15)));
+    auto* Moon2=new OrbitalBody(&System,"Moon2",Orbital::MOON,7e22,1e6,5e6,A);A->AddSatellite(Moon2);Moon2->SetOrbitShapeRadians(.1, FMath::DegreesToRadians(double(30)));
     System.RecalculateRadius();
     TestTrue(TEXT("Planet clears parent"),A->Periapsis()>Star->Radius()+A->ClearanceRadius());
     TestTrue(TEXT("Planetary orbit envelopes including moons are disjoint"),A->Apoapsis()+A->ClearanceRadius()<B->Periapsis()-B->ClearanceRadius());
@@ -30,10 +31,15 @@ bool FKeplerOrbitTest::RunTest(const FString&)
     OrbitalBody* Inner=Moon1->Orbit()<Moon2->Orbit()?Moon1:Moon2;OrbitalBody* Outer=Inner==Moon1?Moon2:Moon1;
     TestTrue(TEXT("Moon clears planetary surface"),Inner->Periapsis()>A->Radius()+Inner->Radius());
     TestTrue(TEXT("Moon orbit envelopes cannot intersect"),Inner->Apoapsis()+Inner->Radius()<Outer->Periapsis()-Outer->Radius());
-    auto* C=new OrbitalBody(&System,"Kepler sample",Orbital::PLANET,6e24,6e6,1e12,Star);Star->AddSatellite(C);C->SetOrbitShape(.2,30);
+    auto* C=new OrbitalBody(&System,"Kepler sample",Orbital::PLANET,6e24,6e6,1e12,Star);Star->AddSatellite(C);C->SetOrbitShapeRadians(.2, FMath::DegreesToRadians(double(30)));
     TestTrue(TEXT("Periapsis uses focus, not ellipse center"),FMath::IsNearlyEqual(C->SampleOrbit(0).Size(),8e11,1.0));
     TestTrue(TEXT("Apoapsis radius is a(1+e)"),FMath::IsNearlyEqual(C->SampleOrbit(PI).Size(),1.2e12,1.0));
     TestTrue(TEXT("Orbital inclination creates real vertical position"),FMath::Abs(C->SampleOrbit(PI/2).Z)>1e11);
+    OrbitalRegion Region(&System,"Inclined region",0.,1000.,19000000.,C);
+    Region.SetInclinationRadians(.5);
+    const FVector Quarter = Region.SampleOrbit(UE_DOUBLE_PI / 2.);
+    TestTrue(TEXT("Region inclination is applied once in radians"), Quarter.Equals(
+        FVector(0.,19000000.*FMath::Cos(.5),19000000.*FMath::Sin(.5)),.001));
     const double E=.9;const double M=E-.2*FMath::Sin(E);const FVector P=C->SampleOrbit(M);
     TestTrue(TEXT("Kepler equation determines equal-time positions"),FMath::IsNearlyEqual(P.X,1e12*(FMath::Cos(E)-.2),1.0));
     const double Expected=2*PI*FMath::Sqrt(FMath::Pow(C->Orbit(),3)/(6.67430e-11*(Star->Mass()+C->Mass())));
@@ -78,10 +84,10 @@ bool FCareerOrbitCadenceTest::RunTest(const FString&)
     Far.AddBody(Star);
     auto* Planet = new OrbitalBody(&Far, "Planet", Orbital::PLANET, 6e24, 6e6, 1e11, Star);
     Star->AddSatellite(Planet);
-    Planet->SetOrbitShape(0.2, 12.0);
+    Planet->SetOrbitShapeRadians(0.2, FMath::DegreesToRadians(double(12.0)));
     auto* Moon = new OrbitalBody(&Far, "Moon", Orbital::MOON, 7e22, 1e6, 1e8, Planet);
     Planet->AddSatellite(Moon);
-    Moon->SetOrbitShape(0.1, 4.0);
+    Moon->SetOrbitShapeRadians(0.1, FMath::DegreesToRadians(double(4.0)));
     GalaxyModel.ExecFrame();
     const FVector InitialMoon = Moon->Location();
     GalaxyModel.ExecFrame(&Active);

@@ -352,7 +352,7 @@ OrbitalBody* StarSystemRegistry::BuildPlanet(
     PlanetBody->SetRingRange(Row.Minrad, Row.Maxrad);
     PlanetBody->SetTimeScale(Row.Tscale);
     PlanetBody->SetTilt(Row.Tilt);
-    PlanetBody->SetOrbitShape(Row.Eccentricity, Row.Inclination);
+    PlanetBody->SetOrbitShapeRadians(Row.Eccentricity, FMath::DegreesToRadians(double(Row.Inclination)));
     PlanetBody->SetRetrograde(Row.Retro);
     PlanetBody->SetRotation(Row.Rot * 3600.0);
     PlanetBody->SetAtmosphere(Row.Atmos);
@@ -387,7 +387,7 @@ OrbitalBody* StarSystemRegistry::BuildMoon(
     MoonBody->SetTextureName(TCHAR_TO_ANSI(*Row.Texture));
     MoonBody->SetTimeScale(Row.Tscale);
     MoonBody->SetTilt(Row.Tilt);
-    MoonBody->SetOrbitShape(Row.Eccentricity, Row.Inclination);
+    MoonBody->SetOrbitShapeRadians(Row.Eccentricity, FMath::DegreesToRadians(double(Row.Inclination)));
     MoonBody->SetRetrograde(Row.Retro);
     MoonBody->SetRotation(Row.Rot * 3600.0);
     MoonBody->SetAtmosphere(Row.Atmos);
@@ -418,7 +418,7 @@ OrbitalRegion* StarSystemRegistry::BuildRegion(
         Parent);
 
     Region->SetGrid(Row.Grid);
-    Region->SetInclination(Row.Inclination);
+    Region->SetInclinationRadians(Row.Inclination);
     Region->SetAsteroids(Row.Asteroids);
 
     for (const FString& LinkName : Row.Link)
