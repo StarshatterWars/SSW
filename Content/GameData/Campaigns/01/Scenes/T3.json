@@ -32,7 +32,7 @@
   "once": false,
   "element": [
     {
-      "name": "Stalwart",
+      "name": "Lodestar",
       "commander": "Mentor",
       "design": "Courageous",
       "roleName": "ESCORT",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "name": "Gerson",
+      "name": "Lantern",
       "commander": "Mentor",
       "design": "Asher",
       "roleName": "ESCORT",
@@ -793,6 +793,24 @@
         }
       ],
       "ship": []
+    },
+    {
+      "name": "Fairlead",
+      "commander": "Mentor",
+      "design": "Asher",
+      "roleName": "ESCORT",
+      "regionName": "Janek",
+      "iFFCode": 1,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 82000,
+        "y": -34000,
+        "z": 1600
+      }
     }
   ],
   "event": [

@@ -19,7 +19,7 @@
 	"targetName": "",
 	"wardName": "",
 	"objective": "Complete three circuits on CVL-9 Mentor. Finish parked in a side bay.",
-	"sitrep": "Launch from Mentor and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.",
+	"sitrep": "Launch from Mentor and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.\n\nLodestar, Lantern and Fairlead remain on station outside Mentor's flight pattern.",
 	"startTime": "01/09:23:00",
 	"startAfter": "",
 	"group": "NONE",
@@ -361,6 +361,60 @@
 				}
 			],
 			"ship": []
+		},
+		{
+			"name": "Lodestar",
+			"commander": "Mentor",
+			"design": "Courageous",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 80000,
+				"y": -66000,
+				"z": 2400
+			}
+		},
+		{
+			"name": "Lantern",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 48000,
+				"y": -66000,
+				"z": -2400
+			}
+		},
+		{
+			"name": "Fairlead",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 82000,
+				"y": -34000,
+				"z": 1600
+			}
 		}
 	],
 	"event": []

@@ -37,7 +37,7 @@ bool FOrionPilotHelmetTest::RunTest(const FString&)
     TestTrue(TEXT("Vinyl lettering mask available"), ShellPaint->GetScalarParameterValue(
         FMaterialParameterInfo(TEXT("Lettering")), Lettering) && Lettering == 0.f);
     TestTrue(TEXT("Shell stays opaque under transparent edges"), ShellPaint->GetBlendMode() == BLEND_Opaque);
-    for (const TCHAR* Home : {TEXT("Orion"), TEXT("Archon"), TEXT("Manticore")})
+    for (const TCHAR* Home : {TEXT("Orion"), TEXT("Archon"), TEXT("Manticore"), TEXT("Mentor"), TEXT("Varkesh"), TEXT("Orison"), TEXT("TirVaren")})
     {
         const FString Crest = FString::Printf(TEXT("/Game/OrionWardrobe/FlightSuits/MI_Carrier_%s.MI_Carrier_%s"), Home, Home);
         UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, *Crest);
@@ -45,6 +45,22 @@ bool FOrionPilotHelmetTest::RunTest(const FString&)
         UTexture* Fabric = nullptr;
         TestTrue(Crest + TEXT(" has the correct crest"), Paint->GetTextureParameterValue(
             FMaterialParameterInfo(TEXT("Fabric")), Fabric) && Fabric && Fabric->GetName() == FString(TEXT("T_Carrier_")) + Home);
+    }
+    for (const TCHAR* Emblem : {
+        TEXT("Ship_Lodestar"), TEXT("Ship_Lantern"), TEXT("Ship_Fairlead"),
+        TEXT("Ship_TirSaren"), TEXT("Ship_KeshNar"), TEXT("Ship_VesKora"),
+        TEXT("Ship_Halberd"), TEXT("Ship_Shearwater"), TEXT("Ship_Northwake"),
+        TEXT("Ship_IshVar"), TEXT("Ship_TalVenn"), TEXT("Ship_SulKareth"),
+        TEXT("Squadron_Alliance_Kestrels"), TEXT("Squadron_Alliance_Nightjars"),
+        TEXT("Squadron_Marakan_AshTalons"), TEXT("Squadron_Dantari_EmberDrakes"),
+        TEXT("Squadron_Alliance_BlackKites"), TEXT("Squadron_Alliance_StarOwls"),
+        TEXT("Squadron_Marakan_Moonlances"), TEXT("Squadron_Marakan_NightArrows")})
+    {
+        const FString Path = FString::Printf(TEXT("/Game/OrionWardrobe/FlightSuits/MI_%s.MI_%s"), Emblem, Emblem);
+        UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, *Path);
+        UTexture* Fabric = nullptr;
+        TestTrue(Path + TEXT(" resolves the correct insignia"), Paint && Paint->GetTextureParameterValue(
+            FMaterialParameterInfo(TEXT("Fabric")), Fabric) && Fabric && Fabric->GetName() == FString(TEXT("T_")) + Emblem);
     }
     int32 TestedScalpParts = 0;
     for (bool bFemale : {false, true})

@@ -10,15 +10,15 @@
 	"briefingVoiceOver": "Training Introduction.",
 	"missionName": "Campaign 01 - Intro",
 	"maxPlayers": 0,
-	"missionRegion": "Borova",
-	"missionSystem": "Borova",
+	"missionRegion": "Janek",
+	"missionSystem": "Janus",
 	"scene": "Intro",
 	"subtitles": "",
 	"desc": "",
 	"targetName": "",
 	"wardName": "",
 	"objective": "Training Introduction",
-	"sitrep": "Rendezvous with Archon aboard the shuttle Proteus. On arrival at Janek, transfer to CVL-9 Mentor for flight school.",
+	"sitrep": "Board the shuttle Proteus in Janek orbit for transfer to CVL-9 Mentor. Lodestar, Lantern and Fairlead are on station.",
 	"startTime": "01/09:23:00",
 	"startAfter": "",
 	"group": "NONE",
@@ -40,7 +40,7 @@
 			"design": "CameraPod",
 			"skinName": "",
 			"roleName": "PATROL",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -70,16 +70,16 @@
 			"ship": []
 		},
 		{
-			"name": "Archon",
+			"name": "Mentor",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
 			"text": "",
 			"path": "",
-			"design": "Orion",
+			"design": "Mentor",
 			"skinName": "",
 			"roleName": "PATROL",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -109,16 +109,16 @@
 			"ship": []
 		},
 		{
-			"name": "Stalwart",
+			"name": "Lodestar",
 			"carrier": "",
-			"commander": "Archon",
+			"commander": "Mentor",
 			"squadron": "",
 			"text": "",
 			"path": "",
 			"design": "Courageous",
 			"skinName": "",
 			"roleName": "FLEET",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -170,16 +170,16 @@
 			"ship": []
 		},
 		{
-			"name": "Gerson",
+			"name": "Lantern",
 			"carrier": "",
-			"commander": "Archon",
+			"commander": "Mentor",
 			"squadron": "",
 			"text": "",
 			"path": "",
 			"design": "Asher",
 			"skinName": "",
 			"roleName": "FLEET",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -231,16 +231,16 @@
 			"ship": []
 		},
 		{
-			"name": "Simmons",
+			"name": "Fairlead",
 			"carrier": "",
-			"commander": "Archon",
+			"commander": "Mentor",
 			"squadron": "",
 			"text": "",
 			"path": "",
 			"design": "Asher",
 			"skinName": "",
 			"roleName": "FLEET",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -293,15 +293,15 @@
 		},
 		{
 			"name": "Lifters",
-			"carrier": "Archon",
-			"commander": "Archon",
+			"carrier": "Mentor",
+			"commander": "Mentor",
 			"squadron": "",
 			"text": "",
 			"path": "",
 			"design": "Zodiac",
 			"skinName": "",
 			"roleName": "PATROL",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -333,14 +333,14 @@
 		{
 			"name": "Proteus",
 			"carrier": "",
-			"commander": "Archon",
+			"commander": "Mentor",
 			"squadron": "Lifters",
 			"text": "",
 			"path": "",
 			"design": "Zodiac",
 			"skinName": "",
 			"roleName": "TRANSPORT",
-			"regionName": "Borova",
+			"regionName": "Janek",
 			"instr": "",
 			"intel": "SECRET",
 			"location": {
@@ -559,7 +559,7 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "body:Borova",
+			"eventTarget": "body:Janek",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -701,7 +701,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Borova Orbit",
+			"eventMessage": "Janek Orbit  /  CVL-9 Mentor",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0.44999998807907104,
@@ -912,13 +912,13 @@
 			"eventTarget": "",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "",
+			"eventCaption": "Proteus, this is Mentor. You are cleared to land in Janek orbit.",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Intro-1",
+			"eventSound": "",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -982,13 +982,13 @@
 			"eventTarget": "",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "",
+			"eventCaption": "Cadets, welcome to flight school. Lodestar, Lantern and Fairlead are screening Mentor.",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Intro-2",
+			"eventSound": "",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1052,15 +1052,15 @@
 			"eventTarget": "",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "",
+			"eventCaption": "Proteus, hold the centerline. The recovery deck is clear.",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Intro-3",
+			"eventSound": "",
 			"triggerShip": "Proteus",
-			"triggerTarget": "Archon",
+			"triggerTarget": "Mentor",
 			"eventId": 0,
 			"eventChance": 0,
 			"eventDelay": 0,
@@ -1122,13 +1122,13 @@
 			"eventTarget": "",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "",
+			"eventCaption": "Welcome aboard Mentor. Report to the Kestrels briefing room.",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Intro-4",
+			"eventSound": "",
 			"triggerShip": "Proteus",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1325,286 +1325,6 @@
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "JUMP",
-			"eventTrigger": "TRIGGER_DOCK",
-			"eventShip": "Simmons",
-			"eventSource": "",
-			"eventTarget": "Tulkas",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "Proteus",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 9,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 69,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "JUMP",
-			"eventTrigger": "TRIGGER_DOCK",
-			"eventShip": "Gerson",
-			"eventSource": "",
-			"eventTarget": "Tulkas",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "Proteus",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 10,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 69,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "JUMP",
-			"eventTrigger": "TRIGGER_DOCK",
-			"eventShip": "Stalwart",
-			"eventSource": "",
-			"eventTarget": "Tulkas",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "Proteus",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 11,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 69,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "JUMP",
-			"eventTrigger": "TRIGGER_DOCK",
-			"eventShip": "Archon",
-			"eventSource": "",
-			"eventTarget": "Tulkas",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "Proteus",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 12,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 69,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
 			"eventType": "DISPLAY",
 			"eventTrigger": "TRIGGER_DOCK",
 			"eventShip": "",
@@ -1751,7 +1471,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Janek orbit  /  Transfer to CVL-9 Mentor",
+			"eventMessage": "CVL-9 Mentor  /  Flight School",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0.5,

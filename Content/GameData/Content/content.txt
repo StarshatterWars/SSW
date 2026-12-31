@@ -1620,17 +1620,17 @@ c01.sitrep      = \tThe Third Fleet of the Terellian Alliance Force:Space is par
 c01.orders      = \t* Execute all of the training missions in this campaign.
 
 c01.intro.e001  = Training Shuttle 'Proteus'
-c01.intro.e002  = Borova Orbit
-c01.intro.e003  = Task Force 3.7
-c01.intro.e004  = CV-71 'Archon'
-c01.intro.e005  = CA-524 'Stalwart'
-c01.intro.e006  = DD/E-682 'Gerson'
-c01.intro.e007  = DD/E-687 'Simmons'
+c01.intro.e002  = Janek Orbit
+c01.intro.e003  = Flight School
+c01.intro.e004  = CVL-9 'Mentor'
+c01.intro.e005  = CA-134 'Lodestar'
+c01.intro.e006  = DD-341 'Lantern'
+c01.intro.e007  = DD-342 'Fairlead'
 
 
 c01.t01.name    = Basic Space Flight
 c01.t01.obj     = Training - Practice spaceborne fighter operations.
-c01.t01.sitrep  = The Third Fleet is participating in wargame exercises in the Janus system. The fleet carrier Archon has been detached to Janek orbit to practice spaceborne fighter operations.  As part of the exercise, you have been tasked with flying patrol patterns with your training instructor.
+c01.t01.sitrep  = The Third Fleet is participating in wargame exercises in the Janus system. Lodestar, Lantern and Fairlead have arrived at Janek to screen Mentor.  As part of the exercise, you have been tasked with flying patrol patterns with your training instructor.
 c01.t01.e01     = Please wait
 c01.t01.e02     = Raise your landing gear
 c01.t01.e03     = Basic controls
@@ -1644,7 +1644,7 @@ c01.t01.e10     = Docking procedure
 
 c01.t02.name    = Target Practice
 c01.t02.obj     = Training - Practice spaceborne fighter operations.
-c01.t02.sitrep  = The Third Fleet is participating in wargame exercises in the Janus system. The fleet carrier Archon has been detached to Janek orbit to practice spaceborne fighter operations.  As part of the exercise, you have been tasked with flying patrol patterns and destroying target drones in your sector.
+c01.t02.sitrep  = The Third Fleet is participating in wargame exercises in the Janus system. Lodestar, Lantern and Fairlead have arrived at Janek to screen Mentor.  As part of the exercise, you have been tasked with flying patrol patterns and destroying target drones in your sector.
 c01.t02.e151    = Please wait
 c01.t02.e152    = Raise your landing gear
 c01.t02.e153    = Maintain formation

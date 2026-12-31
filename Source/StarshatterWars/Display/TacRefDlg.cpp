@@ -28,6 +28,7 @@
 =============================================================================*/
 
 #include "TacRefDlg.h"
+#include "FleetRegister.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
 #include "Engine/Texture2D.h"
@@ -317,6 +318,14 @@ void UTacRefDlg::SelectShipByIndex(int32 Index)
 
     FString Caption, Stats, Desc;
     BuildShipTexts(*Row, Caption, Stats, Desc);
+    FString Hulls = FleetRegister::ClassList(FleetRegister::PilotEmpire(GetGameInstance()), RowName);
+    if (!Hulls.IsEmpty())
+    {
+        Hulls.ReplaceInline(TEXT("&"), TEXT("&amp;"));
+        Hulls.ReplaceInline(TEXT("<"), TEXT("&lt;"));
+        Hulls.ReplaceInline(TEXT(">"), TEXT("&gt;"));
+        Desc += TEXT("<Default>") + Hulls + TEXT("</>");
+    }
     
     FString FullName;
 

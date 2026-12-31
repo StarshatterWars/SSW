@@ -77,25 +77,17 @@ bool FCinematicAuthoredContinuityTest::RunTest(const FString&)
     }
     TestTrue(TEXT("The hard-dock call follows actual Proteus recovery"), Intro.Event.ContainsByPredicate([](const auto& Event)
     {
-        return Event.EventType == MISSIONEVENT_TYPE::MESSAGE && Event.EventSound == TEXT("Intro-4") &&
+        return Event.EventType == MISSIONEVENT_TYPE::MESSAGE && Event.EventCaption.Contains(TEXT("Welcome aboard Mentor")) &&
             Event.EventTrigger == MISSIONEVENT_TRIGGER::TRIGGER_DOCK && Event.TriggerShip == TEXT("Proteus");
     }));
-    const auto* ArchonJump = Intro.Event.FindByPredicate([](const auto& Event)
-    { return Event.EventType == MISSIONEVENT_TYPE::JUMP && Event.EventShip == TEXT("Archon"); });
-    const auto* GameTitle = Intro.Event.FindByPredicate([](const auto& Event)
-    { return Event.EventType == MISSIONEVENT_TYPE::DISPLAY && Event.EventImage == TEXT("StarshatterWars"); });
-    if (TestNotNull(TEXT("Archon has a quantum departure cue"), ArchonJump) &&
-        TestNotNull(TEXT("The ending has a Starshatter Wars title cue"), GameTitle))
-    {
-        TestEqual(TEXT("The title is timed from the same real docking event"), GameTitle->EventTrigger, ArchonJump->EventTrigger);
-        TestEqual(TEXT("The title follows the carrier jump by three seconds"), GameTitle->EventDelay - ArchonJump->EventDelay, 3);
-    }
-    for(const auto& Event:Intro.Event)
-        if(Event.EventType==MISSIONEVENT_TYPE::JUMP || Event.EventType==MISSIONEVENT_TYPE::END_SCENE)
-        {
-            TestEqual(TEXT("Departure and completion require real docking"),Event.EventTrigger,MISSIONEVENT_TRIGGER::TRIGGER_DOCK);
-            TestEqual(TEXT("Departure tracks the actual shuttle"),Event.TriggerShip,FString(TEXT("Proteus")));
-        }
+    TestTrue(TEXT("School opens in Janek"), Intro.MissionSystem==TEXT("Janus") && Intro.MissionRegion==TEXT("Janek"));
+    TestTrue(TEXT("Mentor is the training carrier"), Intro.Element.ContainsByPredicate([](const auto& E)
+        { return E.Name==TEXT("Mentor") && E.Design==TEXT("Mentor"); }));
+    TestFalse(TEXT("Permanent school does not jump"), Intro.Event.ContainsByPredicate([](const auto& E)
+        { return E.EventType==MISSIONEVENT_TYPE::JUMP; }));
+    TestTrue(TEXT("Title follows shuttle docking"), Intro.Event.ContainsByPredicate([](const auto& E)
+        { return E.EventType==MISSIONEVENT_TYPE::DISPLAY && E.EventImage==TEXT("StarshatterWars") &&
+            E.EventTrigger==MISSIONEVENT_TRIGGER::TRIGGER_DOCK && E.TriggerShip==TEXT("Proteus"); }));
     for (double Time : {52.55, 72.55})
     {
         TestTrue(TEXT("Observatory is the focus of each university shot"), News.Event.ContainsByPredicate([Time](const auto& Event)

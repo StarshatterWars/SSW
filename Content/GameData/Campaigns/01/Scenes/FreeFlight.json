@@ -372,6 +372,60 @@
 			"instruction": [],
 			"navpoint": [],
 			"ship": []
+		},
+		{
+			"name": "Lodestar",
+			"commander": "Mentor",
+			"design": "Courageous",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 80000,
+				"y": -66000,
+				"z": 2400
+			}
+		},
+		{
+			"name": "Lantern",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 48000,
+				"y": -66000,
+				"z": -2400
+			}
+		},
+		{
+			"name": "Fairlead",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 82000,
+				"y": -34000,
+				"z": 1600
+			}
 		}
 	],
 	"event": []

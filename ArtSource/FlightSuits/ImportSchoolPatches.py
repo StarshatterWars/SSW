@@ -48,4 +48,5 @@ def insignia():
         mat.update_material_instance(mi)
         save(mi)
         u.log('Squadron fabric '+name)
-insignia()
+if __name__=="__main__":
+    insignia()

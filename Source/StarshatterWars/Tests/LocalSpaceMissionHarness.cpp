@@ -126,8 +126,8 @@ struct FOrionSalvoReview
             int Index=0;
             for (const auto& Unit : Group->Unit)
             {
-                // Isolate the CVL so screen ships cannot mask failed gun tracking.
-                if (LightCarrier && Unit.UnitName != ANSI_TO_TCHAR(TargetName)) continue;
+                const bool Escort = LightCarrier && Unit.UnitName != ANSI_TO_TCHAR(TargetName);
+                if (Escort && FParse::Param(FCommandLine::Get(),TEXT("SSWIsolateCVL"))) continue;
                 auto* Hull = ShipDesignRegistry::FindLegacy(FName(*Unit.UnitDesign));
                 if (!Hull)
                 {
@@ -139,7 +139,7 @@ struct FOrionSalvoReview
                 if (!Vessel && !LightCarrier) Vessel = Simulation.CreateShip(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),
                     Hull, Area->GetName(),Position,Pilot.GetIFF());
                 if (!Vessel || Vessel==&Pilot || Vessel->GetIFF()!=Pilot.GetIFF()) return false;
-                if (LightCarrier)
+                if (LightCarrier && !Escort)
                 {
                     auto* Bay = Vessel->GetHangar();
                     Ship* Home=Pilot.GetElement()?Pilot.GetElement()->GetCarrier():nullptr;
@@ -161,6 +161,12 @@ struct FOrionSalvoReview
                             FCStringAnsi::Stricmp(Bay->SquadronName(S).data(),TCHAR_TO_UTF8(*Wing->Name))!=0) return false;
                         UE_LOG(LogTemp,Display,TEXT("[CVLWing] %s %s x%d"),*Wing->Name,*Craft.UnitDesign,Craft.UnitCount);
                     }
+                }
+                if (Escort)
+                {
+                    if (Vessel->Design()!=Hull) return false;
+                    UE_LOG(LogTemp,Display,TEXT("[CVLEscort] carrier=%hs ship=%hs design=%s"),
+                        TargetName,Vessel->GetName(),*Unit.UnitDesign);
                 }
                 Vessel->CloneCam(Formation);
                 Vessel->MoveTo(Position);
@@ -375,9 +381,16 @@ void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
         // instance removes the fighter raid and its unrelated victory events.
         Scenario->GetEvents().destroy();
         auto& Elements=Scenario->GetElements();
+        const bool CVL = FParse::Param(FCommandLine::Get(),TEXT("SSWOrison")) ||
+            FParse::Param(FCommandLine::Get(),TEXT("SSWTirVaren"));
+        const bool Isolate = CVL && FParse::Param(FCommandLine::Get(),TEXT("SSWIsolateCVL"));
         for (int I=Elements.size()-1; I>=0; --I)
-            if (Elements[I]->GetIFF()==(FParse::Param(FCommandLine::Get(),TEXT("SSWOrison")) ||
-                FParse::Param(FCommandLine::Get(),TEXT("SSWTirVaren")) ? 3 : 2)) delete Elements.removeIndex(I);
+        {
+            const auto* E = Elements[I];
+            if (E->GetIFF()==(CVL ? 3 : 2) ||
+                (Isolate && E->MissionRole()==(int)EMissionType::ESCORT && E->GetCommander().length() && E!=Scenario->GetPlayer()))
+                delete Elements.removeIndex(I);
+        }
         if (auto* Flight=Scenario->GetPlayer())
         {
             Flight->SetAlert(false);

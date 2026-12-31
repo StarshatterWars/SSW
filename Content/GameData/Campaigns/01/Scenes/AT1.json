@@ -11,7 +11,7 @@
     "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T5.VO_C01_T5",
     "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T5.VO_C01_T5"
   },
-  "briefingVoiceOver": "Third Fleet is running fleet exercises in the Janus system. You'll take command of the frigate Carlisle in Alystra sector. Destroy the target drones, then rendezvous with Orion in Janek orbit.",
+  "briefingVoiceOver": "Third Fleet is running fleet exercises in the Janus system. You'll take command of the frigate Carlisle in Alystra sector. Destroy the target drones, then rendezvous with Archon in Janek orbit.",
   "missionName": "Training Cruise",
   "maxPlayers": 0,
   "missionRegion": "Alystra",
@@ -22,7 +22,7 @@
   "targetName": "",
   "wardName": "",
   "objective": "Training - Practice starship fleet operations.",
-  "sitrep": "The Third Fleet is participating in wargame exercises in the Janus system. You will be in command of the Frigate Carlisle in Alystra sector.  After you destroy the target drones in that sector, rendevous with the Orion in Janek orbit to complete the exercise.",
+  "sitrep": "The Third Fleet is participating in wargame exercises in the Janus system. You will be in command of the Frigate Carlisle in Alystra sector.  After you destroy the target drones in that sector, rendevous with the Archon in Janek orbit to complete the exercise.",
   "startTime": "03/15:20:00",
   "startAfter": "",
   "group": "NONE",
@@ -36,7 +36,7 @@
   "element": [
     {
       "name": "Stalwart",
-      "commander": "Orion",
+      "commander": "Archon",
       "design": "Courageous",
       "roleName": "ESCORT",
       "regionName": "Janek",
@@ -54,7 +54,7 @@
     },
     {
       "name": "Gerson",
-      "commander": "Orion",
+      "commander": "Archon",
       "design": "Asher",
       "roleName": "ESCORT",
       "regionName": "Janek",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "name": "Orion",
+      "name": "Archon",
       "carrier": "",
       "commander": "",
       "squadron": "",
@@ -111,7 +111,7 @@
     },
     {
       "name": "Flying Tigers",
-      "carrier": "Orion",
+      "carrier": "Archon",
       "commander": "",
       "squadron": "",
       "text": "",
@@ -173,7 +173,7 @@
     },
     {
       "name": "Warhawks",
-      "carrier": "Orion",
+      "carrier": "Archon",
       "commander": "",
       "squadron": "",
       "text": "",
@@ -235,7 +235,7 @@
     },
     {
       "name": "Starlifters",
-      "carrier": "Orion",
+      "carrier": "Archon",
       "commander": "",
       "squadron": "",
       "text": "",
@@ -275,7 +275,7 @@
     {
       "name": "Carlisle",
       "carrier": "",
-      "commander": "Orion",
+      "commander": "Archon",
       "squadron": "",
       "text": "",
       "path": "",

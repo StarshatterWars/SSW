@@ -76,13 +76,13 @@ bool BoardCarrier(Sim& Simulation,Ship& Carrier,FText& Reason)
     for(ListIter<FlightDeck> Deck=Carrier.GetFlightDecks();++Deck;)
         if(Deck->IsLaunchDeck() && Deck->SpaceLeft(static_cast<int>(Pilot->GetClassification()))>0){HasDeck=true;break;}
     if(!Inventory || !HasDeck)
-    {Reason=INVTEXT("Orion has no clear arrival bay. Remain at Janek Station and retry.");return false;}
+    {Reason=INVTEXT("The carrier has no clear arrival bay. Remain at Janek Station and retry.");return false;}
     // Reserve an empty inventory slot for this existing craft; do not manufacture a spare.
     if(!Inventory->CanStow(Pilot) && !Inventory->CreateSquadron(Text("Training Return"),nullptr,
         Pilot->Design(),1,Pilot->GetIFF(),nullptr,0,1))
-    {Reason=INVTEXT("Orion cannot receive the return transfer yet.");return false;}
+    {Reason=INVTEXT("The carrier cannot receive the return transfer yet.");return false;}
     if(!Inventory->Stow(Pilot))
-    {Reason=INVTEXT("Orion could not reserve the arrival berth. You remain at Janek Station.");return false;}
+    {Reason=INVTEXT("The carrier could not reserve the arrival berth. You remain at Janek Station.");return false;}
     auto* PreviousDeck=Pilot->GetDock();
     const auto PreviousPhase=Pilot->GetFlightPhase();
     Pilot->SetCarrier(&Carrier,nullptr);Pilot->SetFlightPhase(EOPSMode::DOCKED);
@@ -91,7 +91,7 @@ bool BoardCarrier(Sim& Simulation,Ship& Carrier,FText& Reason)
         Inventory->Update(Pilot);
         Inventory->Ignore(Pilot);
         Pilot->SetCarrier(Base,PreviousDeck);Pilot->SetFlightPhase(PreviousPhase);
-        Reason=INVTEXT("Orion could not stage the return transfer. Retry from Janek Station.");return false;
+        Reason=INVTEXT("The carrier could not stage the return transfer. Retry from Janek Station.");return false;
     }
     for(ListIter<FlightDeck> Deck=Base->GetFlightDecks();++Deck;)DeckResumeState::Release(*Deck,*Pilot);
     if(auto* OldInventory=Base->GetHangar())
@@ -397,7 +397,7 @@ bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Re
     Ship* Pilot=Simulation.GetPlayerShip();
     Ship* Carrier=Pilot?Pilot->GetCarrier():nullptr;
     if(!Pilot || !Carrier || Carrier->IsStatic() || !Carrier->GetRegion() || Pilot->GetFlightPhase()>EOPSMode::ALERT)
-    {Reason=INVTEXT("Return aboard Orion before beginning fleet deployment.");return false;}
+    {Reason=INVTEXT("Return aboard your fleet carrier before beginning fleet deployment.");return false;}
     return DeployGroup(Simulation,*Carrier,Group(*Carrier),System,Region,Reason);
 }
 

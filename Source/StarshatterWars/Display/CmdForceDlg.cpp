@@ -17,6 +17,8 @@
 
 #include "CmdForceDlg.h"
 #include "FactionInsignia.h"
+#include "FleetRegister.h"
+#include "Engine/Texture2D.h"
 #include "CmdTwoColumnLayout.h"
 #include "CmdForceListItem.h"
 
@@ -140,12 +142,49 @@ static bool IsSquadronUnitType(int UnitType)
     }
 }
 
+static bool CanListFormation(CombatGroup* Group)
+{
+    if (!Group) return false;
+    Campaign* Story = Campaign::GetCampaign();
+    const CombatGroup* PilotGroup = Story ? Story->GetPlayerGroup() : nullptr;
+    const bool Own = PilotGroup && PilotGroup->GetEmpire() != EEMPIRE_NAME::Unknown &&
+        Group->GetEmpire() == PilotGroup->GetEmpire() && Group->GetIFF() == PilotGroup->GetIFF();
+    return FleetRegister::Visible(Own, Group->GetIntelLevel());
+}
+
+static UTexture2D* AlliedSquadronCrest(CombatGroup* Group)
+{
+    Campaign* Story = Campaign::GetCampaign();
+    const CombatGroup* Pilot = Story ? Story->GetPlayerGroup() : nullptr;
+    if (!Group || !Pilot || Pilot->GetIFF() <= 0 || Pilot->GetIFF() != Group->GetIFF()) return nullptr;
+    switch (Group->GetType())
+    {
+    case ECOMBATGROUP_TYPE::FIGHTER_SQUADRON:
+    case ECOMBATGROUP_TYPE::ATTACK_SQUADRON:
+    case ECOMBATGROUP_TYPE::LCA_SQUADRON:
+    case ECOMBATGROUP_TYPE::INTERCEPT_SQUADRON:
+    case ECOMBATGROUP_TYPE::DESTROYER_SQUADRON:
+        return FleetRegister::LoadCrest(FleetRegister::Squadron(Group->GetEmpire(), Group->GetID(),
+            UTF8_TO_TCHAR(Group->GetName().data()), true));
+    default: return nullptr;
+    }
+}
+
+static void DisplayOOBBadge(UImage* Image, UTexture2D* Texture, const FString& Empire)
+{
+    if (!Image) return;
+    if (!Texture) { FactionInsignia::Set(Image, Empire, 56.f); return; }
+    Image->SetBrushFromTexture(Texture, false);
+    Image->SetDesiredSizeOverride(FVector2D(96.f));
+    Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+}
+
 static void GatherGroupTypeCountsRecursive(
     CombatGroup* Group,
     TMap<FString, int32>& OutUnitTypeCounts,
     TMap<FString, int32>& OutSquadronTypeCounts)
 {
-    if (!Group)
+    if (!CanListFormation(Group))
     {
         return;
     }
@@ -231,7 +270,7 @@ static void GetGroupTotalsRecursive(CombatGroup* Group, int32& OutTotalCount, in
     OutTotalCount = 0;
     OutLiveCount = 0;
 
-    if (!Group)
+    if (!CanListFormation(Group))
     {
         return;
     }
@@ -514,6 +553,22 @@ void UCmdForceDlg::ExecFrame(double /*DeltaTime*/)
         return;
     }
 
+    // Retire stale enemy rows and their detail pane when campaign intel expires.
+    if (CombatantList && CurrentCombatant && IsVisible())
+    {
+        for (UObject* Object : CombatantList->GetListItems())
+        {
+            auto* Item = Cast<UCmdForceListItem>(Object);
+            if (Item && Item->IsGroup() && !CanListFormation(Item->Group))
+            {
+                ClearDescList();
+                CurrentUnit = nullptr;
+                CurrentGroup = nullptr;
+                RebuildCombatListForCurrentCombatant();
+                break;
+            }
+        }
+    }
     UpdateTransferEnabled();
 }
 
@@ -626,7 +681,7 @@ bool UCmdForceDlg::IsVisibleCombatant(Combatant* C) const
     }
 
     if (Force->GetType() < ECOMBATGROUP_TYPE::CIVILIAN &&
-        Force->GetIntelLevel() >= EIntel::KNOWN &&
+        CanListFormation(Force) &&
         (Force->CountUnits() > 0 || Force->GetLiveComponents().size() > 0))
     {
         return true;
@@ -638,7 +693,7 @@ bool UCmdForceDlg::IsVisibleCombatant(Combatant* C) const
         CombatGroup* G = Groups[i];
         if (G &&
             G->GetType() < ECOMBATGROUP_TYPE::CIVILIAN &&
-            G->GetIntelLevel() >= EIntel::KNOWN &&
+            CanListFormation(G) &&
             (G->CountUnits() > 0 || G->GetLiveComponents().size() > 0))
         {
             return true;
@@ -691,7 +746,12 @@ void UCmdForceDlg::ShowCombatant(Combatant* C)
     }
 
     Force->SetExpanded(true);
-    AddCombatGroupRecursive(Force, true, 0);
+    RebuildCombatListForCurrentCombatant();
+    if (!CanListFormation(Force))
+    {
+        ClearDescList();
+        return;
+    }
 
     if (GroupNameText)
     {
@@ -745,8 +805,15 @@ void UCmdForceDlg::RebuildCombatListForCurrentCombatant()
     }
 
     Force->SetExpanded(true);
-
-    AddCombatGroupRecursive(Force, true, 0);
+    if (CanListFormation(Force))
+        AddCombatGroupRecursive(Force, true, 0);
+    else
+    {
+        List<CombatGroup>& Children = Force->GetLiveComponents();
+        for (int i = 0; i < Children.size(); ++i)
+            if (CanListFormation(Children[i]) && Children[i]->GetParent() == Force)
+                AddCombatGroupRecursive(Children[i], true, 0);
+    }
 }
 
 void UCmdForceDlg::ClearDescList()
@@ -785,14 +852,15 @@ void UCmdForceDlg::ClearDescList()
 
 void UCmdForceDlg::AddCombatGroupRecursive(CombatGroup* Group, bool bLastChild, int32 Depth)
 {
-    if (!Group || Group->GetIntelLevel() < EIntel::KNOWN || !CombatantList)
+    if (!CanListFormation(Group) || !CombatantList)
     {
         return;
     }
 
-    const bool bHasChildrenOrUnits =
-        Group->GetLiveComponents().size() > 0 ||
-        Group->GetUnits().size() > 0;
+    bool bHasChildrenOrUnits = Group->GetUnits().size() > 0;
+    List<CombatGroup>& Children = Group->GetLiveComponents();
+    for (int i = 0; !bHasChildrenOrUnits && i < Children.size(); ++i)
+        bHasChildrenOrUnits = CanListFormation(Children[i]) && Children[i]->GetParent() == Group;
 
     UCmdForceListItem* GroupItem = NewObject<UCmdForceListItem>(this);
     GroupItem->InitAsGroup(
@@ -835,7 +903,7 @@ void UCmdForceDlg::AddCombatGroupRecursive(CombatGroup* Group, bool bLastChild, 
                 continue;
             }
 
-            if (Child->GetIntelLevel() < EIntel::KNOWN)
+            if (!CanListFormation(Child))
             {
                 continue;
             }
@@ -860,7 +928,7 @@ void UCmdForceDlg::AddCombatGroupRecursive(CombatGroup* Group, bool bLastChild, 
 
 void UCmdForceDlg::PopulateDescForGroup(CombatGroup* Group)
 {
-    if (!Group)
+    if (!CanListFormation(Group))
     {
         ClearDescList();
         return;
@@ -881,7 +949,7 @@ void UCmdForceDlg::PopulateDescForGroup(CombatGroup* Group)
         GroupLocationText->SetText(FText::FromString(UTF8_TO_TCHAR(Group->GetRegion().data())));
     }
 
-    FactionInsignia::Set(FactionLogo,GetEmpireDisplayName((EEMPIRE_NAME)Group->GetEmpire()),56.f);
+    DisplayOOBBadge(FactionLogo, AlliedSquadronCrest(Group), GetEmpireDisplayName(Group->GetEmpire()));
     if (GroupEmpireText)
     {
         GroupEmpireText->SetText(FText::FromString(
@@ -970,6 +1038,15 @@ void UCmdForceDlg::PopulateDescForUnit(CombatUnit* Unit)
         ClearDescList();
         return;
     }
+
+    if (!CanListFormation(Unit->GetCombatGroup()))
+    {
+        ClearDescList();
+        return;
+    }
+    CombatGroup* Formation = Unit->GetCombatGroup();
+    auto* Badge = FleetRegister::LoadCrest(FleetRegister::Crest(Unit));
+    DisplayOOBBadge(FactionLogo, Badge ? Badge : AlliedSquadronCrest(Formation), GetEmpireDisplayName(Formation->GetEmpire()));
 
     if (GroupNameText)
     {

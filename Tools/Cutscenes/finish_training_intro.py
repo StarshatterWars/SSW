@@ -38,10 +38,10 @@ def finish(source: Path, destination: Path, approach: float, final: float, ffmpe
             f"text='{caption}':fontsize=36:fontcolor=white:box=1:boxcolor=0x07131f@0.72:"
             f"boxborderw=16:x=96:y=h-155:enable='between(t,{start},{stop})'"
             for caption, start, stop in (
-                ("BOROVA ORBIT  /  TRAINING SHUTTLE PROTEUS", 5.3, 10.2),
-                ("CV-71 ARCHON  /  TASK FORCE 3.7", 30, 35),
+                ("JANEK ORBIT  /  TRAINING SHUTTLE PROTEUS", 5.3, 10.2),
+                ("CVL-9 MENTOR  /  FLIGHT SCHOOL", 30, 35),
                 ("PROTEUS  /  FINAL APPROACH", approach + .35, approach + 4.15),
-                ("JANEK ORBIT  /  TRANSFER TO CVL-9 MENTOR", story_duration - 6.7, story_duration - 1.1),
+                ("CVL-9 MENTOR  /  KESTRELS", story_duration - 6.7, story_duration - 1.1),
             )
         )
         + ",format=yuv420p[story];"

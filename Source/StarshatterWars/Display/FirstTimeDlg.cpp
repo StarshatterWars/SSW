@@ -387,7 +387,7 @@ void UFirstTimeDlg::ShowWelcomeLetter(const FS_PlayerGameInfo& Info)
     }
     else
     {
-        Text->SetText(FText::Format(INVTEXT("Cadet {0},\n\nYour application to {1} has been accepted. You are registered under the callsign {2}.\n\nReport to the shuttle Proteus in Borova orbit for transfer aboard Archon. At Janek, transfer to CVL-9 Mentor for flight training.\n\nWelcome to flight school.\n\nAdmissions Office"),
+        Text->SetText(FText::Format(INVTEXT("Cadet {0},\n\nYour application to {1} has been accepted. You are registered under the callsign {2}.\n\nBoard the shuttle Proteus in Janek orbit for transfer to CVL-9 Mentor. Complete all five basic lessons to receive your posting aboard CV-2 Archon.\n\nWelcome to flight school.\n\nAdmissions Office"),
             Surname, School, FText::FromString(Info.Callsign)));
     }
     Text->SetFont(MissionUIStyle::GetRowFont(17));

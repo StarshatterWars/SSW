@@ -16,7 +16,10 @@ bool FCampaignPresentationRulesTest::RunTest(const FString& Parameters)
     FS_PlayerGameInfo OpeningPilot;
     OpeningPilot.HomeSystem = TEXT("Isham");
     OpeningCareerTransit::Begin(OpeningPilot);
-    TestEqual(TEXT("New career opens in Borova"), OpeningPilot.PlayerSystem, FString(TEXT("Borova")));
+    TestEqual(TEXT("New career opens in Janek"), OpeningPilot.PlayerRegion, FString(TEXT("Janek")));
+    auto LegacyOpening = OpeningPilot;
+    LegacyOpening.PlayerSystem = LegacyOpening.PlayerRegion = TEXT("Borova");
+    TestTrue(TEXT("Unfinished legacy arrival reaches Janek"), OpeningCareerTransit::Arrive(LegacyOpening) && LegacyOpening.PlayerRegion==TEXT("Janek"));
     TestTrue(TEXT("Completing the intro advances an opening pilot"), OpeningCareerTransit::Arrive(OpeningPilot));
     TestEqual(TEXT("Arrival system is Janus"), OpeningPilot.PlayerSystem, FString(TEXT("Janus")));
     TestEqual(TEXT("Arrival orbit is Janek"), OpeningPilot.PlayerRegion, FString(TEXT("Janek")));

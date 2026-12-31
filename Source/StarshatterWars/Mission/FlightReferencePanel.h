@@ -1,4 +1,5 @@
 #pragma once
+#include "FleetRegister.h"
 
 #include "ShipDesignRegistry.h"
 #include "TacRefDlg.h"
@@ -47,6 +48,7 @@ public:
                 Stats.ReplaceInline(MarkupTag, TEXT(""));
                 Description.ReplaceInline(MarkupTag, TEXT(""));
             }
+            Description += FleetRegister::ClassList(FleetRegister::PilotEmpire(Args._GameInstance), Key);
             EShipSystemIcon Icon;
             switch (Design.Category)
             {

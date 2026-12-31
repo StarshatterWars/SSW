@@ -645,15 +645,16 @@ void UMenuScreen::StartFreeFlight()
                     Flyer->IFFCode=Unit->IFFCode;
                     const FS_MissionElement PilotEntry=*Flyer;
                     Row.Element={*Host,*Unit,PilotEntry};
+                    if (!Graduated)
+                        for (const auto& Escort : Posting.Element)
+                            if (Escort.Commander==BaseName && Escort.Player==0 && Escort.Carrier.IsEmpty())
+                                Row.Element.Add(Escort);
                 }
             }
             else if (Graduated)
             {
-                for(auto& E:Row.Element)
-                {
-                    if(E.Name==TEXT("Archon"))E.Name=TEXT("Orion");
-                    if(E.Carrier==TEXT("Archon"))E.Carrier=TEXT("Orion");
-                }
+                // FreeFlight already binds the squadron to Archon. Orion is its class.
+                Row.Sitrep=TEXT("Fleet duty aboard CV-2 Archon in Janek orbit.");
             }
             else if (!EntryProfile->bStartedAsEnsign)
             {

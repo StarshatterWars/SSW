@@ -11310,6 +11310,57 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Lodestar",
+				"UnitRegnum": "134",
+				"UnitRegion": "",
+				"UnitClass": "Cruiser",
+				"UnitDesign": "Courageous",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 16000,
+					"Y": -18000,
+					"Z": 2400
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Lantern",
+				"UnitRegnum": "341",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": -16000,
+					"Y": -18000,
+					"Z": -2400
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Fairlead",
+				"UnitRegnum": "342",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 18000,
+					"Y": 14000,
+					"Z": 1600
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},

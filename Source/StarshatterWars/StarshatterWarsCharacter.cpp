@@ -536,7 +536,11 @@ bool AStarshatterWarsCharacter::SetOrionWardrobeHelmet(bool bWear)
                 const FString Carrier = Home ? FString(UTF8_TO_TCHAR(Home->GetName())) : FString();
                 const FString Crest = Carrier.Equals(TEXT("Orion"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Orion") :
                     Carrier.Equals(TEXT("Archon"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Archon") :
-                    Carrier.Equals(TEXT("Manticore"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Manticore") : TEXT("");
+                    Carrier.Equals(TEXT("Manticore"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Manticore") :
+                    Carrier.Equals(TEXT("Mentor"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Mentor") :
+                    Carrier.Equals(TEXT("Varkesh"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Varkesh") :
+                    Carrier.Equals(TEXT("Orison"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_Orison") :
+                    Carrier.Equals(TEXT("Tir Varen"), ESearchCase::IgnoreCase) ? TEXT("MI_Carrier_TirVaren") : TEXT("");
                 const auto Paint = [Shell](FName Slot, UMaterialInterface* Finish)
                 {
                     const int32 Index = Shell->GetMaterialIndex(Slot);

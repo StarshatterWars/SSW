@@ -128,7 +128,7 @@ bool FFreeFlightStartTest::RunTest(const FString&)
 
     const TSet<FName> FreeFlightDesigns = {
         TEXT("Varkesh"), TEXT("Raptor"), TEXT("Dantari Raptor"), TEXT("Mentor"), TEXT("Orion"), TEXT("Falcon"), TEXT("Station1"), TEXT("Mining Station"),
-        TEXT("Asteroid Base"), TEXT("Processing Facility")
+        TEXT("Asteroid Base"), TEXT("Processing Facility"), TEXT("Courageous"), TEXT("Asher"), TEXT("Broadsword"), TEXT("Tiger")
     };
     if (bNeedsShipRegistry)
         Ships->ForeachRow<FShipDesign>(TEXT("Free Mode test"),
@@ -364,6 +364,17 @@ bool FAgentLocalSortieTest::RunTest(const FString&)
             TestTrue(TEXT("Pilot recovers to local CVL"),Wing && Wing->IsSquadron() && Wing->GetCarrier()==Home &&
                 Carrier && Carrier->IsCarrier() && Carrier->GetIFF()==Model.GetPlayer()->GetIFF());
             TestNull(TEXT("No Orion fallback"),Model.FindElement("Orion"));
+            int32 ScreenCount=0;
+            for (int I=0;I<Model.GetElements().size();++I)
+            {
+                const auto* Escort=Model.GetElements()[I];
+                if (Escort->GetCommander()==Home && Escort->MissionRole()==int(EMissionType::ESCORT) && Escort!=Model.GetPlayer())
+                {
+                    TestTrue(TEXT("Escort belongs to home navy"),Carrier && Escort->GetIFF()==Carrier->GetIFF());
+                    ++ScreenCount;
+                }
+            }
+            TestEqual(TEXT("Three commissioned escorts"),ScreenCount,3);
         }
         ++Count;
     });

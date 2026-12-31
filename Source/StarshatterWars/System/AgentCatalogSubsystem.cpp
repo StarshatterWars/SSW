@@ -616,7 +616,7 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
     auto* Simulation=Sim::GetSim();
     const int32 Stage=GetTrainingTransferStage();
     if(!Players || !Data || !Simulation || !Stage)
-    {Reason=INVTEXT("Training shuttle orders are unavailable. Complete T3 for TDY to Janek Station, or T5 to join Orion, then dock.");return false;}
+    {Reason=INVTEXT("Training shuttle orders are unavailable. Complete T3 for TDY to Janek Station, or T5 to join Archon, then dock.");return false;}
     auto* Pilot=Simulation->GetPlayerShip();
     Ship* Destination=nullptr;
     if(Stage==1)
@@ -629,20 +629,20 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
         for(ListIter<SimRegion> Region=Simulation->GetRegions();++Region;)
             for(ListIter<Ship> Vessel=Region->GetShips();++Vessel;)
                 if(!Vessel->IsStatic() && !Vessel->IsDead() && !Vessel->IsDying() && Vessel->GetIFF()==Pilot->GetIFF() &&
-                    Vessel->Design() && FCStringAnsi::Stricmp(Vessel->Design()->name,"Orion")==0 && FCStringAnsi::Stricmp(Vessel->GetName(),"Orion")==0)Destination=Vessel.value();
+                    Vessel->Design() && FCStringAnsi::Stricmp(Vessel->Design()->name,"Orion")==0 && FCStringAnsi::Stricmp(Vessel->GetName(),"Archon")==0)Destination=Vessel.value();
         if(!Destination)
         {
             FS_CampaignMission Entry;
             if(!Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/FreeFlight.json"),Entry))
-            {Reason=INVTEXT("Orion's return-transfer orders could not be loaded. Your position is unchanged.");return false;}
-            const auto* Authored=Entry.Element.FindByPredicate([](const auto& E){return E.Design==TEXT("Orion");});
+            {Reason=INVTEXT("Archon's return-transfer orders could not be loaded. Your position is unchanged.");return false;}
+            const auto* Authored=Entry.Element.FindByPredicate([](const auto& E){return E.Name==TEXT("Archon") && E.Design==TEXT("Orion");});
             auto* Design=Authored?ShipDesignRegistry::FindLegacy(FName(*Authored->Design)):nullptr;
             auto* Region=Authored?CampaignFleetTransit::EnsureRegion(*Simulation,Entry.MissionSystem,
                 Authored->RegionName.IsEmpty()?Entry.MissionRegion:Authored->RegionName):nullptr;
             if(Region && Design)
             {
-                Destination=Simulation->CreateShip("Orion","",Design,Region->GetName(),Authored->Location+FVector(0,16000,0),Pilot->GetIFF(),Authored->CommandAI);
-                if(Destination)if(auto* Group=Simulation->CreateElement("Orion",Pilot->GetIFF()))Group->AddShip(Destination);
+                Destination=Simulation->CreateShip("Archon","2",Design,Region->GetName(),Authored->Location+FVector(0,16000,0),Pilot->GetIFF(),Authored->CommandAI);
+                if(Destination)if(auto* Group=Simulation->CreateElement("Archon",Pilot->GetIFF()))Group->AddShip(Destination);
             }
         }
     }
@@ -655,7 +655,7 @@ bool UAgentCatalogSubsystem::TransferTrainingPilot(FText& Reason)
     if(!(State?State->SaveCheckpointNow():Players->SaveActivePlayerProgress()))
     {Reason=INVTEXT("Shuttle arrival completed, but the checkpoint could not be saved. Save before exiting.");return false;}
     Reason=Stage==1?INVTEXT("TDY to Janek Station. Report to the training agent for T4 and T5."):
-        INVTEXT("Posted to Orion. Your TDY is complete. Review Campaign 2 orders with the agent when ready.");
+        INVTEXT("Posted to CV-2 Archon. Your TDY is complete. Review Campaign 2 orders with the agent when ready.");
     AgentAI::OnJournalChanged().Broadcast();
     return true;
 }
@@ -668,7 +668,7 @@ bool UAgentCatalogSubsystem::DeployCampaignFleet(int32 Id,FText& Reason)
     auto* Simulation=Sim::GetSim();
     if(Id!=2 || !Players || Players->GetPlayerInfo().Campaign!=Id || !Row || !Simulation ||
         !Simulation->GetMission() || !Simulation->GetMission()->IsFreeFlight() || !IsAboardTrainingCarrier())
-    {Reason=INVTEXT("Return to Orion, then accept Campaign 2 orders before deploying the fleet.");return false;}
+    {Reason=INVTEXT("Return to Archon, then accept Campaign 2 orders before deploying the fleet.");return false;}
     return CampaignFleetTransit::Start(*Simulation,Row->System,Row->Region,Reason);
 }
 

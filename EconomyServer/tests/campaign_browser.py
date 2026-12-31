@@ -86,7 +86,29 @@ def test(exe, data, fixture, state):
             print(group["Name"], "mobile carrier, screen, ship systems and squadrons passed")
             t=json.loads((data/f"Campaigns/{path}/Scenes/T2.json").read_bytes())
             assert t["id"]==900003 and t["scene"]=="T2" and t["missionRegion"]==school["Region"]==wing["Region"]
-            host,squad,spare,student=t["element"]
+            host,squad,spare,student,*escorts=t["element"]
+            def verify_screen(scene, carrier_name, units):
+                members = [e for e in scene["element"] if e.get("roleName")==("FLEET" if scene.get("scene")=="Intro" else "ESCORT") and e.get("commander")==carrier_name]
+                assert sorted((e["name"],e["design"]) for e in members)==sorted((u["UnitName"],u["UnitDesign"]) for u in units)
+                carrier_element = next(e for e in scene["element"] if e["name"]==carrier_name)
+                for e in members:
+                    assert e["iFFCode"]==carrier_element["iFFCode"] and e["regionName"]==carrier_element["regionName"]
+                    assert abs(e["location"]["x"]-carrier_element["location"]["x"])>=15000 or carrier_name==group["Name"] or scene.get("scene")=="Intro"
+            duty = school["Unit"][1:]
+            assert len(duty)==3
+            for u in duty:
+                for field in ("UnitName","UnitRegnum"):
+                    assert sum(v[field]==u[field] for r in roster for v in r["Unit"])==1
+            for folder in ([path] if alliance else [path,"Training/Dantari"]):
+                for lesson in ("T1","T2","T3"):
+                    verify_screen(json.loads((data/f"Campaigns/{folder}/Scenes/{lesson}.json").read_bytes()),host["name"],duty)
+            if alliance:
+                intro = json.loads((data/"Campaigns/01/Scenes/Intro.json").read_bytes())
+                verify_screen(intro,"Mentor",duty)
+                assert intro["missionRegion"]=="Janek" and not any(e["eventType"]=="JUMP" for e in intro["event"])
+                verify_screen(json.loads((data/"Campaigns/01/Scenes/FreeFlight.json").read_bytes()),host["name"],duty)
+            assignment = "62-OuterPicket" if alliance else "63-AshenGate"
+            verify_screen(json.loads((data/f"Missions/{assignment}.json").read_bytes()),group["Name"],group["Unit"][1:])
             assert {squad["name"],spare["name"]}=={w["Name"] for w in wings}
             assert squad["count"]==spare["count"]==6
             assert host["name"]==squad["carrier"]==station["name"]==student["navpoint"][-1]["objectiveName"]

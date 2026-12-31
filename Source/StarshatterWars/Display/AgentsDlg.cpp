@@ -113,19 +113,19 @@ void UAgentsDlg::RefreshBoard()
     const int32 TransferStage=Catalog->GetTrainingTransferStage();
     if(TransferStage)
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
-            [SNew(SButton).Text(TransferStage==1?INVTEXT("TDY TO JANEK STATION"):INVTEXT("RETURN TO ORION"))
+            [SNew(SButton).Text(TransferStage==1?INVTEXT("TDY TO JANEK STATION"):INVTEXT("REPORT TO ARCHON"))
                 .ToolTip(MissionUIStyle::MakeToolTip(TransferStage==1?INVTEXT("Begin temporary duty at Janek Station for T4 and T5. This does not accept a new campaign."):
-                    INVTEXT("End your TDY and return aboard Orion. Campaign 2 orders and fleet deployment are separate steps.")))
+                    INVTEXT("End your TDY and report aboard CV-2 Archon. Campaign 2 orders and fleet deployment are separate steps.")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                 {Catalog->TransferTrainingPilot(Feedback);RefreshBoard();return FReply::Handled();}))];
     if(Catalog->NeedsCampaignDeployment(2) && Catalog->IsAboardTrainingCarrier())
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
             [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
                 +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)
-                    .Text(INVTEXT("CAMPAIGN 2 ORDERS ACCEPTED. Deploy Orion and its group to Meridian when ready."))]
+                    .Text(INVTEXT("CAMPAIGN 2 ORDERS ACCEPTED. Deploy Archon and its group to Meridian when ready."))]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,6)
-                    [SNew(SButton).Text(INVTEXT("DEPLOY ORION GROUP TO MERIDIAN"))
-                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Begin fleet deployment while aboard Orion. This does not perform a training shuttle transfer.")))
+                    [SNew(SButton).Text(INVTEXT("DEPLOY ARCHON GROUP TO MERIDIAN"))
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Begin fleet deployment while aboard Archon. This does not perform a training shuttle transfer.")))
                         .IsEnabled(FStationServices::IsDocked())
                         .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                         {Catalog->DeployCampaignFleet(2,Feedback);RefreshBoard();return FReply::Handled();}))])];
@@ -265,7 +265,7 @@ void UAgentsDlg::RefreshBoard()
                     {
                         if (CanLaunch.IsBound() && CanLaunch.Execute() && Catalog->ActivateCampaign(SelectedAgent,CampaignId))
                         {
-                            Feedback = CampaignId==2?INVTEXT("Campaign 2 orders accepted. Deploy Orion's group to Meridian when ready."):
+                            Feedback = CampaignId==2?INVTEXT("Campaign 2 orders accepted. Deploy Archon's group to Meridian when ready."):
                                 INVTEXT("Campaign orders accepted. Request your next assignment from this agent.");
                             RefreshBoard();
                         }
@@ -406,7 +406,7 @@ void UAgentsDlg::StartMission(int32 MissionId)
         if (Started && !bStandaloneFrame && (MissionId == 103 || MissionId == 104) && !Reason.IsEmpty()
             && OnTransitStarted.IsBound())
         {
-            // Return to the live launch-bay camera so the pilot can see Orion jump.
+            // Return to the live launch-bay camera so the pilot can see the carrier jump.
             OnTransitStarted.Execute();
             return;
         }
@@ -821,7 +821,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     {
                         auto* Game = Cast<USSWGameInstance>(GetGameInstance());
                         const int32 Count = Game ? Game->GetTrainingAgent().GetQueue(PilotId()).Num() : 0;
-                        return FText::Format(bOrionOnly ? INVTEXT("ORION MISSIONS ({0}/{1})") : INVTEXT("MISSION QUEUE ({0}/{1})"),
+                        return FText::Format(bOrionOnly ? INVTEXT("CARRIER MISSIONS ({0}/{1})") : INVTEXT("MISSION QUEUE ({0}/{1})"),
                             Count, AgentAI::MissionQueueCapacity);
                     }).Font(MissionUIStyle::GetHeaderFont(15))]
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 5)

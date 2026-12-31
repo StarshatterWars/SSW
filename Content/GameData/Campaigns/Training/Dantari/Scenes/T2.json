@@ -19,7 +19,7 @@
   "targetName": "",
   "wardName": "",
   "objective": "Complete three circuits on FCL-19 Varkesh. Finish parked in a side bay.",
-  "sitrep": "Report to the Ember Drakes detachment aboard Varkesh in Garden. Remain aboard for target practice.\n\nLaunch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.",
+  "sitrep": "Report to the Ember Drakes detachment aboard Varkesh in Garden. Remain aboard for target practice.\n\nLaunch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.\n\nTir Saren, Kesh Nar and Ves Kora remain outside the training pattern.",
   "startTime": "01/09:23:00",
   "startAfter": "",
   "group": "NONE",
@@ -361,6 +361,60 @@
         }
       ],
       "ship": []
+    },
+    {
+      "name": "Tir Saren",
+      "commander": "Varkesh",
+      "design": "Broadsword",
+      "roleName": "ESCORT",
+      "regionName": "Garden",
+      "iFFCode": 2,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 80000,
+        "y": -66000,
+        "z": 2400
+      }
+    },
+    {
+      "name": "Kesh Nar",
+      "commander": "Varkesh",
+      "design": "Tiger",
+      "roleName": "ESCORT",
+      "regionName": "Garden",
+      "iFFCode": 2,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 48000,
+        "y": -66000,
+        "z": -2400
+      }
+    },
+    {
+      "name": "Ves Kora",
+      "commander": "Varkesh",
+      "design": "Tiger",
+      "roleName": "ESCORT",
+      "regionName": "Garden",
+      "iFFCode": 2,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 82000,
+        "y": -34000,
+        "z": 1600
+      }
     }
   ],
   "event": []

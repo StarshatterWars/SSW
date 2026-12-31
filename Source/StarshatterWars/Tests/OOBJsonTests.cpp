@@ -190,7 +190,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons plus two light carrier groups"),Units,1012+2+44+48+6+12+32);
+ TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons, six school escorts and two light carrier groups"),Units,1012+2+44+48+6+6+12+32);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {

@@ -186,6 +186,8 @@ def main():
     sheet([ROOT/'Guilds'/g[5] for g in guilds],'Guilds')
     for side in ('Marakan','Dantari','Pirate'):
         sheet([ROOT/('Squadron_'+k+'.png') for s,row,_,k,_,_ in roll() if s==side and row],side)
+    from LightCarrierCrests import ships as light_groups, bake
+    custom={row[5]:(row,reg) for row,reg in light_groups()}
     ships=[];groups=[];used=set();carriers=[]
     for src in sorted((DATA/'Campaigns/OOB').glob('*.json')):
         side={'Hegemony':'Marakan','Pirates':'Pirate'}.get(src.stem,src.stem)
@@ -208,7 +210,13 @@ def main():
                 else:
                     file=key+'.png'
                     path=ROOT/sub/file
-                    badge(side,name,side+' '+role+(' '+ident if ident not in ('','0') else ''),role,key).save(path,compress_level=2)
+                    if file in custom:
+                        bake(*custom[file])
+                    elif 'Mothball' in row['Row'] and role in CLASS:
+                        prefix=('CVL' if side=='Alliance' else 'FCL') if role=='Carrier' else pennant(side,role)
+                        badge(side,name,side+' '+prefix+'-'+ident,role,key).save(path,compress_level=2)
+                    else:
+                        badge(side,name,side+' '+role+(' '+ident if ident not in ('','0') else ''),role,key).save(path,compress_level=2)
                 if role=='Carrier':carriers.append(path)
                 (ships if sub=='Ships' else groups).append((side,name,role,ident,unit['UnitDesign'],file,row['Row']))
     save_index('Ships',ships);save_index('FlightGroups',groups)

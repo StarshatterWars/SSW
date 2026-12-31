@@ -19,7 +19,7 @@
 	"targetName": "",
 	"wardName": "",
 	"objective": "Fly the four waypoints and recover aboard Mentor.",
-	"sitrep": "Join the Kestrels in Janek orbit.\n\nThe training carrier Mentor will launch Delta flight. Fly four legs with your instructor, then return at waypoint five for a full stop.",
+	"sitrep": "Join the Kestrels in Janek orbit.\n\nThe training carrier Mentor will launch Delta flight. Fly four legs with your instructor, then return at waypoint five for a full stop.\n\nLodestar, Lantern and Fairlead have arrived at Janek to screen Mentor.",
 	"startTime": "01/09:23:00",
 	"startAfter": "",
 	"group": "NONE",
@@ -32,7 +32,7 @@
 	"once": false,
 	"element": [
 		{
-			"name": "Stalwart",
+			"name": "Lodestar",
 			"commander": "Mentor",
 			"design": "Courageous",
 			"roleName": "ESCORT",
@@ -50,7 +50,7 @@
 			}
 		},
 		{
-			"name": "Gerson",
+			"name": "Lantern",
 			"commander": "Mentor",
 			"design": "Asher",
 			"roleName": "ESCORT",
@@ -670,6 +670,24 @@
 				}
 			],
 			"ship": []
+		},
+		{
+			"name": "Fairlead",
+			"commander": "Mentor",
+			"design": "Asher",
+			"roleName": "ESCORT",
+			"regionName": "Janek",
+			"iFFCode": 1,
+			"count": 1,
+			"heading": 0,
+			"commandAI": 0,
+			"player": 0,
+			"alert": false,
+			"location": {
+				"x": 82000,
+				"y": -34000,
+				"z": 1600
+			}
 		}
 	],
 	"event": [

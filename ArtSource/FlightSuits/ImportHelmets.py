@@ -87,8 +87,8 @@ def carrier_paint(name,path):
     mat.update_material_instance(instance)
     save(instance)
 carrier_paint('Orion',base.parent/'SquadronIcons/CV6-Orion-Patch.png')
-carrier_paint('Archon',base/'Insignia/Ships/Alliance_Archon_71.png')
-carrier_paint('Manticore',base/'Insignia/Ships/Marakan_Manticore_7A4.png')
+carrier_paint('Archon',base/'Insignia/Ships/Alliance_Archon_2.png')
+carrier_paint('Manticore',base/'Insignia/Ships/Marakan_Manticore_15.png')
 
 def helmet_paint():
     # Paint directly on an intact shell. Keep the shell's metal, colour and

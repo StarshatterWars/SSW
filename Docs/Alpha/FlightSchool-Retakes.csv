@@ -1,8 +1,8 @@
 Faction,Scene,Take,Audiate script
-Alliance,Introduction,Intro-1,"Proteus, this is Archon. We have you on approach over Borova. You are cleared to land."
-Alliance,Introduction,Intro-2,"Cadets, welcome aboard. Archon is taking you to Janek. Your flight school is aboard Mentor."
-Alliance,Introduction,Intro-3,Flight deck secured. Stand by for the jump to Janek.
-Alliance,Introduction,Intro-4,"Janek orbit. Cadets, report for transfer to Mentor. Your instructors will meet you in the briefing room."
+Alliance,Introduction,Intro-1,"Proteus, this is Mentor. You are cleared to land in Janek orbit."
+Alliance,Introduction,Intro-2,"Cadets, welcome to flight school. Lodestar, Lantern and Fairlead are screening Mentor."
+Alliance,Introduction,Intro-3,"Proteus, hold the centerline. The recovery deck is clear."
+Alliance,Introduction,Intro-4,"Welcome aboard Mentor. Report to the Kestrels briefing room."
 Marakan,Introduction,Varkesh-Induction,Welcome aboard Varkesh. Report to the Ash Talons for three carrier exercises. Your final two lessons take place at Tiger Base. Complete all five and report to Manticore.
 Dantari,Introduction,Ember-Induction,"Ember Drakes, welcome to Garden. You will qualify aboard Varkesh alongside the Ash Talons, then transfer to Telmera Starport. On graduation you will join Goliath."
 Alliance,T1,Brief-Alliance-T1,"Delta Two, you are on my wing. Launch your Falcon from Mentor after me. Fly the four marked legs, then request clearance and land in our assigned lane."
@@ -35,8 +35,8 @@ Alliance,T3,Train-03-Mentor-215,Vampires down. Engage Auto Nav and return to Men
 Alliance,T3,Train-03-Mentor-300,Request inbound clearance from Mentor. Follow the hoops once cleared.
 Alliance,T3,Train-03-Mentor-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
 Alliance,T4,Brief-Alliance-T4,Take the shuttle from Mentor to Janek Station. Your Falcon is waiting on the surface. Follow your instructor through the atmospheric circuit and land at the airfield.
-Alliance,T5,Brief-Alliance-T5,Fly the simulated strike from Janek Station. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Orion.
-Alliance,AT3,Brief-Alliance-AT3,Orion is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.
+Alliance,T5,Brief-Alliance-T5,Fly the simulated strike from Janek Station. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Archon.
+Alliance,AT3,Brief-Alliance-AT3,Archon is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.
 Marakan,T1,Brief-Marakan-T1,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane."
 Marakan / Dantari,T1,Train-01-Varkesh-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Varkesh."
 Marakan / Dantari,T1,Train-01-Varkesh-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
