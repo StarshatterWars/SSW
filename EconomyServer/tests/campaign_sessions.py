@@ -52,6 +52,24 @@ def run(exe, data, fixture, state):
         assert action(a, member)["online"] == 2
         print("Distinct Freeverse, solo and two co-op runs. Authority, scope and membership gates passed.")
 
+        def fleet(w, token=None):
+            path=ROUTE+"regional" if token else "/v1/commands"
+            response=call(path,dict(action="fleet_view",worldId=w,region="Jarnell"),
+                          session=token,regional=True)
+            assert response["worldId"]==w
+            return next(f for f in response["near"] if f["name"]=="Orison")
+        start=fleet(a,owner)
+        assert start==fleet(b,other)==fleet(solo,single)==fleet(free["worldId"])
+        offer=dict(worldId=a,action="handoff",formationId=start["id"],region="Jarnell",
+                   worker="test-worker",id="transfer",version=start["version"])
+        call(ROUTE+"regional",offer,403,session=owner)
+        call(ROUTE+"regional",offer,403,session=other,regional=True)
+        result=call(ROUTE+"regional",offer,session=owner,regional=True)
+        assert result["formation"]["owner"]=="pending"
+        assert fleet(a,member)==result["formation"]
+        assert start==fleet(b,other)==fleet(solo,single)==fleet(free["worldId"])
+        print("Campaign lease shared by members only, other campaigns and Freeverse unchanged")
+
         # Launch requests at the same instant against the same server and rock.
         gate = threading.Barrier(2)
         def mine(w, session, amount):
@@ -115,6 +133,7 @@ def run(exe, data, fixture, state):
         action(a,owner,status=403)
         member = join(a,wing)
         owner = join(a,pilot)
+        assert fleet(a,member)["owner"]=="pending" and fleet(free["worldId"])==start
         other = join(b,pilot)
         assert action(a,member)["campaign"]["missions"]==replies[0]["campaign"]["missions"]
         assert len(action(a,owner,"complete",**result)["campaign"]["missions"])==1

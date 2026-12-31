@@ -28,13 +28,22 @@ with tempfile.TemporaryDirectory() as tmp:
     for folder in ("Galaxy","Production","Cargo","Ships","Campaigns/OOB"):
         (data/folder).mkdir(parents=True)
         for f in (Path(source)/folder).glob("*.json"):shutil.copyfile(f,data/folder/f.name)
-    for restart in range(3):
+    for restart in range(4):
         if restart==2:
             # Change the display label, keeping the permanent facility key.
             f=data/"Production/facilities.json"
             rows=json.loads(f.read_bytes())
             rows[0]["FacilityType"]="Updated refinery"
             f.write_text(json.dumps(rows))
+        if restart==3:
+            # Exercise a real region rename in an isolated catalog, including
+            # both gate directions and the associated background mine.
+            for relative in ("Galaxy/galaxy.json","Galaxy/asteroid_fields.json",
+                             "Galaxy/farcasters.json","Cargo/background_mining.json"):
+                f=data/relative
+                raw=f.read_bytes()
+                assert b"Jarnell Outer Belt" in raw
+                f.write_bytes(raw.replace(b"Jarnell Outer Belt",b"Jarnell Test Belt"))
         with socket.socket() as sock:
             sock.bind(("127.0.0.1",0))
             url=f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -53,6 +62,31 @@ with tempfile.TemporaryDirectory() as tmp:
             header=request("/v1/universe")
             world=header["worldId"]
             local=sites("Janus")
+            if not restart:
+                all_sites={}
+                for record in header["systems"]:
+                    snap=read(record["name"])
+                    assert snap["catalogVersion"]==header["catalogVersion"]
+                    assert snap["siteVersion"]==header["siteVersion"] and snap["worldId"]==world
+                    regions={r["name"]:(r,b) for b in snap["system"]["bodies"] for r in b["regions"]}
+                    for site in snap["system"]["sites"]:
+                        assert site["id"] not in all_sites
+                        all_sites[site["id"]]=site
+                        region,body=regions[site["region"]]
+                        if "offsetM" in site:
+                            expected=[a+b for a,b in zip(region["systemPositionM"],site["offsetM"])]
+                        else:
+                            x,y,z=site["bodyFixedM"]
+                            spin=body["rotationSeconds"]
+                            phase=math.tau*math.remainder(snap["stardateSeconds"],spin)/spin if spin else 0
+                            horizontal=complex(x,y)*complex(math.cos(phase),math.sin(phase))
+                            tilt=body["tiltRad"]
+                            vertical=complex(horizontal.imag,z)*complex(math.cos(tilt),math.sin(tilt))
+                            expected=[a+b for a,b in zip(body["systemPositionM"],(horizontal.real,vertical.real,vertical.imag))]
+                        assert math.dist(expected,site["systemPositionM"])<.05,site["id"]
+                for site_id,site in all_sites.items():
+                    if "peerId" in site:assert all_sites[site["peerId"]]["peerId"]==site_id
+                print(len(all_sites),"unique anchors and reciprocal gate references verified")
             ground="ground/Janek/Janek Port"
             gate="gate/Janek/Alystra"
             other=local[gate]["peerId"]
@@ -153,6 +187,18 @@ with tempfile.TemporaryDirectory() as tmp:
                 order("return_fleet",3,"stale-return",400,**update)
                 assert order("return_fleet",4,"back",**update)["formation"]["owner"]=="universe"
                 assert order("return_fleet",4,"back",**update)["formation"]["version"]==5
+            elif restart==3:
+                renamed=read("Jarnell")
+                belt=next(r["asteroidField"] for b in renamed["system"]["bodies"]
+                          for r in b["regions"] if r["name"]=="Jarnell Test Belt")
+                original=json.loads((Path(source)/"Galaxy/asteroid_fields.json").read_bytes())
+                assert belt==original["Jarnell Outer Belt"]
+                assert math.isclose(renamed["beltStatus"][field]["radiusScale"]["0"],.5)
+                print("Region rename preserved seed, permanent field ID, ordered rocks and depletion")
+                assert not view("Jarnell")["hulks"]
+                assert group("Jarnell","Orison")["hulls"]==manifest
+                assert order("salvage_hulk",11,"salvage",**claim)==collected
+                print("Salvage, cleanup and replay after restart passed")
             else:
                 assert group("Jarnell","Orison")["version"]==9
                 assert group("Jarnell","Orison")["hulls"]==manifest
@@ -173,11 +219,26 @@ with tempfile.TemporaryDirectory() as tmp:
                 order("return_fleet",8,"resurrect",400,**update)
                 for lost in [dead,wreck]:del manifest[lost]
                 order("return_fleet",8,"survivors",**update)
-            if restart:
+            if restart in (1,2):
                 assert group("Jarnell","Orison")["hulls"]==manifest
                 debris=view("Jarnell")["hulks"]
                 assert len(debris)==1 and debris[0]["id"]==wreck and debris[0]["positionM"]==start
                 assert debris[0]["cargo"]=={"parts":2}
+            if restart==2:
+                order("handoff",9,"salvage-offer",region="Jarnell",worker=worker)
+                order("accept_handoff",10,"salvage-accept",worker=worker)
+                claim=dict(region="Jarnell",worker=worker,wreckId=wreck,recipient=one,
+                           positionM=start,acceptedCargo={"parts":2})
+                send("salvage_hulk",403,False,**claim)
+                for bad in (dict(worker="foreign"),dict(wreckId=dead),dict(recipient=dead),
+                            dict(acceptedCargo={}),dict(positionM=[start[0]+2000,*start[1:]])):
+                    order("salvage_hulk",11,"bad-salvage",400,**dict(claim,**bad))
+                collected=order("salvage_hulk",11,"salvage",**claim)
+                manifest[one]["cargo"]["parts"]+=2
+                assert collected["formation"]["hulls"]==manifest
+                order("salvage_hulk",12,"again",400,**claim)
+                order("return_fleet",12,"salvage-back",**update)
+                assert not view("Jarnell")["hulks"]
             request("/shutdown",{})
             assert proc.wait(timeout=20)==0
         finally:

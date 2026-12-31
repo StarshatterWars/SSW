@@ -29,8 +29,10 @@ def running(exe, data, state):
 
     client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
-    def call(path, body=None, expected=200, session=None, authority=True, graduate=None):
+    def call(path, body=None, expected=200, session=None, authority=True, graduate=None, regional=False):
         headers = {"Content-Type": "application/json"}
+        if regional:
+            headers["X-SSW-Regional"] = (state/"regional.key").read_text().strip()
         if graduate:
             headers["X-SSW-Graduate"] = graduate
         if session is not None:

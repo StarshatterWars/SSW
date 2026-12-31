@@ -289,6 +289,13 @@ void Universe::register_fleets(const std::filesystem::path& root){
     }
 }
 void Universe::seed(json& state)const{
+    if(!state.contains("beltLayouts"))state["beltLayouts"]=json::object();
+    auto& layouts=state.at("beltLayouts");
+    check(layouts.is_object(),"Invalid field register");
+    for(const auto& [id,stamp]:layouts.items())
+        check(fields_.contains(id) && fields_.at(id).at("layoutDigest")==stamp,
+              "Asteroid field requires explicit migration: "+id);
+    for(const auto& [id,field]:fields_.items())layouts[id]=field.at("layoutDigest");
     if(!state.contains("losses"))state["losses"]=wrecks_;
     if(!state.contains("formations"))state["formations"]=formations_;
     else for(auto& [id,formation]:state.at("formations").items()){
@@ -377,6 +384,32 @@ json Universe::change(json& state,const json& cmd,double now)const{
     check(!f.at("hulls").empty(),"Formation lost");
     evaluate(f,now);
     const S region=f.at("region");
+    if(op=="salvage_hulk"){
+        // A regional worker attests capacity and contact. Move cargo exactly
+        // once into a surviving hull and retain the casualty as a tombstone.
+        check(f.at("owner")=="regional" && cmd.at("worker")==f.at("worker") &&
+              now<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong salvage authority");
+        const S wreck=cmd.at("wreckId"),recipient=cmd.at("recipient");
+        auto& loss=state.at("losses").at(wreck);
+        check(loss.at("status")=="hulk" && loss.contains("formationId") && loss.at("region")==region &&
+              loss.at("system")==f.at("system") && !f.at("hulls").contains(wreck),"Unavailable hulk");
+        const auto contact=vector3(cmd.at("positionM"));
+        check(separation(contact,vector3(loss.at("positionM")))<=1000.,"Hulk out of reach");
+        auto& cargo=f.at("hulls").at(recipient).at("cargo");
+        check(cmd.at("acceptedCargo")==loss.at("cargo"),"Incomplete salvage manifest");
+        auto merged=cargo;
+        for(const auto& [item,qty]:loss.at("cargo").items()){
+            const auto total=merged.value(item,std::uint64_t{})+qty.get<std::uint64_t>();
+            check(total<=1000000000,"Cargo overflow");
+            merged[item]=total;
+        }
+        check(merged.size()<=128,"Too many cargo types");
+        cargo=std::move(merged);
+        loss["status"]="salvaged";loss["salvagedAt"]=now;loss["recipient"]=recipient;
+        loss.erase("ammo");loss.erase("cargo");
+        f["version"]=version+1;
+        return {{"formation",f},{"wreckId",wreck},{"recipient",recipient}};
+    }
     if(op=="fleet_order"){
         check(f.at("owner")=="universe" && !f.at("fixed").get<bool>(),"Formation unavailable");
         const S order=cmd.at("order");

@@ -8,7 +8,7 @@ namespace
 {
 using FBeltMap = TMap<FString, TArray<FSSWBeltRock>>;
 
-FBeltMap LoadSSWBeltCatalog()
+FBeltMap LoadSSWBeltCatalog(TMap<FString,uint32>* Seeds=nullptr)
 {
     FString Document;
     TSharedPtr<FJsonObject> Root;
@@ -22,6 +22,9 @@ FBeltMap LoadSSWBeltCatalog()
         double Version = 0;
         if (!Pair.Value->TryGetObject(Field) || !(*Field)->TryGetNumberField(TEXT("layoutVersion"), Version) ||
             Version != 1 || !(*Field)->TryGetArrayField(TEXT("rocks"), Rows)) return {};
+        uint32 Seed=0;
+        if (!(*Field)->TryGetNumberField(TEXT("seed"),Seed)) return {};
+        if (Seeds) Seeds->Add(FString(*Pair.Key),Seed);
         auto& Rocks = Result.Add(FString(*Pair.Key));
         Rocks.Reserve(Rows->Num());
         for (const auto& Row : *Rows)
@@ -52,12 +55,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWBeltMigration, "SSW.Universe.BeltMigration"
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FSSWBeltMigration::RunTest(const FString&)
 {
-    const auto Belts = LoadSSWBeltCatalog();
+    TMap<FString,uint32> Seeds;
+    const auto Belts = LoadSSWBeltCatalog(&Seeds);
     TestEqual(TEXT("Migrated fields"), Belts.Num(), 23);
     int32 Total = 0;
     for (const auto& Pair : Belts)
     {
-        FRandomStream Random(FCrc::StrCrc32(*Pair.Key));
+        FRandomStream Random(static_cast<int32>(Seeds.FindChecked(Pair.Key)));
         VisitAsteroidField(*Pair.Key, Pair.Value.Num(), [&](const FVector& P, int32 Index, double Mass)
         {
             const double X = Random.FRandRange(-491520.,491520.);

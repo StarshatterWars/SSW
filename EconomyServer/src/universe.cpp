@@ -117,7 +117,8 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         const auto& field=fields.at(key);
         const std::string id=field.at("id");
         const auto& rows=field.at("rocks");
-        if(id.empty() || !ids.insert(id).second || field.at("layoutVersion")!=1 ||
+        if(!field.at("seed").is_number_unsigned() || field.at("seed")>4294967295ULL ||
+           id.empty() || !ids.insert(id).second || field.at("layoutVersion")!=1 ||
            !rows.is_array() || count!=rows.size() || field.at("centerM")!=json::array({0,0,0}) ||
            field.at("halfExtentM")!=json::array({491520,49152,491520}))
             throw std::runtime_error("Invalid asteroid field: "+key);
@@ -130,6 +131,9 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         }
         belt_sizes_.emplace(id,rows.size());
         fields_[id]=field;
+        // The label belongs to the region. The original rock indices belong
+        // to the field and may not be reassigned by a catalog edit.
+        fields_[id]["layoutDigest"]=digest(field.dump());
         std::set<std::string> products;
         for(const auto& mine:economy.mines)
             if(mine.system==entry.first && mine.region==key)products.insert(mine.item);

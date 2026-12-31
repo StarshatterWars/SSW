@@ -1,5 +1,10 @@
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
+#include "RegionalBelt.h"
+#include "Sim.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
+#include "GenericPlatform/GenericPlatformHttp.h"
 #include "CampaignFleetTransit.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "FractalVerseSubsystem.h"
@@ -141,6 +146,48 @@ void UEconomyServiceSubsystem::Poll()
         }
         const TSharedPtr<FJsonObject>* Universe = nullptr;
         FString Version;
+        // Dedicated Freeverse workers only. Never write Freeverse ore into
+        // a local pilot save, training session or isolated campaign.
+        if (IsRunningDedicatedServer() && FParse::Param(FCommandLine::Get(),TEXT("SSWFreeverseWorker")) &&
+            Self->Address.bLoopback && Self->Cached.bNpcAuthorityActive &&
+            Root->TryGetObjectField(TEXT("universe"),Universe) && (*Universe)->TryGetStringField(TEXT("catalogVersion"),Version))
+        {
+            auto* SimPtr=Sim::GetSim();
+            auto* Region=SimPtr?SimPtr->GetActiveRegion():nullptr;
+            if (Region && Region->GetSystem() && Region->GetRoids().size()>0 && !Region->GetTrainingAsteroidField().IsSet())
+            {
+                const FString SystemName=UTF8_TO_TCHAR(Region->GetSystem()->GetName());
+                const FString RegionName=UTF8_TO_TCHAR(Region->GetName());
+                const FString Url=Self->Address.Url+TEXT("/v1/universe/systems/")+FGenericPlatformHttp::UrlEncode(SystemName);
+                FString Key;
+                if (!Self->Requests.ContainsByPredicate([&](const FHttpRequestPtr& R){return R && R->GetURL()==Url;}) &&
+                    FFileHelper::LoadFileToString(Key,*(SSWEconomyAuthority::StateDirectory()/TEXT("authority.key"))) &&
+                    Key.TrimStartAndEnd().Len()==64)
+                {
+                    const FString World=Self->Cached.WorldId;
+                    auto Read=FHttpModule::Get().CreateRequest();
+                    Read->SetURL(Url);
+                    Read->SetVerb(TEXT("GET"));
+                    Read->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key.TrimStartAndEnd());
+                    Read->SetTimeout(10.f);
+                    Read->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);
+                    Read->OnProcessRequestComplete().BindLambda([Weak,Version,World,RegionName,SystemName](FHttpRequestPtr Req,FHttpResponsePtr Reply,bool Ok)
+                    {
+                        auto* Service=Weak.Get();
+                        if (!Service) return;
+                        Service->Requests.Remove(Req);
+                        if (!Ok || !Reply || Reply->GetResponseCode()!=200 || Service->Cached.WorldId!=World) return;
+                        auto* CurrentSim=Sim::GetSim();
+                        auto* Current=CurrentSim?CurrentSim->GetActiveRegion():nullptr;
+                        if (!Current || !Current->GetSystem() || Current->GetTrainingAsteroidField().IsSet() ||
+                            RegionName!=UTF8_TO_TCHAR(Current->GetName()) || SystemName!=UTF8_TO_TCHAR(Current->GetSystem()->GetName())) return;
+                        if (const auto Frame=Decode(Reply,4*1024*1024)) RegionalBelt::Apply(*Current,*Frame,World,Version);
+                    });
+                    Self->Requests.Add(Read);
+                    if (!Read->ProcessRequest()) Self->Requests.Remove(Read);
+                }
+            }
+        }
         if (Self->Address.bLoopback && Self->Cached.bNpcAuthorityActive &&
             Root->TryGetObjectField(TEXT("universe"), Universe) && (*Universe)->HasField(TEXT("gateCount")) &&
             (*Universe)->TryGetStringField(TEXT("catalogVersion"), Version) && !Version.IsEmpty() &&

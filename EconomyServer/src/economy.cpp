@@ -572,7 +572,7 @@ json World::execute(const json& command,const Universe* space,double instant){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" || action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore"){
+        if(action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" || action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="salvage_hulk" || action=="redeem_ore"){
             require(space && command.contains("worldId"),"Universe authority required");
             reply.update(space->change(state_,command,instant));
         }else if(action=="extract_asteroid"){

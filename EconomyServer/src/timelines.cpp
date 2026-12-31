@@ -228,7 +228,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         const auto action=label(input,"action");
         if(action=="fleet_view")return universe_.fleets(state,input,nowUtc);
         if(action!="fleet_order" && action!="handoff" && action!="accept_handoff" && action!="cancel_handoff" &&
-           action!="return_fleet" && action!="combat_checkpoint" && action!="update_site" && action!="redeem_ore")
+           action!="return_fleet" && action!="combat_checkpoint" && action!="update_site" && action!="redeem_ore" && action!="salvage_hulk")
             throw Error{400,"Invalid regional operation"};
         json reply;
         auto request=input;

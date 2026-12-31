@@ -278,7 +278,7 @@ int run(int argc,char** argv){
                 return;
             }
             if (action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" ||
-                action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore" || action=="fleet_view") {
+                action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="salvage_hulk" || action=="redeem_ore" || action=="fleet_view") {
                 if(request.get_header_value("X-SSW-Regional")!=regional_key){respond(response,{{"error","Regional authority required"}},403);return;}
                 if(!world.state().value("npcAuthorityActive",false) || command.at("worldId")!=world.state().at("worldId"))
                     throw std::runtime_error("World unavailable");

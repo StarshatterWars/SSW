@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory(prefix="ssw-ue-") as tmp:
         with client.open(request, timeout=30) as response:
             assert response.status==200
         key.write_text(token)
+        (exchange/"regional.key").write_text((state/"regional.key").read_text().strip())
         config = dict(schema=1, revision=1, economy=dict(endpoint=endpoint, autoStartLocal=False))
         (exchange/"services.json").write_text(json.dumps(config))
         print("Fixture ready", endpoint, flush=True)
@@ -50,6 +51,7 @@ with tempfile.TemporaryDirectory(prefix="ssw-ue-") as tmp:
             time.sleep(.5)
     finally:
         key.unlink(missing_ok=True)
+        (exchange/"regional.key").unlink(missing_ok=True)
         if proc.poll() is None:
             proc.terminate()
             proc.wait(timeout=20)
