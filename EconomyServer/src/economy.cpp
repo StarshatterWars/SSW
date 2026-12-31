@@ -4,6 +4,8 @@
 #include "ssw/game_bridge.hpp"
 #include <algorithm>
 #include <cmath>
+#include <ctime>
+#include <iostream>
 #include <cctype>
 #include <fstream>
 #include <iomanip>
@@ -224,6 +226,79 @@ double World::next_deadline() const {
     }
     return next;
 }
+namespace {
+bool temporary_hold(const std::string& key){
+    constexpr std::string_view prefix="Traffic/Freight/";
+    return key.starts_with(prefix) && key.size()>prefix.size() &&
+        key.find_first_not_of("0123456789",prefix.size())==std::string::npos;
+}
+void compact_holds(json& state){
+    // A journey may refer to its hold implicitly by ID. Receipts, command
+    // results and extension data also count as references. Ignore only market
+    // samples (numeric rows) and the inventory index keys themselves.
+    std::set<std::string> keep;
+    auto protect=[&](const std::string& id){
+        if(id.starts_with("Freight/")) keep.insert("Traffic/"+id);
+        if(temporary_hold(id)) keep.insert(id);
+    };
+    auto scan=[&](auto&& self,const json& node)->void{
+        if(node.is_string()) protect(node.get_ref<const std::string&>());
+        else if(node.is_structured()) for(const auto& [key,value]:node.items()){
+            if(node.is_object()) protect(key);
+            self(self,value);
+        }
+    };
+    for(const auto& [key,value]:state.items())
+        if(key!="inventories" && key!="history" && key!="npcReportQueue") scan(scan,value);
+    auto& index=state.at("inventories");
+    for(const auto& row:index) scan(scan,row);
+    auto empty=[](const json& items){
+        return items.is_object() && std::all_of(items.begin(),items.end(),[](const json& n){return n==0;});
+    };
+    for(auto it=index.begin();it!=index.end();){
+        const auto& row=it.value();
+        if(temporary_hold(it.key()) && !keep.contains(it.key()) && row.size()==7 &&
+           row.contains("owner") && row.contains("system") && row.contains("capacity") &&
+           row.contains("active") && row.at("reservedOutput")==0 &&
+           empty(row.at("reservedPickup")) && empty(row.at("stock"))) it=index.erase(it);
+        else ++it;
+    }
+}
+}
+std::size_t World::sweep_empty_freight(){
+    const auto before=state_.at("inventories").size();
+    compact_holds(state_);
+    const auto removed=before-state_.at("inventories").size();
+    if(removed) state_["revision"]=state_.at("revision").get<std::uint64_t>()+1;
+    return removed;
+}
+
+void World::retire_records(){
+    bool freight=false;
+    for(const char* key:{"jobs","journeys"}){
+        auto& rows=state_[key];
+        if(rows.size()<=2000) continue;
+        std::size_t excess=rows.size()-2000;
+        rows.erase(std::remove_if(rows.begin(),rows.end(),[&](const json& row){
+            if(!excess) return false;
+            const auto& status=row.at("status");
+            const bool trip=key==std::string_view("journeys");
+            if(status!="Cancelled" && !(trip ? status=="Delivered" || status=="Lost" || status=="Returned"
+                                              : status=="Completed")) return false;
+            if(reporting_ && !row.contains("playerHauler") &&
+               row.value("id",std::string()).starts_with(trip?"Freight/":"Job/")){
+                const auto seq=state_.value("npcReportSequence",std::uint64_t{})+1;
+                state_["npcReportSequence"]=seq;
+                state_["npcReportQueue"].push_back({{"seq",seq},{"kind",key},{"utc",std::time(nullptr)},{"row",row}});
+            }
+            freight|=trip;
+            --excess;
+            return true;
+        }),rows.end());
+    }
+    if(freight) compact_holds(state_);
+}
+
 void World::advance(double seconds){require(std::isfinite(seconds)&&seconds>=0&&seconds<=86400,"Advance is outside the one-day catch-up budget");const double target=state_["clock"].get<double>()+seconds;std::size_t events=0;for(double at=next_deadline();at<=target;at=next_deadline()){require(++events<=200000,"Event catch-up budget exceeded");state_["clock"]=at;step(at);}state_["clock"]=target;validate();}
 void World::step(double now){
     if(now+epsilon>=state_["nextPulse"].get<double>()){
@@ -237,10 +312,7 @@ void World::step(double now){
     }
     expire_external_trades(state_,catalog_);freight(now);production(now);
     if(now+epsilon>=state_["nextMarket"].get<double>()){sample_market(now);state_["nextMarket"]=now+60;}
-    for(const char* key:{"jobs","journeys"})if(state_[key].size()>2000){
-        auto& records=state_[key];std::size_t excess=records.size()-2000;
-        records.erase(std::remove_if(records.begin(),records.end(),[&](const json& record){if(excess==0)return false;const auto& status=record.at("status").get_ref<const std::string&>();if(status!="Running"&&status!="Paused"&&status!="Queued"&&status!="Blocked"&&status!="Pickup"&&status!="Transit"&&status!="Stranded"){--excess;return true;}return false;}),records.end());
-    }
+    retire_records();
     state_["revision"]=state_["revision"].get<std::uint64_t>()+1;
 }
 void World::update_production_availability(double now){
@@ -516,7 +588,8 @@ void World::sample_market(double now){
                 if(count>epsilon&&state_["wallets"][residents].get<std::int64_t>()>=cost&&take(hold,item,count)){state_["wallets"][residents]=state_["wallets"][residents].get<std::int64_t>()-cost;const auto owner=inv["owner"].get<std::string>();state_["wallets"][owner]=state_["wallets"][owner].get<std::int64_t>()+cost;supply-=count;}
                 meta["remainder"]=good.whole?want-std::floor(want):0.0;
             }
-            auto& series=state_["history"][key];if(!series.is_array())series=json::array();if(series.empty()||now-series.back().at("at").get<double>()>=300){const double demand=std::max(1.0,std::round(std::max(1.0,std::min(good.preview_quantity,double(160>>good.rarity)))*.15*scale));series.push_back({{"at",now},{"supply",supply},{"demand",demand},{"price",double(good.credits)*factor(supply,demand)}});if(series.size()>288)series.erase(series.begin(),series.end()-288);}
+            auto& series=state_["history"][key];if(!series.is_array())series=json::array();if(series.empty()||now-series.back().at("at").get<double>()>=300){const double demand=std::max(1.0,std::round(std::max(1.0,std::min(good.preview_quantity,double(160>>good.rarity)))*.15*scale));series.push_back({{"at",now},{"supply",supply},{"demand",demand},{"price",double(good.credits)*factor(supply,demand)}});if(series.size()>288)series.erase(series.begin(),series.end()-288);
+                while(!series.empty() && series.front().at("at").get<double>()<=now-86400) series.erase(series.begin());}
         }
     }
 }
@@ -988,7 +1061,23 @@ void World::validate() const {
     }
 }
 void World::restore(json snapshot){auto old=state_;auto old_catalog=catalog_;state_=std::move(snapshot);try{restore_game_facilities(catalog_,state_);add_catalog_mines();add_catalog_facilities();validate();}catch(...){state_=std::move(old);catalog_=std::move(old_catalog);throw;}}
-void World::checkpoint(const std::filesystem::path& path) const {
+void World::export_reports(const std::filesystem::path& path){
+    if(!reporting_ || !state_.contains("npcReportQueue")) return;
+    // Only publish committed rows. A restart replays the last batch. The
+    // archive checks its per-world sequence before counting any row.
+    auto dir=path.parent_path()/"npc-reports";
+    std::filesystem::create_directories(dir);
+    auto file=dir/(std::to_string(state_.at("npcReportSequence").get<std::uint64_t>())+".json");
+    auto tmp=file;
+    tmp+=".tmp";
+    std::ofstream out(tmp,std::ios::binary|std::ios::trunc);
+    out << json{{"world",state_.at("worldId")},{"rows",state_.at("npcReportQueue")}};
+    out.close();
+    require(bool(out),"Cannot write NPC reports");
+    std::filesystem::rename(tmp,file);
+    state_.erase("npcReportQueue");
+}
+void World::checkpoint(const std::filesystem::path& path) {
     validate();if(!path.parent_path().empty())std::filesystem::create_directories(path.parent_path());
     if(state_.value("npcAuthorityActive",false)){
         // Once live exchanges are possible, restoring an older generation can
@@ -1013,11 +1102,14 @@ void World::checkpoint(const std::filesystem::path& path) const {
     if(std::filesystem::exists(path))std::filesystem::copy_file(path,backup,std::filesystem::copy_options::overwrite_existing);
     std::filesystem::rename(temporary,path);
 #endif
+    // A reporting failure must never roll back a committed wallet exchange.
+    try { export_reports(path); }
+    catch(const std::exception& e){std::cerr<<"NPC report retained for retry: "<<e.what()<<std::endl;}
 }
 bool World::load_checkpoint(const std::filesystem::path& path, bool allow_backup){
     auto backup=path;backup+=".bak";auto live=path;live+=".live";
     if(!std::filesystem::exists(path)&&!std::filesystem::exists(backup)){require(!std::filesystem::exists(live),"Live checkpoints are missing; refusing to reset persistent stock");return false;}
-    for(const auto& candidate:{path,backup})try{if(candidate==backup&&(!allow_backup||std::filesystem::exists(live)))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");restore(std::move(payload));return true;}catch(const std::exception&){}
+    for(const auto& candidate:{path,backup})try{if(candidate==backup&&(!allow_backup||std::filesystem::exists(live)))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");compact_holds(payload);restore(std::move(payload));return true;}catch(const std::exception&){}
     throw std::runtime_error("No valid economy checkpoint; refusing to reset persistent stock");
 }
 }

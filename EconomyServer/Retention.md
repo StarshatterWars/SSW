@@ -1,0 +1,11 @@
+# Universe retention and reporting
+
+The live authority sweeps its checkpoint at load, as freight leaves the working list and on the first active tick after 00:00 UTC. A restart resets the displayed daily count. Only empty, unreserved, unreferenced numeric Traffic/Freight holds with the original seven fields qualify. A 2,000-row working list for each of jobs and journeys retains unresolved work even beyond the limit. Preserve the live marker and player receipts. Never roll back wallets to an older checkpoint without receipt reconciliation.
+
+Build the native CheckpointAudit target. On an isolated copy run CheckpointAudit GameData before.json after.json followed by python3 tests/reconcile.py before.json after.json. Repeat on the final shutdown checkpoint with its original data catalog before changing the live executable. Test sweep guards with a populated copy using CheckpointAudit GameData before.json unused sweep. Run python3 -B tests/retention_test.py for archive policy tests.
+
+Linux production uses Environment=SSW_NPC_REPORTING=1 in the ssw-economy service. The separate ssw-retention.timer runs retention.py with the live state directory as its argument every five minutes as ssw-economy, UMask 0077. Both units use LogNamespace=ssw-universe with MaxRetentionSec=7day, MaxFileSec=1day and SystemMaxUse=128M. Other host logs are unaffected. Keep these settings when moving hosts.
+
+Only evicted NPC Job/ and Freight/ rows are archived. Times are UTC archive times. The checkpoint contains the last committed batch for replay. The consumer stops at a sequence gap. Investigate queued files rather than removing them. Keep the SQLite cursor and reports with the same world. Detail expires at seven days, daily totals at 90 days and monthly totals persist. Market series retain up to 288 samples over 24 simulation hours. Seven daily and four weekly gzip snapshots cover economy.json only. Preserve authority keys, campaign files and the reporting database separately. Backups are local to the host.
+
+Run Tools/FractalVerse/Get-UniverseReport.ps1 with the authorized laptop SSH key. Open Website/public/ops/index.html and choose the exported JSON in Downloads. The static viewer has no data endpoint, uploads or secrets. Never publish a private checkpoint. The launcher reads aggregate status through its existing connection.

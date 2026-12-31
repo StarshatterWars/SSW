@@ -23,6 +23,10 @@ public:
     json clock(std::int64_t utc) const;
     const json& gates() const { return gates_; }
     json index() const { return summary_; }
+    json counts() const {
+        return {{"systems",systems_.size()},{"regions",regions_.size()},{"farcasters",gates_.size()},
+                {"sites",sites_.size()},{"formations",formations_.size()},{"asteroidFields",fields_.size()}};
+    }
     bool has(const std::string& name) const { return systems_.contains(name); }
     std::size_t belt_size(const std::string& id) const { return belt_sizes_.at(id); }
     json sample(const std::string& name, std::int64_t utc) const;

@@ -1,6 +1,7 @@
 #include "ssw/economy.hpp"
 #include "ssw/universe.hpp"
 #include "ssw/timelines.hpp"
+#include <cstdlib>
 #include <httplib.h>
 #include <atomic>
 #include <chrono>
@@ -113,6 +114,7 @@ int run(int argc,char** argv){
 #endif
         const auto checkpoint=state_directory/"economy.json";
         ssw::World world(ssw::Catalog::load(data));
+        if(std::getenv("SSW_NPC_REPORTING")) world.enable_reporting();
         const ssw::Universe universe(data/"Galaxy/galaxy.json",world.catalog());
         // Capture clean seed data before restoring any Freeverse inventories or traffic.
         ssw::TimelineRegistry campaigns(state_directory/"campaigns",world.catalog(),universe,token);
@@ -140,8 +142,26 @@ int run(int argc,char** argv){
         std::mutex heartbeat_mutex;
         ssw::json heartbeat;
         auto published=began;
+        // Startup already sweeps the restored checkpoint. Repeat on the
+        // first active tick of each UTC day, even with no freight activity.
+        auto sweep_day=std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now());
+        std::int64_t last_sweep_utc=0;
+        std::size_t last_sweep_count=0;
+        const auto catalog_counts=universe.counts();
         auto publish=[&] {
             auto snapshot=world.status();
+            snapshot["catalog"]=catalog_counts;
+            snapshot["lastDailySweepUtc"]=last_sweep_utc;
+            snapshot["lastDailySweepRemoved"]=last_sweep_count;
+            std::error_code size_error;
+            const auto bytes=std::filesystem::file_size(checkpoint,size_error);
+            if(!size_error) snapshot["checkpointBytes"]=bytes;
+            const auto& trips=world.state().at("journeys");
+            snapshot["outstandingFreight"]=std::count_if(trips.begin(),trips.end(),[](const auto& trip){
+                const auto& status=trip.at("status");
+                return status=="Pickup" || status=="Transit" || status=="Stranded";
+            });
+            snapshot["marketSeries"]=world.state().at("history").size();
             snapshot["checkpointReady"]=persistence_error.empty();
             snapshot["persistenceError"]=persistence_error;
             std::lock_guard guard(heartbeat_mutex);
@@ -360,7 +380,16 @@ int run(int argc,char** argv){
         std::thread scheduler([&]{auto last=clock_type::now(),saved=last;bool was_advancing=false;std::unique_lock lock(mutex);while(!stopping.load()){
             const auto now=clock_type::now();const double elapsed=std::chrono::duration<double>(now-last).count();last=now;
             const bool advancing=persistence_error.empty()&&(!await_bootstrap||world.state().value("npcAuthorityActive",false));
-            try{if(advancing){world.advance(was_advancing?std::min(elapsed,86400.0):0.0);projection_changed.notify_all();if(now-saved>=std::chrono::minutes(5)){publish();world.checkpoint(checkpoint);saved=now;}}}catch(const std::exception& error){persistence_error=error.what();std::cerr<<"Economy suspended: "<<persistence_error<<'\n';}
+            try{if(advancing){
+                const auto today=std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now());
+                if(today>sweep_day){
+                    const auto removed=world.sweep_empty_freight();
+                    last_sweep_utc=std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+                    last_sweep_count=removed;
+                    sweep_day=today;
+                    std::cout<<"UTC daily freight sweep removed "<<removed<<" holds"<<std::endl;
+                }
+                world.advance(was_advancing?std::min(elapsed,86400.0):0.0);projection_changed.notify_all();if(now-saved>=std::chrono::minutes(5)){publish();world.checkpoint(checkpoint);saved=now;}}}catch(const std::exception& error){persistence_error=error.what();std::cerr<<"Economy suspended: "<<persistence_error<<'\n';}
             publish();was_advancing=advancing;
             const double wait=std::clamp(world.next_deadline()-world.state().at("clock").get<double>(),.05,30.0);wake.wait_for(lock,std::chrono::duration<double>(wait));
         }});

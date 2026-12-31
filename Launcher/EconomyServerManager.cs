@@ -3,9 +3,31 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 namespace StarshatterWarsLauncher;
+internal sealed record UniverseCatalog(int Systems,int Regions,int Farcasters,int Sites,int Formations,int AsteroidFields);
 internal sealed record EconomyStatus(int Protocol=0,string Server="",int HandoffProtocol=0,bool Online=false,bool CheckpointReady=false,bool NpcAuthorityActive=false,
     string? WorldId=null,int ProcessId=0,long ServerUtc=0,long Revision=0,double UptimeSeconds=0,double EconomySeconds=0,int Inventories=0,int ActiveJobs=0,int DeliveredFreight=0,
-    bool WorldBusy=false,double SnapshotAgeSeconds=0);
+    bool WorldBusy=false,double SnapshotAgeSeconds=0,UniverseCatalog? Catalog=null,long? CheckpointBytes=null,
+    int? OutstandingFreight=null,int? MarketSeries=null,long? LastDailySweepUtc=null,int LastDailySweepRemoved=0)
+{
+    internal string StorageSummary()
+    {
+        var size=CheckpointBytes is long bytes ? $"  /  {bytes/1048576.0:N1} MiB" : "";
+        var geography=Catalog is { } c ?
+            $"\n{c.Systems:N0} systems  /  {c.Regions:N0} regions  /  {c.Farcasters:N0} Farcasters"+
+            $"\n{c.Sites:N0} sites  /  {c.Formations:N0} catalog formations  /  {c.AsteroidFields:N0} asteroid fields" : "";
+        var active=OutstandingFreight is int n ? $"  /  {n:N0} outstanding" : "";
+        var markets=MarketSeries is int count ? $"  /  {count:N0} price histories" : "";
+        var sweep=LastDailySweepUtc switch
+        {
+            >0 and <=253402300799 => $"\nDaily sweep {DateTimeOffset.FromUnixTimeSeconds(LastDailySweepUtc.Value):yyyy-MM-dd HH:mm} UTC  /  {LastDailySweepRemoved:N0} empty holds removed",
+            0 => "\nDaily cleanup at 00:00 UTC  /  awaiting first sweep since restart",
+            _ => ""
+        };
+        return $"Checkpoint {(CheckpointReady?"READY":"BLOCKED")}{size}{geography}"+
+               $"\n{Inventories:N0} inventories  /  {ActiveJobs:N0} active jobs{markets}"+
+               $"\n{DeliveredFreight:N0} deliveries{active}{sweep}";
+    }
+}
 internal sealed record EconomyConnection(string Label,string Detail,string Endpoint,EconomyStatus? Status=null,double PingMs=-1);
 internal sealed class EconomyServerManager:IDisposable
 {

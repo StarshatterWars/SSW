@@ -53,12 +53,17 @@ public:
     json status() const;
     json bootstrap(const json& command);
     void validate() const;
-    void checkpoint(const std::filesystem::path& file) const;
+    void checkpoint(const std::filesystem::path& file);
+    std::size_t sweep_empty_freight();
+    void enable_reporting(){reporting_=true;}
     bool load_checkpoint(const std::filesystem::path& file, bool allow_backup=true);
     double next_deadline() const;
 private:
     Catalog catalog_;
     json state_;
+    bool reporting_=false;
+    void export_reports(const std::filesystem::path& file);
+    void retire_records();
     void initialize();
     void add_catalog_facilities();
     void add_catalog_mines();

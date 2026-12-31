@@ -43,6 +43,18 @@ internal static class Program
     private static void Main()
     {
         var args=Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if(args is ["--verify-universe-report",var reportFileName])
+        {
+            using var document=JsonDocument.Parse(File.ReadAllText(reportFileName));
+            var snapshotStatus=document.RootElement.GetProperty("snapshot").Deserialize<EconomyStatus>(JsonSerializerOptions.Web)!;
+            var display=snapshotStatus.StorageSummary();
+            if(!(snapshotStatus with {LastDailySweepUtc=1800000000,LastDailySweepRemoved=13}).StorageSummary().Contains("13 empty holds removed") ||
+               snapshotStatus.Catalog is not {Systems:>0,Farcasters:>0} || !display.Contains("MiB") ||
+               !display.Contains("outstanding") || new EconomyStatus().StorageSummary().Contains("MiB"))
+                throw new Exception("Storage summary fields or legacy fallback failed");
+            Console.WriteLine(display);
+            return;
+        }
         if(args is ["--verify-wsl-universe"]) { VerifyWslAsync().GetAwaiter().GetResult(); return; }
         if(args.FirstOrDefault()==WslEconomy.Guard) Environment.Exit(WslEconomy.Run(args));
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());

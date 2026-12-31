@@ -112,7 +112,7 @@ public partial class MainWindow : Window
                 }
                 EconomyAddress.Text="Address: "+connection.Endpoint;
                 var state=connection.Status;
-                EconomySummary.Text=connection.Label+"\n"+connection.Detail+(state is null?"":$"\nPing {connection.PingMs:0} ms - uptime {TimeSpan.FromSeconds(state.UptimeSeconds):g} - revision {state.Revision:N0}\nInventories {state.Inventories:N0} - active jobs {state.ActiveJobs:N0} - freight deliveries {state.DeliveredFreight:N0}\nCheckpoint: {(state.CheckpointReady?"READY":"BLOCKED")}");
+                EconomySummary.Text=connection.Label+"\n"+connection.Detail+(state is null?"":$"\nPing {connection.PingMs:0} ms - uptime {TimeSpan.FromSeconds(state.UptimeSeconds):g} - revision {state.Revision:N0}\n{state.StorageSummary()}");
             }catch(OperationCanceledException)when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException)when(closing.IsCancellationRequested){break;}
             catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or System.ComponentModel.Win32Exception or System.Security.Cryptography.CryptographicException or InvalidDataException)
