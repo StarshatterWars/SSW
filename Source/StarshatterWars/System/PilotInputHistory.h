@@ -34,7 +34,12 @@ struct InputHistory {
             !std::isfinite(latency)) return false;
         const double elapsed=now-Received;
         const double interval=stamp-Sample;
-        const bool continuous=Received>=0. && elapsed>=0. && elapsed<=.4 && interval<=.5 && Ack>0;
+        // A late snapshot is still useful for clock alignment after Present stops
+        // extrapolating. Never turn a full round trip of pending controls into
+        // one-way prediction time when a batch finally arrives.
+        const bool established=Received>=0. && Ack>0;
+        const bool continuous=established && elapsed>=0. && elapsed<=1. && interval<=1. &&
+            ((elapsed<=.4 && interval<=.5) || (Count && At(Count-1).Id>ack));
         if (Received>=0. && elapsed<0.) return false;
         Sample=stamp;
         Received=now;
@@ -49,7 +54,7 @@ struct InputHistory {
         // Advance the prior presentation clock using timestamp differences only:
         // server stamp + horizon advances by local elapsed time, regardless of jitter.
         // Ease toward the input backlog by at most 25 ms per second. Reset after
-        // outages, before the first applied control, and on a new hull/region.
+        // long outages, before the first applied control, and on a new hull/region.
         const double backlog=Count?std::clamp(now-At(0).Time,0.,.4):std::clamp(latency,0.,.15);
         if (continuous) {
             // Backlog includes the outbound trip. Aim for the age of the incoming
@@ -58,6 +63,8 @@ struct InputHistory {
             const double carried=Horizon+elapsed-interval;
             const double slew=.025*elapsed;
             Horizon=std::clamp(carried+std::clamp(target-carried,-slew,slew),0.,.4);
+        } else if (established && Count) {
+            Horizon=latency>0.?std::min(backlog,latency+.025):backlog*.5;
         } else Horizon=backlog;
         double t=now-Horizon;
         auto command=Active;

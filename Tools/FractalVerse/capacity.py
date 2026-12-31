@@ -71,7 +71,7 @@ def common(name):
             "-SSWEconomyStateDir=" + str(run / "Adapter"), "-abslog=" + str(run / (name + ".log"))]
 
 
-def client(name, options=(), protocol=1):
+def client(name, options=(), protocol=2):
     start(name, [editor, root / "StarshatterWars.uproject", f"127.0.0.1:18983?FractalVerseProtocol={protocol}",
                  "-game", "-SSWFractalVerseClient", "-UserDir=" + str(run / name),
                  "-ExecCmds=t.MaxFPS 20", *common(name), *options])
@@ -99,7 +99,7 @@ try:
     wait_for("Dedicated server ready", lambda: status().get("checkpointReady") and status().get("maximumClients") == limit)
     client("p1", ["-FractalVerseProbeTransfer"])
     wait_for("Guest snapshots and denied transfer", lambda: received("p1") and "accepted=0" in log("p1"))
-    client("incompatible", protocol=2)
+    client("incompatible", protocol=1)
     wait_for("Mismatched protocol refused", lambda: "protocol does not match" in log("server")+log("incompatible"))
     stop("incompatible")
     variants = {2: ["-PktIncomingLagMin=80", "-PktIncomingLagMax=160", "-PktIncomingLoss=5"],

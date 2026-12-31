@@ -6,6 +6,37 @@
 #include "FractalVerseSession.h"
 #include "FractalVerseGameMode.generated.h"
 
+// One time stamp per regional sample. Retain double positions even far from the origin.
+// Only presentation rates and unit axes travel as floats. Native prediction uses OwnerMotion.
+USTRUCT()
+struct FFractalVersePose
+{
+    GENERATED_BODY()
+    UPROPERTY() int64 Id=0;
+    UPROPERTY() FVector Position=FVector::ZeroVector;
+    UPROPERTY() FVector Velocity=FVector::ZeroVector;
+    UPROPERTY() FVector Heading=FVector::ForwardVector;
+    UPROPERTY() FVector Up=FVector::UpVector;
+
+    bool NetSerialize(FArchive& Ar, UPackageMap*, bool& Success)
+    {
+        Ar << Id << Position.X << Position.Y << Position.Z;
+        for (FVector* V : {&Velocity,&Heading,&Up})
+        {
+            FVector3f Compact(*V);
+            Ar << Compact.X << Compact.Y << Compact.Z;
+            if (Ar.IsLoading()) *V=FVector(Compact);
+        }
+        Success=!Ar.IsError();
+        return true;
+    }
+};
+
+template<> struct TStructOpsTypeTraits<FFractalVersePose> : TStructOpsTypeTraitsBase2<FFractalVersePose>
+{
+    enum { WithNetSerializer=true };
+};
+
 // The owning pilot sees the authoritative region only. No client-supplied subscription.
 USTRUCT()
 struct FFractalVerseRegionFrame
@@ -14,6 +45,8 @@ struct FFractalVerseRegionFrame
     UPROPERTY() FString System;
     UPROPERTY() FString Region;
     UPROPERTY() FVector Origin = FVector::ZeroVector;
+    UPROPERTY() double SampleTime=0.;
+    UPROPERTY() TArray<FFractalVersePose> Poses;
     UPROPERTY() TArray<FSSWReplicatedShipState> Ships;
     UPROPERTY() TArray<FSSWReplicatedProjectileState> Shots;
 };
@@ -34,7 +67,7 @@ public:
     UFUNCTION(Server, Reliable) void ServerLogout();
     int64 AppliedFlightId() const override;
     UFUNCTION(Server, Reliable) void ServerShipCommand(FName Action);
-    UFUNCTION(Client, Unreliable) void ClientShip(const FFractalVerseShipView& View);
+    UFUNCTION(Client, Unreliable) void ClientShip(const FFractalVerseShipView& View, const FSSWPilotFrame& Motion);
 
     UFUNCTION(Client, Reliable) void ClientAuthRequired();
     UFUNCTION(Client, Reliable) void ClientPilot(const FFractalVersePilotView& Pilot);

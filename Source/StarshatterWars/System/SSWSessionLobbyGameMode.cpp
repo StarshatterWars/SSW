@@ -328,6 +328,9 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
     auto BuildFrame = [&](SimRegion* Region, const TArray<AFractalVerseController*>* Recipients)
     {
         FFractalVerseRegionFrame Frame;
+        // Private cockpit displays never belong in the shared contact list.
+        TMap<int64,FSSWReplicatedShipState> Cockpits;
+        Frame.SampleTime=Now;
         auto& OutShips = bRegional ? Frame.Ships : MissionShips;
         auto& OutShots = bRegional ? Frame.Shots : MissionProjectiles;
         ListIter<Ship> Ships = Region->GetShips();
@@ -337,16 +340,38 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             if (!PilotShip) continue;
             FSSWReplicatedShipState State = MakeShipState(*PilotShip);
             State.SampleSeconds = Now;
-            if (auto* Controller=PilotControllers.FindRef(State.ObjectId))
-                Controller->PublishPilotMotion(*PilotShip,State);
+            if (!bRegional)
+                if (auto* Controller=PilotControllers.FindRef(State.ObjectId))
+                    Controller->PublishPilotMotion(*PilotShip,State);
             if (const FString* PilotName = PilotNames.Find(State.ObjectId))
                 State.PilotName = *PilotName;
+            FSSWReplicatedShipState* Details=&State;
+            if (bRegional)
+            {
+                auto& Pose=Frame.Poses.AddDefaulted_GetRef();
+                Pose.Id=State.ObjectId;
+                Pose.Position=State.Position;
+                Pose.Velocity=State.Velocity;
+                Pose.Heading=State.Heading;
+                Pose.Up=State.Up;
+                // Keep any nonstandard visual-origin offset. The client reconstructs
+                // the ordinary axis permutation without sending a second position.
+                State.VisualPosition-=FVector(State.Position.Z,State.Position.X,State.Position.Y);
+                State.Position=State.Velocity=State.Heading=State.Up=FVector::ZeroVector;
+                State.SampleSeconds=0.;
+                if (!PilotControllers.Contains(State.ObjectId))
+                {
+                    OutShips.Add(MoveTemp(State));
+                    continue;
+                }
+                Details=&Cockpits.Add(State.ObjectId);
+            }
             ListIter<SimSystem> Systems = PilotShip->GetSystems();
             while (++Systems)
             {
                 if (const SimSystem* System = Systems.value())
                 {
-                    FSSWReplicatedSystemState& SystemState = State.Systems.AddDefaulted_GetRef();
+                    FSSWReplicatedSystemState& SystemState = Details->Systems.AddDefaulted_GetRef();
                     SystemState.Name = UTF8_TO_TCHAR(System->GetName());
                     SystemState.Status = static_cast<int32>(System->GetStatus());
                     SystemState.Availability = static_cast<float>(System->GetAvailability());
@@ -358,7 +383,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             {
                 if (const Instruction* Point = Route.value())
                 {
-                    FSSWReplicatedNavPoint& NavPoint = State.FlightPlan.AddDefaulted_GetRef();
+                    FSSWReplicatedNavPoint& NavPoint = Details->FlightPlan.AddDefaulted_GetRef();
                     NavPoint.Position = Point->GetLocation();
                     NavPoint.Region = UTF8_TO_TCHAR(Point->GetRegionName());
                     NavPoint.Action = static_cast<int32>(Point->GetAction());
@@ -403,9 +428,20 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             Frame.System = UTF8_TO_TCHAR(Region->GetSystem()->GetName());
             Frame.Region = UTF8_TO_TCHAR(Region->GetName());
             Frame.Origin = Region->GetLocation();
-            for (int32 Index=0; Index+1 < Recipients->Num(); ++Index)
-                (*Recipients)[Index]->PublishRegion(Frame);
-            Recipients->Last()->PublishRegion(MoveTemp(Frame));
+            for (auto* Recipient : *Recipients)
+            {
+                const int64 Id=Recipient->GetMissionShipId();
+                auto* Details=Cockpits.Find(Id);
+                auto* Own=Frame.Ships.FindByPredicate([Id](const auto& ShipState){return ShipState.ObjectId==Id;});
+                if (Own && Details)
+                {
+                    Own->Systems=MoveTemp(Details->Systems);
+                    Own->FlightPlan=MoveTemp(Details->FlightPlan);
+                }
+                if (Recipient==Recipients->Last()) { Recipient->PublishRegion(MoveTemp(Frame)); break; }
+                Recipient->PublishRegion(Frame);
+                if (Own) { Own->Systems.Empty(); Own->FlightPlan.Empty(); }
+            }
         }
     };
     if (bRegional)
@@ -1567,8 +1603,8 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         if (FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")))
         {
             if (NextFlightSequence%10==1)
-                UE_LOG(LogTemp,Display,TEXT("[LoadFlight] region=%s hull=%lld visible=%d dt=%.6f"),
-                    *Fighter->Region,MissionShipId,State->MissionShips.Num(),DeltaTime);
+                UE_LOG(LogTemp,Display,TEXT("[LoadFlight] region=%s hull=%lld visible=%d systems=%d horizon=%.4f dt=%.6f"),
+                    *Fighter->Region,MissionShipId,State->MissionShips.Num(),Fighter->Systems.Num(),LocalMotion.History.Horizon,DeltaTime);
             return;
         }
         for (const auto& Peer : State->MissionShips)

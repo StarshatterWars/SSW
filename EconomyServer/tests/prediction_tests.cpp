@@ -48,6 +48,20 @@ int main(int argc, char** argv)
     check(!timing.Replay(9,2001.4,.54,.12,step));
     check(timing.Sample==2001.3 && timing.Ack==8 && std::abs(timing.Horizon-c)<1.e-9);
     check(std::abs(seconds(8,2002.,1.3)-.12)<1.e-9);
+    // A packet gap followed by two compressed acknowledgements must not
+    // reset to 400 ms of extrapolation on either fresh sample.
+    InputHistory burst;
+    auto noop=[](Move,double){};
+    for(int i=1;i<=4;++i) check(burst.Push({i,i*.065,0,100}));
+    check(burst.Replay(2,1.,.325,.12,noop));
+    for(int i=5;i<=14;++i) check(burst.Push({i,i*.065,0,100}));
+    check(burst.Replay(8,1.6,.925,.12,noop));
+    check(burst.Horizon<.16 && burst.Horizon>.10);
+    check(burst.Replay(12,1.85,1.125,.12,noop));
+    check(burst.Horizon<.115 && burst.Horizon>.045);
+    check(burst.Push({15,2.,0,100}));
+    check(burst.Replay(14,3.,2.5,.12,noop));
+    check(std::abs(burst.Horizon-.145)<1.e-8);
     const auto begin=std::chrono::steady_clock::now();
     double checksum=0.;
     InputHistory full;

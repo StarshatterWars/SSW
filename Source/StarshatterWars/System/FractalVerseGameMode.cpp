@@ -9,6 +9,10 @@
 #include "InputMappingContext.h"
 #include "StarshatterInputBindings.h"
 #include "FractalVerseSubsystem.h"
+#include "Sim.h"
+#include "Ship.h"
+#include "SimRegion.h"
+#include "SSWRuntimeSubsystem.h"
 #include "EconomyServiceSubsystem.h"
 #include "FractalVerseIdentity.h"
 #include "FractalVerseStatusWidget.h"
@@ -231,7 +235,7 @@ void AFractalVerseGameMode::PreLogin(const FString& Options, const FString& Addr
 {
     Super::PreLogin(Options, Address, UniqueId, Error);
     if (!Error.IsEmpty()) return;
-    if (UGameplayStatics::GetIntOption(Options,TEXT("FractalVerseProtocol"),0)!=1)
+    if (UGameplayStatics::GetIntOption(Options,TEXT("FractalVerseProtocol"),0)!=2)
     { Error=TEXT("FractalVerse client protocol does not match this server."); return; }
     if (GetNumPlayers()+GetNumSpectators()>=FFractalVerseStatus::ClientLimit) { Error=FString::Printf(TEXT("FractalVerse is full (%d clients)."),FFractalVerseStatus::ClientLimit); return; }
     // This first phase is local only; no EOS registration, arena lobby or public listener.
@@ -246,8 +250,11 @@ int64 AFractalVerseController::AppliedFlightId() const
     const auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
     return Service?Service->AppliedFlight(ControlledPrincipal):0;
 }
-void AFractalVerseController::ClientShip_Implementation(const FFractalVerseShipView& View)
+void AFractalVerseController::ClientShip_Implementation(const FFractalVerseShipView& View,const FSSWPilotFrame& Motion)
 {
+    // Reject reordered replies even if an older pilot has since left the ship.
+    if (Motion.Stamp<=OwnerMotion.Stamp) return;
+    OwnerMotion=Motion;
     if (auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>()) Service->ReceiveShip(View);
 }
 void AFractalVerseController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -268,7 +275,21 @@ void AFractalVerseController::OnRep_LocalFrame()
     auto* State = GetWorld()->GetGameState<ASSWSessionGameState>();
     bAwaitingGameState = !State;
     if (!State) return;
+    if (LocalFrame.Ships.Num()!=LocalFrame.Poses.Num()) return;
+    for (int32 I=0;I<LocalFrame.Ships.Num();++I)
+        if (LocalFrame.Ships[I].ObjectId!=LocalFrame.Poses[I].Id) return;
     State->MissionShips = LocalFrame.Ships;
+    for (int32 I=0;I<State->MissionShips.Num();++I)
+    {
+        auto& Contact=State->MissionShips[I];
+        const auto& Pose=LocalFrame.Poses[I];
+        Contact.Position=Pose.Position;
+        Contact.VisualPosition+=FVector(Pose.Position.Z,Pose.Position.X,Pose.Position.Y);
+        Contact.Velocity=Pose.Velocity;
+        Contact.Heading=Pose.Heading;
+        Contact.Up=Pose.Up;
+        Contact.SampleSeconds=LocalFrame.SampleTime;
+    }
     State->MissionProjectiles = LocalFrame.Shots;
     State->MissionMap = LocalFrame.System.IsEmpty() ? FString() : TEXT("/Game/Maps/") + LocalFrame.System;
     State->ArenaSector = LocalFrame.Region;
@@ -327,13 +348,28 @@ void AFractalVerseController::Tick(float DeltaSeconds)
     if (!Service) return;
     const double Now=FPlatformTime::Seconds(); const FName Principal=Session.Principal(Now);
     if (ControlledPrincipal!=Principal)
-    { Service->ReleaseShip(ControlledPrincipal); AssignMissionShip(0); ControlledPrincipal=Principal; ClientShip(FFractalVerseShipView()); }
+    { Service->ReleaseShip(ControlledPrincipal); AssignMissionShip(0); ControlledPrincipal=Principal;
+      FSSWPilotFrame Reset;
+      Reset.Stamp=GetWorld()->GetTimeSeconds();
+      ClientShip(FFractalVerseShipView(),Reset); }
     if (Now-LastShipSnapshot<.05 || Principal.IsNone()) return;
     LastShipSnapshot=Now;
     FFractalVerseShipView View;
     if(!Service->ReadShip(Principal,View)) Service->ProvisionShip(Principal,View);
     if(View.ObjectId && uint32(GetMissionShipId())!=View.ObjectId) AssignMissionShip(View.ObjectId);
-    ClientShip(View);
+    // Keep acknowledgements and native motion on the small, independent ship
+    // update. Losing a fragmented contact list no longer stalls control replay.
+    FSSWPilotFrame Motion;
+    Motion.Stamp=GetWorld()->GetTimeSeconds();
+    auto* Simulation=Sim::GetSim();
+    auto* Vessel=View.ObjectId && Simulation ? Simulation->FindShipByObjID(View.ObjectId) : nullptr;
+    if (Vessel && Vessel->GetRegion())
+    {
+        if (const auto* Runtime=Instance->GetSubsystem<USSWRuntimeSubsystem>())
+            Motion.Capture(*Vessel,Runtime->GetVisualLocationForRegion(Vessel->GetRegion(),View.Position),
+                UTF8_TO_TCHAR(Vessel->GetRegion()->GetName()),Motion.Stamp,AppliedFlightId());
+    }
+    ClientShip(View,Motion);
 }
 
 void AFractalVerseController::ServerShipCommand_Implementation(FName Action)

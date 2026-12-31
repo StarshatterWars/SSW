@@ -103,3 +103,22 @@ Packaged Development workers and QA launcher clients used NullRHI, existing cook
 Clients were capped at 15 Hz without visual map streaming. These figures exclude rendered performance. The offset is the local smoothing buffer, not an independent measurement of authoritative position error. Investigate the dip below 30 Hz and pilot 25's peak following an acknowledgement advance from 1430 to 1436.
 
 To repeat, stage the matching binaries under Saved/PairCook, build the launcher with SSWPackageProbe into Saved/FleetLauncher and use new output folders. Run EconomyServer/tests/packaged_fleet.py in WSL with the Linux universe executable and an output folder. For each pilot test, start EconomyServer/tests/pilot_runs.py with those two arguments and a count of 2 or 64. Run Tools/FractalVerse/load_pilots.py on Windows against the same output folder and count. Wait for both processes to finish before starting another run. Test artifacts are under Saved/fvcheck in fleet1231-2, pilots2-1231-1 and pilots64-1231-1.
+
+## WSL94-1231-6 flight response
+
+Use the matching protocol 2 launcher, client and Linux worker together. The controlling pilot's motion and applied input number travel in the lightweight ship update independently of the regional contact list. Positions retain double precision. Regional velocity and orientation use floats. Private cockpit systems and flight plans go to the owner. Short packet gaps retain replay clock alignment. The 400 ms extrapolation limit still applies.
+
+Both 64-pilot NullRHI runs used 80-160 ms delay each way and nominal 5% packet loss. Each pilot ended with 32 visible ships. All received cockpit data. The first 60 and last four clients both had six median pending inputs. Two-pilot restart passed for Janek and Trellis with persistent hull and world identities.
+
+| Impaired window | Baseline | Regional changes | Independent pilot update | Repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Server ticks/s estimated | 25.03 | 29.88 | 29.51 | 29.72 |
+| Median age of newest acknowledged input, ms | 401 | 400 | 334 | 334 |
+| Gap between advancing acknowledgements p95, ms | 1,501 | 600 | 266 | 266 |
+| Longest gap, ms | 5,009 | 4,067 | 601 | 733 |
+| Samples without prediction | 11,761/28,271 | 3,501/28,230 | 14/28,271 | 21/28,225 |
+| Active smoothing offset p95, m | 0.470 | 0.478 | 0.412 | 0.413 |
+| Maximum smoothing offset, m | 4.829 | 2.640 | 2.261 | 2.625 |
+| Downstream payload, Mbit/s | 34.31 | 23.31 | 23.48 | 23.74 |
+
+Run Tools/FractalVerse/flight_metrics.py with Saved/fvcheck/pilots64-1231-1 through -4. The clean telemetry excludes two seconds for discovery publication. Traffic covers each full window. Acknowledgement age uses changed acknowledgements and client log timestamps. The baseline 0.279 m all-sample p95 includes stale intervals without prediction. Active p95 includes predicted samples only. Longest gaps still exceeded 400 ms. Neither test establishes a locked 30 Hz or rendered performance.

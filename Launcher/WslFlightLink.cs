@@ -40,7 +40,7 @@ while True:
     private readonly Process pipe;
     private volatile IPEndPoint? peer;
     private int disposed;
-    public string Address => $"127.0.0.1:{((IPEndPoint)local.Client.LocalEndPoint!).Port}?FractalVerseProtocol=1";
+    public string Address => $"127.0.0.1:{((IPEndPoint)local.Client.LocalEndPoint!).Port}?FractalVerseProtocol=2";
     private WslFlightLink(Process process) => pipe=process;
 
     public static async Task<WslFlightLink> OpenAsync(int port,CancellationToken token)

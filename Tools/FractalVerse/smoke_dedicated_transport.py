@@ -24,7 +24,7 @@ try:
   time.sleep(1)
  else:raise RuntimeError('Server never reported its listener; see '+str(serverlog))
  print('Server listener ready; connecting separate client',flush=True)
- client=launch(['127.0.0.1:17880?FractalVerseProtocol=1','-game','-SSWFractalVerseClient','-FractalVerseProbeTransfer','-abslog='+str(clientlog)],'client')
+ client=launch(['127.0.0.1:17880?FractalVerseProtocol=2','-game','-SSWFractalVerseClient','-FractalVerseProbeTransfer','-abslog='+str(clientlog)],'client')
  deadline=time.monotonic()+55
  while time.monotonic()<deadline:
   log=read(clientlog)

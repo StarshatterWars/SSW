@@ -45,7 +45,7 @@ while time.monotonic()<deadline:
  time.sleep(.5)
 else:raise RuntimeError('No server status: '+str(run))
 client=launch(Path('C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe'),[
- repo/'StarshatterWars.uproject','127.0.0.1:17883?FractalVerseProtocol=1','-game','-SSWFractalVerseClient',
+ repo/'StarshatterWars.uproject','127.0.0.1:17883?FractalVerseProtocol=2','-game','-SSWFractalVerseClient',
  '-FractalVerseSignIn','-FractalVerseFlightProbe','-SSWLauncherProvider=EOS','-windowed','-ResX=1280','-ResY=800',
  '-nop4','-nosplash','-nosound','-ExecCmds=t.MaxFPS 60','-SSWLogging','-abslog='+str(run/'client.log')],'client',False)
 metadata.update(clientPid=client.pid,state='Epic client running; automatic controls begin after verified pilot assignment')

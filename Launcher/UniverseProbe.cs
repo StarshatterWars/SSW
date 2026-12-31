@@ -54,7 +54,7 @@ internal static class UniverseProbe
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
         using var link = restart || janek || walk || args[1] is "pair" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
-        else if (args[1] is "guest" or "pair") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
+        else if (args[1] is "guest" or "pair") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=2"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
             "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : (walk || janek) ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
             "-UserDir="+(restart || walk || janek ? isolated : Path.Combine(folder,"User")),"-abslog="+Path.Combine(folder,"client.log")})

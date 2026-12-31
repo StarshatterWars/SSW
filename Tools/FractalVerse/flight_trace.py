@@ -32,7 +32,7 @@ try:
  else: raise RuntimeError('no host')
  for n,args in [(baseline,['-PktDup=5','-PktLoss=5'] if severe else []),
                 ('lag',[f'-PktIncomingLagMin={delay_min}',f'-PktIncomingLagMax={delay_max}',f'-PktIncomingLoss={loss}'])]:
-  launch(n,['127.0.0.1:18983?FractalVerseProtocol=1','-game','-SSWFractalVerseClient','-RenderOffscreen','-windowed','-ResX=640','-ResY=360','-NoVSync','-ExecCmds=t.MaxFPS 60',*args])
+  launch(n,['127.0.0.1:18983?FractalVerseProtocol=2','-game','-SSWFractalVerseClient','-RenderOffscreen','-windowed','-ResX=640','-ResY=360','-NoVSync','-ExecCmds=t.MaxFPS 60',*args])
   time.sleep(3)
  for i in range(175):
   if (run/'stop').exists():break

@@ -334,7 +334,10 @@ private:
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> ClientMissionLevel;
     TWeakObjectPtr<ASystemSceneBuilder> ClientSceneBuilder;
     UFUNCTION() void BuildClientMissionScene();
+protected:
+    // Regional controllers deliver this through the independent pilot RPC.
     UPROPERTY(Replicated) FSSWPilotFrame OwnerMotion;
+private:
     FSSWPilotReplay LocalMotion;
     int64 NextFlightSequence=0, LastAppliedFlight=0;
     double LastFlightInput = 0.0;
