@@ -36,6 +36,7 @@ bool FFractalVerseFlightGateTest::RunTest(const FString&)
     TestEqual(TEXT("Own throttle retained"),Gate.Read(A,1.1).Throttle,70.f);
     TestEqual(TEXT("Other ship remains idle"),Gate.Read(B,1.1).Throttle,0.f);
     TestFalse(TEXT("Replay rejected"),Gate.Submit(A,Input,1.1));
+    Gate.MarkApplied(A,1);
     Input.Sequence=2;
     TestFalse(TEXT("Input flood rejected"),Gate.Submit(A,Input,1.001));
     Input.Throttle=101; TestFalse(TEXT("Invalid throttle rejected"),Gate.Submit(A,Input,1.1));
@@ -46,7 +47,15 @@ bool FFractalVerseFlightGateTest::RunTest(const FString&)
     Input.Rotation.X=0;
     TestFalse(TEXT("Backwards server clock rejected"),Gate.Submit(A,Input,.9));
     TestTrue(TEXT("Next valid sequence accepted"),Gate.Submit(A,Input,1.1));
-    const auto Stale=Gate.Read(A,1.351);
+    Input.Sequence=3; Input.bPrimary=false;
+    TestTrue(TEXT("Newest pending control wins"),Gate.Submit(A,Input,1.105));
+    TestEqual(TEXT("Coalescing does not acknowledge receipt"),Gate.Applied(A),int64(1));
+    TestFalse(TEXT("Release supersedes pending fire"),Gate.Read(A,1.106).bPrimary);
+    Gate.MarkApplied(A,2);
+    TestEqual(TEXT("Superseded sequence cannot advance ack"),Gate.Applied(A),int64(1));
+    Gate.MarkApplied(A,3);
+    TestEqual(TEXT("Applied newest sample"),Gate.Applied(A),int64(3));
+    const auto Stale=Gate.Read(A,1.356);
     TestEqual(TEXT("Lost input stops throttle"),Stale.Throttle,0.f);
     TestTrue(TEXT("Lost input stops maneuvering"),Stale.Translation.IsZero() && Stale.Rotation.IsZero());
     TestFalse(TEXT("Lost input stops firing"),Stale.bPrimary);

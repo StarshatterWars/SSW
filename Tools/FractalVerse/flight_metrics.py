@@ -80,6 +80,8 @@ def summarize(root):
     attempted,dropped=map(sum,zip(*run["packets"].values()))
     assert len(cockpit) in (0,64)
     summary=dict(cockpits=len(cockpit),dropFraction=dropped/attempted)
+    profile=root/"run1.profile.json"
+    if profile.exists(): summary["profile"]=json.loads(profile.read_bytes())
     for row in traffic:
         phase=row["phase"]
         a,b=windows[phase]
@@ -96,6 +98,8 @@ def summarize(root):
         summary[phase]=dict(
             newestAckMedianMs=median(ack_age),
             newestAckP95Ms=quantiles(ack_age,n=100,method="inclusive")[94],
+            newestAckP99Ms=quantiles(ack_age,n=100,method="inclusive")[98],
+            ackGapP99Ms=quantiles(gaps,n=100,method="inclusive")[98],
             ackGapP95Ms=quantiles(gaps,n=100,method="inclusive")[94],longestGapMs=max(gaps),
             serverHz=ticks/duration,
             cpuCores=(series[-1][4]-series[0][4])/(series[-1][0]-series[0][0]),
@@ -103,6 +107,7 @@ def summarize(root):
             pending=median(p[phase]["medianPending"] for p in flights),
             p95=quantiles([r[0] for r in offsets],n=100,method="inclusive")[94],
             maximum=peak,peakPilot=pilot,
+            activeP99=quantiles([r[0] for r in offsets if r[1]],n=100,method="inclusive")[98],
             activeP95=quantiles([r[0] for r in offsets if r[1]],n=100,method="inclusive")[94],
             clientP95Ms=quantiles(measured[phase],n=100,method="inclusive")[94],
             missingPrediction=sum(not r[1] for r in offsets),samples=len(offsets),

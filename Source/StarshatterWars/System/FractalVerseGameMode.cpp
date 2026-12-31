@@ -352,11 +352,13 @@ void AFractalVerseController::Tick(float DeltaSeconds)
       FSSWPilotFrame Reset;
       Reset.Stamp=GetWorld()->GetTimeSeconds();
       ClientShip(FFractalVerseShipView(),Reset); }
-    // At 30 Hz a fresh 50 ms timer every send silently becomes 66.7 ms.
-    // Keep the fractional remainder and skip stale slots after a long stall.
-    constexpr double ShipPeriod=.05;
-    if (Now-LastShipSnapshot<ShipPeriod || Principal.IsNone()) return;
-    LastShipSnapshot=Now-LastShipSnapshot>=2.*ShipPeriod ? Now : LastShipSnapshot+ShipPeriod;
+    if (Principal.IsNone()) return;
+    // Send applied controls on the first available server tick. Repeat the full
+    // owner state after 50 ms of silence so a lost update needs no retransmit.
+    const int64 Applied=Service->AppliedFlight(Principal);
+    if (Applied==LastSentFlightAck && Now-LastShipSnapshot<.05) return;
+    LastSentFlightAck=Applied;
+    LastShipSnapshot=Now;
     FFractalVerseShipView View;
     if(!Service->ReadShip(Principal,View)) Service->ProvisionShip(Principal,View);
     if(View.ObjectId && uint32(GetMissionShipId())!=View.ObjectId) AssignMissionShip(View.ObjectId);
@@ -370,7 +372,7 @@ void AFractalVerseController::Tick(float DeltaSeconds)
     {
         if (const auto* Runtime=Instance->GetSubsystem<USSWRuntimeSubsystem>())
             Motion.Capture(*Vessel,Runtime->GetVisualLocationForRegion(Vessel->GetRegion(),View.Position),
-                UTF8_TO_TCHAR(Vessel->GetRegion()->GetName()),Motion.Stamp,AppliedFlightId());
+                UTF8_TO_TCHAR(Vessel->GetRegion()->GetName()),Motion.Stamp,Applied);
     }
     ClientShip(View,Motion);
 }

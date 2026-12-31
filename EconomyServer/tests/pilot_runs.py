@@ -6,8 +6,23 @@ import os
 import re
 import sys
 import tempfile
+import shutil
+from contextlib import contextmanager
 import time
 import uuid
+
+
+@contextmanager
+def local_logs(work,out,name):
+    # Keep live server log writes off the WSL /mnt transport. Preserve
+    # diagnostics even when the worker exits before reaching capacity.
+    try:
+        yield work
+    finally:
+        for suffix in (".log",".stdout"):
+            src=work/(name+suffix)
+            if src.exists():
+                shutil.copyfile(src,out/src.name)
 
 
 def run(service,out,count):
@@ -32,7 +47,7 @@ def run(service,out,count):
                     settings["economy"]["endpoint"]=call.endpoint
                     config.write_text(json.dumps(settings))
                 samples=[]
-                with worker(binary,pilots,state,out,name,17883,
+                with local_logs(work,out,name) as logs, worker(binary,pilots,state,logs,name,17883,
                     ["-SSWOfflinePair",f"-SSWOfflineSeats={count}","-SSWOfflineSplit"],instance,720) as p:
                     ready=out/(name+".ready")
                     pending=ready.with_suffix(".pending")

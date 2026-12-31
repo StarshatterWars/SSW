@@ -24,7 +24,7 @@ def read_responses(pipe, inbox):
         inbox.put((port, pipe.read(size)))
 
 
-def relay(sock, bridge, inbox, rng, sequence, backlog, stats, impaired, traffic=None):
+def relay(sock, bridge, inbox, rng, sequence, backlog, stats, impaired, traffic=None, *, loss=.05, delay_range=(.080,.160)):
     def schedule(direction, port, data):
         if traffic is not None:
             traffic[direction]+=len(data)
@@ -33,10 +33,10 @@ def relay(sock, bridge, inbox, rng, sequence, backlog, stats, impaired, traffic=
         if impaired:
             counters = stats.setdefault(f"{port}-{direction}", [0, 0])
             counters[0] += 1
-            if rng.random() < .05:
+            if rng.random() < loss:
                 counters[1] += 1
                 return
-            delay = rng.uniform(.080, .160)
+            delay = rng.uniform(*delay_range)
         heapq.heappush(backlog, (CLOCK()+delay, next(sequence), direction, port, data))
 
     for _ in range(256):

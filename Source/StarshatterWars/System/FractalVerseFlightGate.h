@@ -22,7 +22,15 @@ public:
         if (!Entry || !FMath::IsFinite(Now) || Now<0 || Input.Sequence<=Entry->Input.Sequence ||
             Input.Rotation.ContainsNaN() || Input.Translation.ContainsNaN() || !FMath::IsFinite(Input.Throttle) ||
             Input.Rotation.GetAbsMax()>1 || Input.Translation.GetAbsMax()>1 || Input.Throttle<0 || Input.Throttle>100 ||
-            (Entry->Last>=0 && (Now<Entry->Last || Now-Entry->Last<.025))) return false;
+            Now<Entry->Last) return false;
+        // A jitter burst can deliver several samples before the simulation reads
+        // any of them. Replace the pending state in place without creating a
+        // second application slot or extending the rate window.
+        if (Entry->Slot>=0 && Now-Entry->Slot<.025)
+        {
+            if (Entry->Applied==Entry->Input.Sequence) return false;
+        }
+        else Entry->Slot=Now;
         Entry->Input=Input; Entry->Last=Now; return true;
     }
     FFractalVerseFlightInput Read(FName Principal,double Now) const
@@ -42,6 +50,6 @@ public:
     void Revoke(FName Principal) { Entries.Remove(Principal); }
     void Reset() { Entries.Empty(); }
 private:
-    struct FEntry { int64 Applied=0; uint32 ObjectId=0; double Last=-1; FFractalVerseFlightInput Input; };
+    struct FEntry { int64 Applied=0; uint32 ObjectId=0; double Last=-1, Slot=-1; FFractalVerseFlightInput Input; };
     TMap<FName,FEntry> Entries;
 };

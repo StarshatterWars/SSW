@@ -109,6 +109,7 @@ private:
     FDelegateHandle LoginStatusHandle;
     FTimerHandle StatusTimer;
     double LastShipSnapshot = -100;
+    int64 LastSentFlightAck = 0;
     FName ControlledPrincipal;
     double LastRequest = -100;
     double LastTransfer = -100;

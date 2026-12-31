@@ -141,3 +141,24 @@ Two offline runs used 32 pilots each in Janek and Trellis. All 64 had cockpit da
 | Total downstream payload, Mbit/s | 25.23 | 25.16 |
 
 Reproduce with Tools/FractalVerse/flight_metrics.py on Saved/fvcheck/pilots64-1231-6 and -7. The pace field uses direct tick samples. serverHz remains a log-derived estimate for older captures. Optional SSW_SCHED_TRACE=1 samples Linux main-thread counters every 5 ms. The 44 ms outlier included approximately 44 ms of main-thread CPU time. Across both impaired windows, 88 of 125 offsets over one metre on advancing acknowledgements followed gaps over 250 ms. The offsets measure residual presentation smoothing after blending. They do not measure raw position error. Longer combat sessions and real network links remain unverified.
+
+## WSL94-1231-12 flight input bursts and high latency
+
+Motion99 Linux FractalVerse bcc2a0a28cb0 and Win64 2ef7eae6b2b1 passed the offline loopback runs after a reboot. Earlier attempts stopped at 42 or 48 during startup and were excluded. The packaged ControlOwnershipAndTimeout regression passed. The worker keeps the newest unapplied sample in the current control slot and sends changed acknowledgements on the next controller tick. The 250 ms input timeout and 400 ms prediction limit remain in force.
+
+Both captures ran 64 launcher clients at 15 Hz with NullRHI, 32 flying in each of Janek and Trellis. Each run used 12 seconds clean, 30 seconds impaired and 12 seconds recovery. Run Tools/FractalVerse/flight_metrics.py on Saved/fvcheck/pilots64-1231-11 and -12. Use --stress on load_pilots.py for the second profile. The relay varies latency independently per direction.
+
+| Impaired window | 11 baseline | 12 stress |
+| --- | ---: | ---: |
+| Injected one-way delay, ms | 80–160 | 210–290 |
+| Observed packet loss | 4.97% | 10.03% |
+| Direct server tick rate, Hz | 30.00 | 30.00 |
+| Intervals within 1 ms of target | 904/904 | 894/904 |
+| Tick p99 / max, ms | 33.476 / 33.501 | 33.522 / 36.239 |
+| Newest acknowledged input age median, ms | 333 | 600 |
+| Advancing acknowledgement gap p95 / max, ms | 201 / 533 | 266 / 800 |
+| Samples without prediction | 1/28211 | 10/28206 |
+| Active smoothing offset p95 / max, m | 0.415 / 2.329 | 0.608 / 3.268 |
+| Aggregate downstream payload, Mbit/s | 25.05 | 26.00 |
+
+All pilots retained hull ownership, saw 32 local ships and received cockpit data. No acknowledgement regressions. Recovery had no missing predictions. The stress recovery offset p95 returned to 0.167 m. Baseline prediction gaps were less frequent than in captures 6 and 7, although the p95 residual increased slightly. Offsets measure remaining smoothing after blending. This covers flight without combat. It does not measure rendered responsiveness or the Netherlands host.

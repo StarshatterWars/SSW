@@ -28,13 +28,15 @@ def commit_available():
     return (info.limit-info.used)*info.page
 
 
-def run(out,name,count):
+def run(out,name,count,stress=False):
+    profile=dict(loss=.10,delay_range=(.210,.290)) if stress else dict(loss=.05,delay_range=(.080,.160))
     ready=out/(name+".ready")
     until=time.monotonic()+150
     while not ready.exists() or not ready.stat().st_size:
         if time.monotonic()>until: raise TimeoutError("No WSL worker")
         time.sleep(.5)
     assert int(ready.read_text())==count
+    (out/(name+".profile.json")).write_text(json.dumps(profile))
     launcher=ROOT/"Saved/FleetLauncher/StarshatterWarsLauncher.exe"
     stage=ROOT/"Saved/PairCook/ClientStage/Windows"
     children=[]
@@ -57,7 +59,7 @@ def run(out,name,count):
             seq=itertools.count()
             backlog=[]
             while not done.is_set():
-                relay(sock,bridge,inbox,rng,seq,backlog,stats,impaired.is_set(),traffic)
+                relay(sock,bridge,inbox,rng,seq,backlog,stats,impaired.is_set(),traffic,**profile)
                 time.sleep(.001)
         thread=threading.Thread(target=pump,daemon=True)
         thread.start()
@@ -170,7 +172,9 @@ if __name__=="__main__":
     out=Path(sys.argv[1]).resolve()
     count=int(sys.argv[2])
     assert count in (2,64)
+    if sys.argv[3:] and (sys.argv[3:]!=["--stress"] or count!=64):
+        raise SystemExit("Only 64-pilot runs support --stress")
     for name in (["run1","run2"] if count==2 else ["run1"]):
-        result=run(out,name,count)
+        result=run(out,name,count,stress="--stress" in sys.argv)
         (out/(name+".windows.json")).write_text(json.dumps(result[:2]))
         analyze(out,name,count,*result)
