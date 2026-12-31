@@ -8,7 +8,7 @@ class Universe {
     json summary_, gates_;
     std::map<std::string, std::size_t> belt_sizes_;
     std::string version_, site_version_;
-    json sites_=json::object(), formations_=json::object(), fields_=json::object();
+    json sites_=json::object(), formations_=json::object(), wrecks_=json::object(), fields_=json::object();
     std::map<std::string,std::string> regions_;
     void register_sites(const std::filesystem::path&,const json&,const Catalog&);
     void register_fleets(const std::filesystem::path&);

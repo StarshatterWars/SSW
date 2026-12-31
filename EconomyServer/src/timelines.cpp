@@ -100,6 +100,7 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
     // Never fall back to an older membership list after a revocation.
     try {
         if (!run->world.load_checkpoint(file,false)) throw Error{503,"Missing campaign"};
+        if(!run->world.state_.contains("formations")){universe_.seed(run->world.state_);run->dirty=true;}
         const auto& state=run->world.state();
         const auto& meta=state.at("campaign");
         if (state.at("worldId")!=id || meta.at("schema")!=1 ||
@@ -163,6 +164,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             std::chrono::system_clock::now().time_since_epoch()).count();
         auto run=std::make_shared<Run>(seed_,root_/id/"economy.json");
         auto& state=run->world.state_;
+        universe_.seed(state);
         state["worldId"]=id;
         state["campaign"]={{"schema",1},{"campaignId",campaign},{"mode",mode},{"leader",leader},
             {"public",mode=="coop" && input.value("public",false)},{"invites",json::array()},
@@ -220,6 +222,20 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     }
     const auto instant=meta.at("epoch").get<std::int64_t>()+static_cast<std::int64_t>(state.at("clock").get<double>());
     auto frame=universe_.clock(instant);
+    if(op=="regional"){
+        const double nowUtc=meta.at("epoch").get<double>()+state.at("clock").get<double>();
+        const auto action=label(input,"action");
+        if(action=="fleet_view")return universe_.fleets(state,input,nowUtc);
+        if(action!="fleet_order" && action!="handoff" && action!="accept_handoff" && action!="cancel_handoff" &&
+           action!="return_fleet" && action!="combat_checkpoint" && action!="update_site" && action!="redeem_ore")
+            throw Error{400,"Invalid regional operation"};
+        json reply;
+        try{reply=run->world.execute(input,&universe_,nowUtc);}
+        catch(const std::exception&){throw Error{409,"Campaign conflict"};}
+        run->dirty=true;
+        run->save();
+        return reply;
+    }
     if (op=="state") {
         frame["worldId"]=id;
         frame["campaign"]=meta;

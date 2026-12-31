@@ -157,6 +157,115 @@ void Universe::project(json& frame,const json& state)const{
         if(changes.contains(id))site.update(changes.at(id));
     }
 }
+namespace {
+bool warship(const S& type){
+    return type=="Carrier"||type=="Cruiser"||type=="Destroyer"||type=="Frigate";
+}
+double separation(const V& a,const V& b){
+    return std::hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+}
+// Absolute route timestamps avoid accumulated integration error and offline ticks.
+void evaluate(json& row,double now){
+    if(row.at("owner")!="universe" || row.at("order")!="transit")return;
+    const auto start=row.at("startM").get<V>(),end=row.at("endM").get<V>();
+    const double t=row.at("depart"),dt=row.at("arrive").get<double>()-t;
+    const double fraction=std::clamp((now-t)/dt,0.,1.);
+    V pos{},velocity{};
+    // Smooth acceleration and braking at both ends.
+    const double s=fraction*fraction*fraction*(10.+fraction*(-15.+fraction*6.));
+    for(int i=0;i<3;++i){
+        pos[i]=std::lerp(start[i],end[i],s);
+        velocity[i]=(end[i]-start[i])*30.*fraction*fraction*(1.-fraction)*(1.-fraction)/dt;
+    }
+    row["positionM"]=pos;row["velocityMps"]=velocity;
+    if(fraction==1.)row["order"]="hold";
+}
+}
+void Universe::register_fleets(const std::filesystem::path& root){
+    std::set<S> ids;
+    for(const auto& file:std::filesystem::directory_iterator(root/"Campaigns/OOB")){
+        if(file.path().extension()!=".json")continue;
+        const auto groups=read_json(file.path());
+        const S navy=file.path().stem().string();
+        for(const auto& g:groups)if(g.contains("Unit")){
+            const auto group=group_id(navy,g);
+            S region=g.at("Region");
+            // Legacy system-only deployment. Use the gateway region, not an arbitrary body.
+            if(region=="Trocanther")region="Path";
+            if(region.empty() && g.at("ParentType")=="FLEET"){
+                for(const auto& peer:groups)
+                    if(peer.at("Type")=="CARRIER_GROUP" && peer.at("ParentId")==g.at("ParentId")
+                       && regions_.contains(peer.at("Region")))region=peer.at("Region");
+            }
+            for(const auto& u:g.at("Unit")){
+                const S name=u.at("UnitName"),design=u.at("UnitDesign"),reg=u.at("UnitRegnum");
+                if(design.starts_with("Hulk-")){
+                    const S key="wreck/"+navy+"/"+reg;
+                    check(regions_.contains(region) && !wrecks_.contains(key),"Invalid wreck "+key);
+                    wrecks_[key]={{"id",key},{"region",region},{"system",regions_.at(region)},{"positionM",offset(g,u)},
+                                  {"design",design},{"name",name},{"registry",reg},{"status","hulk"},{"source","oob"}};
+                    continue;
+                }
+                if(!warship(u.at("UnitClass")) || name.empty() || name=="Unknown")continue;
+                check(regions_.contains(region),"Missing fleet home for "+name);
+                const S id=navy+"/"+reg+((navy=="Pirates" || navy=="Zolons" || reg.empty())?"/"+name:"");
+                check(ids.insert(id).second,"Duplicate hull "+id);
+                auto& f=formations_[group];
+                const V location=offset(g,u);
+                if(f.is_null()){
+                    f={{"id",group},{"name",g.at("Name")},{"empire",g.at("EmpireId")},{"region",region},
+                       {"system",regions_.at(region)},{"positionM",location},{"velocityMps",V{}},{"version",0},
+                       {"fixed",design=="Mentor"||design=="Varkesh"},{"reserve",g.at("Intel")=="RESERVE"},
+                       {"owner","universe"},{"order","hold"},{"hulls",json::object()}};
+                }
+                auto& hulls=f.at("hulls");
+                const int slot=static_cast<int>(hulls.size());
+                V delta=location;
+                for(int i=0;i<3;++i)delta[i]-=f["positionM"][i].get<double>();
+                if(slot && delta==V{})delta={-1500.*((slot+1)/2),slot%2?2000.:-2000.,0};
+                hulls[id]={{"name",name},{"registry",reg},{"design",design},{"slot",slot},{"offsetM",delta},
+                    {"damage",0.},{"fuel",1.},{"ammo",json::object()},{"cargo",json::object()},{"repairs",0.}};
+            }
+        }
+    }
+}
+void Universe::seed(json& state)const{
+    if(!state.contains("losses"))state["losses"]=wrecks_;
+    if(!state.contains("formations"))state["formations"]=formations_;
+}
+json Universe::fleets(const json& state,const json& request,double now)const{
+    const S local=request.value("region","");
+    const S system=local.empty()?request.value("system",""):regions_.at(local);
+    check(system.empty()||has(system),"Unknown system");
+    json response={{"worldId",state.at("worldId")},{"at",now},{"near",json::array()},
+                   {"traffic",json::array()},{"summary",json::object()}};
+    auto& hulks=response["hulks"]=json::array();
+    if(!local.empty())for(const auto& loss:state.at("losses"))
+        if(loss.at("status")=="hulk" && loss.at("region")==local)hulks.push_back(loss);
+    for(const auto& row:state.at("formations")){
+        if(row.at("hulls").empty())continue;
+        const S home=row.at("system");
+        if(home!=system){
+            auto& count=response["summary"][home];
+            if(count.is_null())count=0;
+            count=count.get<int>()+1;
+            continue;
+        }
+        if(row.at("region")==local){
+            auto detail=row;
+            evaluate(detail,now);
+            response["near"].push_back(std::move(detail));
+        }else{
+            json traffic;
+            for(auto key:{"id","region","positionM","velocityMps","order","version","owner","depart","arrive","startM","endM"})
+                if(row.contains(key))traffic[key]=row.at(key);
+            evaluate(traffic,now);
+            traffic["count"]=row.at("hulls").size();
+            response["traffic"].push_back(std::move(traffic));
+        }
+    }
+    return response;
+}
 json Universe::change(json& state,const json& cmd,double now)const{
     const S op=cmd.at("action");
     if(op=="update_site"){
@@ -180,10 +289,93 @@ json Universe::change(json& state,const json& cmd,double now)const{
         row["updatedUtc"]=now;
         return {{"siteId",id},{"condition",row}};
     }
-    throw std::runtime_error("Unsupported persistent operation");
+    auto& f=state.at("formations").at(cmd.at("formationId").get<S>());
+    const auto version=f.at("version").get<std::uint64_t>();
+    check(cmd.at("version")==version,"Stale fleet version");
+    check(!f.at("reserve").get<bool>(),"Reserve formation");
+    check(!f.at("hulls").empty(),"Formation lost");
+    evaluate(f,now);
+    const S region=f.at("region");
+    if(op=="fleet_order"){
+        check(f.at("owner")=="universe" && !f.at("fixed").get<bool>(),"Formation unavailable");
+        const S order=cmd.at("order");
+        const V p=f.at("positionM").get<V>();
+        if(order=="transit"){
+            const V target=vector3(cmd.at("endM"));
+            const double speed=cmd.at("maxSpeedMps");
+            check(speed>0 && speed<=10000 && separation(p,target)>0,"Invalid route");
+            const double duration=1.875*separation(p,target)/speed;
+            check(std::isfinite(duration) && duration>=.001 && duration<31557600,"Invalid transit duration");
+            f["startM"]=p;f["endM"]=target;f["depart"]=now;f["arrive"]=now+duration;
+            f["order"]="transit";evaluate(f,now);
+        }else if(order=="gate"){
+            const S to=cmd.at("destination");
+            const auto& gate=sites_.at("gate/"+region+"/"+to);
+            const auto& peer=sites_.at(gate.at("peerId").get<S>());
+            check(peer.at("region")==to && gate.at("region")==region && f.at("order")=="hold" &&
+                separation(p,gate.at("offsetM").get<V>())<=1000.,"Gate out of reach");
+            f["region"]=to;f["system"]=regions_.at(to);f["positionM"]=peer.at("offsetM");
+            f["velocityMps"]=V{};
+        }else check(false,"Unsupported order");
+    }else if(op=="handoff"){
+        const S worker=cmd.at("worker");
+        check(!worker.empty() && worker.size()<=96 && cmd.at("region")==region &&
+              f.at("owner")=="universe" && f.at("order")=="hold","Cannot hand off");
+        f["owner"]="pending";f["worker"]=worker;f["expires"]=now+30.;
+    }else if(op=="accept_handoff"){
+        check(f.at("owner")=="pending" && cmd.at("worker")==f.at("worker") &&
+              now<f.at("expires").get<double>(),"Transfer expired or wrong owner");
+        f["owner"]="regional";f["expires"]=now+120.;
+    }else if(op=="cancel_handoff"){
+        check(f.at("owner")!="universe" && now>=f.at("expires").get<double>(),"Lease still active");
+        f["owner"]="universe";f.erase("expires");f.erase("worker");
+    }else if(op=="return_fleet" || op=="combat_checkpoint"){
+        check(f.at("owner")=="regional" && cmd.at("worker")==f.at("worker") &&
+            now<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong regional authority");
+        const auto& hulls=cmd.at("hulls");
+        check(hulls.is_object() && hulls.size()==f.at("hulls").size(),"Missing hulls");
+        json casualties=json::object();
+        for(auto& [id,hull]:f.at("hulls").items()){
+            const auto& incoming=hulls.at(id);
+            for(auto key:{"damage","fuel","repairs"}){
+                double n=incoming.at(key);
+                check(n>=0 && n<=1,"Bad condition");
+                hull[key]=n;
+            }
+            for(auto key:{"ammo","cargo"}){
+                const auto& entries=incoming.at(key);
+                check(entries.is_object() && entries.size()<=128,"Invalid manifest");
+                for(const auto& [item,qty]:entries.items())
+                    check(!item.empty() && item.size()<=128 && qty.is_number_unsigned() && qty<=1000000000,"Bad quantity");
+                hull[key]=entries;
+            }
+            const bool fatal=hull.at("damage")==1.;
+            const S status=incoming.value("status",fatal?"destroyed":"active");
+            if(!fatal){check(status=="active","Loss requires fatal damage");continue;}
+            check((status=="destroyed"||status=="hulk") && !state.at("losses").contains(id),"Invalid loss");
+            auto& loss=casualties[id];
+            loss={{"id",id},{"status",status},{"formationId",f.at("id")},{"system",f.at("system")},
+                  {"region",region},{"time",now},{"name",hull.at("name")},{"registry",hull.at("registry")},
+                  {"design",hull.at("design")},{"positionM",vector3(incoming.at("positionM"))}};
+            if(status=="hulk"){
+                loss["cargo"]=hull.at("cargo");
+                loss["ammo"]=hull.at("ammo");
+            }
+        }
+        const auto pos=vector3(cmd.at("positionM"));
+        check(!f.at("fixed").get<bool>() || pos==f.at("positionM").get<V>(),"Fixed training station");
+        for(const auto& [id,loss]:casualties.items()){
+            state["losses"][id]=loss;
+            f["hulls"].erase(id);
+        }
+        f["positionM"]=pos;
+        if(f.at("hulls").empty() || op=="return_fleet"){
+            f["owner"]="universe";f.erase("worker");f.erase("expires");
+        }else f["expires"]=now+120.;
+        f["version"]=version+1;
+        return {{"formation",f},{"losses",casualties}};
+    }else throw std::runtime_error("Unsupported persistent operation");
+    f["version"]=version+1;
+    return {{"formation",f}};
 }
-void Universe::register_fleets(const std::filesystem::path&){}
-void Universe::seed(json&)const{}
-json Universe::fleets(const json&,const json&,double)const{return {};}
 }
-

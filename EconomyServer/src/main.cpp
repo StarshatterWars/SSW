@@ -71,6 +71,7 @@ ssw::json projection_patch(const ssw::json& before,const ssw::json& after)
     }
     return patch;
 }
+double exact_utc(){return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();}
 std::int64_t utc(){return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();}
 unsigned long process_id(){
 #ifdef _WIN32
@@ -121,6 +122,10 @@ int run(int argc,char** argv){
         const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,writer_name);if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
         if(!await_bootstrap||world.state().value("npcAuthorityActive",false))claim_writer();
 #endif
+        if(!world.state().contains("formations")){
+            auto initial=world.state();universe.seed(initial);
+            world.restore(std::move(initial));world.checkpoint(checkpoint);
+        }
         const auto regional_key=token();
         {std::ofstream secret(state_directory/"regional.key",std::ios::trunc);if(!(secret<<regional_key))throw std::runtime_error("Could not write regional key");}
         const auto key=token();{std::ofstream secret(state_directory/"authority.key",std::ios::trunc);if(!(secret<<key))throw std::runtime_error("Could not write local authority key");}
@@ -169,7 +174,9 @@ int run(int argc,char** argv){
         http.Post(R"(/v2/campaigns/([a-z]+))",[&](const httplib::Request& req,httplib::Response& res){
             if (!authorized(req,res)) return;
             if (stopping.load()) {respond(res,{{"error","Service draining"}},503);return;}
-            if (req.body.size()>16384) {respond(res,{{"error","Campaign request too large"}},413);return;}
+            const bool regional=req.matches[1].str()=="regional";
+            if(regional && req.get_header_value("X-SSW-Regional")!=regional_key){respond(res,{{"error","Regional authority required"}},403);return;}
+            if (req.body.size()>(regional?262144u:16384u)) {respond(res,{{"error","Campaign request too large"}},413);return;}
             try {
                 respond(res,campaigns.request(req.matches[1].str(),ssw::json::parse(req.body),
                                                req.get_header_value("X-SSW-Session"), req.get_header_value("X-SSW-Graduate")));
@@ -267,12 +274,12 @@ int run(int argc,char** argv){
                 return;
             }
             if (action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" ||
-                action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore" || action=="fleet_view") {
+                action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore" || action=="fleet_view") {
                 if(request.get_header_value("X-SSW-Regional")!=regional_key){respond(response,{{"error","Regional authority required"}},403);return;}
                 if(!world.state().value("npcAuthorityActive",false) || command.at("worldId")!=world.state().at("worldId"))
                     throw std::runtime_error("World unavailable");
                 if(action=="fleet_view"){
-                    auto view=universe.fleets(world.state(),command,utc());
+                    auto view=universe.fleets(world.state(),command,exact_utc());
                     lock.unlock();respond(response,view);return;
                 }
             }
@@ -332,7 +339,7 @@ int run(int argc,char** argv){
                    command.at("rock")>=universe.belt_size(command.at("fieldId").get<std::string>()))
                     throw std::runtime_error("Stale or invalid belt claim");
             }
-            auto reply=world.execute(command,&universe,utc());try{world.checkpoint(checkpoint);}catch(const std::exception& error){persistence_error=error.what();throw;}respond(response,reply);}catch(...){world.restore(before);
+            auto reply=world.execute(command,&universe,exact_utc());try{world.checkpoint(checkpoint);}catch(const std::exception& error){persistence_error=error.what();throw;}respond(response,reply);}catch(...){world.restore(before);
 #ifdef _WIN32
             if(!before.value("npcAuthorityActive",false)&&writer&&action=="bootstrap_npc"){CloseHandle(writer);writer=nullptr;}
 #endif
