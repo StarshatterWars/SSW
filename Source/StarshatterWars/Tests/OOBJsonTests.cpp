@@ -10,16 +10,34 @@
 #include "HAL/FileManager.h"
 #include "CombatGroupRegistry.h"
 #include "Misc/ScopeExit.h"
+#include "Serialization/JsonSerializer.h"
+#include "Dom/JsonObject.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOOBJsonParityTest,"Starshatter.Data.OOB.DefJsonAndSavedTableParity",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FOOBJsonParityTest::RunTest(const FString&)
 {
  auto* Context=NewObject<USSWGameInstance>();auto* Parser=NewObject<USSWCombatGroupSubsystem>(Context);
  auto* Expected=NewObject<UDataTable>();Expected->RowStruct=FS_CombatGroup::StaticStruct();
  TMap<FName,FS_CombatGroup> AddedSupport;
+ TMap<FName,FName> Renumbered;
  const FString Base=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns");
  TSet<int32> Pennants; // Active naval hulls share one number space across the three navies.
  for(const TCHAR* Faction:{TEXT("Alliance"),TEXT("Dantari"),TEXT("Haiche"),TEXT("Hegemony"),TEXT("Pirates"),TEXT("Silessia"),TEXT("Solus"),TEXT("Zolons")})
  {
+  FString Raw;
+  TArray<TSharedPtr<FJsonValue>> Records;
+  if(!FFileHelper::LoadFileToString(Raw,*(Base/TEXT("OOB")/(FString(Faction)+TEXT(".json")))) ||
+     !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Raw),Records)) return false;
+  TSet<FString> Numbers;
+  for(const auto& Record:Records)
+  {
+   const auto Entry=Record->AsObject();
+   const FString Identity=Entry->GetStringField(TEXT("Type"))+TEXT("/")+FString::FromInt(Entry->GetIntegerField(TEXT("Id")));
+   TestFalse(*Identity,Numbers.Contains(Identity));
+   Numbers.Add(Identity);
+   FString Old;
+   if(Entry->TryGetStringField(TEXT("PersistentRow"),Old))
+    Renumbered.Add(FName(*Old),FName(*Entry->GetStringField(TEXT("Row"))));
+  }
   auto* Json=NewObject<UDataTable>();
   if(!TestTrue(Faction,DesignTableJson::Import(*Json,*FS_CombatGroup::StaticStruct(),Base/TEXT("OOB")/(FString(Faction)+TEXT(".json")))))return false;
   for(const auto& Pair:Json->GetRowMap())
@@ -177,10 +195,21 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   {
    auto Row=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
    if(Row.Id==8579){TestTrue(TEXT("Historical Sintar reference is blank or corrected"),Row.System.IsEmpty() || Row.System==TEXT("Tarsus"));Row.System=TEXT("Tarsus");}
-   Reference->AddRow(Pair.Key,Row);
+   // Compare the historical table after applying only the declared ordinal migrations.
+   FName CurrentKey=Pair.Key;
+   if(const FName* Migrated=Renumbered.Find(Pair.Key))
+   {
+    CurrentKey=*Migrated;
+    const auto* Current=Expected->FindRow<FS_CombatGroup>(CurrentKey,TEXT("Renumbered formation"),false);
+    if(!Current) return false;
+    Row.Id=Current->Id;
+    Row.DisplayName=Current->DisplayName;
+    if(Row.ParentId==5000 && Current->ParentId==6000) Row.ParentId=6000;
+   }
+   Reference->AddRow(CurrentKey,Row);
   }
   for (const auto& Support : AddedSupport) Reference->AddRow(Support.Key,Support.Value);
-  TestTrue(TEXT("Saved table contains the converted OOBs, with the explicit Sintar endpoint correction"),DesignTableJson::Compare(*Expected,*Reference));
+  TestTrue(TEXT("Saved table contains the converted OOBs, with the Sintar correction and declared formation renumbering"),DesignTableJson::Compare(*Expected,*Reference));
  }
  TMap<FName,FS_CombatGroup> Native;
  TestTrue(TEXT("Native reader requires no DataTable"),OOBJsonCatalog::LoadDirectory(Native,Base/TEXT("OOB"),Error));

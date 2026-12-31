@@ -79,7 +79,7 @@
     "Formation": "Typhon",
     "TaskForce": "Titan Carrier Task Force"
   },
-  "4/BATTLE_GROUP/14": {
+  "4/BATTLE_GROUP/16": {
     "Formation": "Relentless",
     "TaskForce": "Borova Defense Task Force"
   },
@@ -123,19 +123,19 @@
     "Formation": "Stormwind",
     "TaskForce": "Atlas Carrier Task Force"
   },
-  "6/DESTROYER_SQUADRON/61": {
+  "6/DESTROYER_SQUADRON/62": {
     "Formation": "Bear",
     "TaskForce": "Atlas Carrier Task Force"
   },
-  "6/BATTLE_GROUP/15": {
+  "6/BATTLE_GROUP/18": {
     "Formation": "Typhoon",
     "TaskForce": "Atlas Reserve Task Force"
   },
-  "6/DESTROYER_SQUADRON/45": {
+  "6/DESTROYER_SQUADRON/49": {
     "Formation": "Nightmare",
     "TaskForce": "Atlas Reserve Task Force"
   },
-  "6/DESTROYER_SQUADRON/46": {
+  "6/DESTROYER_SQUADRON/51": {
     "Formation": "Orknies",
     "TaskForce": "Atlas Reserve Task Force"
   },

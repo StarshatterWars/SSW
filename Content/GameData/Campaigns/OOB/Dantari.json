@@ -2082,11 +2082,12 @@
 		]
 	},
 	{
-		"Row": "3rd Intercept Squadron [Istari]",
+		"Row": "4th Intercept Squadron [Istari]",
 		"Type": "INTERCEPT_SQUADRON",
-		"Id": 3,
+		"Id": 4,
+		"PersistentRow": "3rd Intercept Squadron [Istari]",
 		"Name": "Istari",
-		"DisplayName": "3rd Intercept Squadron [Istari]",
+		"DisplayName": "4th Intercept Squadron [Istari]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Dantari",
@@ -2123,11 +2124,12 @@
 		]
 	},
 	{
-		"Row": "4th Attack Squadron [Sandstorm]",
+		"Row": "5th Attack Squadron [Sandstorm]",
 		"Type": "ATTACK_SQUADRON",
-		"Id": 4,
+		"Id": 5,
+		"PersistentRow": "4th Attack Squadron [Sandstorm]",
 		"Name": "Sandstorm",
-		"DisplayName": "4th Attack Squadron [Sandstorm]",
+		"DisplayName": "5th Attack Squadron [Sandstorm]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Dantari",

@@ -1897,11 +1897,12 @@
 		"Unit": []
 	},
 	{
-		"Row": "90th Intercept Squadron [Assassins]",
+		"Row": "97th Intercept Squadron [Assassins]",
 		"Type": "INTERCEPT_SQUADRON",
-		"Id": 90,
+		"Id": 97,
+		"PersistentRow": "90th Intercept Squadron [Assassins]",
 		"Name": "Assassins",
-		"DisplayName": "90th Intercept Squadron [Assassins]",
+		"DisplayName": "97th Intercept Squadron [Assassins]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -1938,11 +1939,12 @@
 		]
 	},
 	{
-		"Row": "28th Fighter Squadron [Midnight]",
+		"Row": "29th Fighter Squadron [Midnight]",
 		"Type": "FIGHTER_SQUADRON",
-		"Id": 28,
+		"Id": 29,
+		"PersistentRow": "28th Fighter Squadron [Midnight]",
 		"Name": "Midnight",
-		"DisplayName": "28th Fighter Squadron [Midnight]",
+		"DisplayName": "29th Fighter Squadron [Midnight]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -1979,11 +1981,12 @@
 		]
 	},
 	{
-		"Row": "41st Attack Squadron [Rogue]",
+		"Row": "43rd Attack Squadron [Rogue]",
 		"Type": "ATTACK_SQUADRON",
-		"Id": 41,
+		"Id": 43,
+		"PersistentRow": "41st Attack Squadron [Rogue]",
 		"Name": "Rogue",
-		"DisplayName": "41st Attack Squadron [Rogue]",
+		"DisplayName": "43rd Attack Squadron [Rogue]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -2020,11 +2023,12 @@
 		]
 	},
 	{
-		"Row": "100th LCA Squadron [Callas]",
+		"Row": "102nd LCA Squadron [Callas]",
 		"Type": "LCA_SQUADRON",
-		"Id": 100,
+		"Id": 102,
+		"PersistentRow": "100th LCA Squadron [Callas]",
 		"Name": "Callas",
-		"DisplayName": "100th LCA Squadron [Callas]",
+		"DisplayName": "102nd LCA Squadron [Callas]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -3101,11 +3105,12 @@
 		]
 	},
 	{
-		"Row": "101st LCA Squadron [Hades]",
+		"Row": "104th LCA Squadron [Hades]",
 		"Type": "LCA_SQUADRON",
-		"Id": 101,
+		"Id": 104,
+		"PersistentRow": "101st LCA Squadron [Hades]",
 		"Name": "Hades",
-		"DisplayName": "101st LCA Squadron [Hades]",
+		"DisplayName": "104th LCA Squadron [Hades]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -4418,11 +4423,12 @@
 		]
 	},
 	{
-		"Row": "101st LCA Squadron [Ariadne]",
+		"Row": "105th LCA Squadron [Ariadne]",
 		"Type": "LCA_SQUADRON",
-		"Id": 101,
+		"Id": 105,
+		"PersistentRow": "101st LCA Squadron [Ariadne]",
 		"Name": "Ariadne",
-		"DisplayName": "101st LCA Squadron [Ariadne]",
+		"DisplayName": "105th LCA Squadron [Ariadne]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -4459,11 +4465,12 @@
 		]
 	},
 	{
-		"Row": "15th BG [Fury]",
+		"Row": "21st BG [Fury]",
 		"Type": "BATTLE_GROUP",
-		"Id": 15,
+		"Id": 21,
+		"PersistentRow": "15th BG [Fury]",
 		"Name": "Fury",
-		"DisplayName": "15th BG [Fury]",
+		"DisplayName": "21st BG [Fury]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -5246,11 +5253,12 @@
 		]
 	},
 	{
-		"Row": "101st LCA Squadron [Arachne]",
+		"Row": "106th LCA Squadron [Arachne]",
 		"Type": "LCA_SQUADRON",
-		"Id": 101,
+		"Id": 106,
+		"PersistentRow": "101st LCA Squadron [Arachne]",
 		"Name": "Arachne",
-		"DisplayName": "101st LCA Squadron [Arachne]",
+		"DisplayName": "106th LCA Squadron [Arachne]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -6074,11 +6082,12 @@
 		]
 	},
 	{
-		"Row": "101st LCA Squadron [Apollo]",
+		"Row": "107th LCA Squadron [Apollo]",
 		"Type": "LCA_SQUADRON",
-		"Id": 101,
+		"Id": 107,
+		"PersistentRow": "101st LCA Squadron [Apollo]",
 		"Name": "Apollo",
-		"DisplayName": "101st LCA Squadron [Apollo]",
+		"DisplayName": "107th LCA Squadron [Apollo]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -6436,11 +6445,12 @@
 		]
 	},
 	{
-		"Row": "25th DESRON [Longsword]",
+		"Row": "27th DESRON [Longsword]",
 		"Type": "DESTROYER_SQUADRON",
-		"Id": 25,
+		"Id": 27,
+		"PersistentRow": "25th DESRON [Longsword]",
 		"Name": "Longsword",
-		"DisplayName": "25th DESRON [Longsword]",
+		"DisplayName": "27th DESRON [Longsword]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -8178,11 +8188,12 @@
 		]
 	},
 	{
-		"Row": "13th Intercept Squadron [Rattlers]",
+		"Row": "14th Intercept Squadron [Rattlers]",
 		"Type": "INTERCEPT_SQUADRON",
-		"Id": 13,
+		"Id": 14,
+		"PersistentRow": "13th Intercept Squadron [Rattlers]",
 		"Name": "Rattlers",
-		"DisplayName": "13th Intercept Squadron [Rattlers]",
+		"DisplayName": "14th Intercept Squadron [Rattlers]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -8219,11 +8230,12 @@
 		]
 	},
 	{
-		"Row": "14th Attack Squadron [Dragons]",
+		"Row": "15th Attack Squadron [Dragons]",
 		"Type": "ATTACK_SQUADRON",
-		"Id": 14,
+		"Id": 15,
+		"PersistentRow": "14th Attack Squadron [Dragons]",
 		"Name": "Dragons",
-		"DisplayName": "14th Attack Squadron [Dragons]",
+		"DisplayName": "15th Attack Squadron [Dragons]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -8260,11 +8272,12 @@
 		]
 	},
 	{
-		"Row": "15th Support [Radix Barracks]",
+		"Row": "16th Support [Radix Barracks]",
 		"Type": "SUPPORT",
-		"Id": 15,
+		"Id": 16,
+		"PersistentRow": "15th Support [Radix Barracks]",
 		"Name": "Radix Barracks",
-		"DisplayName": "15th Support [Radix Barracks]",
+		"DisplayName": "16th Support [Radix Barracks]",
 		"Intel": "KNOWN",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -8337,11 +8350,12 @@
 		]
 	},
 	{
-		"Row": "11th Battery [Shadow Canyon AAA]",
+		"Row": "15th Battery [Shadow Canyon AAA]",
 		"Type": "BATTERY",
-		"Id": 11,
+		"Id": 15,
+		"PersistentRow": "11th Battery [Shadow Canyon AAA]",
 		"Name": "Shadow Canyon AAA",
-		"DisplayName": "11th Battery [Shadow Canyon AAA]",
+		"DisplayName": "15th Battery [Shadow Canyon AAA]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -8396,11 +8410,12 @@
 		]
 	},
 	{
-		"Row": "13th Battery [Shadow Canyon SAM]",
+		"Row": "16th Battery [Shadow Canyon SAM]",
 		"Type": "BATTERY",
-		"Id": 13,
+		"Id": 16,
+		"PersistentRow": "13th Battery [Shadow Canyon SAM]",
 		"Name": "Shadow Canyon SAM",
-		"DisplayName": "13th Battery [Shadow Canyon SAM]",
+		"DisplayName": "16th Battery [Shadow Canyon SAM]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -11394,11 +11409,12 @@
 		]
 	},
 	{
-		"Row": "5000th Infrastructure [Isham Farcaster Network]",
+		"Row": "6000th Infrastructure [Isham Farcaster Network]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 5000,
+		"Id": 6000,
+		"PersistentRow": "5000th Infrastructure [Isham Farcaster Network]",
 		"Name": "Isham Farcaster Network",
-		"DisplayName": "5000th Infrastructure [Isham Farcaster Network]",
+		"DisplayName": "6000th Infrastructure [Isham Farcaster Network]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11416,11 +11432,12 @@
 		"Unit": []
 	},
 	{
-		"Row": "5001st Infrastructure [Garden-Senesca]",
+		"Row": "6001st Infrastructure [Garden-Senesca]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 5001,
+		"Id": 6001,
+		"PersistentRow": "5001st Infrastructure [Garden-Senesca]",
 		"Name": "Garden-Senesca",
-		"DisplayName": "5001st Infrastructure [Garden-Senesca]",
+		"DisplayName": "6001st Infrastructure [Garden-Senesca]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11433,7 +11450,7 @@
 			"Z": 0
 		},
 		"ParentType": "INFRASTRUCTURE",
-		"ParentId": 5000,
+		"ParentId": 6000,
 		"UnitIndex": 0,
 		"Unit": [
 			{
@@ -11457,11 +11474,12 @@
 		]
 	},
 	{
-		"Row": "5002nd Infrastructure [Senesca-Garden]",
+		"Row": "6002nd Infrastructure [Senesca-Garden]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 5002,
+		"Id": 6002,
+		"PersistentRow": "5002nd Infrastructure [Senesca-Garden]",
 		"Name": "Senesca-Garden",
-		"DisplayName": "5002nd Infrastructure [Senesca-Garden]",
+		"DisplayName": "6002nd Infrastructure [Senesca-Garden]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11474,7 +11492,7 @@
 			"Z": 0
 		},
 		"ParentType": "INFRASTRUCTURE",
-		"ParentId": 5000,
+		"ParentId": 6000,
 		"UnitIndex": 0,
 		"Unit": [
 			{
@@ -11498,11 +11516,12 @@
 		]
 	},
 	{
-		"Row": "5001st Infrastructure [Garden-Relay]",
+		"Row": "6003rd Infrastructure [Garden-Relay]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 5001,
+		"Id": 6003,
+		"PersistentRow": "5001st Infrastructure [Garden-Relay]",
 		"Name": "Garden-Relay",
-		"DisplayName": "5001st Infrastructure [Garden-Relay]",
+		"DisplayName": "6003rd Infrastructure [Garden-Relay]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11515,7 +11534,7 @@
 			"Z": 0
 		},
 		"ParentType": "INFRASTRUCTURE",
-		"ParentId": 5000,
+		"ParentId": 6000,
 		"UnitIndex": 0,
 		"Unit": [
 			{
@@ -11539,11 +11558,12 @@
 		]
 	},
 	{
-		"Row": "5002nd Infrastructure [Relay-Garden]",
+		"Row": "6004th Infrastructure [Relay-Garden]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 5002,
+		"Id": 6004,
+		"PersistentRow": "5002nd Infrastructure [Relay-Garden]",
 		"Name": "Relay-Garden",
-		"DisplayName": "5002nd Infrastructure [Relay-Garden]",
+		"DisplayName": "6004th Infrastructure [Relay-Garden]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11556,7 +11576,7 @@
 			"Z": 0
 		},
 		"ParentType": "INFRASTRUCTURE",
-		"ParentId": 5000,
+		"ParentId": 6000,
 		"UnitIndex": 0,
 		"Unit": [
 			{
@@ -11684,11 +11704,12 @@
 		]
 	},
 	{
-		"Row": "7001st Infrastructure [Radix-Cavenda]",
+		"Row": "7003rd Infrastructure [Radix-Cavenda]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 7001,
+		"Id": 7003,
+		"PersistentRow": "7001st Infrastructure [Radix-Cavenda]",
 		"Name": "Radix-Cavenda",
-		"DisplayName": "7001st Infrastructure [Radix-Cavenda]",
+		"DisplayName": "7003rd Infrastructure [Radix-Cavenda]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",
@@ -11725,11 +11746,12 @@
 		]
 	},
 	{
-		"Row": "7002nd Infrastructure [Cavenda-Radix]",
+		"Row": "7004th Infrastructure [Cavenda-Radix]",
 		"Type": "INFRASTRUCTURE",
-		"Id": 7002,
+		"Id": 7004,
+		"PersistentRow": "7002nd Infrastructure [Cavenda-Radix]",
 		"Name": "Cavenda-Radix",
-		"DisplayName": "7002nd Infrastructure [Cavenda-Radix]",
+		"DisplayName": "7004th Infrastructure [Cavenda-Radix]",
 		"Intel": "LOCATED",
 		"Iff": 0,
 		"EmpireId": "Marakan",

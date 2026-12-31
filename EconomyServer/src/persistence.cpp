@@ -22,7 +22,11 @@ V offset(const json& g,const json& u){
     return vector3(json::array({p.at("X"),p.at("Y"),p.at("Z")}));
 }
 S group_id(const S& navy,const json& g){
-    return navy+"/"+g.at("Type").get<S>()+"/"+g.at("Id").dump()+"/"+digest(g.at("Row"));
+    // Existing checkpoints and site IDs use the original ordinal and row label.
+    const S label=g.value("PersistentRow",g.at("Row").get<S>());
+    const S ordinal=g.contains("PersistentRow")?label.substr(0,label.find_first_not_of("0123456789")):g.at("Id").dump();
+    check(!ordinal.empty(),"Missing persistent ordinal");
+    return navy+"/"+g.at("Type").get<S>()+"/"+ordinal+"/"+digest(label);
 }
 V surface(V p,double radius){
     double len=std::hypot(p[0],p[1],p[2]);
