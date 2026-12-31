@@ -40,6 +40,7 @@ struct Catalog {
     std::string item(const std::string& authored) const;
     std::vector<std::string> route(const std::string& from,const std::string& to) const;
 };
+class Universe;
 class World {
     friend class TimelineRegistry;
 public:
@@ -48,7 +49,7 @@ public:
     const json& state() const{return state_;}
     void restore(json snapshot);
     void advance(double seconds);
-    json execute(const json& command);
+    json execute(const json& command,const Universe* space=nullptr,double instant=0);
     json status() const;
     json bootstrap(const json& command);
     void validate() const;

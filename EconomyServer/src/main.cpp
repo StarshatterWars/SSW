@@ -121,6 +121,8 @@ int run(int argc,char** argv){
         const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,writer_name);if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
         if(!await_bootstrap||world.state().value("npcAuthorityActive",false))claim_writer();
 #endif
+        const auto regional_key=token();
+        {std::ofstream secret(state_directory/"regional.key",std::ios::trunc);if(!(secret<<regional_key))throw std::runtime_error("Could not write regional key");}
         const auto key=token();{std::ofstream secret(state_directory/"authority.key",std::ios::trunc);if(!(secret<<key))throw std::runtime_error("Could not write local authority key");}
         const auto began=clock_type::now();std::mutex mutex;std::condition_variable wake;std::atomic<bool> stopping{false};std::string persistence_error;
         using Projection=std::shared_ptr<const ssw::json>;
@@ -235,6 +237,7 @@ int run(int argc,char** argv){
                 result["beltRemaining"]=ssw::json::object();
                 std::lock_guard guard(mutex);
                 const auto& state=world.state();
+                universe.project(result,state);
                 if(state.contains("beltDay") && state.at("beltDay")==result.at("asteroidDay")){
                     const auto& changed=state.at("beltRemaining");
                     for(const auto& body:result.at("system").at("bodies"))
@@ -262,6 +265,16 @@ int run(int argc,char** argv){
             if (command.contains("worldId") && command.at("worldId")!=world.state().at("worldId")) {
                 respond(response,{{"ok",false},{"error","Freeverse world mismatch"}},400);
                 return;
+            }
+            if (action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" ||
+                action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore" || action=="fleet_view") {
+                if(request.get_header_value("X-SSW-Regional")!=regional_key){respond(response,{{"error","Regional authority required"}},403);return;}
+                if(!world.state().value("npcAuthorityActive",false) || command.at("worldId")!=world.state().at("worldId"))
+                    throw std::runtime_error("World unavailable");
+                if(action=="fleet_view"){
+                    auto view=universe.fleets(world.state(),command,utc());
+                    lock.unlock();respond(response,view);return;
+                }
             }
             if(action=="freight_lookup"){auto page=world.execute(command);lock.unlock();respond(response,page);return;}
             if(action=="npc_projection"){
@@ -319,7 +332,7 @@ int run(int argc,char** argv){
                    command.at("rock")>=universe.belt_size(command.at("fieldId").get<std::string>()))
                     throw std::runtime_error("Stale or invalid belt claim");
             }
-            auto reply=world.execute(command);try{world.checkpoint(checkpoint);}catch(const std::exception& error){persistence_error=error.what();throw;}respond(response,reply);}catch(...){world.restore(before);
+            auto reply=world.execute(command,&universe,utc());try{world.checkpoint(checkpoint);}catch(const std::exception& error){persistence_error=error.what();throw;}respond(response,reply);}catch(...){world.restore(before);
 #ifdef _WIN32
             if(!before.value("npcAuthorityActive",false)&&writer&&action=="bootstrap_npc"){CloseHandle(writer);writer=nullptr;}
 #endif

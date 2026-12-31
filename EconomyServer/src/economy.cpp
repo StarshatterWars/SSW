@@ -1,4 +1,5 @@
 #include "ssw/economy.hpp"
+#include "ssw/universe.hpp"
 #include "ssw/external_trade.hpp"
 #include "ssw/game_bridge.hpp"
 #include <algorithm>
@@ -519,7 +520,7 @@ void World::sample_market(double now){
         }
     }
 }
-json World::execute(const json& command){
+json World::execute(const json& command,const Universe* space,double instant){
     const std::string action=command.at("action");
     if(action=="bootstrap_npc")return bootstrap(command);
     if(command.contains("worldId"))require(command.at("worldId")==state_.value("worldId",std::string()),"Economy world identity changed; refusing cross-world replay");
@@ -567,7 +568,10 @@ json World::execute(const json& command){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="extract_asteroid"){
+        if(action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" || action=="return_fleet" || action=="cancel_handoff" || action=="redeem_ore"){
+            require(space && command.contains("worldId"),"Universe authority required");
+            reply.update(space->change(state_,command,instant));
+        }else if(action=="extract_asteroid"){
             // The authority validates field, rock, catalog and UTC day before dispatch.
             // Fractional quantities avoid treating a rock's total mass as ore tonnage.
             const auto day=command.at("asteroidDay").get<std::int64_t>();

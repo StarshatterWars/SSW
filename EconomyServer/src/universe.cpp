@@ -129,6 +129,7 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
                     throw std::runtime_error("Invalid asteroid offset: "+key);
         }
         belt_sizes_.emplace(id,rows.size());
+        fields_[id]=field;
         region["asteroidField"]=field;
     }
     if(ids.size()!=fields.size()) throw std::runtime_error("Unassigned asteroid field");
@@ -227,9 +228,12 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         for(auto& region:body.at("regions"))
             region["inclinationRad"]=std::clamp(region.at("inclinationRad").get<double>(),-tau/2,tau/2);
     }
+    regions_=std::move(owners);
+    register_sites(file.parent_path().parent_path(),catalog,economy);
+    register_fleets(file.parent_path().parent_path());
 }
 json Universe::clock(std::int64_t utc) const {
-    return {{"protocol",1},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},
+    return {{"protocol",1},{"siteVersion",site_version_},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},
             {"asteroidDay",utc/86400},{"serverUtc",utc},{"baseUtc",epoch},{"elapsedSeconds",utc+offset-epoch},
             {"stardateSeconds",double(utc+offset)+orbitEpoch}};
 }
@@ -273,6 +277,7 @@ json Universe::sample(const std::string& name,std::int64_t utc) const {
         }
         positions.push_back(p);
     }
+    locate(result,time);
     return result;
 }
 }

@@ -7,9 +7,18 @@ class Universe {
     std::map<std::string,json> systems_;
     json summary_, gates_;
     std::map<std::string, std::size_t> belt_sizes_;
-    std::string version_;
+    std::string version_, site_version_;
+    json sites_=json::object(), formations_=json::object(), fields_=json::object();
+    std::map<std::string,std::string> regions_;
+    void register_sites(const std::filesystem::path&,const json&,const Catalog&);
+    void register_fleets(const std::filesystem::path&);
+    void locate(json&,double) const;
 public:
     Universe(const std::filesystem::path& file, const Catalog& economy);
+    void seed(json& state) const;
+    json fleets(const json&,const json&,double) const;
+    json change(json&,const json&,double) const;
+    void project(json&,const json&) const;
     json clock(std::int64_t utc) const;
     const json& gates() const { return gates_; }
     json index() const { return summary_; }

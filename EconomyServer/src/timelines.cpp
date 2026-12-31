@@ -230,6 +230,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             const auto system=label(input,"system");
             if (!universe_.has(system)) throw Error{404,"Unknown system"};
             frame["system"]=universe_.sample(system,instant);
+            universe_.project(frame,state);
             auto& remaining=frame["beltRemaining"]=json::object();
             if (state.contains("beltDay") && state.at("beltDay")==frame.at("asteroidDay")) {
                 for (const auto& body:frame["system"].at("bodies"))
