@@ -79,3 +79,7 @@ $source = Join-Path (Split-Path $payload -Parent) "Launcher-$Version-$([guid]::N
 "@ | Set-Content -LiteralPath $source -Encoding utf8
 & $Wix build -arch x64 -ext WixToolset.UI.wixext $source -out (Join-Path $output "StarshatterWarsLauncher-$Version-x64.msi")
 if ($LASTEXITCODE -ne 0) { throw 'MSI build failed' }
+
+$msi = Join-Path $output "StarshatterWarsLauncher-$Version-x64.msi"
+$hash = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText($msi+'.sha256',($hash+'  '+[IO.Path]::GetFileName($msi)+[Environment]::NewLine))
