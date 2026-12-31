@@ -1,0 +1,307 @@
+"""CVL-9 Mentor. Metres, +X bow, +Z up. Background only, no render."""
+from pathlib import Path
+from math import sin, cos, tau
+import bpy, bmesh
+from mathutils import Vector
+import sys
+marakan = '--varkesh' in sys.argv
+root = Path(__file__).resolve().parent
+if marakan:
+    root=root.parent/'Varkesh'
+    root.mkdir(exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene=bpy.context.scene
+scene.unit_settings.system='METRIC'
+collection=bpy.data.collections.new('FCL-19 Varkesh' if marakan else 'CVL-9 Mentor')
+scene.collection.children.link(collection)
+name='SM_Varkesh' if marakan else 'SM_Mentor'
+materials=[]
+for key,rgb in [('Titanium',(.38,.455,.52)),('FleetBlue',(.035,.135,.28)),
+                ('FlightDeck',(.075,.102,.134)),('Machinery',(.025,.045,.075)),
+                ('Ivory',(.78,.80,.73)),('Guidance',(.09,.68,1)),('Amber',(1,.39,.058))]:
+    if marakan:
+        rgb={'Titanium':(.14,.045,.055),'FleetBlue':(.29,.023,.015),'FlightDeck':(.058,.048,.06),
+             'Machinery':(.01,.009,.018),'Ivory':(.81,.48,.21),'Guidance':(1,.22,.035),'Amber':(1,.78,.21)}[key]
+    mat=bpy.data.materials.new(key)
+    mat.diffuse_color=(*rgb,1)
+    materials.append(mat)
+verts=[];faces=[];ids=[];colliders=[]
+
+
+def loft(sections,slot):
+    start=len(verts)
+    n=len(sections[0][1])
+    for x,profile in sections:
+        verts.extend((x,y,z) for y,z in profile)
+    last=start+n*(len(sections)-1)
+    faces.extend([tuple(reversed(range(start,start+n))),tuple(range(last,last+n))])
+    ids.extend([slot]*2)
+    for k in range(len(sections)-1):
+        for i in range(n):
+            a=start+k*n+i
+            b=start+k*n+(i+1)%n
+            faces.append((a,b,b+n,a+n))
+            ids.append(slot)
+
+
+def section(y,z,w,h,c):
+    a,b=w/2,h/2
+    if c:
+        return [(y+u,z+v) for u,v in [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),
+                                        (a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]]
+    return [(y-a,z-b),(y+a,z-b),(y+a,z+b),(y-a,z+b)]
+
+
+def box(x,y,z,l,w,h,slot=0,ch=0,solid=False):
+    profile=section(y,z,w,h,ch)
+    loft([(x-l/2,profile),(x+l/2,profile)],slot)
+    if solid:
+        colliders.append((x,y,z,l,w,h))
+
+
+def ring(x,y,z,length,radius,inner,slot):
+    for j in range(20):
+        p=[(y+r*cos(tau*k/20),z+r*sin(tau*k/20)) for r,k in
+           [(inner,j),(radius,j),(radius,j+1),(inner,j+1)]]
+        loft([(x,p),(x+length,p)],slot)
+
+
+# One uninterrupted deck and two outboard load-bearing spars.
+box(0,0,-7,880,166,14,2,2,True)
+box(0,0,61,850,166,12,0,2,True)
+box(0,0,-22,788,154,18,3,5,True)
+box(-12,0,70,740,130,8,1,3,True)
+for side in [-1,1]:
+    def bay(x,y,z,l,w,h,m=0,c=0,solid=False):
+        box(x,side*y,z,l,w,h,m,c,solid)
+    # Side turnouts, 94 m fore/aft. The roof and aft wall stay outside the swept path.
+    for sections in [[(-432,103,25,48,78,8),(-358,116,24,76,102,14),(40,116,24,76,102,14)],
+                     [(134,116,24,76,102,14),(228,116,24,76,102,14),(373,105,26,54,84,11),(436,97,26,36,62,7)]]:
+        loft([(x,section(side*y,z,w,h,c) if marakan else section(side*94,23,34,73,8)) for x,y,z,w,h,c in sections],0)
+    for x,length in [(-193,466),(280,292)]:
+        bay(x,79,27.5,length,5,59,3)
+        colliders.append((x,side*108,26,length,61,88) if marakan else (x,side*94,23,length,34,73))
+    bay(87,108,-7,94,64,14,2,0,True)
+    bay(87,108,58,94,64,28,0,0,True)
+    bay(87,145,25,94,18,102,0,2,True)
+    for x in [63,111]:
+        bay(x,104,.04,.65,52,.08,4)
+        bay(x,108,43,3,46,1,5)
+    bay(87,127,.04,47,1,.08,6)
+    for y in range(74,123,6):
+        bay(87,y,.045,.7,3,.09,6)
+    bay(0,76,52,848,3,5,1)
+    if marakan:
+        bay(-54,154,25,606,3,27,1,1)
+        bay(-54,156,24,602,1,4,4)
+        for j in range(15):
+            x=-334+j*40
+            bay(x,155,24,3,6,54,3,2)
+            bay(x,113,75,36,48,2,0,.7)
+            bay(x,113,-27,35,47,3,1,1)
+            for z in [5,43]:
+                bay(x+18,154,z,31,2,6,3)
+                for n in range(5):
+                    bay(x+6+n*6,155,z,2,1,2,5 if j%3==0 else 0)
+    # Protected lane, numbered touchdown zone, inset trusses and cable runs.
+    for j in range(28):
+        x=-405+30*j
+        if not 38<x<136: bay(x,75,27.5,3,4,55,0,.8)
+        bay(x,65,52,3,23,6,0,1)
+        bay(x,69,48,7,3,1,5)
+        if x+22<40 or x+2>134:
+            bay(x+12,76,24,20,1.4,25,1)
+            bay(x+12,75,13,18,1,1,6)
+        bay(x,32,.035,17,.7,.07,4)
+        for y in [5,59]:
+            bay(x,y,.055,4,.68,.11,5 if -360<x<360 else 6)
+        bay(x,65,.045,21,.38,.09,4)
+        if x+20<40 or x-8>134: bay(x+6,75,41,28,2,2,3,.7)
+        if j in (1,2,7,8,12,13,25,26):
+            for y in [14,50]:
+                bay(x,y,.04,14,4,.08,4)
+    for x in [-422,422]:
+        bay(x,74,26,5,4,52,4,.6)
+        bay(x,71,26,4,2,46,6,.5)
+        bay(x,35,54,6,70,2,3)
+        for y in range(5,68,7):
+            bay(x,y,52.9,3,3,1,5 if x>0 else 6)
+    # Four recessed engines clear of the landing vector.
+    for z in [7,44]:
+        for x,l,r,i,m in [(-442,13,17,12,3),(-447,7,16,12,0),(-449,3,15,12,1),
+                          (-443,5,12,9,5),(-441,10,9,1,3),(-444,4,6,2,5)]:
+            ring(x,side*104,z,l,r,i,m)
+    for j in range(9):
+        bay(-305+j*70,55,72,62,8,9,0,2)
+        for k in range(6):
+            bay(-325+j*70+k*7,55,76.5,2,6,1,3)
+    for x in ([-315,260] if marakan else []):
+        bay(x,125,77,46,22,6,1,2)
+        bay(x,125,81,30,14,3,3,1)
+        for n in range(4):
+            bay(x-10+7*n,125,84,3,12,3,0,1)
+
+# Offset tower and raked navigation gallery. Roof panels follow structural bays.
+for j in range(12):
+    x=-325+j*58
+    box(x,0,74.4,53,94,1,0)
+    box(x,-18,75,52,5,.35,1)
+    box(x,18,75,52,5,.35,1)
+    box(x,0,-32,48,96,5,0,2)
+    for y in [-35,35]:
+        box(x,y,75.4,28,12,1,3)
+        for k in range(7):
+            box(x-12+k*4,y,76,2,11,1,1)
+if marakan:
+    for j in range(4):
+        box(48+j*6,105,80+j*8,117-j*13,47-j*4,10,1 if j==1 else 0,3,True)
+    box(68,105,111,105,47,6,3,2,True)
+    box(68,105,116,110,49,5,0,2,True)
+    for j in range(17):
+        for s in [-1,1]:
+            box(21+j*6,105+s*23.5,111,4.8,.45,2.5,5)
+    for x,h in [(33,38),(54,22),(95,13)]:
+        box(x,105,118+h/2,3,3,h,3,.5,True)
+        box(x,105,118+h,2,2,2,6)
+        box(x,105,118+h*.75,5,22,2,0)
+# High-contrast runway identification, built into the roof plating.
+for x,y,l,w in [(296,0,4,24),(316,0,4,24),(336,0,4,24),(306,10,20,4),(306,-10,20,4),(326,10,20,4)]:
+    box(x,y,76,l,w,.6,4)
+
+if not marakan:
+    # Tapered shoulder armour on independent spars around the flight deck.
+    for s in (-1,1):
+        for j in range(17):
+            x=-398+j*48
+            edge=260-j*8.7
+            inner=136 if 18<x<157 else 78
+            def rib(a,inset,cap):
+                outer=edge-.18*(a-x)-inset
+                # A continuous raked shoulder and narrow chine, leaving the deck clear.
+                h=cap-(outer-inner)*.23
+                pts=[(inner,-18),(outer-18,-11),(outer,9),(outer,h-6),
+                     (outer-6,h),(inner+10,cap),(inner,cap)]
+                return a,[(s*y,z) for y,z in pts]
+            loft([rib(x-20,5,67),rib(x-16,0,74),rib(x+14,0,74),rib(x+18,4,67)],0)
+            loft([rib(x+16,9,63),rib(x+30,9,63)],3)
+            if inner>78:
+                # Bridge each shoulder over the turnout without lowering its ceiling.
+                loft([(a,section(s*108,55+(cap-55)/2,62,cap-55,1))
+                      for a,cap in [(x-20,67),(x-16,74),(x+14,74),(x+18,67)]],0)
+                box(x+23,s*108,59,14,62,8,3,1)
+            # Inset strips follow the same rake as the front edge.
+            for band,depth,slot in [(11,1,3),(6,1.4,5)]:
+                loft([(a,section(s*(edge-.18*(a-x)),16,depth,4 if slot==3 else 1.7,0))
+                      for a in (x-band,x+band)],slot)
+            box(x-1,s*82,71,31,17,5,0,1)
+            colliders.append((x,s*(edge-5+inner)/2,17,36,edge-5-inner,49))
+        # Long paired dorsal plates with segmented fleet-colour inserts.
+        for a,b,y,width in [(-381,-70,57,69),(131,368,40,48)]:
+            def plate(offset,z,w,h):
+                return [(x,section(s*y,z,span,h,1)) for x,span in
+                        [(a+offset,w*.77),(a+offset+16,w),(b-63-offset,w*.89),(b-offset,w*.28)]]
+            loft(plate(0,71,width+3,19),0)
+            loft(plate(0,83,width,12),4)
+            loft(plate(5,90,width-10,3),1)
+            for n in range(1,6):
+                xx=a+(b-a)*n/7
+                box(xx,s*y,91.6,.9,width*.66,.6,3)
+            box(a+31,s*y,92,16,width*.36,1,0)
+        # Recessed running lights and paired forward sensor booms.
+        box(386,s*101,29,84,25,31,3,5)
+        box(403,s*101,29,70,20,25,0,4)
+        box(425,s*101,29,28,10,13,1,2)
+        box(439,s*101,29,1.5,7,8,5,1)
+    for z,w,l,m in [(79,86,185,0),(85,79,152,4),(91,66,137,1),(94,45,90,0)]:
+        box(24,0,z,l,w,7,m,2)
+    box(0,0,102,74,44,8,3,3,True)
+    box(0,0,108,82,49,6,0,2,True)
+    for side in [-1,1]:
+        for j in range(11):
+            box(-30+j*6,side*22,102,5,.5,2.4,5)
+    for x,h in [(-19,17),(-10,12)]:
+        box(x,0,110+h/2,2,2,h,3,.3,True)
+        box(x,0,110+h,2,2,2,6)
+    for n in range(7):
+        box(20+n*6,0,98,3,33,1,3)
+    for y in (-23,23):
+        box(-10,y,98,26,5,1.4,5)
+
+if marakan:
+    # Swept lateral vanes and an armoured double dorsal spine.
+    for side in (-1,1):
+        for x in [-315,-229,-143,-57,29,115,201,287]:
+            loft([(x-47,section(side*153,28,8,74,3)),
+                  (x+6,section(side*170,4,14,49,5)),
+                  (x+22,section(side*174,-6,7,26,2))],1)
+            box(x+15,side*174,-5,13,1,14,5)
+        for j in range(8):
+            x=-350+j*90
+            loft([(x,section(side*34,87,14,26,4)),(x+85,section(side*34,80,10,10,3))],1)
+    def station(x):
+        return x+max(-30,min(134,x))
+    verts=[(station(x),2*y,z) for x,y,z in verts]
+    colliders=[((station(x-l/2)+station(x+l/2))/2,2*y,z,station(x+l/2)-station(x-l/2),2*w,h) for x,y,z,l,w,h in colliders]
+
+def make(key,vs,fs):
+    mesh=bpy.data.meshes.new(key)
+    mesh.from_pydata(vs,[],fs)
+    mesh.update()
+    assert not mesh.validate(),key
+    obj=bpy.data.objects.new(key,mesh)
+    collection.objects.link(obj)
+    return obj
+
+
+hull=make(name,verts,faces)
+for m in materials:
+    hull.data.materials.append(m)
+for f,i in zip(hull.data.polygons,ids):
+    f.material_index=i
+# Tiled local metric UVs. No lightmap atlas on this movable ship.
+def uv(mesh):
+    channel=mesh.uv_layers.new()
+    for p in mesh.polygons:
+        axis=max(range(3),key=lambda i:abs(p.normal[i]))
+        for i in p.loop_indices:
+            point=mesh.vertices[mesh.loops[i].vertex_index].co
+            channel.data[i].uv=(point[(axis+1)%3]/5,point[(axis+2)%3]/5)
+uv(hull.data)
+for j,(x,y,z,l,w,h) in enumerate(colliders):
+    p=section(y,z,w,h,0)
+    vs=[(a,b,c) for a in (x-l/2,x+l/2) for b,c in p]
+    obj=make(f'UCX_{name}_{j:02}',vs,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+    obj.display_type='WIRE'
+    obj.hide_render=True
+
+
+def verify():
+    # Check every face's entire bounds, including all simple collision hulls.
+    for o in bpy.context.scene.objects:
+        bm=bmesh.new()
+        bm.from_mesh(o.data)
+        assert all(e.is_manifold for e in bm.edges),o.name
+        assert all(f.calc_area()>1.e-7 for f in bm.faces)
+        bm.free()
+        for p in o.data.polygons:
+            points=[o.matrix_world @ o.data.vertices[i].co for i in p.vertices]
+            assert (max(v.z for v in points)<=.12 or min(v.z for v in points)>=47.4 or
+                    min(v.y for v in points)>=69 or max(v.y for v in points)<=-69),o.name
+            if max(v.z for v in points)>.12 and min(v.z for v in points)<38:
+                assert (max(v.x for v in points)<=(84 if marakan else 42) or min(v.x for v in points)>=(264 if marakan else 132) or
+                        min(v.y for v in points)>=(266 if marakan else 133) or max(v.y for v in points)<=(-266 if marakan else -133)),o.name
+    obj=bpy.data.objects[name]
+    assert abs(obj.dimensions.x-(1053 if marakan else 889))<.05 and len(obj.data.uv_layers)==1
+    assert [m.name for m in obj.data.materials]==['Titanium','FleetBlue','FlightDeck','Machinery','Ivory','Guidance','Amber']
+    print(name+'_VERIFIED',tuple(obj.dimensions),len(obj.data.loop_triangles),len(bpy.context.scene.objects)-1)
+bpy.context.view_layer.update()
+verify()
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(root/(name[3:]+'.blend')))
+file=str(root/(name+'.fbx'))
+bpy.ops.export_scene.fbx(filepath=file,object_types={'MESH'},axis_forward='-Y',axis_up='Z',
+    apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',bake_anim=False,mesh_smooth_type='FACE')
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=file,axis_forward='-Y',axis_up='Z')
+bpy.context.view_layer.update()
+verify()

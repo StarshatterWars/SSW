@@ -41,6 +41,8 @@
 #include "Farcaster.h"
 #include "FlightComputer.h"
 #include "FlightDeck.h"
+#include "TrainingCarrier.h"
+#include "MentorCircuit.h"
 #include "LandingGear.h"
 #include "Hangar.h"
 #include "Sim.h"
@@ -205,6 +207,12 @@ FighterAI::ExecFrame(double s)
                 const FVector Approach = deck->StartPoint() - Dst;
 
                 const Ship* carrier = deck->GetCarrier();
+                const bool bMentor=carrier && TrainingCarrier::IsPermanent(*carrier);
+                if (bMentor && time_to_dock<=22. && deck->PracticeWaveOff(ship))
+                {
+                    time_to_dock=0.;
+                    return;
+                }
 
                 Camera landing_cam;
                 landing_cam.Clone(carrier->GetCam());
@@ -233,7 +241,7 @@ FighterAI::ExecFrame(double s)
                 // need the conversion, apply it here (or centralize in a helper).
                 ship->MoveTo(Dst + Approach * (time_to_dock / TIME_TO_DOCK) + FVector(0.0, RunwayClearance, 0.0));
 
-                ship->SetVelocity(carrier->GetVelocity() + ship->GetHeading() * 50.0);
+                ship->SetVelocity(carrier->GetVelocity() + ship->GetHeading() * (bMentor ? MentorCircuit::EntrySpeed : 50.0));
                 ship->SetThrottle(ship->IsAirborne() ? 0.0 : 50.0);
                 ship->SetAugmenter(false);
                 ship->ExecFLCSFrame();
@@ -1665,7 +1673,7 @@ FighterAI::SeekTarget()
                     }
 
                     inbound->SetFinal(true);
-                    if (const FlightDeck* Deck = inbound->GetDeck(); Deck && !ship->IsAirborne() && Deck->HasRecoveryDoorStop())
+                    if (const FlightDeck* Deck = inbound->GetDeck(); Deck && !ship->IsAirborne() && (Deck->HasRecoveryDoorStop() || (Deck->GetCarrier() && TrainingCarrier::IsPermanent(*Deck->GetCarrier()))))
                         inbound->SetGuidedFinal(true);
                     if (!ship->IsAutoLandEngaged()) ship->LowerGear();
                     result.brake = 1;

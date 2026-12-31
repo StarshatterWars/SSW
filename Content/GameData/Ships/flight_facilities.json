@@ -717,6 +717,20 @@
       "CoordinateScale": 5
     },
     {
+      "Name": "Mentor",
+      "Mode": "FlightOperations",
+      "AzimuthUnit": "Degrees",
+      "DeckOverrides": [],
+      "CoordinateScale": 1
+    },
+    {
+      "Name": "Varkesh",
+      "Mode": "FlightOperations",
+      "AzimuthUnit": "Degrees",
+      "DeckOverrides": [],
+      "CoordinateScale": 1
+    },
+    {
       "Name": "Orion",
       "Mode": "FlightOperations",
       "AzimuthUnit": "Degrees",

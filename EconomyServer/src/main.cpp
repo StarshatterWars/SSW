@@ -170,7 +170,7 @@ int run(int argc,char** argv){
             if (req.body.size()>16384) {respond(res,{{"error","Campaign request too large"}},413);return;}
             try {
                 respond(res,campaigns.request(req.matches[1].str(),ssw::json::parse(req.body),
-                                               req.get_header_value("X-SSW-Session")));
+                                               req.get_header_value("X-SSW-Session"), req.get_header_value("X-SSW-Graduate")));
             } catch (const ssw::TimelineRegistry::Error& e) {
                 respond(res,{{"error",e.message}},e.status);
             } catch (const ssw::json::exception&) {

@@ -94,6 +94,7 @@
 #include "NavigationDlg.h"
 #include "MissionCameraRig.h"
 #include "OrionShipActor.h"
+#include "TrainingCarrier.h"
 #include "OrionBedActor.h"
 #include "OrionCabinetDoorActor.h"
 #include "../StarshatterWarsCharacter.h"
@@ -4671,8 +4672,10 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     FTransform Mezzanine;
     const FlightDeck* LaunchDeck = Player.GetDock();
     SimRegion* Region = Player.GetRegion();
+    // Trainer interiors use the same character-scale streaming and boarding handoff as ground bases.
+    const bool bTrainer = Carrier && TrainingCarrier::IsPermanent(*Carrier);
     const bool bGroundBase = MissionPtr && !MissionPtr->IsFreeFlight() &&
-        GetWorld()->GetNetMode() == NM_Standalone && Region && Region->GetTerrain() &&
+        GetWorld()->GetNetMode() == NM_Standalone && Region && (bTrainer || Region->GetTerrain()) &&
         Carrier && Carrier->GetRegion() == Region;
     const bool bCarrierBoarding = Orion &&
         (MissionPtr && (MissionPtr->IsFreeFlight() || Orion->IsAwaitingFighterBoarding(Player))) &&
@@ -4730,7 +4733,13 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
     // Ground flight is still presented at one unit per metre. The preflight
     // interior streams separately at character scale until the cockpit handoff.
-    const FTransform BriefingOrigin = bGroundBase
+    const bool bRightBay = bTrainer && LaunchDeck->GetIndex()==1;
+    const double Beam = bTrainer && TrainingCarrier::IsMarakan(*Carrier) ? 2. : 1.;
+    const auto TrainerRoom=[Beam](bool Starboard)
+    {
+        return FTransform(FVector(8700.*Beam,(Starboard ? -1. : 1.)*(13600.*Beam+1200.),180000.));
+    };
+    const FTransform BriefingOrigin = bTrainer ? TrainerRoom(bRightBay) : bGroundBase
         ? FTransform(FVector(0., 0., 180000.))
         : Orion->GetSquadronBriefingRoomTransform();
     if (OrionBriefingRoom && !OrionBriefingOrigin.EqualsNoScale(BriefingOrigin, 0.01))
@@ -4752,14 +4761,16 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         OrionBriefingOrigin = BriefingOrigin;
         bool bLoaded = false;
         OrionBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
-            TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
+            bRightBay ? TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard") :
+                TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
             OrionBriefingOrigin.GetLocation(), OrionBriefingOrigin.Rotator(), bLoaded);
-        if (bLoaded && Orion)
+        if (bLoaded && (Orion || bTrainer))
         {
-            const FTransform StarboardOrigin = Orion->GetSquadronBriefingRoomTransform(true);
+            const FTransform StarboardOrigin = bTrainer ? TrainerRoom(!bRightBay) : Orion->GetSquadronBriefingRoomTransform(true);
             bool bStarboardLoaded = false;
             OrionStarboardBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
-                TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard"),
+                bRightBay ? TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing") :
+                    TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard"),
                 StarboardOrigin.GetLocation(), StarboardOrigin.Rotator(), bStarboardLoaded);
         }
         OrionBriefingLoadDeadline = GetWorld()->GetTimeSeconds() + 30.0;

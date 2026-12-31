@@ -1,5 +1,6 @@
 
 #include "MenuScreen.h"
+#include "MentorCircuit.h"
 #include "../Mission/JanekDeparture.h"
 #include "HUDView.h"
 #include "RuntimeFeaturePolicy.h"
@@ -671,6 +672,25 @@ void UMenuScreen::StartFreeFlight()
             }
         }
 #endif
+        // Station and surface starts use smaller scenes. Preserve their player, dock and
+        // flight ordering while adding the same locked Janek orbital asset once.
+        if (Loaded && (SurfaceEntry || StationEntry) && Row.MissionSystem==TEXT("Janus") &&
+            !Row.Element.ContainsByPredicate([](const auto& E){ return E.Name==TEXT("Mentor"); }))
+        {
+            FS_CampaignMission Orbit;
+            if (Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/FreeFlight.json"),Orbit))
+                if (const auto* Training=Orbit.Element.FindByPredicate([](const auto& E)
+                    {return E.Name==TEXT("Mentor") && E.RegionName==TEXT("Janek") && E.Design==TEXT("Mentor");}))
+                    Row.Element.Add(*Training);
+        }
+        if (Loaded && Row.MissionSystem==TEXT("Isham") &&
+            !Row.Element.ContainsByPredicate([](const auto& E){return E.Name==TEXT("Varkesh");}))
+        {
+            FS_CampaignMission Garden;
+            if (Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json"),Garden))
+                if (const auto* Trainer=Garden.Element.FindByPredicate([](const auto& E){return E.Design==TEXT("Varkesh");}))
+                    Row.Element.Add(*Trainer);
+        }
         Loaded = Loaded && Model->LoadFromCampaignMissionData(Row) && Model->GetPlayer();
         if (!Loaded)
         { UE_LOG(LogTemp, Error, TEXT("Career entry could not load %s"), SurfaceEntry ? TEXT("Janek Station") : TEXT("Orion")); return; }
@@ -685,18 +705,26 @@ void UMenuScreen::StartFreeFlight()
         MissionBriefingDlg->OnCommit();
 }
 
-void UMenuScreen::StartTestMission(bool bResume)
+void UMenuScreen::StartTestMission(bool bResume, bool bPractice)
 {
-    TGuardValue<bool> DirectLaunch(bSkipMissionPreparation, true);
+    TGuardValue<bool> DirectLaunch(bSkipMissionPreparation, !bPractice);
     auto* Game = Cast<USSWGameInstance>(GetGameInstance());
     Campaign* Repository = Game ? Game->GetAgentTrainingCampaign() : nullptr;
     if (!Repository) return;
-    if (!Game->TestFlightMission)
+    const auto* PilotData = Game->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if (bPractice && (!PilotData || !PilotData->GetPlayerInfo().HasCompletedMission(1,101))) return;
+    const int32 ExerciseId = bPractice ? MentorCircuit::MissionId : Mission::TestFlightId;
+    if (!Game->TestFlightMission || Game->TestFlightMission->GetIdentity()!=ExerciseId || bPractice)
     {
         FS_CampaignMission Row;
         auto* Data=Game->GetSubsystem<UStarshatterGameDataSubsystem>();
-        const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Tests/JanekTest.json");
-        auto Model = MakeShared<Mission>(Mission::TestFlightId);
+        const auto* Pilot=PlayerCharacter::GetCurrentPlayer();
+        const bool Hegemony=Pilot && Pilot->GetEmpire()==EEMPIRE_NAME::Marakan;
+        const FString Path = FPaths::ProjectContentDir() /
+            (!bPractice ? TEXT("GameData/Tests/JanekTest.json") :
+                Hegemony ? TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json") :
+                TEXT("GameData/Campaigns/01/Scenes/T1A.json"));
+        auto Model = MakeShared<Mission>(ExerciseId);
         if (!Data || !Data->ReadLooseMission(Path,Row) || !Model->LoadFromCampaignMissionData(Row) || !Model->GetPlayer())
         { UE_LOG(LogTemp, Error, TEXT("[TestMission] Invalid Janek test environment.")); return; }
         Game->TestFlightMission = MoveTemp(Model);
@@ -704,7 +732,7 @@ void UMenuScreen::StartTestMission(bool bResume)
     Game->BeginTrainingTest(bResume);
     if (auto* Runtime = Game->GetSubsystem<USSWRuntimeSubsystem>()) Runtime->SetGameMode(EGameMode::PREP);
     ShowStandaloneMissionDlg(Game->TestFlightMission.Get(), Repository);
-    if (CurrentDialog == MissionBriefingDlg && MissionBriefingDlg) MissionBriefingDlg->OnCommit();
+    if (!bPractice && CurrentDialog == MissionBriefingDlg && MissionBriefingDlg) MissionBriefingDlg->OnCommit();
 }
 
 bool UMenuScreen::OpenQueuedAssignment(int32 MissionId, bool bFromFreeFlight, FText* OutReason)

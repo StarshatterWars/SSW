@@ -16,6 +16,9 @@
 */
 
 #include "FlightDeck.h"
+#include "MentorCircuit.h"
+#include "TrainingCarrier.h"
+#include "RadioView.h"
 #include "SurfaceFlight.h"
 #include "Terrain.h"
 #include "../Mission/AirfieldOperations.h"
@@ -106,6 +109,8 @@ public:
     FVector           recovery_heading = FVector::ForwardVector;
     bool              recovery_transfer = false;
     bool              taxi_home = false;
+    bool              mentor_roll = false;
+    MentorCircuit::Action maneuver = MentorCircuit::Action::Park;
 	double            clearance;
 	DWORD             filter;
 };
@@ -473,6 +478,23 @@ FlightDeck::ExecFrame(double Seconds)
         }
         if (Ground && Slot->state==QUEUED && Ground->WaitingForRunway(*SlotShip))
             Ground->FinishDeparture();
+        if (SlotShip && IsLaunchDeck() && (Slot->state==READY || Slot->state==QUEUED) &&
+            TrainingCarrier::IsPermanent(*carrier))
+        {
+            const double Scale=TrainingCarrier::IsMarakan(*carrier) ? 2. : 1.;
+            const double Side=index==0 ? 1. : -1.;
+            Slot->transfer_elapsed=Slot->state==READY ? 0. : Slot->transfer_elapsed+Seconds;
+            const auto Pose=MentorCircuit::Departure(Slot->transfer_elapsed,Side,Scale);
+            const Camera& Basis=carrier->GetCam();
+            Camera Frame;
+            Frame.Clone(Basis);
+            Frame.Yaw(Pose.yaw);
+            SlotShip->CloneCam(Frame);
+            SlotShip->MoveTo(Slot->spot_loc+Basis.vpn()*(Pose.forward-116.*Scale)+Basis.vrt()*(Pose.right-Side*32.*Scale));
+            SlotShip->SetVelocity(carrier->GetVelocity()+Frame.vpn()*Pose.speed);
+            Slot->clearance=0.;
+            if (!Pose.done) continue;
+        }
         switch (Slot->state)
 		{
 		case CLEAR:
@@ -705,6 +727,44 @@ FlightDeck::ExecFrame(double Seconds)
 			break;
 
 		case DOCKING:
+            if (Slot->mentor_roll && SlotShip && !SlotShip->IsDead() && !SlotShip->IsDying())
+            {
+                const Camera& Basis=carrier->GetCam();
+                const double Side=((end_point-carrier->GetLocation()) | Basis.vrt())<0. ? -1. : 1.;
+                Slot->transfer_elapsed+=Seconds;
+                const double Scale=TrainingCarrier::IsMarakan(*carrier) ? 2. : 1.;
+                const auto Pose=MentorCircuit::Sample(Slot->maneuver,Slot->transfer_elapsed,Side,Scale);
+                Camera Frame;
+                Frame.Clone(Basis);
+                Frame.Yaw(Pose.yaw);
+                SlotShip->CloneCam(Frame);
+                SlotShip->MoveTo(end_point+Basis.vpn()*(Pose.forward+30.*Scale)+Basis.vrt()*(Pose.right-Side*32.*Scale));
+                SlotShip->SetVelocity(carrier->GetVelocity()+Frame.vpn()*Pose.speed);
+                if (!Pose.done) break;
+                if (Slot->maneuver!=MentorCircuit::Action::Park)
+                {
+                    FlightDeck* Lead=carrier->GetFlightDeck(0);
+                    if (Lead) ++Lead->MentorPass;
+                    Clear(SlotIndex);
+                    // Restore the same training pattern after every relaunch.
+                    ListIter<Instruction> Route=SlotShip->GetFlightPlan();
+                    while (++Route) Route->SetStatus(INSTRUCTION_STATUS::PENDING);
+                    // Use the matching outbound lane for hull clearance and input handback.
+                    SlotShip->SetCarrier(carrier,carrier->GetFlightDeck(Side>0 ? 0 : 1));
+                    SlotShip->BeginCarrierLaunchClearance();
+                    SlotShip->SetFlightPhase(EOPSMode::LAUNCH);
+                    SlotShip->SetThrottle(65.);
+                    SlotShip->SetAngularVelocity(FVector::ZeroVector);
+                    if (auto* Dir=SlotShip->GetDirector(); Dir && Dir->GetType()==ESteerAIType::SHIP)
+                        static_cast<ShipManager*>(Dir)->Launch();
+                    RadioView::Message(Lead && Lead->MentorPass==1 ? "Round 2 - Fly the pattern. Be ready to wave off." :
+                        Lead && Lead->MentorPass==3 ? "Round 3 - Return for a touch-and-go." :
+                        "Touch-and-go complete. Return for a full stop and side parking.");
+                    break;
+                }
+                if (SlotShip->GetMainDrive()) SlotShip->GetMainDrive()->SetPowerOff();
+                Slot->time=0.;
+            }
             if (Slot->taxi_home && SlotShip && !SlotShip->IsDead() && !SlotShip->IsDying())
             {
                 auto* Airfield=Cast<AJanekStationShipActor>(carrier->GetNativePresentation());
@@ -1239,6 +1299,7 @@ FlightDeck::Clear(int slotIndex)
 		return false;
 
 	Ship* s = slots[slotIndex].ship;
+    slots[slotIndex].mentor_roll=false;
     if (slots[slotIndex].taxi_home)
     {
         if (auto* Airfield=Cast<AJanekStationShipActor>(carrier ? carrier->GetNativePresentation() : nullptr))
@@ -1343,6 +1404,34 @@ FlightDeck::Launch(int slotIndex)
 
 // +----------------------------------------------------------------------+
 
+namespace
+{
+    bool IsMentorDrill(Ship* Hull, Ship* Pilot)
+    {
+        Sim* World = Sim::GetSim();
+        return World && World->GetMission() && World->GetMission()->GetIdentity()==MentorCircuit::MissionId &&
+            World->GetPlayerShip()==Pilot && Hull && TrainingCarrier::IsPermanent(*Hull);
+    }
+}
+
+bool FlightDeck::PracticeWaveOff(Ship* Fighter)
+{
+    if (!IsMentorDrill(carrier,Fighter)) return false;
+    FlightDeck* Lead = carrier->GetFlightDeck(0);
+    InboundSlot* Arrival = Fighter->GetInbound();
+    if (!Lead || !Arrival || Arrival->GetDeck()!=this || !Arrival->Cleared() ||
+        MentorCircuit::Next(Lead->MentorPass)!=MentorCircuit::Action::WaveOff) return false;
+    ++Lead->MentorPass;
+    Arrival->SetFinal(false);
+    Arrival->SetGuidedFinal(false);
+    Arrival->SetApproach(FMath::Max(0,num_approach_pts-1));
+    Arrival->SetOffset(FVector::ZeroVector);
+    Fighter->SetFlightPhase(EOPSMode::APPROACH);
+    RadioTraffic::Transmit(new RadioMessage(Fighter,carrier,RadioMessageAction::CALL_WAVE_OFF));
+    RadioView::Message("Wave off! Foul deck. Go around via the outer approach and land again.");
+    return true;
+}
+
 bool
 FlightDeck::Recover(Ship* s)
 {
@@ -1355,6 +1444,9 @@ FlightDeck::Recover(Ship* s)
     // The assigned director controls the approach until it reaches the deck stop.
     if (InboundSlot* Arrival = s->GetInbound(); Arrival && Arrival->IsGuidedFinal())
         return Arrival->GetDeck() == this;
+
+    if (IsMentorDrill(carrier,s) && s->GetInbound() && s->GetInbound()->GetDeck()==this &&
+        FVector::DistSquared(s->GetLocation(),end_point)<FMath::Square(1230.) && PracticeWaveOff(s)) return false;
 
 	if (!OverThreshold(s))
 	{
@@ -1414,7 +1506,10 @@ FlightDeck::Dock(Ship* s)
         s->GetInbound()->GetDeck() != this || !s->GetInbound()->Cleared())
         return false;
 
-	int slotIndex = 0;
+	if (PracticeWaveOff(s)) return false;
+    if (IsMentorDrill(carrier,s) && s->GetInbound()->Approach()>0 && carrier->GetFlightDeck(0) &&
+        carrier->GetFlightDeck(0)->MentorPass==2) return false;
+    int slotIndex = 0;
 	if (!Spot(s, slotIndex))
 		return false;
 
@@ -1482,7 +1577,12 @@ FlightDeck::Dock(Ship* s)
 
 	auto* Airfield=Cast<AJanekStationShipActor>(carrier->GetNativePresentation());
     slots[slotIndex].taxi_home=Airfield && Airfield->CanTaxiHome(*s);
-    if (!slots[slotIndex].taxi_home && s->GetMainDrive())
+    slots[slotIndex].mentor_roll=TrainingCarrier::IsPermanent(*carrier);
+    slots[slotIndex].maneuver=MentorCircuit::Action::Park;
+    if (IsMentorDrill(carrier,s))
+        if (FlightDeck* Lead=carrier->GetFlightDeck(0))
+            slots[slotIndex].maneuver=MentorCircuit::Next(Lead->MentorPass);
+    if (!slots[slotIndex].mentor_roll && !slots[slotIndex].taxi_home && s->GetMainDrive())
         s->GetMainDrive()->SetPowerOff();
 
 	slots[slotIndex].state = DOCKING;
@@ -1560,7 +1660,7 @@ FlightDeck::Inbound(InboundSlot*& s)
 bool FlightDeck::HasRecoveryDoorStop() const
 {
     const auto* CarrierActor = carrier ? Cast<ACarrierActor>(carrier->GetNativePresentation()) : nullptr;
-    return IsRecoveryDeck() && CarrierActor && CarrierActor->HasRecoveryBay(index);
+    return IsRecoveryDeck() && CarrierActor && !TrainingCarrier::IsPermanent(*carrier) && CarrierActor->HasRecoveryBay(index);
 }
 
 bool FlightDeck::IsRecoveryTransferring(const Ship* Fighter) const
@@ -1568,7 +1668,7 @@ bool FlightDeck::IsRecoveryTransferring(const Ship* Fighter) const
     return IsRecoveryDeck() && slots && num_slots > 0 && Fighter && !Fighter->IsDead() && !Fighter->IsDying() &&
         Algo::AnyOf(MakeArrayView(slots, num_slots), [Fighter](const FlightDeckSlot& Slot)
         {
-            return Slot.ship == Fighter && Slot.state == DOCKING && (Slot.recovery_transfer || Slot.taxi_home);
+            return Slot.ship == Fighter && Slot.state == DOCKING && (Slot.recovery_transfer || Slot.taxi_home || Slot.mentor_roll);
         });
 }
 

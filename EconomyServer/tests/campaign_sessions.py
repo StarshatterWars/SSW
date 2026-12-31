@@ -18,7 +18,7 @@ def run(exe, data, fixture, state):
     wing = "Sparrow"
 
     def join(world, who, status=200):
-        return call(ROUTE+"join", dict(worldId=world, pilotId=who), status).get("session")
+        return call(ROUTE+"join", dict(worldId=world, pilotId=who), status, graduate=who).get("session")
 
     def action(world, key, op="state", status=200, **extra):
         return call(ROUTE+op, dict(worldId=world, **extra), status, session=key)
@@ -30,8 +30,8 @@ def run(exe, data, fixture, state):
         free = call("/v1/universe")
         seed = dict(campaignId="Solus", mode="coop", pilotId=pilot)
         call(ROUTE+"create", seed, 403, authority=False)
-        call(ROUTE+"create", dict(seed, mode="arena"), 400)
-        a, b, solo = [call(ROUTE+"create", dict(seed, mode=m))["worldId"] for m in ("coop","coop","solo")]
+        call(ROUTE+"create", dict(seed, mode="arena"), 400, graduate=pilot)
+        a, b, solo = [call(ROUTE+"create", dict(seed, mode=m), graduate=pilot)["worldId"] for m in ("coop","coop","solo")]
         assert len({free["worldId"], a, b, solo}) == 4
         join("../freeverse", pilot, 400)
         join(free["worldId"], pilot, 403)

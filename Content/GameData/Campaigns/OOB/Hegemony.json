@@ -16017,5 +16017,83 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "FCL-19 Flight School [Varkesh]",
+		"Type": "STATION",
+		"Id": 902,
+		"Name": "Varkesh",
+		"DisplayName": "FCL-19 Flight School [Varkesh]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Isham",
+		"Region": "Garden",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Varkesh",
+				"UnitRegnum": "19",
+				"UnitRegion": "",
+				"UnitClass": "Carrier",
+				"UnitDesign": "Varkesh",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "902 Training Squadron [Ash Talons]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 902,
+		"Name": "Ash Talons",
+		"DisplayName": "902 Training Squadron [Ash Talons]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "Isham",
+		"Region": "Garden",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "STATION",
+		"ParentId": 902,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Ash Talons",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Raptor",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

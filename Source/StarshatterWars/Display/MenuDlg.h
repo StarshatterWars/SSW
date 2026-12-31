@@ -53,6 +53,8 @@ protected:
     // Use for per-show refresh / gating re-eval
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
+    TSharedPtr<SWidget> Operations;
+    void CloseOperations();
     void StartAttractVideo();
     void StopAttractVideo();
     void ApplyModernActionStyles();

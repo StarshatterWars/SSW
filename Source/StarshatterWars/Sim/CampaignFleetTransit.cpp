@@ -20,6 +20,7 @@
 #include "Hangar.h"
 #include "DeckResumeState.h"
 #include "FlightOpsAccessRules.h"
+#include "TrainingCarrier.h"
 
 namespace CampaignFleetTransit
 {
@@ -50,7 +51,7 @@ TArray<Ship*> Group(Ship& Carrier)
     for(ListIter<Ship> S=Source->GetShips();++S;)
     {
         Ship* Candidate=S.value();
-        if(!Candidate || Candidate==&Carrier || Candidate->IsStatic() || !Candidate->IsStarship() ||
+        if(!Candidate || Candidate==&Carrier || TrainingCarrier::IsPermanent(*Candidate) || Candidate->IsStatic() || !Candidate->IsStarship() ||
             Candidate->IsDead() || Candidate->IsDying() || Candidate->GetIFF()!=Carrier.GetIFF())continue;
         const auto* Flight=Candidate->GetElement();
         if(Flight && (Flight==Element || Flight->GetCommander()==Element ||
@@ -339,6 +340,11 @@ static bool StageThroughGate(Sim& Simulation, Ship& Carrier, const TArray<Ship*>
 static bool DeployGroup(Sim& Simulation, Ship& Carrier, const TArray<Ship*>& Members,
     const FString& System, const FString& Region, FText& Reason)
 {
+    if (TrainingCarrier::IsPermanent(Carrier))
+    {
+        Reason=INVTEXT("The Janek training carrier is on permanent orbital duty.");
+        return false;
+    }
     SimRegion* Current=Carrier.GetRegion();
     if(Current->GetSystem() && System.Equals(UTF8_TO_TCHAR(Current->GetSystem()->GetName()),ESearchCase::IgnoreCase) &&
         Region.Equals(UTF8_TO_TCHAR(Current->GetName()),ESearchCase::IgnoreCase))

@@ -11273,5 +11273,83 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "CVL-9 Flight School [Mentor]",
+		"Type": "STATION",
+		"Id": 901,
+		"Name": "Mentor",
+		"DisplayName": "CVL-9 Flight School [Mentor]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Janus",
+		"Region": "Janek",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Mentor",
+				"UnitRegnum": "9",
+				"UnitRegion": "",
+				"UnitClass": "Carrier",
+				"UnitDesign": "Mentor",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "901 Training Squadron [Kestrels]",
+		"Type": "FIGHTER_SQUADRON",
+		"Id": 901,
+		"Name": "Kestrels",
+		"DisplayName": "901 Training Squadron [Kestrels]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "Janus",
+		"Region": "Janek",
+		"Location": {
+			"X": 64000,
+			"Y": -48000,
+			"Z": 0
+		},
+		"ParentType": "STATION",
+		"ParentId": 901,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Kestrels",
+				"UnitRegnum": "",
+				"UnitRegion": "",
+				"UnitClass": "Fighter",
+				"UnitDesign": "Falcon",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 12,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

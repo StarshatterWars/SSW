@@ -6,6 +6,7 @@
 #include "SimRegion.h"
 #include "LocalGameStateSubsystem.h"
 #include "TrainingShuttleRules.h"
+#include "TrainingCarrier.h"
 #include "StationServices.h"
 #include "CampaignFleetTransit.h"
 #include "StarSystem.h"
@@ -554,7 +555,7 @@ bool UAgentCatalogSubsystem::IsAboardTrainingCarrier() const
     auto* Simulation=Sim::GetSim();auto* Pilot=Simulation?Simulation->GetPlayerShip():nullptr;
     auto* Carrier=Pilot?Pilot->GetCarrier():nullptr;
     return Carrier && !Carrier->IsStatic() && !Carrier->IsDead() && Carrier->Design() &&
-        FCStringAnsi::Stricmp(Carrier->Design()->name,"Orion")==0 && Pilot->GetFlightPhase()<=EOPSMode::ALERT;
+        (FCStringAnsi::Stricmp(Carrier->Design()->name,"Orion")==0 || TrainingCarrier::IsPermanent(*Carrier)) && Pilot->GetFlightPhase()<=EOPSMode::ALERT;
 }
 
 int32 UAgentCatalogSubsystem::GetTrainingTransferStage() const
@@ -789,6 +790,7 @@ bool UAgentCatalogSubsystem::IsOrionMission(int32 Id)
         LaunchHost.ReplaceInline(TEXT("-"), TEXT(""));
         return LaunchHost.Equals(TEXT("Orion"), ESearchCase::IgnoreCase) ||
                LaunchHost.Equals(TEXT("CV6Orion"), ESearchCase::IgnoreCase) ||
+               LaunchHost.Equals(TEXT("Mentor"), ESearchCase::IgnoreCase) ||
                LaunchHost.Equals(TEXT("Archon"), ESearchCase::IgnoreCase);
     };
     if (Element->GetSquadron().length())

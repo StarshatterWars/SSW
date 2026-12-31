@@ -16,6 +16,7 @@
 #include "OrbitalBody.h"
 #include "OrbitalRegion.h"
 #include "Mission.h"
+#include "MentorCircuit.h"
 namespace
 {
 class FDeploymentSim:public Sim
@@ -29,6 +30,73 @@ public:
  FDeploymentDrive* AddDrive(){auto* Drive=new FDeploymentDrive;Drive->SetShip(this);Drive->SetPowerOn();quantum_drive=Drive;quantum_drives.append(Drive);systems.append(Drive);return Drive;}
 };
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainerCircuitTest,"Starshatter.Mission.TrainerCircuit",
+ EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTrainerCircuitTest::RunTest(const FString&)
+{
+    if(Sim::GetSim()){AddError(TEXT("Training test requires idle simulation"));return false;}
+    ShipDesign Trainer,Student;
+    Trainer.type=static_cast<int>(CLASSIFICATION::CARRIER);
+    Trainer.integrity=1000;Trainer.radius=450;Trainer.scale=1;
+    FCStringAnsi::Strcpy(Trainer.name,"Mentor");
+    Student.type=static_cast<int>(CLASSIFICATION::FIGHTER);
+    Student.integrity=100;Student.radius=12;Student.scale=1;
+    auto World=MakeUnique<FDeploymentSim>();
+    StarSystem System("Janus",FVector::ZeroVector);
+    OrbitalBody Body(&System,"Janek",Orbital::PLANET,6e24,5400000,0);
+    OrbitalRegion Orbit(&System,"Janek",0,1000000,5700000,&Body);
+    Mission Exercise(MentorCircuit::MissionId);
+    auto* Region=new SimRegion(World.Get(),&Orbit);
+    World->GetRegions().append(Region);
+    World->active_region=Region;World->star_system=&System;World->mission=&Exercise;
+    ON_SCOPE_EXIT{World->GetRegions().remove(Region);World->active_region=nullptr;
+        World->star_system=nullptr;World->mission=nullptr;delete Region;};
+    auto* School=new FDeploymentShip("Mentor",&Trainer);
+    auto* Pilot=new FDeploymentShip("Kestrel 1",&Student);
+    Region->InsertObject(School);Region->InsertObject(Pilot);Region->SetPlayerShip(Pilot);
+    for(int I=0;I<4;++I)
+    {
+        auto* Lane=new FlightDeck;
+        Lane->SetCarrier(School);Lane->SetIndex(I);
+        School->GetFlightDecks().append(Lane);
+        if(I<2) Lane->SetLaunchDeck(); else Lane->SetRecoveryDeck();
+        const double Offset=I%2 ? -32. : 32.;
+        Lane->SetStartPoint(FVector(Offset,4,-1700));
+        Lane->SetEndPoint(FVector(Offset,4,-30));
+        Lane->AddSlot(FVector(Offset,4,-30),static_cast<uint32>(CLASSIFICATION::FIGHTER));
+        Lane->Orient(School);
+    }
+    for(int Landing=0;Landing<4;++Landing)
+    {
+        auto* In=School->GetFlightDeck(2+Landing%2);
+        In->ExecFrame(15.);
+        Pilot->SetFlightPhase(EOPSMode::ACTIVE);
+        Pilot->MoveTo(In->StartPoint());
+        auto* Slot=new InboundSlot(Pilot,In,0,0);
+        In->Inbound(Slot);Slot->Clear();
+        if (Landing==1)
+        {
+            Slot->SetFinal(true);
+            TestTrue(TEXT("Foul deck waves off second arrival"),In->PracticeWaveOff(Pilot));
+            TestFalse(TEXT("Wave-off clears final"),Slot->Final() != 0);
+            TestFalse(TEXT("No repeated wave-off"),In->PracticeWaveOff(Pilot));
+        }
+        Slot->SetApproach(0);Pilot->MoveTo(In->EndPoint());
+        if(!TestTrue(TEXT("Capture student"),In->Dock(Pilot)))return false;
+        bool Stopped=false;
+        for(int Step=0;Step<600 && Pilot->GetFlightPhase()==EOPSMode::DOCKING;++Step)
+        {
+            In->ExecFrame(.05);
+            Stopped|=Pilot->GetVelocity().IsNearlyZero(.01);
+        }
+        TestTrue(TEXT("Only the touch-and-go keeps rolling"),Stopped==(Landing!=2));
+        TestTrue(TEXT("No debrief before final parking"),Pilot->GetFlightPhase()==
+            (Landing==3 ? EOPSMode::DOCKED : EOPSMode::LAUNCH));
+        TestTrue(TEXT("Landing slot released"),!Pilot->GetInbound() && !In->GetShip(0));
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignFleetTransitTest,"Starshatter.Agents.OrionGroupMeridianDeployment",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCampaignFleetTransitTest::RunTest(const FString&)
@@ -44,6 +112,7 @@ bool FCampaignFleetTransitTest::RunTest(const FString&)
  auto* Source=new SimRegion(&S,&SourceMeta);auto* Target=new SimRegion(&S,&TargetMeta);S.GetRegions().append(Source);S.GetRegions().append(Target);
  S.active_region=Source;S.star_system=&Janus;Mission Free(Mission::FreeFlightId);S.mission=&Free;
  ON_SCOPE_EXIT{S.GetRegions().remove(Source);S.GetRegions().remove(Target);S.active_region=nullptr;S.star_system=nullptr;S.mission=nullptr;delete Source;delete Target;};
+ ShipDesign School;School.type=static_cast<int>(CLASSIFICATION::CARRIER);School.integrity=1000;School.radius=450;School.scale=1;FCStringAnsi::Strcpy(School.name,"Mentor");
  ShipDesign Capital;Capital.type=static_cast<int>(CLASSIFICATION::CARRIER);Capital.integrity=1000;Capital.radius=200;Capital.scale=1;
  ShipDesign Fighter;Fighter.type=static_cast<int>(CLASSIFICATION::FIGHTER);Fighter.integrity=100;Fighter.radius=20;Fighter.scale=1;
  auto* Orion=new FDeploymentShip("CV6-Orion",&Capital);auto* Escort=new FDeploymentShip("Orion Escort",&Capital);
@@ -52,6 +121,9 @@ bool FCampaignFleetTransitTest::RunTest(const FString&)
  Orion->MoveTo(FVector(100,200,300));Escort->MoveTo(FVector(1100,200,300));Other->MoveTo(FVector(5000,200,300));
  auto* Command=S.CreateElement("Orion Group",1);Command->AddShip(Orion);
  auto* Escorts=S.CreateElement("Orion Escorts",1);Escorts->SetCommander(Command);Escorts->AddShip(Escort);
+ auto* Mentor=new FDeploymentShip("Mentor",&School);
+ Source->InsertObject(Mentor);Mentor->MoveTo(FVector(64000,-48000,0));
+ auto* Training=S.CreateElement("Flight School",1);Training->SetCommander(Command);Training->AddShip(Mentor);
  auto* Outsiders=S.CreateElement("Other group",1);Outsiders->AddShip(Other);
  auto* CarrierDrive=Orion->AddDrive();auto* EscortDrive=Escort->AddDrive();Other->AddDrive();
  auto* Deck=new FlightDeck;Deck->SetCarrier(Orion);Deck->AddSlot(FVector(0,50,100),static_cast<uint32>(CLASSIFICATION::FIGHTER));Orion->GetFlightDecks().append(Deck);
@@ -141,6 +213,7 @@ bool FCampaignFleetTransitTest::RunTest(const FString&)
  CarrierDrive->Jump();EscortDrive->Jump();S.ResolveHyperList();
  TestEqual(TEXT("Fleet uses the paired gate sectors"),FString::Join(Route,TEXT("/")),FString(TEXT("Navara/Trellis/Meridian")));
  TestTrue(TEXT("Orion reaches Meridian"),Orion->GetRegion()==Target);
+ TestTrue(TEXT("Flight school remains in Janek even under fleet command"),Mentor->GetRegion()==Source);
  TestTrue(TEXT("Assigned escort reaches Meridian"),Escort->GetRegion()==Target);
  TestTrue(TEXT("Docked pilot travels with Orion"),PlayerCraft->GetRegion()==Target && S.GetPlayerShip()==PlayerCraft);
  TestTrue(TEXT("Unrelated friendly group remains in Janus"),Other->GetRegion()==Source);

@@ -55489,6 +55489,1888 @@
     "CollisionRadius": 6245.22216796875
   },
   {
+    "Row": "Mentor",
+    "ShipName": "Mentor",
+    "DisplayName": "Mentor",
+    "Abrv": "CVL",
+    "Description": "CVL-9 Mentor is the permanent Alliance training carrier in Janek orbit. Its two straight practice lanes are open from stern to bow for touch-and-go circuits. The ship has no campaign deployment orders.",
+    "Model": "Mentor",
+    "ShipClass": "Carrier",
+    "ShipEmpire": "Terellian",
+    "Category": "CapitalShip",
+    "CockpitName": "",
+    "BeautyName": "",
+    "HudIconName": "OrionHud",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 1200,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 0
+    },
+    "BaseCost": 0,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 2,
+    "ShipType": 4096,
+    "Hidden": true,
+    "Scale": 1,
+    "ExplosionScale": 0,
+    "Mass": 246000,
+    "Vlimit": 220,
+    "Agility": 1,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 7,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 1,
+    "AutoRoll": 0,
+    "CL": 0,
+    "CD": 0,
+    "Stall": 0,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 0,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 29000,
+    "Secret": false,
+    "RepairAuto": true,
+    "RepairScreen": true,
+    "WepScreen": true,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 3000000,
+      "Y": 3000000,
+      "Z": 3000000
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": -9,
+      "Y": 5,
+      "Z": 1.3300000429153442
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -740,
+      "Z": 114
+    },
+    "BridgeVec": {
+      "X": 105,
+      "Y": 68,
+      "Z": 111
+    },
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 7,
+        "Output": 90000,
+        "Fuel": 0,
+        "Size": 48,
+        "Hull": 0.30000001192092896,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": -150
+        }
+      },
+      {
+        "DesignName": "Auxilliary Reactor",
+        "PName": "Auxiliary Reactor",
+        "PAbrv": "AUX",
+        "Type": "AUXILIARY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 10000,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.800000011920929,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": -64
+        }
+      },
+      {
+        "DesignName": "Battery",
+        "PName": "Battery",
+        "PAbrv": "BTTY",
+        "Type": "BATTERY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 1000,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.5,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": 22
+        }
+      }
+    ],
+    "Drive": [
+      {
+        "Name": "Plasma Drive",
+        "Abbrev": "DRIVE",
+        "DesignName": "Plasma Drive",
+        "Type": "YELLOW",
+        "Thrust": 10500,
+        "Augmenter": 0,
+        "DriveScale": 10,
+        "Location": {
+          "X": 104,
+          "Y": 24,
+          "Z": -398
+        },
+        "Size": 120,
+        "HullFactor": 0.30000001192092896,
+        "ExplosionType": 7,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bShowTrail": true,
+        "Ports": [
+          {
+            "PointName": "Drive_1",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": 104,
+              "Z": 7
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_2",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": 104,
+              "Z": 44
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_3",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": -104,
+              "Z": 7
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_4",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": -104,
+              "Z": 44
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "Quantum": [],
+    "Farcaster": [],
+    "Thruster": [],
+    "Navlight": [
+      {
+        "Name": "Navigation Lights",
+        "Abbrev": "NAV",
+        "DesignName": "Navigation Lights",
+        "Scale": 1,
+        "Period": 0.5,
+        "Beacons": [
+          {
+            "Name": "Port",
+            "Location": {
+              "X": 0,
+              "Y": -156,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "RED",
+            "Color": {
+              "R": 1,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Starboard",
+            "Location": {
+              "X": 0,
+              "Y": 156,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "GREEN",
+            "Color": {
+              "R": 0,
+              "G": 1,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0.25
+          },
+          {
+            "Name": "Dorsal",
+            "Location": {
+              "X": 33,
+              "Y": 105,
+              "Z": 157
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Ventral",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -31
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Aft",
+            "Location": {
+              "X": -432,
+              "Y": 104,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
+    "FlightDeck": [
+      {
+        "Name": "Deck 1",
+        "Abbrev": "Deck 1",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": true,
+        "bRecoveryDeck": false,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": 32,
+          "Y": 4,
+          "Z": 150
+        },
+        "Size": 31,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": 32,
+          "Y": 4,
+          "Z": 150
+        },
+        "EndPoint": {
+          "X": 32,
+          "Y": 4,
+          "Z": 1200
+        },
+        "CamLocation": {
+          "X": 54,
+          "Y": 13,
+          "Z": 115
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 15,
+        "MaxShips": 1,
+        "ApproachPoints": [],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": 32,
+              "Y": 4,
+              "Z": 116
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "Name": "Deck 2",
+        "Abbrev": "Deck 2",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": true,
+        "bRecoveryDeck": false,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": -32,
+          "Y": 4,
+          "Z": 150
+        },
+        "Size": 31,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": -32,
+          "Y": 4,
+          "Z": 150
+        },
+        "EndPoint": {
+          "X": -32,
+          "Y": 4,
+          "Z": 1200
+        },
+        "CamLocation": {
+          "X": -10,
+          "Y": 13,
+          "Z": 115
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 15,
+        "MaxShips": 1,
+        "ApproachPoints": [],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": -32,
+              "Y": 4,
+              "Z": 116
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "Name": "Deck 3",
+        "Abbrev": "Deck 3",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": false,
+        "bRecoveryDeck": true,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": 32,
+          "Y": 4,
+          "Z": -30
+        },
+        "Size": 31,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": 32,
+          "Y": 4,
+          "Z": -1700
+        },
+        "EndPoint": {
+          "X": 32,
+          "Y": 4,
+          "Z": -30
+        },
+        "CamLocation": {
+          "X": 54,
+          "Y": 13,
+          "Z": -135
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 12,
+        "MaxShips": 1,
+        "ApproachPoints": [
+          {
+            "X": 32,
+            "Y": 4,
+            "Z": -2300
+          },
+          {
+            "X": 32,
+            "Y": 4,
+            "Z": -3000
+          },
+          {
+            "X": 32,
+            "Y": 4,
+            "Z": -4200
+          },
+          {
+            "X": 32,
+            "Y": 4,
+            "Z": -5500
+          }
+        ],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": 32,
+              "Y": 4,
+              "Z": -30
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "Name": "Deck 4",
+        "Abbrev": "Deck 4",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": false,
+        "bRecoveryDeck": true,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": -32,
+          "Y": 4,
+          "Z": -30
+        },
+        "Size": 31,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": -32,
+          "Y": 4,
+          "Z": -1700
+        },
+        "EndPoint": {
+          "X": -32,
+          "Y": 4,
+          "Z": -30
+        },
+        "CamLocation": {
+          "X": -10,
+          "Y": 13,
+          "Z": -135
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 12,
+        "MaxShips": 1,
+        "ApproachPoints": [
+          {
+            "X": -32,
+            "Y": 4,
+            "Z": -2300
+          },
+          {
+            "X": -32,
+            "Y": 4,
+            "Z": -3000
+          },
+          {
+            "X": -32,
+            "Y": 4,
+            "Z": -4200
+          },
+          {
+            "X": -32,
+            "Y": 4,
+            "Z": -5500
+          }
+        ],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": -32,
+              "Y": 4,
+              "Z": -30
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "LandingGear": [],
+    "Weapon": [],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          25000,
+          50000,
+          75000,
+          100000
+        ],
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 26
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "NavSys": [
+      {
+        "DesignName": "Computer",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 90
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "Computer": [
+      {
+        "Name": "Avionics Package",
+        "Abbrev": "HUD",
+        "DesignName": "Avionics",
+        "Type": "AVIONICS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -230
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "Name": "Flight Computer",
+        "Abbrev": "Flight",
+        "DesignName": "Flight",
+        "Type": "FLIGHT",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -198
+        },
+        "Size": 16,
+        "HullFactor": 0.20000000298023224,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "Name": "Tactical Computer 1",
+        "Abbrev": "Tact1",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -166
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 1",
+        "Abbrev": "Comm1",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -134
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Tactical Computer 2",
+        "Abbrev": "Tact2",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -102
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 1,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 2",
+        "Abbrev": "Comm2",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -70
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 1,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Tactical Computer 3",
+        "Abbrev": "Tact3",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -38
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 3",
+        "Abbrev": "Comm3",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -6
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "Shield": [
+      {
+        "ShieldType": "GRAV_SHIELD",
+        "Name": "Grav Shield",
+        "Abbrev": "SHLD",
+        "DesignName": "Grav",
+        "ModelName": "OShield",
+        "BoltHitSound": "shield_hit4",
+        "BeamHitSound": "shield_hit5",
+        "Factor": 0,
+        "Capacity": 0,
+        "Consumption": 0,
+        "Cutoff": 0,
+        "Curve": 0,
+        "DeflectionCost": 1,
+        "bShieldCapacitor": false,
+        "bShieldBubble": false,
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 58
+        },
+        "Size": 0,
+        "HullFactor": 0.5,
+        "ExplosionType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "Squadron": [],
+    "DeathSpiral": [],
+    "Map": [
+      {
+        "SpriteName": "OrionMap0",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap1",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap2",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap3",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap4",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap5",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap6",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      },
+      {
+        "SpriteName": "OrionMap7",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Orion.def"
+      }
+    ],
+    "Skin": [],
+    "CollisionRadius": 470
+  },
+  {
+    "Row": "Varkesh",
+    "ShipName": "Varkesh",
+    "DisplayName": "Varkesh",
+    "Abrv": "FCL",
+    "Description": "FCL-19 Varkesh is the Marakan flight school at Garden in Isham. Its armoured flight lanes and wide side bays accommodate Raptor training flights.",
+    "Model": "Varkesh",
+    "ShipClass": "Carrier",
+    "ShipEmpire": "Marakan",
+    "Category": "CapitalShip",
+    "CockpitName": "",
+    "BeautyName": "",
+    "HudIconName": "DragonHud",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 1200,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 0
+    },
+    "BaseCost": 0,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 2,
+    "ShipType": 4096,
+    "Hidden": true,
+    "Scale": 1,
+    "ExplosionScale": 0,
+    "Mass": 246000,
+    "Vlimit": 220,
+    "Agility": 1,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 7,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 1,
+    "AutoRoll": 0,
+    "CL": 0,
+    "CD": 0,
+    "Stall": 0,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 0,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 29000,
+    "Secret": false,
+    "RepairAuto": true,
+    "RepairScreen": true,
+    "WepScreen": true,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 3000000,
+      "Y": 3000000,
+      "Z": 3000000
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": -9,
+      "Y": 5,
+      "Z": 1.3300000429153442
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -740,
+      "Z": 114
+    },
+    "BridgeVec": {
+      "X": 105,
+      "Y": 68,
+      "Z": 111
+    },
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 7,
+        "Output": 90000,
+        "Fuel": 0,
+        "Size": 48,
+        "Hull": 0.30000001192092896,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": -150
+        }
+      },
+      {
+        "DesignName": "Auxilliary Reactor",
+        "PName": "Auxiliary Reactor",
+        "PAbrv": "AUX",
+        "Type": "AUXILIARY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 10000,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.800000011920929,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": -64
+        }
+      },
+      {
+        "DesignName": "Battery",
+        "PName": "Battery",
+        "PAbrv": "BTTY",
+        "Type": "BATTERY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 1000,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.5,
+        "Loc": {
+          "X": -108,
+          "Y": 22,
+          "Z": 22
+        }
+      }
+    ],
+    "Drive": [
+      {
+        "Name": "Plasma Drive",
+        "Abbrev": "DRIVE",
+        "DesignName": "Plasma Drive",
+        "Type": "YELLOW",
+        "Thrust": 10500,
+        "Augmenter": 0,
+        "DriveScale": 10,
+        "Location": {
+          "X": 104,
+          "Y": 24,
+          "Z": -398
+        },
+        "Size": 120,
+        "HullFactor": 0.30000001192092896,
+        "ExplosionType": 7,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bShowTrail": true,
+        "Ports": [
+          {
+            "PointName": "Drive_1",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": 104,
+              "Z": 7
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_2",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": 104,
+              "Z": 44
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_3",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": -104,
+              "Z": 7
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_4",
+            "SocketName": "",
+            "Location": {
+              "X": -444,
+              "Y": -104,
+              "Z": 44
+            },
+            "Rotation": {
+              "Pitch": 180,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.149999976158142,
+            "TrailScale": 1.149999976158142,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 0.715693473815918,
+              "B": 0.18782077729701996,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "Quantum": [],
+    "Farcaster": [],
+    "Thruster": [],
+    "Navlight": [
+      {
+        "Name": "Navigation Lights",
+        "Abbrev": "NAV",
+        "DesignName": "Navigation Lights",
+        "Scale": 1,
+        "Period": 0.5,
+        "Beacons": [
+          {
+            "Name": "Port",
+            "Location": {
+              "X": 0,
+              "Y": -156,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "RED",
+            "Color": {
+              "R": 1,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Starboard",
+            "Location": {
+              "X": 0,
+              "Y": 156,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "GREEN",
+            "Color": {
+              "R": 0,
+              "G": 1,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0.25
+          },
+          {
+            "Name": "Dorsal",
+            "Location": {
+              "X": 33,
+              "Y": 105,
+              "Z": 157
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Ventral",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -31
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Aft",
+            "Location": {
+              "X": -432,
+              "Y": 104,
+              "Z": 24
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 700,
+            "Radius": 22,
+            "Mode": "Steady",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
+    "FlightDeck": [
+      {
+        "Name": "Deck 1",
+        "Abbrev": "Deck 1",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": true,
+        "bRecoveryDeck": false,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": 64,
+          "Y": 15,
+          "Z": 284
+        },
+        "Size": 62,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": 64,
+          "Y": 15,
+          "Z": 284
+        },
+        "EndPoint": {
+          "X": 64,
+          "Y": 15,
+          "Z": 1334
+        },
+        "CamLocation": {
+          "X": 108,
+          "Y": 24,
+          "Z": 249
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 15,
+        "MaxShips": 1,
+        "ApproachPoints": [],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": 64,
+              "Y": 15,
+              "Z": 232
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "Name": "Deck 2",
+        "Abbrev": "Deck 2",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": true,
+        "bRecoveryDeck": false,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": -64,
+          "Y": 15,
+          "Z": 284
+        },
+        "Size": 62,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": -64,
+          "Y": 15,
+          "Z": 284
+        },
+        "EndPoint": {
+          "X": -64,
+          "Y": 15,
+          "Z": 1334
+        },
+        "CamLocation": {
+          "X": -20,
+          "Y": 24,
+          "Z": 249
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 15,
+        "MaxShips": 1,
+        "ApproachPoints": [],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": -64,
+              "Y": 15,
+              "Z": 232
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "Name": "Deck 3",
+        "Abbrev": "Deck 3",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": false,
+        "bRecoveryDeck": true,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": 64,
+          "Y": 15,
+          "Z": -60
+        },
+        "Size": 62,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": 64,
+          "Y": 15,
+          "Z": -1730
+        },
+        "EndPoint": {
+          "X": 64,
+          "Y": 15,
+          "Z": -60
+        },
+        "CamLocation": {
+          "X": 108,
+          "Y": 24,
+          "Z": -165
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 12,
+        "MaxShips": 1,
+        "ApproachPoints": [
+          {
+            "X": 64,
+            "Y": 15,
+            "Z": -2330
+          },
+          {
+            "X": 64,
+            "Y": 15,
+            "Z": -3030
+          },
+          {
+            "X": 64,
+            "Y": 15,
+            "Z": -4230
+          },
+          {
+            "X": 64,
+            "Y": 15,
+            "Z": -5530
+          }
+        ],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": 64,
+              "Y": 15,
+              "Z": -60
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "Name": "Deck 4",
+        "Abbrev": "Deck 4",
+        "DesignName": "Flight Deck",
+        "bLaunchDeck": false,
+        "bRecoveryDeck": true,
+        "AzimuthRadians": 0,
+        "Location": {
+          "X": -64,
+          "Y": 15,
+          "Z": -60
+        },
+        "Size": 62,
+        "HullFactor": 0.5,
+        "StartPoint": {
+          "X": -64,
+          "Y": 15,
+          "Z": -1730
+        },
+        "EndPoint": {
+          "X": -64,
+          "Y": 15,
+          "Z": -60
+        },
+        "CamLocation": {
+          "X": -20,
+          "Y": 24,
+          "Z": -165
+        },
+        "BoundingBox": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "ExplosionType": 0,
+        "Light": 0,
+        "CycleTime": 12,
+        "MaxShips": 1,
+        "ApproachPoints": [
+          {
+            "X": -64,
+            "Y": 15,
+            "Z": -2330
+          },
+          {
+            "X": -64,
+            "Y": 15,
+            "Z": -3030
+          },
+          {
+            "X": -64,
+            "Y": 15,
+            "Z": -4230
+          },
+          {
+            "X": -64,
+            "Y": 15,
+            "Z": -5530
+          }
+        ],
+        "RunwayPoints": [],
+        "Slots": [
+          {
+            "Location": {
+              "X": -64,
+              "Y": 15,
+              "Z": -60
+            },
+            "FilterMask": 15
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "LandingGear": [],
+    "Weapon": [],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          25000,
+          50000,
+          75000,
+          100000
+        ],
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 26
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "NavSys": [
+      {
+        "DesignName": "Computer",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 90
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "Computer": [
+      {
+        "Name": "Avionics Package",
+        "Abbrev": "HUD",
+        "DesignName": "Avionics",
+        "Type": "AVIONICS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -230
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "Name": "Flight Computer",
+        "Abbrev": "Flight",
+        "DesignName": "Flight",
+        "Type": "FLIGHT",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -198
+        },
+        "Size": 16,
+        "HullFactor": 0.20000000298023224,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "Name": "Tactical Computer 1",
+        "Abbrev": "Tact1",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -166
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 1",
+        "Abbrev": "Comm1",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -134
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Tactical Computer 2",
+        "Abbrev": "Tact2",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -102
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 1,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 2",
+        "Abbrev": "Comm2",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -70
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 1,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Tactical Computer 3",
+        "Abbrev": "Tact3",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -38
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer 3",
+        "Abbrev": "Comm3",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": -6
+        },
+        "Size": 4.8,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "Shield": [
+      {
+        "ShieldType": "GRAV_SHIELD",
+        "Name": "Grav Shield",
+        "Abbrev": "SHLD",
+        "DesignName": "Grav",
+        "ModelName": "OShield",
+        "BoltHitSound": "shield_hit4",
+        "BeamHitSound": "shield_hit5",
+        "Factor": 0,
+        "Capacity": 0,
+        "Consumption": 0,
+        "Cutoff": 0,
+        "Curve": 0,
+        "DeflectionCost": 1,
+        "bShieldCapacitor": false,
+        "bShieldBubble": false,
+        "Location": {
+          "X": 107,
+          "Y": 24,
+          "Z": 58
+        },
+        "Size": 0,
+        "HullFactor": 0.5,
+        "ExplosionType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "Squadron": [],
+    "DeathSpiral": [],
+    "Map": [
+      {
+        "SpriteName": "DragonMap0",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap1",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap2",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap3",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap4",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap5",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap6",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      },
+      {
+        "SpriteName": "DragonMap7",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Dragon.def"
+      }
+    ],
+    "Skin": [],
+    "CollisionRadius": 470
+  },
+  {
     "Row": "Orion",
     "ShipName": "Orion",
     "DisplayName": "Orion",

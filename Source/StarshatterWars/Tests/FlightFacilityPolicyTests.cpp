@@ -55,8 +55,8 @@ bool FFacilityPolicyTest::RunTest(const FString&)
         }
         TestTrue(*FString::Printf(TEXT("Both launch and recovery provided: %s"),*Name.ToString()),Launch && Recovery);
     }
-    TestEqual(TEXT("All 23 operational/docking facilities covered"),Facilities,23);
-    TestEqual(TEXT("20 facilities retain flight operations"),Operational,20);TestEqual(TEXT("Three deliberately docking-only"),DockingOnly,3);
+    TestEqual(TEXT("All 25 operational/docking facilities covered"),Facilities,25);
+    TestEqual(TEXT("22 facilities retain flight operations"),Operational,22);TestEqual(TEXT("Three deliberately docking-only"),DockingOnly,3);
     for(const FName Name:FlightFacilityCatalog::Names())TestTrue(TEXT("No orphan facility policy"),Seen.Contains(Name));
     FShipFlightDeck Mod;Mod.AzimuthRadians=1.25f;Mod.Location=FVector(1,2,3);
     TestTrue(TEXT("Unknown mod retains native contract"),FlightFacilityCatalog::ResolveDeck(TEXT("UnregisteredModFacility"),0,Mod));

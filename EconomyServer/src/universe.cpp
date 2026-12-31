@@ -55,11 +55,18 @@ struct Body {
             {"inclinationDeg",std::clamp(row.value("inclination",0.),-180.,180.)},
             {"retrograde",row.value("retro",false)},{"rotationSeconds",row.value("rot",0.)*3600.},
             {"tiltDeg",row.value("tilt",0.)},{"regions",json::array()}};
-        if(row.contains("region")) for(const auto& region:row.at("region"))
+        if(row.contains("region")) for(const auto& region:row.at("region")) {
             body["regions"].push_back({{"name",region.at("name")},{"parent",name},{"type",region.at("type")},
                 {"orbitM",region.at("orbit")},{"inclinationDeg",region.at("inclination")},
                 {"asteroidCount",region.at("asteroids")},{"asteroidType",region.at("asteroidType")},
                 {"gateDestinations",region.value("link",std::vector<std::string>{})}});
+            if (region.contains("trainingCarrier")) {
+                const auto& carrier=region.at("trainingCarrier");
+                if (carrier.at("offsetM").get<std::vector<double>>().size()!=3 || !carrier.at("permanent").get<bool>())
+                    throw std::runtime_error("Invalid training carrier location");
+                body["regions"].back()["trainingCarrier"]=carrier;
+            }
+        }
         out.push_back(std::move(body));
         for(const auto& c:children) c.append(out,id,mass);
     }
@@ -191,7 +198,12 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
     }
     // Stable cache validator over the projected data, not an authentication mechanism.
     std::uint64_t hash=14695981039346656037ULL;
-    for(const auto& entry:systems_) for(unsigned char byte:entry.second.dump()) hash=(hash^byte)*1099511628211ULL;
+    // Fleet assignments do not change orbital topology or invalidate existing rock claims.
+    for(const auto& entry:systems_) {
+        auto topology=entry.second;
+        for(auto& body:topology.at("bodies")) for(auto& region:body.at("regions")) region.erase("trainingCarrier");
+        for(unsigned char byte:topology.dump()) hash=(hash^byte)*1099511628211ULL;
+    }
     version_="fv1-"+std::to_string(hash);
 }
 json Universe::clock(std::int64_t utc) const {

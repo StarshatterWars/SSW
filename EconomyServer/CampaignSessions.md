@@ -8,19 +8,26 @@ The existing v1 API remains Freeverse. A campaign session on a v1 request is rej
 
 ## Adapter contract
 
-POST JSON to /v2/campaigns/ followed by an operation below. The service issues opaque world IDs. All calls except create require worldId in the JSON body. All calls except create and join additionally require the X-SSW-Session header returned by join. Keep tokens in memory and out of logs. Requests are limited to 16 KiB.
+POST JSON to /v2/campaigns/ followed by an operation below. The service issues opaque world IDs. All calls except browse and create require worldId in the JSON body. All calls except browse, create and join additionally require the X-SSW-Session header returned by join. Keep tokens in memory and out of logs. Requests are limited to 16 KiB.
 
 | Operation | Additional fields | Behaviour |
 |---|---|---|
-| create | campaignId, pilotId, mode (solo or coop) | Create a fresh run with one leader. Returns worldId and campaign metadata. Each call creates a separate run, even for the same campaign. |
-| join | pilotId | Only a registered member may join. Returns session and leaseSeconds. Rejoining replaces the previous session for this pilot in this run. |
+| browse | pilotId | Return public runs and the caller’s memberships and invitations, including seats, online count and progress. No session keys or full rosters. |
+| create | campaignId, pilotId, mode (solo or coop), optional public | Create a fresh run with one leader. Returns worldId and campaign metadata. Each call creates a separate run, even for the same campaign. |
+| join | pilotId | A graduate may resume their membership or accept an invitation or open public seat. The capacity check and roster write run under the same lock. Returns session and leaseSeconds. Rejoining replaces the previous session for this pilot in this run. |
 | state | optional system | Read the shared campaign, mission log, economy time, orbital sample and system-specific depletion. Also renews the lease. |
-| grant / revoke | memberId | Co-op leader only. Up to 64 members including the leader. Revocation closes an active session immediately. The leader cannot remove themselves. |
+| grant / revoke | memberId | Co-op leader only. Eight pilots including the leader. Grant invites a pilot. A seat is taken only on acceptance. Removing a public member blocks re-entry until reinvited. Revocation closes an active session immediately. The leader cannot remove themselves. |
 | complete | missionId, attemptId, expectedStep | Leader only. expectedStep is the number of completed missions before this one. Retries of the same attempt and mission do not append again. A reused attempt with another mission or a stale step fails with 409. No credits or equipment are issued. |
 | extract | id, catalogVersion, asteroidDay, fieldId, rock, expectedRemaining, fraction | Use the selected campaign clock and world. Receipt IDs are scoped by pilot within the run. |
 | leave | none | End this session and checkpoint the run. Membership survives. |
 
 Use a state request at least once per minute while connected. Sessions expire after 120 seconds without a request. A 403 requires fresh authorization or a new join. A 409 indicates a state conflict. A 503 indicates an unavailable run. Do not fall back to Freeverse.
+
+## Local Campaign Operations
+
+With a local service configured at `http://127.0.0.1:17881` and a matching local authority directory, choose Play after loading a pilot. My campaigns resumes a saved roster. New campaign offers solo, public and invitation-only runs. Server browser lists public campaigns on this authority. Invitations lists pending offers. Copy the pilot ID shown at the top of the screen when inviting another pilot. Leaving a session keeps the roster slot. A leader may revoke membership. The lobby renews a lease every 40 seconds.
+
+Only the trusted loopback adapter can send `X-SSW-Graduate` equal to the pilot ID on browse, create or join. The adapter reads the active career's flight-school flag or completed training mission 103. Rank alone does not establish qualification. An untrained pilot can browse, train or fly Freeverse. A JSON graduation claim is ignored. The local authority key is equivalent to server access. Before public hosting, move this adapter behind authenticated gameplay sessions and use verified account progress. The local lobby does not start a network sortie or import campaign progress into a personal career.
 
 ## Ownership and saves
 
@@ -35,6 +42,7 @@ Use a state request at least once per minute while connected. Sessions expire af
 From the project root with an existing UE wire fixture and compiled native service, run one service at a time:
 
 ~~~sh
+python3 -B EconomyServer/tests/campaign_browser.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json
 python3 -B EconomyServer/tests/campaign_sessions.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json --expiry
 ~~~
 

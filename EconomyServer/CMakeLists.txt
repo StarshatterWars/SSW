@@ -69,5 +69,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EXISTS "${CAMPAIGN_FIXTURE}")
   add_test(NAME CampaignSessions COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/campaign_sessions.py"
     "$<TARGET_FILE:FractalEconomyTestService>" "${ECONOMY_TEST_DATA}" "${CAMPAIGN_FIXTURE}")
-  set_tests_properties(CampaignSessions PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+  add_test(NAME CampaignBrowser COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/campaign_browser.py"
+    "$<TARGET_FILE:FractalEconomyTestService>" "${ECONOMY_TEST_DATA}" "${CAMPAIGN_FIXTURE}")
+  set_tests_properties(CampaignSessions CampaignBrowser PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 endif()

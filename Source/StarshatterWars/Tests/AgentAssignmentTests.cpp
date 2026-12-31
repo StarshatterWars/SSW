@@ -17,6 +17,11 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Mission.h"
+#include "MentorCircuit.h"
+#include "FlightDeck.h"
+#include "Ship.h"
+#include "ShipDesign.h"
+#include "StarshatterShipDesignSubsystem.h"
 #include "MissionElement.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAgentAssignmentTest, "Starshatter.Mission.AgentAssignment",
@@ -103,8 +108,9 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     if (!TestTrue(TEXT("Free Mode has a staged mission definition"), Data->ReadLooseMission(Path, Definition)))
         return false;
 
-    auto* Ships = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
-    if (!TestNotNull(TEXT("Ship design table"), Ships)) return false;
+    auto* Ships = NewObject<UDataTable>();
+    if (!TestTrue(TEXT("Load the runtime ship catalog"),UStarshatterShipDesignSubsystem::ImportJsonCatalog(
+        *Ships,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json")))) return false;
     const bool bNeedsWeaponRegistry = WeaponDesignRegistry::GetAll().IsEmpty();
     const bool bNeedsShipRegistry = ShipDesignRegistry::GetAll().IsEmpty();
     ON_SCOPE_EXIT
@@ -121,7 +127,7 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     }
 
     const TSet<FName> FreeFlightDesigns = {
-        TEXT("Orion"), TEXT("Falcon"), TEXT("Station1"), TEXT("Mining Station"),
+        TEXT("Varkesh"), TEXT("Raptor"), TEXT("Mentor"), TEXT("Orion"), TEXT("Falcon"), TEXT("Station1"), TEXT("Mining Station"),
         TEXT("Asteroid Base"), TEXT("Processing Facility")
     };
     if (bNeedsShipRegistry)
@@ -145,6 +151,25 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("The player's squadron is aboard a carrier"), Squadron)) return false;
     TestEqual(TEXT("Carrier is Archon as in T1"), FString(UTF8_TO_TCHAR(Squadron->GetCarrier().data())), FString(TEXT("Archon")));
     TestTrue(TEXT("Orion mode has its own scene and no training events"), Definition.Scene == TEXT("FreeFlight") && Model.GetEvents().isEmpty());
+    FS_CampaignMission Practice;
+    if (!TestTrue(TEXT("Read T1A after T1"), Data->ReadLooseMission(
+        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T1A.json"),Practice))) return false;
+    Mission Drill(MentorCircuit::MissionId);
+    if (!TestTrue(TEXT("Parse T1A"),Drill.LoadFromCampaignMissionData(Practice))) return false;
+    TestTrue(TEXT("T1A has its own debrief"),!Drill.IsFreeFlight() && Drill.GetIdentity()==MentorCircuit::MissionId);
+    const auto* Student=Drill.GetPlayer();
+    if (!TestNotNull(TEXT("T1A student"),Student)) return false;
+    const auto* Unit=Drill.FindElement(Student->GetSquadron());
+    if (!TestNotNull(TEXT("Practice squadron"),Unit)) return false;
+    TestTrue(TEXT("Student launches aboard Mentor"),Student->IsAlert() && Unit->GetCarrier()=="Mentor");
+    TestNotNull(TEXT("Mentor is present"),Drill.FindElement("Mentor"));
+    FS_CampaignMission Marakan;
+    if (!TestTrue(TEXT("Read Marakan practice"), Data->ReadLooseMission(
+        FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/Training/Marakan/Scenes/T1A.json"),Marakan))) return false;
+    Mission Other(MentorCircuit::MissionId);
+    if (!TestTrue(TEXT("Parse Marakan sortie"),Other.LoadFromCampaignMissionData(Marakan))) return false;
+    TestTrue(TEXT("Marakan flight school"),Other.GetPlayer() && Other.FindElement("Varkesh") &&
+        FString(UTF8_TO_TCHAR(Other.GetRegion()))==TEXT("Garden"));
     FS_CampaignMission TestDefinition;
     if (!TestTrue(TEXT("Test Mission has its own staged definition"), Data->ReadLooseMission(
         FPaths::ProjectContentDir() / TEXT("GameData/Tests/JanekTest.json"), TestDefinition))) return false;
@@ -154,6 +179,50 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     TestNotNull(TEXT("Test scene has the player fighter"), TestModel.GetPlayer());
     TestEqual(TEXT("Only carrier, squadron provisioning and player are authored"), TestModel.GetElements().size(), 3);
     TestTrue(TEXT("Test environment has its own scene and no instructor events"), TestDefinition.Scene == TEXT("JanekTest") && TestModel.GetEvents().isEmpty());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainerParkingTest,"Starshatter.Mission.TrainerParking",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTrainerParkingTest::RunTest(const FString&)
+{
+    for (int Lane=0;Lane<4;++Lane)
+    {
+        const double Scale=Lane>=2 ? 2. : 1.;
+        const double Side=Lane%2 ? -1. : 1.;
+        const char* Name=Lane>=2 ? "Varkesh" : "Mentor";
+        ShipDesign Trainer;
+        FCStringAnsi::Strncpy(Trainer.name,Name,UE_ARRAY_COUNT(Trainer.name));
+        Trainer.type=static_cast<int>(CLASSIFICATION::CARRIER);
+        Trainer.integrity=1000.f;
+        Trainer.scale=1.f;
+        ShipDesign Craft;
+        Craft.type=static_cast<int>(CLASSIFICATION::FIGHTER);
+        Craft.integrity=100.f;
+        Craft.scale=1.f;
+        Ship Hull(Name,"",&Trainer,1,0,nullptr,false);
+        Ship Pilot("Student","",&Craft,1,0,nullptr,false);
+        FlightDeck In;
+        In.SetCarrier(&Hull);
+        In.SetRecoveryDeck();
+        In.SetIndex(2+Lane%2);
+        const FVector Target(Side*32.*Scale,Lane>=2 ? 15. : 4.,-30.*Scale);
+        In.SetStartPoint(Target-FVector(0.,0.,1670.));
+        In.SetEndPoint(Target);
+        In.AddSlot(Target,static_cast<uint32>(CLASSIFICATION::FIGHTER));
+        In.Orient(&Hull);
+        Pilot.MoveTo(In.EndPoint());
+        Pilot.SetFlightPhase(EOPSMode::ACTIVE);
+        auto* Clearance=new InboundSlot(&Pilot,&In,0,0);
+        In.Inbound(Clearance);
+        Clearance->Clear();
+        if (!TestTrue(TEXT("Accept cleared student"),In.Dock(&Pilot))) return false;
+        TestTrue(TEXT("Hold debrief during taxi"),In.IsRecoveryTransferring(&Pilot));
+        for(int Tick=0;Tick<1000 && Pilot.GetFlightPhase()==EOPSMode::DOCKING;++Tick) In.ExecFrame(.05);
+        const FVector Bay=In.EndPoint()+Hull.GetCam().vpn()*(117.*Scale)+Hull.GetCam().vrt()*(74.*Scale*Side);
+        TestTrue(TEXT("Park in assigned bay"),Pilot.GetLocation().Equals(Bay,.05));
+        TestTrue(TEXT("Release after parking"),Pilot.GetFlightPhase()==EOPSMode::DOCKED && !In.GetShip(0));
+    }
     return true;
 }
 

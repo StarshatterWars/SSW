@@ -6,6 +6,7 @@ namespace ssw {
 namespace {
 using Error = TimelineRegistry::Error;
 using Clock = TimelineRegistry::Clock;
+constexpr size_t seats=8;
 constexpr auto lease = std::chrono::minutes(2);
 
 std::string label(const json& body, const char* key) {
@@ -69,7 +70,10 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
         const auto& state=run->world.state();
         const auto& meta=state.at("campaign");
         if (state.at("worldId")!=id || meta.at("schema")!=1 ||
-            !meta.at("members").is_array() || std::find(meta.at("members").begin(),meta.at("members").end(),meta.at("leader"))==meta.at("members").end())
+            !meta.at("members").is_array() || meta.at("members").size()>(meta.at("mode")=="solo"?1:seats) ||
+            (meta.contains("invites") && !meta.at("invites").is_array()) ||
+            (meta.contains("revoked") && !meta.at("revoked").is_array()) ||
+             std::find(meta.at("members").begin(),meta.at("members").end(),meta.at("leader"))==meta.at("members").end())
             throw Error{503,"Invalid campaign checkpoint"};
         if (meta.at("catalogVersion")!=universe_.clock(0).at("catalogVersion"))
             throw Error{409,"Campaign requires catalog migration"};
@@ -78,8 +82,44 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
     return run;
 }
 
-json TimelineRegistry::request(const std::string& op,const json& input,const std::string& session) {
+json TimelineRegistry::request(const std::string& op,const json& input,const std::string& session,const std::string& graduate) {
     if (!input.is_object()) throw Error{400,"Object required"};
+    if ((op=="create" || op=="join") && label(input,"pilotId")!=graduate)
+        throw Error{403,"Pass flight training first"};
+    if (op=="browse") {
+        const auto pilot=label(input,"pilotId");
+        json rows=json::array();
+        if (std::filesystem::exists(root_)) for (const auto& dir:std::filesystem::directory_iterator(root_)) {
+            if (dir.is_symlink() || !dir.is_directory()) continue;
+            const auto id=dir.path().filename().string();
+            try {
+                auto run=resolve(id,true);
+                std::lock_guard lock(run->mutex);
+                if (run->failed) continue;
+                const auto& meta=run->world.state().at("campaign");
+                const auto& members=meta.at("members");
+                const bool mine=std::find(members.begin(),members.end(),pilot)!=members.end();
+                const auto blocked=meta.value("revoked",json::array());
+                const bool open=meta.at("mode")=="coop" && meta.value("public",false) &&
+                    std::find(blocked.begin(),blocked.end(),pilot)==blocked.end();
+                const auto invites=meta.value("invites",json::array());
+                const bool invited=std::find(invites.begin(),invites.end(),pilot)!=invites.end();
+                if (open || mine || invited) {
+                    const auto now=Clock::now();
+                    const auto online=std::count_if(run->sessions.begin(),run->sessions.end(),
+                        [now](const auto& item){return item.second.expires>now;});
+                    rows.push_back({{"worldId",id},{"campaignId",meta.at("campaignId")},{"leader",meta.at("leader")},
+                        {"mode",meta.at("mode")},{"public",open},{"member",mine},{"invited",invited},
+                        {"capacity",meta.at("mode")=="solo"?1:seats},{"pilots",members.size()},
+                        {"online",online},{"completed",meta.at("missions").size()}});
+                }
+                // Don't retain an idle simulation just because somebody opened the browser.
+                std::lock_guard guard(registry_);
+                if (run.use_count()==2 && run->sessions.empty() && !run->dirty) runs_.erase(id);
+            } catch (const Error&) { continue; }
+        }
+        return {{"campaigns",rows},{"qualified",graduate==pilot}};
+    }
     if (op=="create") {
         if (!session.empty() || input.contains("worldId")) throw Error{400,"New run requires a fresh identity"};
         const auto mode=label(input,"mode"),leader=label(input,"pilotId"),campaign=label(input,"campaignId");
@@ -92,6 +132,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         auto& state=run->world.state_;
         state["worldId"]=id;
         state["campaign"]={{"schema",1},{"campaignId",campaign},{"mode",mode},{"leader",leader},
+            {"public",mode=="coop" && input.value("public",false)},{"invites",json::array()},
             {"members",json::array({leader})},{"epoch",epoch},{"catalogVersion",universe_.clock(epoch).at("catalogVersion")},
             {"missions",json::array()},{"revision",0}};
         std::filesystem::create_directories(root_);
@@ -109,10 +150,25 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     auto& state=run->world.state_;
     auto& meta=state.at("campaign");
     auto& members=meta.at("members");
+    if (!meta.contains("invites")) meta["invites"]=json::array();
+    auto& invites=meta.at("invites");
+    if (!meta.contains("revoked")) meta["revoked"]=json::array();
+    auto& blocked=meta.at("revoked");
     if (op=="join") {
         if (!session.empty()) throw Error{400,"Join requires an adapter identity"};
         const auto pilot=label(input,"pilotId");
-        if (std::find(members.begin(),members.end(),pilot)==members.end()) throw Error{403,"Membership required"};
+        if (std::find(members.begin(),members.end(),pilot)==members.end()) {
+            auto invite=std::find(invites.begin(),invites.end(),pilot);
+            if (std::find(blocked.begin(),blocked.end(),pilot)!=blocked.end() ||
+                meta.at("mode")!="coop" || (!meta.value("public",false) && invite==invites.end()))
+                throw Error{403,"Membership required"};
+            if (members.size()>=seats) throw Error{409,"Campaign full"};
+            if (invite!=invites.end()) invites.erase(invite);
+            members.push_back(pilot);
+            meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;
+            run->dirty=true;
+            run->save();
+        }
         const auto key=token_();
         std::erase_if(run->sessions,[&](const auto& pair){return pair.second.pilot==pilot;});
         run->sessions.emplace(key,Run::Session{pilot,now+lease});
@@ -172,10 +228,16 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         const auto target=label(input,"memberId");
         if (target==pilot) throw Error{409,"Cannot change leader membership"};
         auto member=std::find(members.begin(),members.end(),target);
-        if (op=="grant" && member==members.end()) {
-            if (members.size()>=64) throw Error{409,"Campaign full"};
-            members.push_back(target);
+        auto invite=std::find(invites.begin(),invites.end(),target);
+        if (op=="grant" && member==members.end() && invite==invites.end()) {
+            if (members.size()>=seats || invites.size()>=seats-1) throw Error{409,"Campaign full"};
+            const auto revoked=std::find(blocked.begin(),blocked.end(),target);
+            if (revoked!=blocked.end()) blocked.erase(revoked);
+            invites.push_back(target);
+        } else if (op=="revoke" && invite!=invites.end()) {
+            invites.erase(invite);
         } else if (op=="revoke" && member!=members.end()) {
+            if (meta.value("public",false)) blocked.push_back(target);
             members.erase(member);
             std::erase_if(run->sessions,[&](const auto& pair){return pair.second.pilot==target;});
         } else return {{"worldId",id},{"campaign",meta}};

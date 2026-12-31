@@ -3,6 +3,7 @@
 #include "ProductionActor.h"
 #include "ShipyardActor.h"
 #include "OrbitalDefenceActor.h"
+#include "MentorCarrierActor.h"
 #include "ShipActor.h"
 #include "Misc/PackageName.h"
 namespace {
@@ -83,6 +84,8 @@ const ShipVisualCatalog::FEntry Definitions[] = {
     { TEXT("Marauder"), TEXT("Marauder"), TEXT("Marauder"), TEXT("MarauderShipActor"), TEXT("frigate") },
     { TEXT("Mine1"), TEXT("BlockadeMine"), TEXT("Mine"), TEXT("Mine1ShipActor"), TEXT("mine") },
     { TEXT("Observatory"), TEXT("Observatory"), TEXT("Observatory"), TEXT("ObservatoryShipActor"), TEXT("station") },
+    { TEXT("Varkesh"), TEXT("Varkesh"), TEXT("Varkesh"), TEXT("VarkeshCarrierActor"), TEXT("carrier") },
+    { TEXT("Mentor"), TEXT("Mentor"), TEXT("Mentor"), TEXT("MentorCarrierActor"), TEXT("carrier") },
     { TEXT("Orion"), TEXT("Orion"), TEXT("Orion"), TEXT("OrionShipActor"), TEXT("carrier") },
     { TEXT("QShip"), TEXT("QShip"), TEXT("QShip"), TEXT("QShipShipActor"), TEXT("freighter") },
     { TEXT("RadixBase"), TEXT("Airbase2"), TEXT("Radix"), TEXT("RadixBaseShipActor"), TEXT("starbase") },
@@ -124,6 +127,8 @@ const ShipVisualCatalog::FEntry Definitions[] = {
 };
 FString ClassPath(const FString& Name)
 {
+    if (Name==TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass()->GetPathName();
+    if (Name==TEXT("Mentor")) return AMentorCarrierActor::StaticClass()->GetPathName();
     if (Name==TEXT("GOD")) return AOrbitalDefenceActor::StaticClass()->GetPathName();
     const bool bGround = [&]() { for (const auto& E : Definitions)
         if (Name==E.Definition) return FString(E.Kind)==TEXT("building") || FString(E.Kind)==TEXT("sam");
@@ -175,6 +180,8 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
         if (UClass* Class = LoadClass<AShipActor>(nullptr, *ClassPath(Name))) return Class;
     }
     // Prefer the authored Blueprint; retain the original native fallback for older packs.
+    if (Names[0] == TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass();
+    if (Names[0] == TEXT("Mentor")) return AMentorCarrierActor::StaticClass();
     if (Names[0] == TEXT("GOD")) return AOrbitalDefenceActor::StaticClass();
     if (Names[0] == TEXT("Shipyard")) return AShipyardActor::StaticClass();
     if (Names[0] == TEXT("ProcessingFacility")) return AProductionActor::StaticClass();
@@ -183,6 +190,8 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
 
 FString ShipVisualCatalog::IconFolder(const FString& DesignName)
 {
+    if (DesignName.Equals(TEXT("Mentor"))) return TEXT("Orion");
+    if (DesignName.Equals(TEXT("Varkesh"))) return TEXT("Dragon");
     if (DesignName.Equals(TEXT("GOD"))) return TEXT("Relay1");
     if (DesignName.Equals(TEXT("Shipyard"))) return TEXT("Station1");
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");

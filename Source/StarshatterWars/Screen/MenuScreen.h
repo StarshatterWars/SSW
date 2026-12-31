@@ -88,7 +88,7 @@ public:
     void ShowModEditorDlg();
     void OpenModMissionTools();
     void StartFreeFlight();
-    void StartTestMission(bool bResume = false);
+    void StartTestMission(bool bResume = false, bool bPractice = false);
     bool OpenQueuedAssignment(int32 MissionId, bool bFromFreeFlight, FText* OutReason = nullptr);
     void ShowCampaignSelectDlg();
     void ShowMissionSelectDlg(); // Entry: four-way mission driver

@@ -2900,6 +2900,11 @@
 							"region": [
 								{
 									"name": "Janek",
+									"trainingCarrier": {
+										"name": "Mentor", "registry": "CVL-9", "design": "Mentor",
+										"iff": 1, "offsetM": [64000, -48000, 0], "permanent": true,
+										"facilities": ["launch", "recovery"]
+									},
 									"link": [],
 									"size": 480000,
 									"orbit": 17000000,
@@ -7656,6 +7661,11 @@
 							"region": [
 								{
 									"name": "Garden",
+									"trainingCarrier": {
+										"name": "Varkesh", "registry": "FCL-19", "design": "Varkesh",
+										"iff": 2, "offsetM": [64000, -48000, 0], "permanent": true,
+										"facilities": ["launch", "recovery"]
+									},
 									"link": [],
 									"size": 480000,
 									"orbit": 17000000,

@@ -139,7 +139,7 @@ bool FFlightFacilityGeometryTest::RunTest(const FString&)
         Entry->SetArrayField(TEXT("decks"),Decks);Report.Add(MakeShared<FJsonValueObject>(Entry));Actor->Destroy();
     }
     auto Root=MakeShared<FJsonObject>();Root->SetStringField(TEXT("scope"),TEXT("Read-only spawned Blueprint/primary cooked hull centerline inventory. Center rays are diagnostic, not full craft-clearance or a flown launch/recovery certification. Compound hulls/doors may require additional component testing."));Root->SetArrayField(TEXT("facilities"),Report);FString Out;FJsonSerializer::Serialize(Root,TJsonWriterFactory<>::Create(&Out));
-    TestEqual(TEXT("Every authored carrier/base/station inventoried"),Report.Num(),23);
+    TestEqual(TEXT("Every authored carrier/base/station inventoried"),Report.Num(),25);
     TestTrue(TEXT("Geometry evidence written"),FFileHelper::SaveStringToFile(Out,*(FPaths::ProjectSavedDir()/TEXT("Analysis/FlightFacilityGeometry.json"))));return true;
 }
 #endif

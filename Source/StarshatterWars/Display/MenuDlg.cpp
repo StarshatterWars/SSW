@@ -72,6 +72,8 @@
 #include "CombatGroup.h"
 #include "SSWGameInstance.h"
 #include "MenuScreen.h"
+#include "CampaignOperations.h"
+#include "Engine/GameViewportClient.h"
 #include "MultiplayerDlg.h"
 #include "Blueprint/UserWidget.h"
 #include "GameFramework/PlayerController.h"
@@ -282,7 +284,14 @@ void UMenuDlg::SetVisibility(ESlateVisibility InVisibility)
         StartAttractVideo();
 }
 void UMenuDlg::Hide(){StopAttractVideo();Super::Hide();}
-void UMenuDlg::NativeDestruct(){StopAttractVideo();Super::NativeDestruct();}
+void UMenuDlg::CloseOperations()
+{
+    if (!Operations) return;
+    if (auto* GI=GetGameInstance())
+        if (auto* View=GI->GetGameViewportClient()) View->RemoveViewportWidgetContent(Operations.ToSharedRef());
+    Operations.Reset();
+}
+void UMenuDlg::NativeDestruct(){CloseOperations();StopAttractVideo();Super::NativeDestruct();}
 
 void UMenuDlg::RefreshIdentityLabels()
 {
@@ -597,7 +606,32 @@ void UMenuDlg::OnStart()
             return;
         }
 #endif
-        Menu->StartFreeFlight();
+        auto* GI=GetGameInstance();
+        auto* Players=GI?GI->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;
+        auto* View=GI?GI->GetGameViewportClient():nullptr;
+        if (!View || !Players || Players->GetPlayerInfo().Name.IsEmpty() || FApp::IsUnattended())
+        {
+            Menu->StartFreeFlight();
+            return;
+        }
+        if (Operations) return;
+        StopAttractVideo();
+        Operations=CampaignOperations::Create(GI,[Weak=TWeakObjectPtr<UMenuDlg>(this)](int32 Enter)
+        {
+            if (!Weak.IsValid()) return;
+            Weak->CloseOperations();
+            if (Enter==2)
+            {
+                if (auto* MenuScreen=Weak->GetMenuManager()) MenuScreen->StartTestMission(false,true);
+                return;
+            }
+            if (Enter)
+            {
+                if (auto* ScreenManager=Weak->GetMenuManager()) ScreenManager->StartFreeFlight();
+            }
+            else Weak->StartAttractVideo();
+        });
+        View->AddViewportWidgetContent(Operations.ToSharedRef(),500);
     }
     else UE_LOG(LogMenuDlg, Error, TEXT("[MainMenu] Start Game: MenuScreen manager unavailable"));
 }

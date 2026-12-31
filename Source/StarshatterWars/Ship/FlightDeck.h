@@ -140,6 +140,7 @@ public:
     bool           IsBeforeLaunchTaxi(const Ship* Fighter) const;
     bool           IsLaunchTaxiing(const Ship* Fighter) const;
     bool           HasRecoveryDoorStop() const;
+    bool           PracticeWaveOff(Ship* Fighter);
     bool           IsRecoveryTransferring(const Ship* Fighter) const;
     double         DepartureAzimuth() const { return IsSharedShuttleBay() ? azimuth + UE_PI : azimuth; }
 
@@ -197,6 +198,7 @@ protected:
 	int               num_slots;
 	int               max_ships; // Simultaneous deck occupancy; 0 means use all authored slots.
 	FlightDeckSlot* slots;
+    int MentorPass = 0; // Single-pilot drill, shared across both lanes via deck zero.
 
 	FVector           box;
 	FVector           start_rel;
