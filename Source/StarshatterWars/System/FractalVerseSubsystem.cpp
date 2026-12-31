@@ -37,6 +37,10 @@
 #include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#if UE_SERVER
+#include "Misc/App.h"
+#include "FractalServerPacer.inl"
+#endif
 
 namespace
 {
@@ -160,6 +164,13 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 #endif
     Authority.SynchronizeClock(FDateTime::UtcNow().ToUnixTimestamp());
     bPersistenceReady = Save();
+#if UE_SERVER
+    if (IsRunningDedicatedServer())
+    {
+        FractalPacer.Initialize();
+        IModularFeatures::Get().RegisterModularFeature(IMaxTickRateHandlerModule::GetModularFeatureName(),&FractalPacer);
+    }
+#endif
     PreExitHandle = FCoreDelegates::OnEnginePreExit.AddUObject(this, &UFractalVerseSubsystem::SaveBeforeEngineExit);
     UE_LOG(LogTemp, Display, TEXT("[FractalVerse] Server world ready: %s revision %lld. Independent of player saves and loaded missions."),
         *Authority.Read().Universe.ToString(), Authority.Read().Revision);
@@ -439,6 +450,13 @@ void UFractalVerseSubsystem::SaveBeforeEngineExit()
 
 void UFractalVerseSubsystem::Deinitialize()
 {
+#if UE_SERVER
+    if (PreExitHandle.IsValid() && IsRunningDedicatedServer())
+    {
+        IModularFeatures::Get().UnregisterModularFeature(IMaxTickRateHandlerModule::GetModularFeatureName(),&FractalPacer);
+        FractalPacer.SetEnabled(false);
+    }
+#endif
     CapturePlayerShips();
     if(auto* Simulation=Sim::GetSim()) Simulation->OnShipRetired.RemoveAll(this);
     ShipObserver.Reset(); FlightGate.Reset(); ControlledShips.Empty(); ResidentShips.Empty(); ManualActive.Empty();

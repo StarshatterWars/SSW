@@ -289,7 +289,12 @@ FSSWReplicatedShipState ASSWSessionGameState::MakeShipState(const Ship& PilotShi
 
 void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
 {
-    if (!HasAuthority() || BoundSimulation != &Simulation || Now < NextSnapshotTime) return;
+    if (!HasAuthority() || BoundSimulation != &Simulation) return;
+    const bool bRegional = UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
+    if (!bRegional && Now < NextSnapshotTime) return;
+    // Stagger contact replication over three 30 Hz server ticks. Damage, transfers,
+    // retirements and other state changes invalidate the schedule immediately.
+    const bool bUrgent=NextSnapshotTime==0.;
     NextSnapshotTime = Now + 0.1;
 #if WITH_EDITOR
     if (!Simulation.GetMission() && FParse::Param(FCommandLine::Get(), TEXT("SSWSpectatorTrace"))) return;
@@ -302,7 +307,6 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
 
     MissionShips.Reset();
     MissionProjectiles.Reset();
-    const bool bRegional = UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
     TMap<int64, ASSWSessionLobbyController*> PilotControllers;
     TMap<int64, FString> PilotNames;
     TFractalVerseAudience<AFractalVerseController*> Observers;
@@ -316,9 +320,16 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             if (!OwnerPilot) continue;
             const Ship* Assigned = OwnerPilot->HasRegionAccess() ? FindMissionShip(Pilot->GetMissionShipId()) : nullptr;
             SimRegion* Local = Assigned ? Assigned->GetRegion() : nullptr;
-            if (!Observers.Subscribe(Local, OwnerPilot)) { OwnerPilot->PublishRegion({}); continue; }
+            if (!Local || !Local->GetSystem()) { OwnerPilot->PublishRegion({}); continue; }
+            // Names belong to every contact. Only collect private details for
+            // owners receiving this tick's snapshot. Never defer access revocation.
+            if (bUrgent || uint64(Pilot->GetMissionShipId())%3==GFrameCounter%3)
+            {
+                Observers.Subscribe(Local,OwnerPilot);
+                PilotControllers.Add(Pilot->GetMissionShipId(),Pilot);
+            }
         }
-        if (Pilot->GetMissionShipId()) PilotControllers.Add(Pilot->GetMissionShipId(),Pilot);
+        else if (Pilot->GetMissionShipId()) PilotControllers.Add(Pilot->GetMissionShipId(),Pilot);
         if (Pilot->GetMissionShipId())
             if (const auto* PlayerState = Pilot->GetPlayerState<APlayerState>())
                 PilotNames.Add(Pilot->GetMissionShipId(), PlayerState->GetPlayerName());

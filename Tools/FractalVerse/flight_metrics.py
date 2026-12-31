@@ -1,5 +1,6 @@
 """Analyze a completed offline pilot_runs/load_pilots capture. No game or network access."""
 from datetime import datetime, timezone
+from bisect import bisect_left
 import json
 from pathlib import Path
 import re
@@ -17,7 +18,21 @@ def summarize(root):
     samples=json.loads((root/"run1.samples.json").read_text())
     windows=run["windows"]
     traffic=[json.loads(line) for line in (root/"run1.traffic.jsonl").read_text().splitlines()]
-    frames=[(stamp(line),int(line[26:29])) for line in (root/"run1.log").read_text(errors="replace").splitlines()
+    lines=(root/"run1.log").read_text(errors="replace").splitlines()
+    # The batch timestamp marks the final tick. Reconstruct the preceding
+    # monotonic intervals in wall-clock order for selection by test window.
+    scheduler=root/"run1.sched.json"
+    trace=json.loads(scheduler.read_bytes()) if scheduler.exists() else []
+    ticks_us=[]
+    for line in lines:
+        if "[FlightTicksUs]" not in line: continue
+        end=stamp(line)
+        intervals=[int(v) for v in line.split("[FlightTicksUs]")[1].split()]
+        assert len(intervals)==30
+        for us in reversed(intervals):
+            ticks_us.append((end,us))
+            end-=us/1e6
+    frames=[(stamp(line),int(line[26:29])) for line in lines
             if "[PlayerFlight]" in line]
     assert len(flights)==64 and len(windows)==3
     assert all(p["visible"]==32 for p in flights)
@@ -28,6 +43,9 @@ def summarize(root):
     population={k:[] for k in windows}
     measured={k:[] for k in windows}
     timings={k:[] for k in windows}
+    # Attribute residuals only on new acknowledgements. Counting subsequent
+    # decay frames would turn one large correction into several incidents.
+    corrections={k:[] for k in windows}
     cockpit=set()
     for log in (root/"run1").glob("*/client.log"):
         sent={}
@@ -47,7 +65,10 @@ def summarize(root):
                     last_change=t
             for phase,(a,b) in windows.items():
                 if not a+.5<t<b-.25: continue
-                if response is not None: timings[phase].append(response)
+                if response is not None:
+                    timings[phase].append(response)
+                    if " predicted=1 " in line and " offset=" in line:
+                        corrections[phase].append((response[1],float(line.split(" offset=")[1].split()[0])))
                 if " offset=" in line:
                     population[phase].append((float(line.split(" offset=")[1].split()[0]),
                                                " predicted=1 " in line,log.parent.name))
@@ -86,6 +107,36 @@ def summarize(root):
             clientP95Ms=quantiles(measured[phase],n=100,method="inclusive")[94],
             missingPrediction=sum(not r[1] for r in offsets),samples=len(offsets),
             downMbps=8*row["down"]/(b-a+(2. if phase=="clean" else 0.))/1e6)
+        for label,late in (("upTo250ms",False),("over250ms",True)):
+            values=[offset for gap,offset in corrections[phase] if (gap>250)==late]
+            if values:
+                summary[phase][label]=dict(count=len(values),over1m=sum(v>1 for v in values),
+                    p95=quantiles(values,n=100,method="inclusive")[94] if len(values)>1 else values[0],
+                    peak=max(values))
+        if ticks_us:
+            values=[us*.001 for t,us in ticks_us if a<=t<b]
+            assert len(values)>20*(b-a)
+            summary[phase]["pace"]=dict(ticks=len(values),hz=1000*len(values)/sum(values),
+                p50Ms=median(values),p95Ms=quantiles(values,n=100,method="inclusive")[94],
+                p99Ms=quantiles(values,n=100,method="inclusive")[98],maxMs=max(values),
+                within1ms=sum(abs(ms-1000/30)<=1 for ms in values)/len(values),
+                over40ms=sum(ms>40 for ms in values))
+            if trace:
+                # Approximate attribution only. Scheduler counters are sampled
+                # at 5 ms and the log timestamp has millisecond precision.
+                costs=[]
+                for end,us in ticks_us:
+                    if not a<=end<b: continue
+                    i=bisect_left(trace,[end-us/1e6])
+                    j=bisect_left(trace,[end])
+                    if j>=len(trace) or j<=i: continue
+                    costs.append((us*.001,(trace[j][1]-trace[i][1])/1e6,(trace[j][2]-trace[i][2])/1e6))
+                if costs:
+                    summary[phase]["mainThread"]=dict(
+                        medianCpuMs=median(item[1] for item in costs),
+                        p95CpuMs=quantiles([item[1] for item in costs],n=100,method="inclusive")[94],
+                        maxRunnableWaitMs=max(item[2] for item in costs),
+                        slowestTickCpuWaitMs=sorted(costs,reverse=True)[:3])
     return summary
 
 

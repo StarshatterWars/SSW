@@ -34,7 +34,15 @@ def run(service,out,count):
                 samples=[]
                 with worker(binary,pilots,state,out,name,17883,
                     ["-SSWOfflinePair",f"-SSWOfflineSeats={count}","-SSWOfflineSplit"],instance,720) as p:
-                    (out/(name+".ready")).write_text(str(count))
+                    ready=out/(name+".ready")
+                    pending=ready.with_suffix(".pending")
+                    pending.write_text(str(count))
+                    pending.replace(ready)
+                    # Optional WSL main-thread trace. Buffer on the Linux side to
+                    # keep disk and Windows file sharing off the sample path.
+                    schedule=[]
+                    trace=os.getenv("SSW_SCHED_TRACE")=="1"
+                    sched=Path(f"/proc/{p.pid}/schedstat")
                     until=time.monotonic()+680
                     while not (out/(name+".stop")).exists():
                         assert p.poll() is None and time.monotonic()<until
@@ -46,7 +54,16 @@ def run(service,out,count):
                             rss=int(re.search(r"VmRSS:\s+(\d+)",(proc/"status").read_text())[1])
                             samples.append([time.time(),s["connectedClients"],s["revision"],
                                 rss,(int(cpu[13])+int(cpu[14]))/os.sysconf("SC_CLK_TCK")])
-                        time.sleep(.5)
+                        if trace:
+                            end=time.monotonic()+.5
+                            while time.monotonic()<end:
+                                cpu_ns,wait_ns,_=map(int,sched.read_bytes().split())
+                                schedule.append((time.time(),cpu_ns,wait_ns))
+                                time.sleep(.005)
+                        else:
+                            time.sleep(.5)
+                if schedule:
+                    (out/(name+".sched.json")).write_text(json.dumps(schedule))
                 (out/(name+".samples.json")).write_text(json.dumps(samples))
                 log=(out/(name+".log")).read_text(errors="replace")
                 ids=re.findall(r"Provisioned server hull (\S+) object=",log)

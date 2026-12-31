@@ -352,8 +352,11 @@ void AFractalVerseController::Tick(float DeltaSeconds)
       FSSWPilotFrame Reset;
       Reset.Stamp=GetWorld()->GetTimeSeconds();
       ClientShip(FFractalVerseShipView(),Reset); }
-    if (Now-LastShipSnapshot<.05 || Principal.IsNone()) return;
-    LastShipSnapshot=Now;
+    // At 30 Hz a fresh 50 ms timer every send silently becomes 66.7 ms.
+    // Keep the fractional remainder and skip stale slots after a long stall.
+    constexpr double ShipPeriod=.05;
+    if (Now-LastShipSnapshot<ShipPeriod || Principal.IsNone()) return;
+    LastShipSnapshot=Now-LastShipSnapshot>=2.*ShipPeriod ? Now : LastShipSnapshot+ShipPeriod;
     FFractalVerseShipView View;
     if(!Service->ReadShip(Principal,View)) Service->ProvisionShip(Principal,View);
     if(View.ObjectId && uint32(GetMissionShipId())!=View.ObjectId) AssignMissionShip(View.ObjectId);

@@ -122,3 +122,22 @@ Both 64-pilot NullRHI runs used 80-160 ms delay each way and nominal 5% packet l
 | Downstream payload, Mbit/s | 34.31 | 23.31 | 23.48 | 23.74 |
 
 Run Tools/FractalVerse/flight_metrics.py with Saved/fvcheck/pilots64-1231-1 through -4. The clean telemetry excludes two seconds for discovery publication. Traffic covers each full window. Acknowledgement age uses changed acknowledgements and client log timestamps. The baseline 0.279 m all-sample p95 includes stale intervals without prediction. Active p95 includes predicted samples only. Longest gaps still exceeded 400 ms. Neither test establishes a locked 30 Hz or rendered performance.
+
+## WSL94-1231-7 dedicated flight timing
+
+Development build motion98, Linux worker 5cc25b69648c and matching Win64 NullRHI clients. The dedicated worker schedules against elapsed time and recovers small overruns gradually. Owner motion retains the fractional remainder at 20 updates/s. Regional contacts rotate through three cohorts at 30 Hz. Client reconciliation advances the prior pose with the flight integrator before replay.
+
+Two offline runs used 32 pilots each in Janek and Trellis. All 64 had cockpit data and saw 32 ships each. Direct server interval timing rounded to 30.00 Hz in clean flight, impaired flight and recovery on both runs. The slowest clean tick was 54.67 ms. These tests cover manoeuvring without weapons.
+
+| Impaired flight, 80–160 ms each way | Capture 6 | Capture 7 |
+| --- | ---: | ---: |
+| Observed loss | 4.97% | 4.97% |
+| Tick intervals | 905 | 904 |
+| Within 1 ms of 33.33 ms | 99.0% | 99.6% |
+| Tick p99 / max, ms | 33.446 / 44.303 | 33.435 / 35.927 |
+| Advancing acknowledgement gap p95 / max, ms | 201 / 600 | 201 / 668 |
+| Samples without prediction | 7/28239 | 11/28228 |
+| Active smoothing offset p95 / max, m | 0.409 / 2.641 | 0.406 / 1.986 |
+| Total downstream payload, Mbit/s | 25.23 | 25.16 |
+
+Reproduce with Tools/FractalVerse/flight_metrics.py on Saved/fvcheck/pilots64-1231-6 and -7. The pace field uses direct tick samples. serverHz remains a log-derived estimate for older captures. Optional SSW_SCHED_TRACE=1 samples Linux main-thread counters every 5 ms. The 44 ms outlier included approximately 44 ms of main-thread CPU time. Across both impaired windows, 88 of 125 offsets over one metre on advancing acknowledgements followed gaps over 250 ms. The offsets measure residual presentation smoothing after blending. They do not measure raw position error. Longer combat sessions and real network links remain unverified.

@@ -87,9 +87,13 @@ bool FSSWPilotReplay::Present(const FSSWPilotFrame& F,double Now,double Latency,
     {
         if (Smooth)
         {
-            Point=LastPoint+PilotAxes(Body.GetVelocity())*Dt;
+            // Continue from the last presented pose with the same thrust, drag
+            // and turn integration used between arrivals. Linear extrapolation
+            // here created a correction even on a perfectly predicted turn.
+            const FVector PreviousPosition=Body.cam.Pos();
             const FQuat Previous=FRotationMatrix::MakeFromXZ(PilotAxes(Body.cam.vpn()),PilotAxes(Body.cam.vup())).ToQuat();
-            Body.AngularFrame(Dt,FVector::ZeroVector);
+            Advance(F,Preview.Id && Preview.Time==Now?Preview:History.Latest(),Dt);
+            Point=LastPoint+PilotAxes(Body.cam.Pos()-PreviousPosition);
             const FQuat Continued=FRotationMatrix::MakeFromXZ(PilotAxes(Body.cam.vpn()),PilotAxes(Body.cam.vup())).ToQuat();
             Facing=LastFacing*Previous.Inverse()*Continued;
         }
