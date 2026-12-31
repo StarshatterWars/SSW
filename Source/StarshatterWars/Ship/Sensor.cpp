@@ -25,6 +25,7 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "SimShot.h"
+#include "IncomingOrdnance.h"
 #include "Drone.h"
 #include "WeaponDesign.h"
 #include "Sim.h"
@@ -296,6 +297,19 @@ void Sensor::ExecFrame(double seconds)
         ListIter<SimShot> threat_iter(ship->GetThreatList());
         while (++threat_iter) {
             ProcessContact(threat_iter.value(), az1, az2);
+        }
+
+        // Threat lists contain assigned seekers only. A powered capital
+        // ship can also see an unassigned round crossing its hull envelope.
+        if (ship->IsStarship() && capacity>0 && energy*GetOperatingAvailability()>capacity*SENSOR_THRESHOLD)
+        {
+            const double RangeSq=FMath::Square(GetBeamRange());
+            for (ListIter<SimShot> It=ship->GetRegion()->GetShots(); ++It;)
+            {
+                if (It->IsPrimary() || It->HasSeekerAssignment(ship) ||
+                    FVector::DistSquared(It->GetLocation(),ship->GetLocation())>RangeSq) continue;
+                if (SSWPointDefence::Inbound(*ship,*It.value())) ProcessContact(It.value(),az1,az2);
+            }
         }
 
         ListIter<Drone> drone_iter(ship->GetRegion()->GetDrones());
@@ -706,7 +720,12 @@ void Sensor::ProcessContact(SimShot* c_shot, double az1, double az2)
         el = -el;
 
     bool vis = tz > 1 && (c_shot->GetRadius() / rng > 0.001);
-    bool threat = (c_shot->IsTracking(ship));
+    // A short-range launch can arrive before the seeker activates. Only
+    // acquire an inbound hostile within the powered local sensor envelope.
+    const bool Launch = rng <= sensor_range && capacity>0 &&
+        energy*GetOperatingAvailability()>capacity*SENSOR_THRESHOLD &&
+        SSWPointDefence::Inbound(*ship,*c_shot);
+    const bool threat = Launch || c_shot->IsTracking(ship);
 
     // clip:
     if (threat || vis || ((mode >= ESensorMode::PST || tz > 1) && rng <= sensor_range)) {

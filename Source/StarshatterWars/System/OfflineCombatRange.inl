@@ -42,7 +42,7 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
             auto* Guard=Simulation->CreateShip(TCHAR_TO_UTF8(*Name),"",Design,Area->GetName(),OtherHand(Centre),2,0,nullptr);
             if (!Guard) continue;
             const double Range=FVector::Distance(Guard->GetLocation(),Pilot->GetLocation());
-            if (!Guard->GetLocation().Equals(Centre,.1) || (!Row.Wave && FMath::Abs(Range-4500.)>5.))
+            if (!Guard->GetLocation().Equals(Centre,.1) || (!Row.Wave && FMath::Abs(Range-(FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePatrolRange")) ? 15000. : 4500.))>5.))
                 UE_LOG(LogTemp,Error,TEXT("[Range] Invalid spawn distance %.3f"),Range);
             // Hold station. Native point defence chooses its own tracks and fires.
             Guard->SetNetworkPilot(true);

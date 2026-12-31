@@ -24,6 +24,7 @@
 
 // Starshatter / SSW core:
 #include "SimShot.h"
+#include "IncomingOrdnance.h"
 #include "Explosion.h"
 #include "Drone.h"
 #include "SimContact.h"
@@ -649,7 +650,8 @@ void Weapon::SelectTarget()
                 TraceGate(c_shot,1);
 
                 if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF())) {
-                    const bool Direct = c_shot->IsTracking(ship);
+                    const bool Direct = c_shot->IsTracking(ship) ||
+                        (Defense && SSWPointDefence::Inbound(*ship,*c_shot));
                     if (!Direct && !contact->Threat(ship)) {
                         if (!Assist || !contact->HasFix() || !ship->IsHostileTo(c_shot) ||
                             c_shot->GetRegion() != ship->GetRegion() || c_shot->IsPrimary() ||

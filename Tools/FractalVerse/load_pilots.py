@@ -158,9 +158,10 @@ def analyze(out,name,count,windows,stats,folders):
             travelled=math.dist(prev["first"],prev["last"])
             print(pilot["region"],"travelled",round(travelled,2),"restart gap",round(gap,2),flush=True)
             assert travelled>50 and gap<travelled*.5
-    for region in ("Janek","Trellis"):
+    single=(out/(name+".single")).exists()
+    for region in (("Janek",) if single else ("Janek","Trellis")):
         group=[p for p in report["pilots"] if p["region"]==region]
-        assert len(group)==count//2,(region,len(group))
+        assert len(group)==(count if single else count//2),(region,len(group))
     assert len({p["clean"]["hull"] for p in report["pilots"]})==count
     for p in report["pilots"]:
         for phase in windows:

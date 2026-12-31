@@ -176,3 +176,14 @@ Offline WSL Linux worker 5a83b801eecc and 64 headless Win64 clients 313e3b27a33e
 | Recovery | 30.00 | 35.40 | 37.83 | 142/10847 |
 
 A 57.20 ms interval coincided with range startup outside the steady windows. During loss the estimated main-thread CPU p95 was 24.57 ms. This test does not establish single-region dogfight capacity or rendered client performance.
+
+### Single-region point defence, 2026-12-31
+
+WSL development worker 668e02961777, headless Win64 pilots 313e3b27a33e. All 64 Falcons attacked one stationary Orion at a time in Janek, with protected pilots and replacement defenders as in capture 4. Orion alone has six Vanguards and four Phalanx cannons. The earlier Orion group exercise seeded tracks, skipped seeker delay and included Mk7 escorts.
+
+Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add --patrol for the separate 15 km attack at elevations +/-9 and +/-27 degrees. Run load_pilots.py with the corresponding directory and 64, then flight_metrics.py against that directory. No live server needed.
+
+- Capture 5 before the fix had one intercept and 117/122 logged impacts without tracks. Capture 6 showed that early seeker assignment alone failed. Vectors exclude carriers from their target mask. Powered capital sensors now check hostile missiles on closing collision paths independently of seeker lock.
+- Capture 7 after the fix still failed the flat interception check. 67/132 impacts had no track, 63 were deck or arc blocked and two tracked without release. Zero kills. The launch radius is inside the 5 km Vanguard minimum and both missiles' 10 km minimum. Keep this stress case separate.
+- Capture 8 passed 15 km combat verification. 256 launches, 52 kills (25 Phalanx, 27 Vanguard), 90 logged impacts. All 16 untracked impacts followed samples showing depleted hull. Other unaccounted launches are not confirmed kills. Different geometry prevents a direct kill-rate comparison with capture 5.
+- Mean server rate was 30.00 Hz in each capture 8 window. Clean/loss/recovery p99 intervals were 55.03/33.85/43.59 ms with 25/0/8 intervals above 40 ms. Loss measured 4.97%. Prediction gaps remain (1624/8932, 3894/28210, 2533/10851). Consistent pacing remains open.

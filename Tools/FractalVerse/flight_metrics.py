@@ -36,9 +36,11 @@ def summarize(root):
             if "[PlayerFlight]" in line]
     assert len(flights)==64 and len(windows)==3
     combat=(root/"run1.combat").exists()
+    areas={"Janek"} if (root/"run1.single").exists() else {"Janek","Trellis"}
+    size=64//len(areas)
     # A destroyed guard can leave the final snapshot during recovery.
-    assert all(p["visible"] in ((32,33) if combat else (32,)) for p in flights)
-    assert all(sum(p["region"]==region for p in flights)==32 for region in ("Janek","Trellis"))
+    assert all(p["visible"] in ((size,size+1) if combat else (size,)) for p in flights)
+    assert all(sum(p["region"]==region for p in flights)==size for region in areas)
     # Discovery publishes every two seconds. Discard the first publication
     # interval in both clean windows to exclude stale seat counts.
     windows["clean"][0]+=2.
@@ -80,7 +82,7 @@ def summarize(root):
                     if " systems=" in line:
                         assert int(re.search(r"systems=(\d+)",line)[1])>0,line
                         cockpit.add(log.parent.name)
-                        if combat and " visible=33 " in line:
+                        if combat and f" visible={size+1} " in line:
                             saw_guard.add(log.parent.name)
     attempted,dropped=map(sum,zip(*run["packets"].values()))
     assert len(cockpit) in (0,64)
@@ -98,9 +100,15 @@ def summarize(root):
         summary["combat"]=dict(guards=guards,clientsWithGuard=len(saw_guard),clientsWithShots=sum(p["combat"]["peak"]>0 for p in flights),
             clientsWithMissiles=sum(p["combat"]["guided"] for p in flights),
             pilotsRequestingMissiles=sum(p["combat"]["volleys"]>0 for p in flights))
+        from collections import Counter
+        summary["combat"]["impactReasons"]=dict(Counter(
+            line.split("[ScreenImpact] ")[1] for line in lines if "[ScreenImpact] " in line))
+        summary["combat"]["killsByWeapon"]=dict(Counter(
+            line.split("[ScreenKill] ")[1].split(" target=")[0] for line in lines if "[ScreenKill] " in line))
         summary["combat"]["verified"]=(
-            set(guards)=={"Janek","Trellis"} and len(saw_guard)==64 and
-            all(all(g.get(key,0)>0 for key in ("bolts","missiles","defense","intercepts","damage"))
+            set(guards)==areas and len(saw_guard)==64 and
+            all(g.get("gunners")==size and g.get("launchers")==size and
+                all(g.get(key,0)>0 for key in ("bolts","missiles","defense","intercepts","damage"))
                 for g in guards.values()) and
             summary["combat"]["pilotsRequestingMissiles"]==64 and
             summary["combat"]["clientsWithShots"]==64 and

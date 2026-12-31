@@ -289,6 +289,11 @@ void SimShot::ReportScreenImpact(Ship* Victim) const
 {
     if (!Victim || primary || !design || !design->guided || design->probe || design->decoy_type ||
         design->damage <= 0 || Victim->GetIFF()==GetIFF()) return;
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    static const bool RangeTest=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat"));
+    if (RangeTest)
+        UE_LOG(LogTemp,Display,TEXT("[ScreenImpact] %hs %hs"),design->name.data(),ScreenOutcome(Victim->GetIFF()));
+#endif
     if (auto* Stats=ShipStats::Find(Victim->GetName())) {
         const FString Detail = FString::Printf(TEXT("#%d  %hs"),GetIdentity(),ScreenOutcome(Victim->GetIFF()));
         Stats->AddEvent(ESimEvent::POINT_DEFENCE,TCHAR_TO_UTF8(*Detail));
@@ -347,6 +352,10 @@ bool SimShot::TryIntercept()
     if (auto* WorldSim = Sim::GetSim())
         WorldSim->CreateExplosion(Incoming->GetLocation(), Incoming->GetVelocity(),
             EExplosionType::SHOT_BLAST, 20.f, 1.f, GetRegion());
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
+        UE_LOG(LogTemp,Display,TEXT("[ScreenKill] %hs target=%d"),design->name.data(),Incoming->GetIdentity());
+#endif
 #if WITH_EDITOR
     if (FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
         UE_LOG(LogTemp, Display, TEXT("[SalvoHit] %s gun=%s target=%s incoming=%d round=%d"),

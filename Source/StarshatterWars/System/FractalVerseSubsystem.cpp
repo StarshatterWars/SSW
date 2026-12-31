@@ -164,11 +164,18 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
             Record.Position=FVector(3000.*(Slot-1),250.*(Slot-1),30000.);
             Record.Heading=FVector(0,0,1);
             Record.Up=FVector(0,1,0);
-            if (Split && Seats==64 && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
+            if (Seats==64 && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
             {
-                const double Angle=2.*PI*((Slot-1)/2)/32.;
+                const double Angle=2.*PI*(Split ? ((Slot-1)/2)/32. : (Slot-1)/64.);
                 Record.Heading=FVector(FMath::Sin(Angle),0,FMath::Cos(Angle));
-                Record.Position=FVector(0,0,30000)-Record.Heading*4500.;
+                const bool Patrol=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePatrolRange"));
+                if (Patrol)
+                {
+                    const double Elevation=((Slot-1)%4-1.5)*PI/10.;
+                    Record.Heading=Record.Heading*FMath::Cos(Elevation)+FVector(0,FMath::Sin(Elevation),0);
+                    Record.Up=(FVector(0,1,0)-Record.Heading*Record.Heading.Y).GetSafeNormal();
+                }
+                Record.Position=FVector(0,0,30000)-Record.Heading*(Patrol ? 15000. : 4500.);
                 Record.Hull.LoadoutStations={1,2,2,1}; // Falcon Ship Strike
             }
         }
@@ -381,7 +388,7 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
     static const bool CombatRange=[] {
         FString Adapter;
         const auto* Args=FCommandLine::Get();
-        return FParse::Param(Args,TEXT("SSWOfflineCombat")) && FParse::Param(Args,TEXT("SSWOfflineSplit")) &&
+        return FParse::Param(Args,TEXT("SSWOfflineCombat")) &&
             FParse::Param(Args,TEXT("SSWOfflinePair")) && FParse::Param(Args,TEXT("NullRHI")) &&
             FParse::Value(Args,TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1");
     }();
