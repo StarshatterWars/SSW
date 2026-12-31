@@ -8,4 +8,19 @@ Linux production uses Environment=SSW_NPC_REPORTING=1 in the ssw-economy service
 
 Only evicted NPC Job/ and Freight/ rows are archived. Times are UTC archive times. The checkpoint contains the last committed batch for replay. The consumer stops at a sequence gap. Investigate queued files rather than removing them. Keep the SQLite cursor and reports with the same world. Detail expires at seven days, daily totals at 90 days and monthly totals persist. Market series retain up to 288 samples over 24 simulation hours. Seven daily and four weekly gzip snapshots cover economy.json only. Preserve authority keys, campaign files and the reporting database separately. Backups are local to the host.
 
-Run Tools/FractalVerse/Get-UniverseReport.ps1 with the authorized laptop SSH key. Open Website/public/ops/index.html and choose the exported JSON in Downloads. The static viewer has no data endpoint, uploads or secrets. Never publish a private checkpoint. The launcher reads aggregate status through its existing connection.
+Run Tools/FractalVerse/Get-UniverseReport.ps1 with the authorized laptop SSH key. Open Website/offline-ops/index.html and choose the exported JSON in Downloads. The static viewer has no data endpoint, uploads or secrets. Never publish a private checkpoint. The launcher reads aggregate status through its existing connection.
+
+## Live dashboard
+
+The public /ops/ URL redirects to https://ops.starshatterwars.com:8443/ops/.
+The game retains port 443. Only ACME validation and a redirect use port 80.
+Deploy Website/ops-private separately from Netlify. Use Tools/Hosting/ops
+for nginx, tmpfiles and systemd. Keep the bcrypt password file outside
+the site root and all repositories. The Windows credential is stored in
+the operator's local profile using Windows account encryption.
+
+The timer publishes an atomic aggregate snapshot every 15 seconds into
+/run/ssw-dashboard. Check ssw-ops-refresh.service if data becomes stale.
+Verify anonymous GETs to both the dashboard and status.json return 401
+and that authenticated snapshots advance. Check certbot.timer and the
+nginx deploy hook after certificate changes.

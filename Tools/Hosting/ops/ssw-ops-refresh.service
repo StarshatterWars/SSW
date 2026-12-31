@@ -1,0 +1,20 @@
+[Unit]
+Description=Generate a read-only FractalVerse dashboard snapshot
+After=ssw-economy.service
+
+[Service]
+Type=oneshot
+User=ssw-economy
+Group=ssw-economy
+UMask=0027
+ExecStart=/usr/bin/python3 -I /opt/ssw/ops/admin_report.py --publish /run/ssw-dashboard/status.json
+ProtectSystem=strict
+ReadWritePaths=/run/ssw-dashboard
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+TimeoutStartSec=12s

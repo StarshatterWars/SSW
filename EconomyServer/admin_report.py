@@ -1,4 +1,4 @@
-"""Emit only public catalog counts and aggregate operational statistics via SSH."""
+"""Read-only operational snapshot for SSH and the private dashboard."""
 import json
 from pathlib import Path
 import sqlite3
@@ -24,6 +24,27 @@ def report(root, s):
         conn.close()
     return dict(format='ssw-admin-1',snapshot=data)
 
+def publish(destination, packet):
+    # The web process can read only this projection, never the save or its keys.
+    from tempfile import NamedTemporaryFile
+    with NamedTemporaryFile(dir=destination.parent, delete=False, mode="w") as stream:
+        temp = Path(stream.name)
+        try:
+            json.dump(packet, stream, allow_nan=False)
+            stream.flush()
+            temp.chmod(0o640)
+            temp.replace(destination)
+        finally:
+            temp.unlink(missing_ok=True)
+
 if __name__=='__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--publish', type=Path)
+    args = parser.parse_args()
     with urlopen('http://127.0.0.1:17881/status',timeout=8) as response:
-        print(json.dumps(report(Path('/var/lib/ssw-economy/live'),json.load(response))))
+        packet = report(Path('/var/lib/ssw-economy/live'),json.load(response))
+    if args.publish:
+        publish(args.publish,packet)
+    else:
+        print(json.dumps(packet))
