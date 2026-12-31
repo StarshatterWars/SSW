@@ -49,6 +49,7 @@ def running(exe, data, state):
             assert response.status == expected, (path, response.status, expected)
             return json.load(response)
 
+    call.endpoint = f"http://127.0.0.1:{port}"
     proc = subprocess.Popen([exe, "--data", data, "--state", state, "--port", str(port),
                              "--await-bootstrap"], stdout=subprocess.DEVNULL)
     try:

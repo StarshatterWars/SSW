@@ -1,0 +1,70 @@
+"""WSL side of the sequential split-system restart and capacity checks."""
+from packaged_fleet import DATA, bootstrap, running, setup, worker
+from pathlib import Path
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import uuid
+
+
+def run(service,out,count):
+    assert count in (2,64)
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        work=Path(tmp)
+        binary=setup(work)
+        state=work/"adapter"
+        state.mkdir()
+        pilots=work/"pilots"
+        instance=str(uuid.uuid4())
+        for i in range(1,3 if count==2 else 2):
+            name=f"run{i}"
+            with running(service,DATA,state) as call:
+                if i==1:
+                    world=bootstrap(call,state)
+                else:
+                    assert call("/v1/universe")["worldId"]==world
+                    config=state/"services.json"
+                    settings=json.loads(config.read_bytes())
+                    settings["economy"]["endpoint"]=call.endpoint
+                    config.write_text(json.dumps(settings))
+                samples=[]
+                with worker(binary,pilots,state,out,name,17883,
+                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}","-SSWOfflineSplit"],instance,720) as p:
+                    (out/(name+".ready")).write_text(str(count))
+                    until=time.monotonic()+680
+                    while not (out/(name+".stop")).exists():
+                        assert p.poll() is None and time.monotonic()<until
+                        for status in pilots.rglob("status.json"):
+                            s=json.loads(status.read_bytes())
+                            if s["processId"]!=p.pid: continue
+                            proc=Path(f"/proc/{p.pid}")
+                            cpu=(proc/"stat").read_text().split()
+                            rss=int(re.search(r"VmRSS:\s+(\d+)",(proc/"status").read_text())[1])
+                            samples.append([time.time(),s["connectedClients"],s["revision"],
+                                rss,(int(cpu[13])+int(cpu[14]))/os.sysconf("SC_CLK_TCK")])
+                        time.sleep(.5)
+                (out/(name+".samples.json")).write_text(json.dumps(samples))
+                log=(out/(name+".log")).read_text(errors="replace")
+                ids=re.findall(r"Provisioned server hull (\S+) object=",log)
+                print(name,"peak clients",max((r[1] for r in samples),default=0),
+                      "hulls",len(set(ids)),"exit",p.returncode,flush=True)
+                assert p.returncode==0 and ": Error:" not in log and "Fatal error:" not in log
+                assert len(set(ids))==count and max(r[1] for r in samples)==count
+                uid,revision=re.search(r"Server world ready: (\w+) revision (\d+)",log).groups()
+                seats=re.findall(r"\[PairSeat\] (OfflineSeat\d+)",log)
+                assert len(seats)==len(ids)==count and len(set(seats))==count
+                if i==1:
+                    original=dict(zip(seats,ids))
+                    first_uid=uid
+                else:
+                    assert dict(zip(seats,ids))==original and uid==first_uid and int(revision)>0
+        print("PASS",count,"pilots",flush=True)
+
+
+if __name__=="__main__":
+    if not __debug__: raise RuntimeError("Assertions required")
+    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3]))

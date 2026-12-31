@@ -24,8 +24,11 @@ def read_responses(pipe, inbox):
         inbox.put((port, pipe.read(size)))
 
 
-def relay(sock, bridge, inbox, rng, sequence, backlog, stats, impaired):
+def relay(sock, bridge, inbox, rng, sequence, backlog, stats, impaired, traffic=None):
     def schedule(direction, port, data):
+        if traffic is not None:
+            traffic[direction]+=len(data)
+            traffic["peakRelayQueue"]=max(traffic["peakRelayQueue"],len(backlog)+1)
         delay = 0
         if impaired:
             counters = stats.setdefault(f"{port}-{direction}", [0, 0])

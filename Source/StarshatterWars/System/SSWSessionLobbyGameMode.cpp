@@ -1500,7 +1500,12 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         ClientMissionLevel = nullptr;
         bMissionMapRequested = false;
     }
-    if (GetNetMode() == NM_Client && IsLocalController() && !bMissionMapRequested && !State->MissionMap.IsEmpty())
+    bool StreamMission=true;
+#if UE_BUILD_DEVELOPMENT
+    // The load harness reads replicated flight data directly, without a visual scene.
+    StreamMission=!(GUsingNullRHI && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")));
+#endif
+    if (StreamMission && GetNetMode() == NM_Client && IsLocalController() && !bMissionMapRequested && !State->MissionMap.IsEmpty())
     {
         bMissionMapRequested = true;
         bool bStreamingStarted = false;
@@ -1559,6 +1564,13 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         UE_LOG(LogTemp,Display,TEXT("[PairFlight] t=%.3f hull=%lld sent=%lld ack=%lld speed=%.3f pending=%u predicted=%d offset=%.4f pos=%s"),
             T,MissionShipId,NextFlightSequence,OwnerMotion.Ack,Fighter->Velocity.Size(),LocalMotion.History.Count,
             Predicted,LocalMotion.Offset.Size(),*OwnerMotion.Position.ToString());
+        if (FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")))
+        {
+            if (NextFlightSequence%10==1)
+                UE_LOG(LogTemp,Display,TEXT("[LoadFlight] region=%s hull=%lld visible=%d dt=%.6f"),
+                    *Fighter->Region,MissionShipId,State->MissionShips.Num(),DeltaTime);
+            return;
+        }
         for (const auto& Peer : State->MissionShips)
             if (Peer.ObjectId!=MissionShipId && Peer.Velocity.Size()>1.)
                 UE_LOG(LogTemp,Display,TEXT("[PairPeer] hull=%lld time=%.4f speed=%.3f"),Peer.ObjectId,Peer.SampleSeconds,Peer.Velocity.Size());

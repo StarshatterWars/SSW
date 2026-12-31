@@ -1,4 +1,4 @@
-# Alpha Phase 9 — Persistent fleets and multiplayer
+# Alpha Phase 9 â€” Persistent fleets and multiplayer
 
 The first milestone is two independent pilots seeing the same fleet at the same simulation time, even when they join minutes apart. Test in WSL before proposing any change to the Netherlands service.
 
@@ -51,12 +51,12 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [x] Seed the order of battle once. Persist hull membership, formation slots, routes, velocity, orders, damage, ammunition, fuel, cargo and repairs.
 - [x] Advance distant fleets on timestamped routes. Verify nearby hulls, system traffic and galaxy summaries. Compare five route samples after checkpoint reload with an independent prediction.
 - [x] Measure prediction error, packet-arrival jumps and frame corrections under synthetic delay, jitter, 5% loss, a burst outage and reordered samples at 30, 60 and 120 Hz.
-- [x] Acknowledge applied controls and replay only outstanding pilot inputs. WSL94-1231-3 passed 119 Unreal NullRHI checks. A 400 ms replay averaged 2.063 µs inertial, 2.363 µs atmospheric and 2.834 µs arcade across 1,000 trials each. This measures the motion calculation, excluding network transport and rendering.
-- [ ] Measure correction tails in a real multiplayer flight with network impairment.
+- [x] Acknowledge applied controls and replay only outstanding pilot inputs. WSL94-1231-3 passed 119 Unreal NullRHI checks. A 400 ms replay averaged 2.063 Âµs inertial, 2.363 Âµs atmospheric and 2.834 Âµs arcade across 1,000 trials each. This measures the motion calculation, excluding network transport and rendering.
+- [x] Measure correction tails in a real multiplayer flight with network impairment. See the WSL94-1231-5 measurements below.
 - [ ] Transfer authority to the regional Unreal server for combat and back afterwards. Require versioned acknowledgement, reject stale writes and recover an interrupted handoff.
 - [x] In WSL, test late join, competing lease requests, duplicate messages, interrupted transfers and paired gate transit. Verify a single formation in the destination and unique local hulls.
 - [x] Terminate a Linux worker mid-lease and recover on a second process. Repeat with two headless Unreal automation workers. Verify real timeout, prior-owner rejection, losses and return to universe authority.
-- [ ] Repeat with two packaged dedicated servers running a combat simulation.
+- [x] Repeat with two packaged dedicated servers running a scripted combat simulation. Direct structural hits exercise persistence. Automated weapon engagements and production worker routing remain separate checks.
 
 ## 4. Mining
 
@@ -78,8 +78,28 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 ## 6. Acceptance
 
 - [ ] Compare two independent clients in the same region and different systems through restart. Test campaign saves separately from Freeverse.
-- [ ] Measure WSL server cost at 64 players, including network delays and loss. Log simulation time, queue depth, memory, traffic, corrections and client frame times.
-- [ ] Run rendered checks sequentially on Classic at native 1920 x 1080, with two-minute cooling breaks, a 51°C start limit and a 65°C cutoff. Target at least 95% of frames within 16.67 ms.
+- [x] Measure WSL server cost at 64 players, including network delays and loss. Log tick cadence, pending inputs, memory, traffic, corrections and headless client frame times.
+- [ ] Run rendered checks sequentially on Classic at native 1920 x 1080, with two-minute cooling breaks, a 51Â°C start limit and a 65Â°C cutoff. Target at least 95% of frames within 16.67 ms.
 - [ ] Verify backup restoration before scheduling a Netherlands rollout. Recheck persistence after deployment.
 
 See [the full roadmap](AlphaCompletionRoadmap.md) for orbital data and mining rules. GROPOS and Strike Wing follow in Phase 10.
+
+## WSL94-1231-5 offline acceptance
+
+Packaged Development workers and QA launcher clients used NullRHI, existing cooked content and disposable loopback state. The Linux executable SHA-256 started with e93ee0ae6814df9c. The live service was untouched.
+
+1. Two concurrent Linux workers listened on ports 17884 and 17885. Only the primary claimed Orison's formation.
+2. The primary accepted version 2 and checkpointed version 3. Replaying the same request left one survivor pair and one hulk. The fixture applies deterministic post-shield hull damage.
+3. After SIGKILL, immediate takeover failed. After the actual 120 s lease the standby restored Halberd at 22,000/25,000 with nine Mk7 rounds and 41% fuel, then returned it at 19,000. Orison survived, Shearwater stayed destroyed and Northwake remained a single wreck. Stale return rejected. Universe restart preserved the result.
+4. Two pilots in Janus/Janek and Solus/Trellis each saw one hull. Full client, dedicated server and service restart retained their world and hull IDs. First samples were 42.84 m and 45.47 m beyond the last respective client samples. The server continued for about 0.8 s during shutdown. This checks survival of flight progress, not frame-exact equivalence. Separate campaign_sessions checks passed including restart and corrupt-campaign isolation.
+5. All 64 pilots flew throughout three measured windows, 32 per region. Each client reported 32 ships at the end. Random delays were 80–160 ms each way with 10,255 of 206,877 datagrams dropped. No input acknowledgement regressed. Peak scheduled relay queue was 1,003 packets.
+
+| Window | Server ticks/s estimated from log frames | Linux worker CPU cores | Peak RSS MiB | Downstream payload Mbit/s | Median pending inputs | Smoothing offset p95 / max m | Sampled client p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Clean 12 s | 29.0 | 0.65 | 499 | 22.95 | 2 | 0.203 / 0.315 | 66.67 |
+| Impaired 30 s | 25.0 | 0.91 | 500 | 34.31 | 11 | 0.279 / 4.829 | 66.73 |
+| Recovery 12 s | 29.4 | 0.63 | 497 | 23.38 | 2 | 0.233 / 0.650 | 66.68 |
+
+Clients were capped at 15 Hz without visual map streaming. These figures exclude rendered performance. The offset is the local smoothing buffer, not an independent measurement of authoritative position error. Investigate the dip below 30 Hz and pilot 25's peak following an acknowledgement advance from 1430 to 1436.
+
+To repeat, stage the matching binaries under Saved/PairCook, build the launcher with SSWPackageProbe into Saved/FleetLauncher and use new output folders. Run EconomyServer/tests/packaged_fleet.py in WSL with the Linux universe executable and an output folder. For each pilot test, start EconomyServer/tests/pilot_runs.py with those two arguments and a count of 2 or 64. Run Tools/FractalVerse/load_pilots.py on Windows against the same output folder and count. Wait for both processes to finish before starting another run. Test artifacts are under Saved/fvcheck in fleet1231-2, pilots2-1231-1 and pilots64-1231-1.

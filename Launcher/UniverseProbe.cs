@@ -194,11 +194,13 @@ internal static class UniverseProbe
         }
         else if (args[1]=="pair")
         {
+            bool capacity=Environment.GetEnvironmentVariable("SSW_QA_LOAD")=="1";
+            if (capacity) start.ArgumentList.Add("-SSWOfflineLoad");
             string config=Path.Combine(folder,"services.json");
             File.WriteAllText(config, """{"schema":1,"revision":1,"economy":{"endpoint":"http://127.0.0.1:18989","autoStartLocal":false}}""");
             foreach (var option in new[]{"-NullRHI","-unattended","-NoEOS","-NoSteam","-NoAnalytics",
                 "-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:GameInstanceClass=/Script/StarshatterWars.SSWGameInstance",
-                "-SSWOfflinePair","-ExecCmds=t.MaxFPS 60","-SSWServicesConfig="+config,
+                "-SSWOfflinePair",capacity ? "-ExecCmds=t.MaxFPS 15" : "-ExecCmds=t.MaxFPS 60","-SSWServicesConfig="+config,
                 "-SSWEconomyStateDir="+Path.Combine(folder,"adapter"),
                 "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
                 "-ini:Engine:[OnlineSubsystemEOS]:bEnabled=false"})

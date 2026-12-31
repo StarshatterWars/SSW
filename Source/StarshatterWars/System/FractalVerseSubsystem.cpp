@@ -104,8 +104,17 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     const bool PairTest = FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePair")) &&
         FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) &&
         FParse::Value(FCommandLine::Get(),TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1");
+    int32 Seats=2;
+    FParse::Value(FCommandLine::Get(),TEXT("SSWOfflineSeats="),Seats);
+    Seats=FMath::Clamp(Seats,1,FFractalVerseStatus::ClientLimit);
+    const bool Split=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineSplit"));
     if (PairTest)
-        Directory=FPaths::ProjectSavedDir()/TEXT("OfflinePair")/FGuid::NewGuid().ToString();
+    {
+        Directory=FPaths::ProjectSavedDir()/TEXT("OfflinePair");
+        FGuid Run;
+        if (!FGuid::Parse(InstanceId,Run)) Run=FGuid::NewGuid();
+        Directory/=Run.ToString();
+    }
 #endif
     auto& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
     PlatformFile.CreateDirectoryTree(*Directory);
@@ -123,15 +132,22 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     if (!bReady)
     { UE_LOG(LogTemp, Error, TEXT("[FractalVerse] Refusing to replace unreadable universe: %s"), *Reason); return; }
 #if UE_BUILD_DEVELOPMENT && UE_SERVER
-    if (PairTest && Authority.Read().Pilots.IsEmpty())
+    if (PairTest && Authority.Read().Pilots.Num()==Seats)
+        OfflineSeats=Seats;
+    else if (PairTest && Authority.Read().Pilots.IsEmpty())
     {
-        for (int32 Slot=1; Slot<=2; ++Slot)
+        for (int32 Slot=1; Slot<=Seats; ++Slot)
         {
             const FName Key(*FString::Printf(TEXT("OfflineSeat%d"),Slot));
             if (!Authority.EnsurePilot(Key,Reason)) return;
             auto& Record=Authority.World.PlayerShips.Add(Key);
             Record.System=TEXT("Janus");
             Record.Region=TEXT("Janek");
+            if (Split && Slot%2==0)
+            {
+                Record.System=TEXT("Solus");
+                Record.Region=TEXT("Trellis");
+            }
             Record.Hull.HullId=FGuid::NewGuid();
             Record.Hull.Design=TEXT("Falcon");
             Record.Hull.Name=Key.ToString();
@@ -139,7 +155,7 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
             Record.Heading=FVector(0,0,1);
             Record.Up=FVector(0,1,0);
         }
-        OfflineSeats=2;
+        OfflineSeats=Seats;
     }
 #endif
     Authority.SynchronizeClock(FDateTime::UtcNow().ToUnixTimestamp());
@@ -307,9 +323,35 @@ bool UFractalVerseSubsystem::Submit(const FFractalVerseAccess& Access, const FFr
     return false;
 }
 
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+#include "OfflineFleetProbe.inl"
+#endif
+
 void UFractalVerseSubsystem::Tick(float DeltaSeconds)
 {
     if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds<=0) return;
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+    static const bool Probe=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineFleet"));
+    if (Probe && Role==EFractalVerseRole::Server && bReady && bPersistenceReady && TestExitDeadline>0.)
+    {
+        static bool Done=false;
+        FString Host,Worker,Dir;
+        if (!Done && FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) &&
+            FParse::Value(FCommandLine::Get(),TEXT("MULTIHOME="),Host) && Host==TEXT("127.0.0.1") &&
+            FParse::Value(FCommandLine::Get(),TEXT("SSWProbeWorker="),Worker) &&
+            (Worker==TEXT("primary") || Worker==TEXT("standby")) &&
+            FParse::Value(FCommandLine::Get(),TEXT("SSWEconomyStateDir="),Dir) &&
+            IFileManager::Get().FileExists(*(Dir/(Worker+TEXT(".go")))))
+        {
+            Done=true;
+            const bool Ready=EnsureFlightWorld(TEXT("Jarnell"),TEXT("Jarnell"));
+            const bool OK=Ready && SSWOfflineFleet::Exercise(Dir,Worker,
+                FindFractalRegion(Sim::GetSim(),TEXT("Jarnell"),TEXT("Jarnell")));
+            UE_LOG(LogTemp,Display,TEXT("[FleetProbe] %s complete=%d world=%d"),*Worker,OK,Ready);
+            FFileHelper::SaveStringToFile(OK?TEXT("pass"):TEXT("fail"),*(Dir/(Worker+TEXT(".result"))));
+        }
+    }
+#endif
     FlightElapsed+=DeltaSeconds;
     // Carry fractional time at 30 Hz instead of silently sampling controls at 15 Hz.
     if (FlightElapsed>=.05)
