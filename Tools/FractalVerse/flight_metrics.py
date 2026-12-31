@@ -35,7 +35,9 @@ def summarize(root):
     frames=[(stamp(line),int(line[26:29])) for line in lines
             if "[PlayerFlight]" in line]
     assert len(flights)==64 and len(windows)==3
-    assert all(p["visible"]==32 for p in flights)
+    combat=(root/"run1.combat").exists()
+    # A destroyed guard can leave the final snapshot during recovery.
+    assert all(p["visible"] in ((32,33) if combat else (32,)) for p in flights)
     assert all(sum(p["region"]==region for p in flights)==32 for region in ("Janek","Trellis"))
     # Discovery publishes every two seconds. Discard the first publication
     # interval in both clean windows to exclude stale seat counts.
@@ -47,6 +49,7 @@ def summarize(root):
     # decay frames would turn one large correction into several incidents.
     corrections={k:[] for k in windows}
     cockpit=set()
+    saw_guard=set()
     for log in (root/"run1").glob("*/client.log"):
         sent={}
         previous=0
@@ -77,11 +80,31 @@ def summarize(root):
                     if " systems=" in line:
                         assert int(re.search(r"systems=(\d+)",line)[1])>0,line
                         cockpit.add(log.parent.name)
+                        if combat and " visible=33 " in line:
+                            saw_guard.add(log.parent.name)
     attempted,dropped=map(sum,zip(*run["packets"].values()))
     assert len(cockpit) in (0,64)
     summary=dict(cockpits=len(cockpit),dropFraction=dropped/attempted)
     profile=root/"run1.profile.json"
     if profile.exists(): summary["profile"]=json.loads(profile.read_bytes())
+    if combat:
+        guards={}
+        for line in lines:
+            if "[Range] region=" not in line: continue
+            area=line.split("region=")[1].split()[0]
+            record=guards.setdefault(area,{})
+            for key,value in re.findall(r"(\w+)=([0-9.]+)",line):
+                record[key]=max(record.get(key,0),float(value))
+        summary["combat"]=dict(guards=guards,clientsWithGuard=len(saw_guard),clientsWithShots=sum(p["combat"]["peak"]>0 for p in flights),
+            clientsWithMissiles=sum(p["combat"]["guided"] for p in flights),
+            pilotsRequestingMissiles=sum(p["combat"]["volleys"]>0 for p in flights))
+        summary["combat"]["verified"]=(
+            set(guards)=={"Janek","Trellis"} and len(saw_guard)==64 and
+            all(all(g.get(key,0)>0 for key in ("bolts","missiles","defense","intercepts","damage"))
+                for g in guards.values()) and
+            summary["combat"]["pilotsRequestingMissiles"]==64 and
+            summary["combat"]["clientsWithShots"]==64 and
+            summary["combat"]["clientsWithMissiles"]==64)
     for row in traffic:
         phase=row["phase"]
         a,b=windows[phase]
@@ -148,4 +171,7 @@ def summarize(root):
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
     for arg in sys.argv[1:]:
-        print(json.dumps(summarize(Path(arg)),indent=2))
+        summary=summarize(Path(arg))
+        print(json.dumps(summary,indent=2))
+        if "combat" in summary and not summary["combat"]["verified"]:
+            raise SystemExit("Combat evidence incomplete")

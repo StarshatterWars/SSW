@@ -25,7 +25,8 @@ def local_logs(work,out,name):
                 shutil.copyfile(src,out/src.name)
 
 
-def run(service,out,count):
+def run(service,out,count,combat=False):
+    if combat and count!=64: raise ValueError("Combat requires 64 seats")
     assert count in (2,64)
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -48,10 +49,11 @@ def run(service,out,count):
                     config.write_text(json.dumps(settings))
                 samples=[]
                 with local_logs(work,out,name) as logs, worker(binary,pilots,state,logs,name,17883,
-                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}","-SSWOfflineSplit"],instance,720) as p:
+                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}","-SSWOfflineSplit"]+(["-SSWOfflineCombat"] if combat else []),instance,720) as p:
                     ready=out/(name+".ready")
                     pending=ready.with_suffix(".pending")
                     pending.write_text(str(count))
+                    if combat: (out/(name+".combat")).touch()
                     pending.replace(ready)
                     # Optional WSL main-thread trace. Buffer on the Linux side to
                     # keep disk and Windows file sharing off the sample path.
@@ -86,6 +88,8 @@ def run(service,out,count):
                       "hulls",len(set(ids)),"exit",p.returncode,flush=True)
                 assert p.returncode==0 and ": Error:" not in log and "Fatal error:" not in log
                 assert len(set(ids))==count and max(r[1] for r in samples)==count
+                if combat:
+                    assert set(re.findall(r"\[RangeStart\] region=(\w+)",log))=={"Janek","Trellis"},"Missing range defenders"
                 uid,revision=re.search(r"Server world ready: (\w+) revision (\d+)",log).groups()
                 seats=re.findall(r"\[PairSeat\] (OfflineSeat\d+)",log)
                 assert len(seats)==len(ids)==count and len(set(seats))==count
@@ -99,4 +103,5 @@ def run(service,out,count):
 
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
-    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3]))
+    if sys.argv[4:] not in ([],["--combat"]): raise SystemExit("Expected optional --combat")
+    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3]),combat="--combat" in sys.argv)

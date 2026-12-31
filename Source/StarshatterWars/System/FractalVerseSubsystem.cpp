@@ -40,6 +40,12 @@
 #if UE_SERVER
 #include "Misc/App.h"
 #include "FractalServerPacer.inl"
+#if UE_BUILD_DEVELOPMENT
+#include "Weapon.h"
+#include "WeaponGroup.h"
+#include "SimRegion.h"
+#include "OfflineCombatRange.inl"
+#endif
 #endif
 
 namespace
@@ -158,6 +164,13 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
             Record.Position=FVector(3000.*(Slot-1),250.*(Slot-1),30000.);
             Record.Heading=FVector(0,0,1);
             Record.Up=FVector(0,1,0);
+            if (Split && Seats==64 && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
+            {
+                const double Angle=2.*PI*((Slot-1)/2)/32.;
+                Record.Heading=FVector(FMath::Sin(Angle),0,FMath::Cos(Angle));
+                Record.Position=FVector(0,0,30000)-Record.Heading*4500.;
+                Record.Hull.LoadoutStations={1,2,2,1}; // Falcon Ship Strike
+            }
         }
         OfflineSeats=Seats;
     }
@@ -362,6 +375,18 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
             FFileHelper::SaveStringToFile(OK?TEXT("pass"):TEXT("fail"),*(Dir/(Worker+TEXT(".result"))));
         }
     }
+#endif
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    // OfflineSeats counts unclaimed seats. Start only after the last binding.
+    static const bool CombatRange=[] {
+        FString Adapter;
+        const auto* Args=FCommandLine::Get();
+        return FParse::Param(Args,TEXT("SSWOfflineCombat")) && FParse::Param(Args,TEXT("SSWOfflineSplit")) &&
+            FParse::Param(Args,TEXT("SSWOfflinePair")) && FParse::Param(Args,TEXT("NullRHI")) &&
+            FParse::Value(Args,TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1");
+    }();
+    if (CombatRange && OfflineSeats==0 && ControlledShips.Num()==64)
+        TickOfflineRange(InstanceId,ControlledShips);
 #endif
     FlightElapsed+=DeltaSeconds;
     // Carry fractional time at 30 Hz instead of silently sampling controls at 15 Hz.

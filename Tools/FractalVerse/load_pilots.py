@@ -36,6 +36,7 @@ def run(out,name,count,stress=False):
         if time.monotonic()>until: raise TimeoutError("No WSL worker")
         time.sleep(.5)
     assert int(ready.read_text())==count
+    combat=(out/(name+".combat")).exists()
     (out/(name+".profile.json")).write_text(json.dumps(profile))
     launcher=ROOT/"Saved/FleetLauncher/StarshatterWarsLauncher.exe"
     stage=ROOT/"Saved/PairCook/ClientStage/Windows"
@@ -77,7 +78,7 @@ def run(out,name,count,stress=False):
                     folder=out/name/f"p{i+1:02}"
                     folders.append(folder)
                     children.append(subprocess.Popen([launcher,"--verify-universe","pair",folder,stage],
-                        cwd=ROOT,env=dict(os.environ,SSW_QA_LOAD="1")))
+                        cwd=ROOT,env=dict(os.environ,SSW_QA_LOAD="1",SSW_QA_COMBAT="1" if combat else "0")))
                     time.sleep(.25)
                 until=time.monotonic()+90
                 while True:
@@ -132,6 +133,10 @@ def analyze(out,name,count,windows,stats,folders):
         assert len(regions)==1,regions
         pilot=dict(region=regions.pop(),visible=int(marks[-1][2]),
                    sampledFrameMs=[round(1000*float(v),2) for v in re.findall(r"\[LoadFlight\].*? dt=([0-9.]+)",log)])
+        if (out/(name+".combat")).exists():
+            observations=re.findall(r"\[RangeClient\] volleys=(\d+) shots=(\d+) guided=(\d+)",log)
+            pilot["combat"]=dict(volleys=max((int(a) for a,b,c in observations),default=0),
+                peak=max((int(b) for a,b,c in observations),default=0),guided=any(c=="1" for a,b,c in observations))
         flights=rows(f)[0]
         for label,point in (("first",flights[0]),("last",flights[-1])):
             pilot[label]=[float(point[k]) for k in "XYZ"]
@@ -164,7 +169,11 @@ def analyze(out,name,count,windows,stats,folders):
             assert row["ackEnd"]>row["ackStart"]+10 and row["predicted"]>10 and row["peakSpeed"]>1,p
     if count==64:
         assert len(stats)==128 and all(d>0 for n,d in stats.values())
-    print(name,"PASS",count,"pilots",flush=True)
+    if (out/(name+".combat")).exists():
+        assert all(p["combat"]["volleys"]>0 and p["combat"]["guided"] for p in report["pilots"]), "Missing missile traffic"
+        print(name,"Client checks passed. Verify server combat with flight_metrics.py",flush=True)
+    else:
+        print(name,"PASS",count,"pilots",flush=True)
 
 
 if __name__=="__main__":

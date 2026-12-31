@@ -162,3 +162,17 @@ Both captures ran 64 launcher clients at 15 Hz with NullRHI, 32 flying in each o
 | Aggregate downstream payload, Mbit/s | 25.05 | 26.00 |
 
 All pilots retained hull ownership, saw 32 local ships and received cockpit data. No acknowledgement regressions. Recovery had no missing predictions. The stress recovery offset p95 returned to 0.167 m. Baseline prediction gaps were less frequent than in captures 6 and 7, although the p95 residual increased slightly. Offsets measure remaining smoothing after blending. This covers flight without combat. It does not measure rendered responsiveness or the Netherlands host.
+
+### 64-pilot combat capture 4, 2026-12-31
+
+Offline WSL Linux worker 5a83b801eecc and 64 headless Win64 clients 313e3b27a33e. Local evidence in Saved/fvcheck/combat64-1231-4/analysis.json. Enable --combat on both pilot runners and validate with flight_metrics.py.
+
+32 Falcons per region at Janek and Trellis attacked stationary Orion-class defenders from 4.5 km. The sustained run protected the pilots and replaced destroyed carriers to keep 64 active for 54.7 seconds. The earlier unprotected run lost full flight concurrency after 5.91 seconds. All clients received guided tracks. The server observed 1,450 attacking bolts, 256 missiles, 1,742 defensive rounds and hull damage in both regions. Only two interceptions were recorded. Defensive effectiveness needs investigation.
+
+| Window | Mean Hz | p99 ms | Worst ms | Missing predictions |
+|---|---:|---:|---:|---:|
+| Clean after warmup | 30.00 | 33.55 | 37.02 | 40/8928 |
+| 4.98% packet loss | 30.00 | 33.44 | 35.13 | 63/28215 |
+| Recovery | 30.00 | 35.40 | 37.83 | 142/10847 |
+
+A 57.20 ms interval coincided with range startup outside the steady windows. During loss the estimated main-thread CPU p95 was 24.57 ms. This test does not establish single-region dogfight capacity or rendered client performance.

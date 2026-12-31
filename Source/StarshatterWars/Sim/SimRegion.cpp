@@ -780,6 +780,7 @@ void SimRegion::InsertObject(SimShot* shot)
     if (shot->IsDrone()) {
         auto* d = static_cast<Drone*>(shot);
         if (!drones.contains(d)) {
+            if (sim) sim->AssignNetworkObjectId(*shot);
             drones.append(d);
             bAdded = true;
         }

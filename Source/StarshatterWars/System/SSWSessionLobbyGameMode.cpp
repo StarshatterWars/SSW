@@ -405,10 +405,11 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             OutShips.Add(MoveTemp(State));
         }
 
-        ListIter<SimShot> Shots = Region->GetShots();
-        while (++Shots)
+        // Guided rounds live in the drone list. Both lists share the network
+        // object ID allocator and must be visible to the same regional audience.
+        for (const SimShot* Shot : Region->GetProjectiles())
         {
-            if (const SimShot* Shot = Shots.value())
+            if (Shot && !Shot->IsDecoy() && !Shot->IsProbe())
             {
                 FSSWReplicatedProjectileState& State = OutShots.AddDefaulted_GetRef();
                 State.ObjectId = Shot->GetObjID();
@@ -1606,7 +1607,31 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         const bool Predicted=LocalMotion.Present(OwnerMotion,T,PlayerState?PlayerState->GetPingInMilliseconds()*.0005:0.,Prediction,Orientation);
         if (Now-LastFlightInput<.05) return;
         LastFlightInput=Now;
-        SendFlightControls(FVector(0.,.08*FMath::Sin(T),0.),FVector::ZeroVector,
+        static const bool Combat=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")) &&
+            FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_QA_COMBAT"))==TEXT("1");
+        if (Combat)
+        {
+            // One isolated launcher process per pilot. Stagger both triggers.
+            static double Start=-1.;
+            if (Start<0. && State->MissionShips.ContainsByPredicate([](const auto& S){return S.Name.StartsWith(TEXT("RangeGuard"));}))
+                Start=T;
+            const bool Active=Start>=0.;
+            const double Elapsed=Active?T-Start:0.;
+            const double Phase=Elapsed+double(MissionShipId%32)*.25;
+            const bool Burst=Active && FMath::Fmod(Phase,8.)<.32;
+            SendFlightControls(FVector(0.,Active?.003*FMath::Sin(Elapsed):0.,0.),FVector::ZeroVector,
+                Active?15.f+3.f*FMath::Sin(Elapsed):0.f,false,Burst);
+            static int32 Volley=0;
+            if (Active && Volley<4 && Elapsed>=2.+(MissionShipId%32)*.31+Volley*12.)
+            {
+                ServerFireSecondary();
+                ++Volley;
+            }
+            if (Active && NextFlightSequence%30==0)
+                UE_LOG(LogTemp,Display,TEXT("[RangeClient] volleys=%d shots=%d guided=%d"),Volley,State->MissionProjectiles.Num(),
+                    State->MissionProjectiles.ContainsByPredicate([](const auto& S){return S.bMissile && S.ObjectId!=0;}));
+        }
+        else SendFlightControls(FVector(0.,.08*FMath::Sin(T),0.),FVector::ZeroVector,
             35.f+15.f*FMath::Sin(T*.65),false,false);
         UE_LOG(LogTemp,Display,TEXT("[PairFlight] t=%.3f hull=%lld sent=%lld ack=%lld speed=%.3f pending=%u predicted=%d offset=%.4f pos=%s"),
             T,MissionShipId,NextFlightSequence,OwnerMotion.Ack,Fighter->Velocity.Size(),LocalMotion.History.Count,
