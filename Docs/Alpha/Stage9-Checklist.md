@@ -17,6 +17,7 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [ ] Fly the three optional emergency yard defences and verify the released ships on campaign restart. Fort Talas Watch offers Borrowed Wings after the withdrawal to Jalah. Borova Fleet Command offers Second Watch after the loss of Titan. Marak Watch offers Last Standard during the Trocanther collapse. Each success releases a carrier and an available escort in that campaign. No timed or fleet-strength trigger applies.
 - [ ] Verify mobile light-carrier group deployment, simultaneous escort operations and recovery against a moving deck.
 - [ ] Fly both trainers in a rendered build. Check the two briefing-room handoffs, shutter timing, landing gear and external stores at the turnouts. Verify both trainers stay on station during a campaign deployment.
+- [x] Verify the offline campaign service locks the authored flight, queues excess pilots, fills vacant seats with AI at launch, records departures as losses and allocates a separate AI reserve flight. See `EconomyServer/tests/campaign_sorties.py`.
 - [ ] Connect authenticated multiplayer sortie travel and debriefs to the selected campaign session.
 - [ ] Give Freeverse a shared persistent timeline. Save a separate timeline per solo or co-op campaign, with its own clock, progression, fleet orders and casualties. Keep arena sessions isolated.
 - [ ] Define campaign membership, who can advance a mission, reconnect and host departure. Test joining another pilot at a different story point without overwriting either career.

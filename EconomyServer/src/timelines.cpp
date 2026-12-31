@@ -32,6 +32,38 @@ struct TimelineRegistry::Run {
 
     Run(const Catalog& seed, std::filesystem::path path):world(seed),file(std::move(path)) {}
 
+    bool online(const json& pilot) const {
+        return std::any_of(sessions.begin(), sessions.end(), [&](const auto& entry){
+            return entry.second.pilot==pilot.get_ref<const std::string&>();
+        });
+    }
+
+    // A disconnected pilot is a casualty, never an empty seat. Called while holding
+    // the run lock, including after a restart (leases are deliberately not restored).
+    void reconcile() {
+        auto& meta=world.state_.at("campaign");
+        if (!meta.contains("sortie")) return;
+        auto& flight=meta.at("sortie");
+        bool survivor=false, changed=false;
+        for (auto& slot:flight.at("slots")) {
+            if (slot.at("control")!="pilot") continue;
+            if (online(slot.at("pilotId"))) { survivor=true; continue; }
+            slot["control"]="lost";
+            changed=true;
+        }
+        if (!survivor) {
+            flight["outcome"]="lost";
+            meta["sortieHistory"].push_back(flight);
+            meta.erase("sortie");
+            changed=true;
+        }
+        if (changed) {
+            meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;
+            dirty=true;
+            save();
+        }
+    }
+
     void advance(Clock::time_point now) {
         if (failed) throw Error{503,"Campaign unavailable"};
         auto until=last;
@@ -43,6 +75,7 @@ struct TimelineRegistry::Run {
         }
         last=now;
         std::erase_if(sessions,[now](const auto& pair){return pair.second.expires<=now;});
+        reconcile();
     }
 
     void save() {
@@ -111,7 +144,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                     rows.push_back({{"worldId",id},{"campaignId",meta.at("campaignId")},{"leader",meta.at("leader")},
                         {"mode",meta.at("mode")},{"public",open},{"member",mine},{"invited",invited},
                         {"capacity",meta.at("mode")=="solo"?1:seats},{"pilots",members.size()},
-                        {"online",online},{"completed",meta.at("missions").size()}});
+                        {"online",online},{"inFlight",meta.contains("sortie")},{"completed",meta.at("missions").size()}});
                 }
                 // Don't retain an idle simulation just because somebody opened the browser.
                 std::lock_guard guard(registry_);
@@ -156,6 +189,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     auto& blocked=meta.at("revoked");
     if (op=="join") {
         if (!session.empty()) throw Error{400,"Join requires an adapter identity"};
+        if (meta.contains("sortie")) throw Error{409,"Flight roster locked until debrief"};
         const auto pilot=label(input,"pilotId");
         if (std::find(members.begin(),members.end(),pilot)==members.end()) {
             auto invite=std::find(invites.begin(),invites.end(),pilot);
@@ -180,6 +214,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     it->second.expires=now+lease;
     if (op=="leave") {
         run->sessions.erase(it);
+        run->reconcile();
         run->save();
         return {{"worldId",id},{"left",true}};
     }
@@ -222,8 +257,78 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         result["id"]=input.at("id");
         return result;
     }
-    if (meta.at("leader")!=pilot) throw Error{403,"Campaign leader required"};
-    if (op=="grant" || op=="revoke") {
+    const auto ownsSlot=[&](){
+        if (!meta.contains("sortie")) return false;
+        const auto& slots=meta.at("sortie").at("slots");
+        return std::any_of(slots.begin(),slots.end(),[&](const json& slot){
+            return slot.at("control")=="pilot" && slot.at("pilotId")==pilot;
+        });
+    };
+    if (op=="reserves") {
+        if (!ownsSlot()) throw Error{403,"Active flight crew required"};
+        auto& flight=meta.at("sortie");
+        if (flight.at("attemptId")!=label(input,"attemptId")) throw Error{409,"Wrong sortie"};
+        if (flight.contains("support")) return {{"worldId",id},{"campaign",meta}};
+        auto& ready=flight.at("ready");
+        if (ready.empty()) throw Error{409,"No serviceable squadron reserve"};
+        json support=json::array();
+        while (!ready.empty() && support.size()<2) {
+            support.push_back({{"aircraft",ready.front()},{"control","ai"}});
+            ready.erase(ready.begin());
+        }
+        flight["support"]=std::move(support);
+        flight["requestedBy"]=pilot;
+        meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;
+        run->dirty=true;
+        run->save();
+        return {{"worldId",id},{"campaign",meta}};
+    }
+    // The authority can finish a live sortie via a surviving pilot if its leader drops.
+    if (meta.at("leader")!=pilot && !(op=="complete" && !run->online(meta.at("leader")) && ownsSlot()))
+        throw Error{403,"Campaign leader required"};
+    if (op=="sortie") {
+        const auto mission=label(input,"missionId"), attempt=label(input,"attemptId");
+        if (input.at("expectedStep")!=meta.at("missions").size()) throw Error{409,"Stale campaign step"};
+        const auto& aircraft=input.at("aircraft");
+        const auto ready=input.value("ready",json::array());
+        if (!aircraft.is_array() || aircraft.empty() || aircraft.size()>64 || !ready.is_array() || ready.size()>64)
+            throw Error{400,"Invalid flight inventory"};
+        json seen=json::object();
+        for (const auto* list : {&aircraft,&ready}) for (const auto& entry:*list) {
+            if (!entry.is_string() || entry.empty() || entry.get_ref<const std::string&>().empty() ||
+                entry.get_ref<const std::string&>().size()>128 || seen.contains(entry.get<std::string>()))
+                throw Error{400,"Invalid or duplicate aircraft"};
+            seen[entry.get<std::string>()]=true;
+        }
+        if (meta.contains("sortie")) {
+            const auto& current=meta.at("sortie");
+            if (current.at("attemptId")==attempt && current.at("missionId")==mission &&
+                current.at("aircraft")==aircraft && current.at("inventory")==ready)
+                return {{"worldId",id},{"campaign",meta}};
+            throw Error{409,"Flight roster already locked"};
+        }
+        for (const auto& row:meta.at("missions")) if (row.at("attemptId")==attempt) throw Error{409,"Attempt closed"};
+        if (meta.contains("sortieHistory")) for (const auto& row:meta.at("sortieHistory"))
+            if (row.at("attemptId")==attempt) throw Error{409,"Attempt closed"};
+        json order=json::array(), slots=json::array();
+        const auto enqueue=[&](const json& who){
+            if (run->online(who) && std::find(order.begin(),order.end(),who)==order.end()) order.push_back(who);
+        };
+        if (meta.contains("waiting")) for (const auto& who:meta.at("waiting")) enqueue(who);
+        for (const auto& who:members) enqueue(who);
+        for (const auto& hull:aircraft) {
+            json slot={{"aircraft",hull},{"control","ai"}};
+            if (!order.empty()) {
+                slot["control"]="pilot";
+                slot["pilotId"]=order.front();
+                order.erase(order.begin());
+            }
+            slots.push_back(std::move(slot));
+        }
+        meta["waiting"]=order;
+        meta["sortie"]={{"missionId",mission},{"attemptId",attempt},{"slots",slots},
+                        {"aircraft",aircraft},{"inventory",ready},{"ready",ready}};
+    } else if (op=="grant" || op=="revoke") {
         if (meta.at("mode")!="coop") throw Error{403,"Solo campaign"};
         const auto target=label(input,"memberId");
         if (target==pilot) throw Error{409,"Cannot change leader membership"};
@@ -240,6 +345,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             if (meta.value("public",false)) blocked.push_back(target);
             members.erase(member);
             std::erase_if(run->sessions,[&](const auto& pair){return pair.second.pilot==target;});
+            run->reconcile();
         } else return {{"worldId",id},{"campaign",meta}};
     } else if (op=="complete") {
         const auto mission=label(input,"missionId"),attempt=label(input,"attemptId");
@@ -249,6 +355,15 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             return {{"worldId",id},{"campaign",meta}};
         }
         if (input.at("expectedStep")!=log.size()) throw Error{409,"Stale campaign step"};
+        if (meta.contains("sortieHistory")) for (const auto& row:meta.at("sortieHistory"))
+            if (row.at("attemptId")==attempt) throw Error{409,"Sortie closed"};
+        if (meta.contains("sortie")) {
+            auto& flight=meta.at("sortie");
+            if (flight.at("attemptId")!=attempt || flight.at("missionId")!=mission) throw Error{409,"Wrong sortie"};
+            flight["outcome"]="complete";
+            meta["sortieHistory"].push_back(flight);
+            meta.erase("sortie");
+        }
         log.push_back({{"attemptId",attempt},{"missionId",mission},{"leader",pilot},{"at",instant}});
     } else throw Error{404,"Unknown campaign operation"};
     meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;

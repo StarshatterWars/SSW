@@ -37,11 +37,20 @@ Only the trusted loopback adapter can send `X-SSW-Graduate` equal to the pilot I
 - A connected wingman can continue to view the run after the leader leaves. Only the leader can advance story progress. Leadership transfer and authentication of game clients are separate work.
 - Mission, membership and mining changes checkpoint before acknowledgement. Shutdown checkpoints active runs. Independent campaign and economy revisions are returned. A stale catalog requires migration.
 
+## Flight roster and support
+
+The trusted adapter sends `sortie` with the leader session, worldId, missionId, attemptId, expectedStep, the ordered `aircraft` IDs for the authored flight and optional `ready` IDs from the same squadron. The adapter must verify mission size, serviceability and inventory. The registry checks uniqueness and locks this snapshot. Never pass an untrusted client's list through.
+
+Online pilots from the previous queue take priority, then online members in membership order. AI fills empty seats at launch. Excess pilots stay in `waiting`. While `inFlight`, joins and reconnects are refused. Leaving, revocation or session expiry marks that seat lost. Losing all human seats closes the attempt without advancing the story. Service restarts invalidate sessions and therefore count as disconnects.
+
+An active pilot sends `reserves` with worldId and attemptId. The response contains a separate AI flight in `campaign.sortie.support`, using up to two remaining aircraft. Repeating the call returns the same flight. No reserves yields 409. The game adapter must spawn that flight only once per attempt. The leader or a surviving pilot when the leader is offline can submit the matching `complete` receipt. The saved `sortieHistory` retains the original slots, losses and support dispatch. This does not yet spawn actors in Unreal.
+
 ## Offline regression
 
 From the project root with an existing UE wire fixture and compiled native service, run one service at a time:
 
 ~~~sh
+python3 -B EconomyServer/tests/campaign_sorties.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json
 python3 -B EconomyServer/tests/campaign_browser.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json
 python3 -B EconomyServer/tests/campaign_sessions.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json --expiry
 ~~~
