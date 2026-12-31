@@ -12,7 +12,17 @@ Run Tools/FractalVerse/Get-UniverseReport.ps1 with the authorized laptop SSH key
 
 ## Live dashboard
 
-The public /ops/ URL redirects to https://ops.starshatterwars.com:8443/ops/.
+The public /ops/ URL temporarily redirects to https://5.175.221.5:8443/ops/.
+GoDaddy has not created the ops record. For this deployment, generate
+ssw-ops-ip-http.conf and ssw-ops-ip-https.conf from the two ops templates
+by replacing the hostname with 5.175.221.5. Remove default_server from
+the IP HTTP listener only. Keep the hostname HTTP listener for future ACME.
+Only the IP HTTPS listener is enabled. Use the isolated Certbot 5.12.1
+in /opt/ssw/ops-certbot/bin with --preferred-profile shortlived and
+--ip-address 5.175.221.5 and webroot /var/www/ssw-acme. The certbot.service
+drop-in points to this executable for renewals. The deploy hook runs
+nginx -t and reloads nginx. Verify the new hostname and certificate
+before changing Website/public/_redirects back to the hostname.
 The game retains port 443. Only ACME validation and a redirect use port 80.
 Deploy Website/ops-private separately from Netlify. Use Tools/Hosting/ops
 for nginx, tmpfiles and systemd. Keep the bcrypt password file outside
