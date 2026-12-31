@@ -2,6 +2,9 @@
 #include "EconomyServiceSubsystem.h"
 #include "Sim.h"
 #include "Ship.h"
+#include "Asteroid.h"
+#include "RegionalBelt.h"
+#include "MiningCrystalEquipment.h"
 #include "SimShot.h"
 #include "SSWNetworkShipControls.h"
 #include "FractalVerseShipProvisioning.h"
@@ -119,17 +122,21 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 }
 
 // Clock sampling must not construct the player roster or copy the status arrays.
-int64 UFractalVerseSubsystem::OrbitClockSeconds() const
+double UFractalVerseSubsystem::OrbitClockSeconds() const
 {
     if (Role == EFractalVerseRole::Server)
     {
         const auto& State = Authority.Read();
-        return State.UniverseBaseUtc > 0 ? State.UniverseSeconds : -1;
+        if (State.UniverseBaseUtc<=0) return -1.;
+        const auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+        const double Stamp=Economy?Economy->PreciseWorldUtc():0.;
+        // External Freeverse uses the fixed service mapping. Campaign clocks
+        // and disconnected legacy worlds retain their own checkpoint epoch.
+        if (Stamp>0.) return Stamp+6374505600.-State.UniverseBaseUtc;
+        return double(State.UniverseSeconds);
     }
-    if (Remote.UniverseBaseUtc <= 0) return -1;
-    const int64 Lead = LastReceived > 0 && Remote.ServerUtc > 0
-        ? FMath::Max<int64>(0, int64(RemoteClock.Read(FPlatformTime::Seconds())) - Remote.ServerUtc) : 0;
-    return Remote.UniverseSeconds + Lead;
+    if (Remote.UniverseBaseUtc<=0) return -1.;
+    return double(Remote.UniverseSeconds)+FMath::Max(0.,RemoteClock.Read(FPlatformTime::Seconds())-Remote.ServerUtc);
 }
 
 FFractalVerseStatus UFractalVerseSubsystem::Status() const
@@ -137,10 +144,20 @@ FFractalVerseStatus UFractalVerseSubsystem::Status() const
     if (Role!=EFractalVerseRole::Server)
     {
         auto Estimated = Remote;
-        if (Remote.UniverseBaseUtc > 0) Estimated.UniverseSeconds = OrbitClockSeconds();
+        if (Remote.UniverseBaseUtc > 0) Estimated.UniverseSeconds = int64(OrbitClockSeconds());
         return Estimated;
     }
     auto State=Authority.Status(bPersistenceReady);
+    if (const auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>())
+    {
+        const double Stamp=Economy->PreciseWorldUtc();
+        if (Stamp>0. && State.UniverseBaseUtc>0)
+        {
+            State.PreciseServerUtc=Stamp;
+            State.ServerUtc=int64(Stamp);
+            State.UniverseSeconds=State.ServerUtc+6374505600LL-State.UniverseBaseUtc;
+        }
+    }
     State.UptimeSeconds=FMath::Max(0.0,FPlatformTime::Seconds()-StartedAt);
     if (auto* World=GetWorld()) for(auto Iter=World->GetPlayerControllerIterator();Iter;++Iter)
         if(auto* Controller=Iter->Get();Controller && State.Players.Num()<State.MaximumClients)
@@ -268,6 +285,14 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
     if (DiscoveryElapsed>=2)
     {
         DiscoveryElapsed=0;
+        if (IsRunningDedicatedServer() && FParse::Param(FCommandLine::Get(),TEXT("SSWFreeverseWorker")))
+            if (auto* Simulation=Sim::GetSim())
+                for (const auto& Pair:ControlledShips)
+                    if (auto* Vessel=Simulation->FindShipByObjID(Pair.Value))
+                    {
+                        const auto* Hold=OreHolds.Find(Vessel->GetHullId());
+                        if (!Hold || Hold->Version<0) ReadOreHold(Pair.Key,*Vessel);
+                    }
         FString StopInstance;
         if (FFileHelper::LoadFileToString(StopInstance,*(Directory/TEXT("shutdown.request"))) && StopInstance.TrimStartAndEnd()==InstanceId)
         {
@@ -312,11 +337,17 @@ void UFractalVerseSubsystem::ReceiveStatus(const FFractalVerseStatus& State)
     if (Role != EFractalVerseRole::Client || State.Protocol != 1 || !State.Universe.IsValid() ||
         !FMath::IsFinite(State.EconomySeconds) || State.EconomySeconds < 0 || State.Revision < 0) return;
     if (State.UniverseBaseUtc<=0 || State.UniverseSeconds<0 || State.ServerUtc<=0) return;
-    if (!bAcceptRecoveredSnapshot && Remote.Universe == State.Universe && (State.Revision < Remote.Revision ||
-        State.ServerUtc < Remote.ServerUtc || State.UniverseSeconds < Remote.UniverseSeconds || State.UniverseBaseUtc!=Remote.UniverseBaseUtc)) return;
-    if (bAcceptRecoveredSnapshot || Remote.Universe != State.Universe) RemoteClock = {};
-    if (Remote.ServerUtc != State.ServerUtc || RemoteClock.Stamp == 0.)
-        RemoteClock.Feed(double(State.ServerUtc), FPlatformTime::Seconds(), 0.);
+    const bool AdoptClock=Remote.PreciseServerUtc==0. && State.PreciseServerUtc>0.;
+    if (!bAcceptRecoveredSnapshot && Remote.Universe == State.Universe &&
+        (State.Revision < Remote.Revision || State.UniverseBaseUtc!=Remote.UniverseBaseUtc ||
+         (!AdoptClock && (State.ServerUtc < Remote.ServerUtc || State.UniverseSeconds < Remote.UniverseSeconds)) ||
+         (Remote.PreciseServerUtc>0. && State.PreciseServerUtc<=0.))) return;
+    const double Stamp=State.PreciseServerUtc>0.?State.PreciseServerUtc:double(State.ServerUtc);
+    if (!FMath::IsFinite(Stamp) || Stamp<State.ServerUtc || Stamp>=double(State.ServerUtc)+1.) return;
+    if (Remote.PreciseServerUtc>0. && Stamp<Remote.PreciseServerUtc && !bAcceptRecoveredSnapshot && Remote.Universe==State.Universe) return;
+    if (bAcceptRecoveredSnapshot || Remote.Universe != State.Universe || AdoptClock) RemoteClock = {};
+    const double Rtt=FMath::Max(0.,double(LastPingMs)*.001);
+    RemoteClock.Feed(Stamp,FPlatformTime::Seconds(),Rtt);
     Remote = State; bAcceptRecoveredSnapshot=false;
     LastReceived=FPlatformTime::Seconds();
     UE_LOG(LogTemp, Display, TEXT("[FractalVerseClient] Confirmed revision %lld clock %.1f inventories %d journeys %d jobs %d saved=%d universe=%lld/%lld"),
@@ -351,6 +382,12 @@ bool UFractalVerseSubsystem::BindShip(FName Principal,uint32 ObjectId)
     if (!ShipObserver) ShipObserver=MakeShared<FFractalVerseShipObserver>(this);
     ShipObserver->Observe(Vessel);
     ResidentShips.Add(Principal,ObjectId);
+    if (ControlledShips.FindRef(Principal)!=ObjectId)
+        if (auto* Hold=OreHolds.Find(Vessel->GetHullId()))
+        {
+            Hold->Version=-1;
+            Hold->Queued=0.;
+        }
     ControlledShips.Add(Principal,ObjectId); Vessel->SetNetworkPilot(true); return true;
 }
 bool UFractalVerseSubsystem::SubmitFlight(FName Principal,const FFractalVerseFlightInput& Input)
@@ -415,6 +452,7 @@ void UFractalVerseSubsystem::AdvanceShipControls()
         }
         ManualActive.Add(Pair.Key);
         SSWNetworkShipControls::Apply(*Vessel,Input.Rotation,Input.Translation,Input.Throttle,Input.bAugmenter,Input.bPrimary);
+        FlightGate.MarkApplied(Pair.Key,Input.Sequence);
     }
     for (FName Principal:Lost) ReleaseShip(Principal);
 }
@@ -519,6 +557,138 @@ bool UFractalVerseSubsystem::ProvisionShip(FName Principal,FFractalVerseShipView
 #endif
     return ReadShip(Principal,View);
 }
+void UFractalVerseSubsystem::UpdateMiningSurvey(const FJsonObject& Frame)
+{
+    const FString World=Frame.GetStringField(TEXT("worldId"));
+    if (World!=SurveyWorld) { OreHolds.Reset(); SurveyFields.Reset(); }
+    SurveyWorld=World;
+    SurveyVersion=Frame.GetStringField(TEXT("catalogVersion"));
+    SurveyDay=int64(Frame.GetNumberField(TEXT("asteroidDay")));
+    for (const auto& Body:Frame.GetObjectField(TEXT("system"))->GetArrayField(TEXT("bodies")))
+        for (const auto& Entry:Body->AsObject()->GetArrayField(TEXT("regions")))
+        {
+            const TSharedPtr<FJsonObject>* Field=nullptr;
+            if (Entry->AsObject()->TryGetObjectField(TEXT("asteroidField"),Field))
+                SurveyFields.Add(Entry->AsObject()->GetStringField(TEXT("name")),(*Field)->GetStringField(TEXT("id")));
+        }
+}
+
+void UFractalVerseSubsystem::ReadOreHold(FName Principal,Ship& Vessel)
+{
+    auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+    const FGuid Hull=Vessel.GetHullId();
+    if (!Economy || !Hull.IsValid() || !Economy->IsReady()) return;
+    auto& State=OreHolds.FindOrAdd(Hull);
+    if (State.Pending || State.NextRead>FPlatformTime::Seconds()) return;
+    State.Pending=true;
+    State.NextRead=FPlatformTime::Seconds()+1.;
+    const FString World=Economy->Status().WorldId;
+    const FString Hold=TEXT("Ship/")+Hull.ToString(EGuidFormats::Digits);
+    auto Request=MakeShared<FJsonObject>();
+    Request->SetStringField(TEXT("worldId"),World);
+    Request->SetStringField(TEXT("action"),TEXT("mining_hold"));
+    Request->SetStringField(TEXT("actor"),Principal.ToString());
+    Request->SetStringField(TEXT("hold"),Hold);
+    FString Error;
+    if (!Economy->Command(Request,[Weak=TWeakObjectPtr<UFractalVerseSubsystem>(this),Principal,Hull,Hold,World]
+        (bool Ok,TSharedPtr<FJsonObject> Reply,const FString&)
+    {
+        auto* Self=Weak.Get();
+        if (!Self || (!Self->SurveyWorld.IsEmpty() && Self->SurveyWorld!=World)) return;
+        auto* Local=Self->OreHolds.Find(Hull);
+        if (!Local) return;
+        Local->Pending=false;
+        if (!Ok || !Reply || Reply->GetStringField(TEXT("worldId"))!=World) return;
+        const auto Inv=Reply->GetObjectField(TEXT("inventory"));
+        if (!Inv || Inv->GetStringField(TEXT("hold"))!=Hold) return;
+        auto* Simulation=Sim::GetSim();
+        auto* ShipPtr=Simulation?Simulation->FindShipByObjID(Self->ControlledShips.FindRef(Principal)):nullptr;
+        if (!ShipPtr || ShipPtr->GetHullId()!=Hull) return;
+        if (!RegionalBelt::RestoreHold(*ShipPtr,*Inv,Hold,Principal.ToString())) return;
+        Local->Version=int64(Inv->GetNumberField(TEXT("version")));
+    },Error)) State.Pending=false;
+}
+
+void UFractalVerseSubsystem::MineContact(Ship& Miner,Asteroid& Rock,double Tonnes,FName Crystal)
+{
+    if (Role!=EFractalVerseRole::Server || !Miner.GetRegion() || !Miner.GetRegion()->GetSystem() ||
+        !Miner.Design() || !FMath::IsFinite(Tonnes) || Tonnes<=0. || Rock.GetOreScale()<=0.) return;
+    const auto* Pilot=ControlledShips.FindKey(Miner.GetObjID());
+    const FGuid Hull=Miner.GetHullId();
+    if (!Pilot || !Hull.IsValid()) return;
+    const FName Principal=*Pilot;
+    auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+    const FString Region=UTF8_TO_TCHAR(Miner.GetRegion()->GetName());
+    const FString* Field=SurveyFields.Find(Region);
+    if (!Field || !Economy || !Economy->IsReady() || SurveyWorld!=Economy->Status().WorldId) return;
+    const FString Mineral=Rock.GetResource().GetMineralName().ToString();
+    if (Miner.GetCargoManifest() && (Miner.GetCargoManifest()->Item!=Mineral || Miner.GetCargoManifest()->Unit!=TEXT("t"))) return;
+    const double Capacity=Miner.Design()->CargoCapacity.Tonnes-(Miner.GetCourierPackage()?Miner.GetCourierPackage()->Tonnes:0.);
+    if (Miner.GetMinedOreTonnes()>=Capacity) return;
+    auto& State=OreHolds.FindOrAdd(Hull);
+    if (State.Version<0) { ReadOreHold(Principal,Miner); return; }
+    const int32 Index=Rock.GetContactId();
+    const FString Contact=*Field+TEXT("/")+FString::FromInt(Index)+TEXT("/")+Crystal.ToString();
+    if (State.Contact!=Contact) { State.Contact=Contact; State.Queued=0; }
+    State.Queued=FMath::Min(State.Queued+Tonnes,Rock.GetResource().AmountTonnes);
+    if (State.Pending || State.NextRead>FPlatformTime::Seconds()) return;
+    const FString Hold=TEXT("Ship/")+Hull.ToString(EGuidFormats::Digits);
+    const double Fraction=FMath::Pow(Rock.GetOreScale(),3.);
+    auto Request=MakeShared<FJsonObject>();
+    Request->SetStringField(TEXT("worldId"),SurveyWorld);
+    Request->SetStringField(TEXT("id"),FGuid::NewGuid().ToString());
+    Request->SetStringField(TEXT("action"),TEXT("mine_to_hold"));
+    Request->SetStringField(TEXT("actor"),Principal.ToString());
+    Request->SetStringField(TEXT("hold"),Hold);
+    Request->SetNumberField(TEXT("holdVersion"),double(State.Version));
+    Request->SetStringField(TEXT("fieldId"),*Field);
+    Request->SetNumberField(TEXT("rock"),Index);
+    Request->SetStringField(TEXT("catalogVersion"),SurveyVersion);
+    Request->SetNumberField(TEXT("asteroidDay"),double(SurveyDay));
+    Request->SetStringField(TEXT("region"),Region);
+    Request->SetStringField(TEXT("system"),UTF8_TO_TCHAR(Miner.GetRegion()->GetSystem()->GetName()));
+    Request->SetStringField(TEXT("mineral"),Mineral);
+    Request->SetNumberField(TEXT("capacityTonnes"),Capacity);
+    Request->SetNumberField(TEXT("surveyTonnes"),Rock.GetResource().AmountTonnes/Fraction);
+    Request->SetNumberField(TEXT("expectedRemaining"),Fraction);
+    Request->SetNumberField(TEXT("tonnes"),State.Queued);
+    State.Pending=true;
+    State.NextRead=FPlatformTime::Seconds()+.5;
+    State.Queued=0.;
+    FString Error;
+    if (!Economy->Command(Request,[Weak=TWeakObjectPtr<UFractalVerseSubsystem>(this),Principal,Hull,Hold,Region,Index,Crystal,Mineral,World=SurveyWorld]
+        (bool Ok,TSharedPtr<FJsonObject> Reply,const FString&)
+    {
+        auto* Self=Weak.Get();
+        if (!Self || Self->SurveyWorld!=World) return;
+        auto* Local=Self->OreHolds.Find(Hull);
+        if (!Local) return;
+        Local->Pending=false;
+        const int64 Expected=Local->Version+1;
+        Local->Version=-1;
+        if (!Ok || !Reply || Reply->GetStringField(TEXT("worldId"))!=World) return;
+        const auto Inv=Reply->GetObjectField(TEXT("inventory"));
+        if (!Inv || Inv->GetStringField(TEXT("hold"))!=Hold || Inv->GetStringField(TEXT("mineral"))!=Mineral || Inv->GetNumberField(TEXT("version"))!=double(Expected)) return;
+        auto* Simulation=Sim::GetSim();
+        auto* ShipPtr=Simulation?Simulation->FindShipByObjID(Self->ControlledShips.FindRef(Principal)):nullptr;
+        if (!ShipPtr || ShipPtr->GetHullId()!=Hull) return;
+        const double Accepted=Reply->GetNumberField(TEXT("acceptedTonnes"));
+        const double Delta=Inv->GetNumberField(TEXT("tonnes"))-ShipPtr->GetMinedOreTonnes();
+        if (!FMath::IsNearlyEqual(Delta,Accepted,1.e-7) || !RegionalBelt::RestoreHold(*ShipPtr,*Inv,Hold,Principal.ToString())) return;
+        Local->Version=Expected;
+        FMiningCrystalService::RecordExtraction(Simulation->GetEconomy(),ShipPtr->GetCargoInventoryKey(),Crystal,Accepted);
+        if (auto* Where=ShipPtr->GetRegion(); Where && Region==UTF8_TO_TCHAR(Where->GetName()))
+            for (ListIter<Asteroid> It=Where->GetRoids(); ++It;)
+                if (It.value() && It->GetContactId()==Index && It->GetOreScale()>0.)
+                {
+                    const double Left=Reply->GetNumberField(TEXT("remaining"));
+                    const double Ratio=Left/FMath::Pow(It->GetOreScale(),3.);
+                    if (Ratio<1.) It->ExtractOre(It->GetResource().AmountTonnes*(1.-Ratio));
+                    break;
+                }
+    },Error)) State.Pending=false;
+}
+
 void UFractalVerseSubsystem::CapturePlayerShips()
 {
     auto* Simulation=Sim::GetSim(); if(!Simulation || !Simulation->HasSimulationAuthority()) return;

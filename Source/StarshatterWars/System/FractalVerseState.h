@@ -134,6 +134,7 @@ struct FFractalVerseStatus
     UPROPERTY() int64 UniverseBaseUtc = 0;
     UPROPERTY() int64 UniverseSeconds = 0;
     UPROPERTY() int64 ServerUtc = 0;
+    UPROPERTY() double PreciseServerUtc = 0.;
     UPROPERTY() int32 MaximumClients = ClientLimit;
     UPROPERTY() double UptimeSeconds = 0;
     UPROPERTY() TArray<FFractalVersePeer> Players;

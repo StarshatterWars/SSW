@@ -69,6 +69,12 @@ add_executable(PredictionTests tests/prediction_tests.cpp)
 add_test(NAME PredictionTests COMMAND PredictionTests)
 set(CAMPAIGN_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/../Saved/Automation/EconomyWireFixture.json")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EXISTS "${CAMPAIGN_FIXTURE}")
+  foreach(test IN ITEMS regional_workers persistence universe_tests)
+    add_test(NAME ${test} COMMAND "${Python3_EXECUTABLE}" -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/${test}.py"
+      "$<TARGET_FILE:FractalEconomy>" "${ECONOMY_TEST_DATA}" "${CAMPAIGN_FIXTURE}")
+    set_tests_properties(${test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+  endforeach()
   add_test(NAME CampaignSessions COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/campaign_sessions.py"
     "$<TARGET_FILE:FractalEconomyTestService>" "${ECONOMY_TEST_DATA}" "${CAMPAIGN_FIXTURE}")

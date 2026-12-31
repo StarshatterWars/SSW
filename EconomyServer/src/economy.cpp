@@ -528,6 +528,16 @@ json World::execute(const json& command,const Universe* space,double instant){
         return result;
     }
     if(command.contains("worldId"))require(command.at("worldId")==state_.value("worldId",std::string()),"Economy world identity changed; refusing cross-world replay");
+    if(action=="mining_hold"){
+        require(space && command.contains("worldId"),"Universe authority required");
+        const std::string id=command.at("hold");
+        json hold={{"version",0},{"hold",id},{"tonnes",0.}};
+        if(state_.contains("shipOreHolds") && state_.at("shipOreHolds").contains(id)){
+            hold=state_.at("shipOreHolds").at(id);
+            require(hold.at("actor")==command.at("actor"),"Wrong hold owner");
+        }
+        return {{"ok",true},{"worldId",state_.at("worldId")},{"inventory",hold}};
+    }
     if(action=="freight_lookup")return freight_page(catalog_,state_,command);
     if(action=="npc_projection")return project_game(catalog_,state_);
     const auto is_repair_material=[&](const std::string& item,double quantity){
@@ -572,8 +582,12 @@ json World::execute(const json& command,const Universe* space,double instant){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" || action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="salvage_hulk" || action=="redeem_ore"){
+        if(action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" || action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="mine_to_hold" || action=="salvage_hulk" || action=="redeem_ore"){
             require(space && command.contains("worldId"),"Universe authority required");
+            if(action=="mine_to_hold"){
+                const auto& ore=catalog_.goods.at(catalog_.item(command.at("mineral")));
+                require(!ore.whole && ore.tonnes==1. && !ore.consumable,"Invalid bulk mineral");
+            }
             reply.update(space->change(state_,command,instant));
         }else if(action=="extract_asteroid"){
             // The authority validates field, rock, catalog and UTC day before dispatch.
@@ -940,6 +954,21 @@ json World::status() const {
 void World::validate() const {
     require(state_.at("schema")==1,"Unsupported economy snapshot schema");require(std::isfinite(state_.at("clock").get<double>())&&state_.at("clock").get<double>()>=0,"Invalid economy clock");
     if(state_.value("npcAuthorityActive",false))require(!state_.value("worldId",std::string()).empty(),"Live economy needs a persistent world identity");
+    if(state_.contains("shipOreHolds")){
+        const auto& holds=state_.at("shipOreHolds");
+        require(holds.is_object(),"Invalid ore inventory table");
+        for(const auto& [id,hold]:holds.items()){
+            const auto last=hold.at("lastReceipt").get<std::string>();
+            const auto& receipt=state_.at("receipts").at(last);
+            const auto& request=state_.at("commandRequests").at(last);
+            const double tonnes=hold.at("tonnes");
+            require(hold.at("hold")==id && request.at("hold")==id && request.at("actor")==hold.at("actor") &&
+                    receipt.at("worldId")==state_.at("worldId") && receipt.at("action")=="mine_to_hold" &&
+                    receipt.at("inventory")==hold && hold.at("mineral")==request.at("mineral") &&
+                    std::isfinite(tonnes) && tonnes>0. && tonnes<=request.at("capacityTonnes").get<double>()+epsilon,
+                    "Ore balance does not match committed receipt");
+        }
+    }
     for(const char* deadline:{"nextPulse","nextMarket","nextDispatch"}){
         const double value=state_.at(deadline);require(std::isfinite(value)&&value>=state_.at("clock").get<double>()-epsilon,"Invalid scheduler deadline");
     }

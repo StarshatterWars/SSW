@@ -32,9 +32,16 @@ public:
             return FFractalVerseFlightInput();
         return Entry->Input;
     }
+    void MarkApplied(FName Principal,int64 Sequence)
+    {
+        if (auto* Entry=Entries.Find(Principal); Entry && Entry->Input.Sequence==Sequence)
+            Entry->Applied=Sequence;
+    }
+    int64 Applied(FName Principal) const
+    { const auto* Entry=Entries.Find(Principal); return Entry?Entry->Applied:0; }
     void Revoke(FName Principal) { Entries.Remove(Principal); }
     void Reset() { Entries.Empty(); }
 private:
-    struct FEntry { uint32 ObjectId=0; double Last=-1; FFractalVerseFlightInput Input; };
+    struct FEntry { int64 Applied=0; uint32 ObjectId=0; double Last=-1; FFractalVerseFlightInput Input; };
     TMap<FName,FEntry> Entries;
 };

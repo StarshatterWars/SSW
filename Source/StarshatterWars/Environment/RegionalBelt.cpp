@@ -3,6 +3,30 @@
 #include "AsteroidFieldLayout.h"
 #include "Dom/JsonObject.h"
 #include "SimRegion.h"
+#include "Ship.h"
+#include "ShipDesign.h"
+
+bool RegionalBelt::RestoreHold(Ship& Vessel,const FJsonObject& Inventory,const FString& Hold,const FString& Pilot)
+{
+    FString Id,Owner,Mineral;
+    double Version=0.,Balance=0.;
+    if (!Inventory.TryGetStringField(TEXT("hold"),Id) || Id!=Hold ||
+        !Inventory.TryGetNumberField(TEXT("version"),Version) || !FMath::IsFinite(Version) ||
+        Version<0. || Version>9007199254740991. || Version!=FMath::FloorToDouble(Version) ||
+        !Inventory.TryGetNumberField(TEXT("tonnes"),Balance) || !FMath::IsFinite(Balance) || Balance<0.) return false;
+    // A missing hold has no claim on pre-existing mission cargo.
+    if (Version==0.) return Balance==0. && Vessel.GetMinedOreTonnes()==0.;
+    if (!Inventory.TryGetStringField(TEXT("actor"),Owner) || Owner!=Pilot ||
+        !Inventory.TryGetStringField(TEXT("mineral"),Mineral) || Mineral.IsEmpty() || !Vessel.Design()) return false;
+    const double Capacity=Vessel.Design()->CargoCapacity.Tonnes-(Vessel.GetCourierPackage()?Vessel.GetCourierPackage()->Tonnes:0.);
+    if (Balance>FMath::Min(Capacity,double(MAX_int32))) return false;
+    if (const auto& Cargo=Vessel.GetCargoManifest(); Cargo &&
+        (Cargo->Unit!=TEXT("t") || Cargo->Item!=Mineral || Cargo->bPassengers)) return false;
+    const double Delta=Balance-Vessel.GetMinedOreTonnes();
+    if (Delta>0.) Vessel.LoadMinedOre(Mineral,Delta,false);
+    else if (Delta<0.) Vessel.UnloadMinedOre(-Delta,false);
+    return FMath::IsNearlyEqual(Balance,Vessel.GetMinedOreTonnes(),1.e-8);
+}
 
 bool RegionalBelt::Apply(SimRegion& Region, const FJsonObject& Frame, const FString& World, const FString& Version)
 {

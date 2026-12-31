@@ -26,16 +26,19 @@ public:
     UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
     TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UFractalVerseSubsystem, STATGROUP_Tickables); }
     FFractalVerseStatus Status() const;
-    int64 OrbitClockSeconds() const;
+    double OrbitClockSeconds() const;
     bool Submit(const FFractalVerseAccess&, const FFractalVerseTransfer&, FString& Reason);
     bool Save();
     // Trusted native provisioning only; no client assignment RPC exists.
     bool BindShip(FName Principal, uint32 ObjectId);
     bool ProvisionShip(FName Principal,FFractalVerseShipView& View);
+    int64 AppliedFlight(FName Principal) const { return FlightGate.Applied(Principal); }
     bool SubmitFlight(FName Principal,const FFractalVerseFlightInput& Input);
     bool ShipCommand(FName Principal,FName Action);
     bool ReadShip(FName Principal,FFractalVerseShipView& View) const;
     void ReleaseShip(FName Principal);
+    void MineContact(class Ship& Miner, class Asteroid& Rock, double Tonnes, FName Crystal);
+    void UpdateMiningSurvey(const class FJsonObject& Frame);
     void ForgetShipObject(uint32 ObjectId);
 
     bool BindVerifiedPilot(FName Principal,const FString& VerifiedLegacySlot,FFractalVersePilotView& View);
@@ -56,6 +59,19 @@ private:
     TSharedPtr<class FFractalVerseShipObserver> ShipObserver;
     FFractalVerseFlightGate FlightGate;
     TSet<FName> ManualActive;
+    struct FOreHold
+    {
+        int64 Version=-1;
+        bool Pending=false;
+        double NextRead=0;
+        double Queued=0;
+        FString Contact;
+    };
+    TMap<FGuid,FOreHold> OreHolds;
+    TMap<FString,FString> SurveyFields;
+    FString SurveyWorld,SurveyVersion;
+    int64 SurveyDay=-1;
+    void ReadOreHold(FName Principal,class Ship& Vessel);
     TMap<FName,uint32> ControlledShips;
     TMap<FName,uint32> ResidentShips;
     double FlightElapsed=0;

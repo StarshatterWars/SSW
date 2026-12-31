@@ -128,7 +128,12 @@ void UEconomyServiceSubsystem::Poll()
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
         if (Next.WorldId != Self->Cached.WorldId) Self->ServerClock = {};
         if (Next.bNpcAuthorityActive && Checkpoint)
+        {
+            double Precise=0.;
+            if (Root->TryGetNumberField(TEXT("serverUtcPrecise"),Precise) && Precise>=NowUtc && Precise<NowUtc+1.)
+                NowUtc=Precise;
             Self->ServerClock.Feed(NowUtc, FPlatformTime::Seconds(), RoundTrip);
+        }
         if(Self->Cached.bConnected&&Self->Cached.WorldId==Next.WorldId)
             Next.Error=Self->Cached.Error;
         if(!Checkpoint)Next.Error=TEXT("Economy persistence is unavailable. Mutating requests are suspended.");
@@ -181,7 +186,9 @@ void UEconomyServiceSubsystem::Poll()
                         auto* Current=CurrentSim?CurrentSim->GetActiveRegion():nullptr;
                         if (!Current || !Current->GetSystem() || Current->GetTrainingAsteroidField().IsSet() ||
                             RegionName!=UTF8_TO_TCHAR(Current->GetName()) || SystemName!=UTF8_TO_TCHAR(Current->GetSystem()->GetName())) return;
-                        if (const auto Frame=Decode(Reply,4*1024*1024)) RegionalBelt::Apply(*Current,*Frame,World,Version);
+                        if (const auto Frame=Decode(Reply,4*1024*1024); Frame && RegionalBelt::Apply(*Current,*Frame,World,Version))
+                            if (auto* Worker=Service->GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>())
+                                Worker->UpdateMiningSurvey(*Frame);
                     });
                     Self->Requests.Add(Read);
                     if (!Read->ProcessRequest()) Self->Requests.Remove(Read);
@@ -245,6 +252,15 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     if(Key.Len()!=64){Reason=TEXT("Invalid local economy authorization.");return false;}for(TCHAR C:Key)if(!FChar::IsHexDigit(C)){Reason=TEXT("Invalid local economy authorization.");return false;}
     FString Payload;if(!FJsonSerializer::Serialize(Body,TJsonWriterFactory<>::Create(&Payload))){Reason=TEXT("The economy request could not be encoded.");return false;}
     const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));
+    if (Action==TEXT("mine_to_hold") || Action==TEXT("mining_hold"))
+    {
+        FString Regional;
+        if (!IsRunningDedicatedServer() || !FParse::Param(FCommandLine::Get(),TEXT("SSWFreeverseWorker")) ||
+            !FFileHelper::LoadFileToString(Regional,*(SSWEconomyAuthority::StateDirectory()/TEXT("regional.key"))) ||
+            Regional.TrimStartAndEnd().Len()!=64)
+        { Reason=TEXT("Regional inventory authority unavailable.");return false; }
+        Request->SetHeader(TEXT("X-SSW-Regional"),Regional.TrimStartAndEnd());
+    }
     const bool bProjection=Action==TEXT("npc_projection");
     // A command can wait behind a durable world save. Match the link's
     // response window without retrying a transaction or delaying heartbeats.

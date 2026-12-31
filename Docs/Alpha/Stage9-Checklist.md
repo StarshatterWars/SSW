@@ -36,7 +36,8 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [x] Validate 199 globally unique squadron names and numbers across eight rosters. Keep other formations unique per navy and type. See [identity changes](Formation-Migrations.csv) and [voice review](Formation-Voice-Review.md).
 
 - [x] Verify the service epoch, orbital elements and catalog version at three timestamps. Check 67 primary orbits, 77 secondary orbits and 76 inclined regions against the orbital equations.
-- [ ] Verify the orbital clock and interpolation on two connected game clients.
+- [x] Compare service time on two connected Unreal automation processes with NullRHI. Verify simultaneous Linux clients predict the same timestamped fleet position.
+- [ ] Check orbital motion in two packaged pilot sessions over a delayed connection.
 - [x] Register settlements, warehouses, bases, stations, outposts and paired Farcasters by permanent ID. Anchor orbital sites by region offsets and ground sites by rotating body coordinates.
 - [x] Check Janek Port, a secondary settlement, an orbital base and both ends of a gate after reconnect, restart and a catalog change.
 - [x] Save ownership, damage and repairs separately. Exclude temporary mission objects.
@@ -49,16 +50,20 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 
 - [x] Seed the order of battle once. Persist hull membership, formation slots, routes, velocity, orders, damage, ammunition, fuel, cargo and repairs.
 - [x] Advance distant fleets on timestamped routes. Verify nearby hulls, system traffic and galaxy summaries. Compare five route samples after checkpoint reload with an independent prediction.
-- [ ] Measure client corrections under network delay and packet loss.
+- [x] Measure prediction error, packet-arrival jumps and frame corrections under synthetic delay, jitter, 5% loss, a burst outage and reordered samples at 30, 60 and 120 Hz.
+- [x] Acknowledge applied controls and replay only outstanding pilot inputs. WSL94-1231-3 passed 119 Unreal NullRHI checks. A 400 ms replay averaged 2.063 µs inertial, 2.363 µs atmospheric and 2.834 µs arcade across 1,000 trials each. This measures the motion calculation, excluding network transport and rendering.
+- [ ] Measure correction tails in a real multiplayer flight with network impairment.
 - [ ] Transfer authority to the regional Unreal server for combat and back afterwards. Require versioned acknowledgement, reject stale writes and recover an interrupted handoff.
 - [x] In WSL, test late join, competing lease requests, duplicate messages, interrupted transfers and paired gate transit. Verify a single formation in the destination and unique local hulls.
-- [ ] Disconnect a dedicated combat worker while it holds a lease and confirm recovery on a second worker.
+- [x] Terminate a Linux worker mid-lease and recover on a second process. Repeat with two headless Unreal automation workers. Verify real timeout, prior-owner rejection, losses and return to universe authority.
+- [ ] Repeat with two packaged dedicated servers running a combat simulation.
 
 ## 4. Mining
 
 - [x] Register permanent fields with stable seeds, layout versions and rock indices. Preserve existing layouts when renaming regions.
 - [x] Verify depletion, cargo attestation and receipt replay on WSL. Apply the service snapshot to an Unreal asteroid and confirm 12.5% remaining mass yields half collision radius and half mesh scale under NullRHI.
-- [ ] Connect live mining and delivery to the ship inventory. Verify worker updates, rendered scale and daily recovery on connected pilots.
+- [x] Connect the dedicated Freeverse beam to a versioned rock-to-hold transaction. Verify partial capacity, fractional tonnes, duplicate requests, restoration and timeline isolation in WSL and a ship manifest under NullRHI.
+- [ ] Verify continuous beam input, daily recovery and rendered scale with connected pilots. Station unloading and sales are separate from the rock-to-ship transfer.
 - [x] Refill once per UTC day. Simulate seven days of heavy extraction and seven quiet days. Recover up to the original grade profile. Test concurrent claims and missed reset days.
 
 ## 5. Missions and sound

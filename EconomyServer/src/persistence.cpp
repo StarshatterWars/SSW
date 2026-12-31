@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <chrono>
 #include <numbers>
 #include <set>
 
@@ -338,6 +339,62 @@ json Universe::fleets(const json& state,const json& request,double now)const{
 }
 json Universe::change(json& state,const json& cmd,double now)const{
     const S op=cmd.at("action");
+    if(op=="mine_to_hold"){
+        // Trusted regional workers supply the result of the UE assay and
+        // available capacity. Never turn the whole asteroid mass into ore.
+        const S actor=cmd.at("actor"),ship=cmd.at("hold"),item=cmd.at("mineral");
+        const S id=cmd.at("fieldId"),receipt=cmd.at("id");
+        const auto& field=fields_.at(id);
+        const auto& index=cmd.at("rock");
+        check(!actor.empty() && actor.size()<=128 && ship.starts_with("Ship/") && ship.size()>5 && ship.size()<=128 &&
+              !item.empty() && item.size()<=96 && cmd.at("region")==field.at("region") &&
+              cmd.at("system")==field.at("system") && index.is_number_unsigned() && index<field.at("rocks").size(),
+              "Invalid mining contact");
+        const auto stamp=clock(static_cast<std::int64_t>(now));
+        const auto day=stamp.at("asteroidDay").get<std::int64_t>();
+        check(cmd.at("catalogVersion")==version_ && cmd.at("asteroidDay")==day &&
+              day>=state.value("beltDay",std::int64_t{-1}),"Stale survey");
+        const auto rock=index.get<std::size_t>();
+        const auto key=std::to_string(rock);
+        const double capacity=cmd.at("capacityTonnes"),survey=cmd.at("surveyTonnes"),requested=cmd.at("tonnes");
+        const double kg=field.at("rocks").at(rock).at(3);
+        check(std::isfinite(capacity) && capacity>0 && capacity<=1.e9 && std::isfinite(requested) &&
+              requested>0 && survey>0 && survey<=kg*.001,"Invalid ore quantity");
+        auto& assay=state["rockSurveys"][id][key];
+        if(assay.is_null())assay={{"mineral",item},{"tonnes",survey}};
+        check(assay.at("mineral")==item && std::abs(assay.at("tonnes").get<double>()-survey)<1.e-6,
+              "Survey changed");
+        auto& hold=state["shipOreHolds"][ship];
+        if(hold.is_null())hold={{"actor",actor},{"hold",ship},{"tonnes",0.},{"mineral",item},{"version",0}};
+        check(hold.at("actor")==actor && hold.at("mineral")==item &&
+              hold.at("version")==cmd.at("holdVersion"),"Wrong or stale ship inventory");
+        const double loaded=hold.at("tonnes");
+        if(state.value("beltDay",std::int64_t{-1})!=day){
+            state["beltDay"]=day;
+            state["beltRemaining"]=json::object();
+        }
+        auto& belt=state["beltRemaining"][id];
+        if(belt.is_null())belt=json::object();
+        const double left=belt.value(key,1.);
+        const double expected=cmd.at("expectedRemaining");
+        check(std::abs(expected-left)<1.e-10,"Stale asteroid quantity");
+        const double accepted=std::min({requested,capacity-loaded,survey*left});
+        const double remaining=accepted>=survey*left?0.:left-accepted/survey;
+        check(accepted>0 && loaded+accepted>loaded && remaining>=0 && remaining<left,"Full hold or empty deposit");
+        belt[key]=remaining;
+        json result={{"remaining",remaining}};
+        auto extraction=cmd;
+        extraction["fraction"]=left-remaining;
+        record_extraction(state,extraction,result);
+        result.erase("rawMass");
+        result["mineral"]=item;
+        hold["tonnes"]=loaded+accepted;
+        hold["version"]=hold.at("version").get<std::uint64_t>()+1;
+        hold["lastReceipt"]=receipt;
+        result["acceptedTonnes"]=accepted;
+        result["inventory"]=hold;
+        return result;
+    }
     if(op=="redeem_ore"){
         const S extraction=cmd.at("extractionId"),cargo=cmd.at("cargoReceipt"),actor=cmd.at("actor");
         const auto& receipt=state.at("receipts").at(extraction);
@@ -384,11 +441,15 @@ json Universe::change(json& state,const json& cmd,double now)const{
     check(!f.at("hulls").empty(),"Formation lost");
     evaluate(f,now);
     const S region=f.at("region");
+    // A disconnected worker must expire even if the last campaign pilot
+    // leaves and campaign simulation time stops advancing.
+    const double leaseTime=state.contains("campaign")
+        ?std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count():now;
     if(op=="salvage_hulk"){
         // A regional worker attests capacity and contact. Move cargo exactly
         // once into a surviving hull and retain the casualty as a tombstone.
         check(f.at("owner")=="regional" && cmd.at("worker")==f.at("worker") &&
-              now<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong salvage authority");
+              leaseTime<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong salvage authority");
         const S wreck=cmd.at("wreckId"),recipient=cmd.at("recipient");
         auto& loss=state.at("losses").at(wreck);
         check(loss.at("status")=="hulk" && loss.contains("formationId") && loss.at("region")==region &&
@@ -433,19 +494,24 @@ json Universe::change(json& state,const json& cmd,double now)const{
         }else check(false,"Unsupported order");
     }else if(op=="handoff"){
         const S worker=cmd.at("worker");
-        check(!worker.empty() && worker.size()<=96 && cmd.at("region")==region &&
-              f.at("owner")=="universe" && f.at("order")=="hold","Cannot hand off");
-        f["owner"]="pending";f["worker"]=worker;f["expires"]=now+30.;
+        // Compare-and-swap the expired lease without a window for a third
+        // worker to move the ship between cancellation and the next offer.
+        const bool recovery=cmd.value("recover",false);
+        const bool available=recovery ? f.at("owner")!="universe" &&
+            leaseTime>=f.at("expires").get<double>() && f.at("worker")!=worker : f.at("owner")=="universe";
+        check(available && !worker.empty() && worker.size()<=96 && cmd.at("region")==region &&
+              f.at("order")=="hold","Cannot hand off");
+        f["owner"]="pending";f["worker"]=worker;f["expires"]=leaseTime+30.;
     }else if(op=="accept_handoff"){
         check(f.at("owner")=="pending" && cmd.at("worker")==f.at("worker") &&
-              now<f.at("expires").get<double>(),"Transfer expired or wrong owner");
-        f["owner"]="regional";f["expires"]=now+120.;
+              leaseTime<f.at("expires").get<double>(),"Transfer expired or wrong owner");
+        f["owner"]="regional";f["expires"]=leaseTime+120.;
     }else if(op=="cancel_handoff"){
-        check(f.at("owner")!="universe" && now>=f.at("expires").get<double>(),"Lease still active");
+        check(f.at("owner")!="universe" && leaseTime>=f.at("expires").get<double>(),"Lease still active");
         f["owner"]="universe";f.erase("expires");f.erase("worker");
     }else if(op=="return_fleet" || op=="combat_checkpoint"){
         check(f.at("owner")=="regional" && cmd.at("worker")==f.at("worker") &&
-            now<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong regional authority");
+            leaseTime<f.at("expires").get<double>() && cmd.at("region")==region,"Wrong regional authority");
         const auto& hulls=cmd.at("hulls");
         check(hulls.is_object() && hulls.size()==f.at("hulls").size(),"Missing hulls");
         json casualties=json::object();
@@ -485,7 +551,7 @@ json Universe::change(json& state,const json& cmd,double now)const{
         f["positionM"]=pos;
         if(f.at("hulls").empty() || op=="return_fleet"){
             f["owner"]="universe";f.erase("worker");f.erase("expires");
-        }else f["expires"]=now+120.;
+        }else f["expires"]=leaseTime+120.;
         f["version"]=version+1;
         return {{"formation",f},{"losses",casualties}};
     }else throw std::runtime_error("Unsupported persistent operation");

@@ -110,6 +110,19 @@ def run(exe, data, fixture, state):
         assert action(a,member)["online"]==1
         action(a,member,"complete",403,**result)
         owner = join(a,pilot)
+        def balance(w,key,status=200):
+            return call(ROUTE+"regional",dict(worldId=w,action="mining_hold",hold="Ship/session"),
+                        status,session=key,regional=True).get("inventory")
+        frame=action(a,owner)
+        transfer=dict(worldId=a,action="mine_to_hold",actor=wing,id="cargo",hold="Ship/session",
+                      holdVersion=0,region="Jarnell Outer Belt",system="Jarnell",fieldId=field,
+                      rock=1,expectedRemaining=1.,mineral="Olivine",capacityTonnes=2.,surveyTonnes=8.,
+                      tonnes=1.125,catalogVersion=frame["catalogVersion"],asteroidDay=frame["asteroidDay"])
+        paid=call(ROUTE+"regional",transfer,session=owner,regional=True)
+        assert paid==call(ROUTE+"regional",transfer,session=owner,regional=True)
+        assert balance(a,owner)["actor"]==pilot and balance(a,owner)["tonnes"]==1.125
+        balance(a,member,409)
+        assert balance(b,other)["tonnes"]==0.
         action(a,owner,"revoke",memberId=wing)
         action(a,member,status=403)
         join(a,wing,403)
@@ -138,7 +151,7 @@ def run(exe, data, fixture, state):
         assert action(a,member)["campaign"]["missions"]==replies[0]["campaign"]["missions"]
         assert len(action(a,owner,"complete",**result)["campaign"]["missions"])==1
         assert not action(b,other)["campaign"]["missions"]
-        assert belt(a,member)=={field: {"0":.75}} and belt(b,other)=={field: {"0":.25}}
+        assert belt(a,member)=={field: {"0":.75,"1":1.-1.125/8.}} and belt(b,other)=={field: {"0":.25}}
         action(a,owner,"revoke",memberId=wing)
         if "--expiry" in sys.argv:
             # No leave or application shutdown. Keep the second run alive.
@@ -157,6 +170,8 @@ def run(exe, data, fixture, state):
 
     with running(exe,data,state) as call:
         join(a,wing,403)
+        assert balance(a,join(a,pilot))==paid["inventory"]
+        print("Pilot-bound fractional inventory survived campaign restart with no cross-world credit")
         assert action(b,join(b,pilot))["worldId"]==b
     # A damaged primary must never restore an obsolete roster from backup.
     assert Path(str(saved)+".bak").exists()

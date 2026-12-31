@@ -32,7 +32,8 @@ public:
     FDateTime ProjectionReceivedUtc()const{return LastProjectionUtc;}
     bool HasCachedProjection() const;
     bool RequiresExternal()const{return bExternalRequired;}
-    int64 WorldUtc() const { return int64(ServerClock.Read(FPlatformTime::Seconds())); }
+    double PreciseWorldUtc() const { return ServerClock.Read(FPlatformTime::Seconds()); }
+    int64 WorldUtc() const { return int64(PreciseWorldUtc()); }
     bool ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const;
     bool SupportsFreightLookup() const;
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}

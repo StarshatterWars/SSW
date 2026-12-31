@@ -207,7 +207,9 @@ int run(int argc,char** argv){
         });
         http.Get("/status",[&](const httplib::Request&,httplib::Response& response){
             auto status=read_status();
-            const auto now=utc();
+            const auto precise=exact_utc();
+            const auto now=static_cast<std::int64_t>(precise);
+            status["serverUtcPrecise"]=precise;
             status["handoffProtocol"]=1;
             status["processId"]=process_id();
             status["serverUtc"]=now;
@@ -278,10 +280,14 @@ int run(int argc,char** argv){
                 return;
             }
             if (action=="update_site" || action=="fleet_order" || action=="handoff" || action=="accept_handoff" ||
-                action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="salvage_hulk" || action=="redeem_ore" || action=="fleet_view") {
+                action=="combat_checkpoint" || action=="return_fleet" || action=="cancel_handoff" || action=="mine_to_hold" || action=="mining_hold" || action=="salvage_hulk" || action=="redeem_ore" || action=="fleet_view") {
                 if(request.get_header_value("X-SSW-Regional")!=regional_key){respond(response,{{"error","Regional authority required"}},403);return;}
                 if(!world.state().value("npcAuthorityActive",false) || command.at("worldId")!=world.state().at("worldId"))
                     throw std::runtime_error("World unavailable");
+                if(action=="mining_hold"){
+                    auto view=world.execute(command,&universe,exact_utc());
+                    lock.unlock();respond(response,view);return;
+                }
                 if(action=="fleet_view"){
                     auto view=universe.fleets(world.state(),command,exact_utc());
                     lock.unlock();respond(response,view);return;

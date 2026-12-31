@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerState.h"
 #include "SSWPilotAppearanceState.h"
 #include "SharedPrediction.h"
+#include "PilotFlightReplay.h"
 #include "SSWSessionLobbyGameMode.generated.h"
 class Sim;
 class Ship;
@@ -275,6 +276,8 @@ public:
 
     UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category="Multiplayer")
     bool AssignMissionShip(int64 ObjectId);
+    void PublishPilotMotion(Ship& Vessel,const FSSWReplicatedShipState& Snapshot);
+    virtual int64 AppliedFlightId() const { return LastAppliedFlight; }
     int64 GetMissionShipId() const { return MissionShipId; }
     double GetRespawnDeadline() const { return RespawnDeadline; }
     const TArray<TPair<double, FString>>& GetDepartureNotices() const { return DepartureNotices; }
@@ -331,6 +334,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> ClientMissionLevel;
     TWeakObjectPtr<ASystemSceneBuilder> ClientSceneBuilder;
     UFUNCTION() void BuildClientMissionScene();
+    UPROPERTY(Replicated) FSSWPilotFrame OwnerMotion;
+    FSSWPilotReplay LocalMotion;
+    int64 NextFlightSequence=0, LastAppliedFlight=0;
     double LastFlightInput = 0.0;
     double NextFlightInput = 0.0;
     double FlightThrottle = 0.0;
@@ -360,7 +366,7 @@ private:
     int64 LastControlledShipId = 0;
 
     UFUNCTION(Server, Unreliable)
-    void ServerFlightInput(uint64 PackedControls, uint8 Throttle);
+    void ServerFlightInput(uint64 PackedControls, uint8 Throttle, int64 Sequence, int64 HullId);
 
     UFUNCTION(Server, Reliable)
     void ServerFireSecondary();

@@ -228,10 +228,10 @@ void AFractalVerseGameMode::PreLogin(const FString& Options, const FString& Addr
         Error = TEXT("FractalVerse currently accepts local clients only.");
 }
 
-void AFractalVerseController::ServerPilotInput_Implementation(const FFractalVerseFlightInput& Input)
+int64 AFractalVerseController::AppliedFlightId() const
 {
-    const FName Principal=Session.Principal(FPlatformTime::Seconds());
-    if (!Principal.IsNone()) if (auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>()) Service->SubmitFlight(Principal,Input);
+    const auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
+    return Service?Service->AppliedFlight(ControlledPrincipal):0;
 }
 void AFractalVerseController::ClientShip_Implementation(const FFractalVerseShipView& View)
 {
@@ -339,15 +339,17 @@ bool AFractalVerseController::CanUseNetworkFlight() const
     const auto* Instance=GetGameInstance(); const auto* Service=Instance?Instance->GetSubsystem<UFractalVerseSubsystem>():nullptr;
     return Service && Service->IsConnected() && Service->Pilot().bAuthenticated;
 }
-void AFractalVerseController::ServerFlightInput_Implementation(uint64 Packed,uint8 Throttle)
+void AFractalVerseController::ServerFlightInput_Implementation(uint64 Packed,uint8 Throttle,int64 Sequence,int64 HullId)
 {
-    if(!CanSendNetworkCommand() || (Packed>>62)!=0 || ReceivedFlightSequence==MAX_int64) return;
-    FFractalVerseFlightInput Input; Input.Sequence=++ReceivedFlightSequence; Input.Throttle=Throttle*(100.f/255.f);
+    if(!CanSendNetworkCommand() || (Packed>>62)!=0 || Sequence<=0 || !HullId || HullId!=GetMissionShipId()) return;
+    FFractalVerseFlightInput Input; Input.Sequence=Sequence; Input.Throttle=Throttle*(100.f/255.f);
     for(int32 Axis=0;Axis<3;++Axis)
     {Input.Rotation[Axis]=FMath::Clamp((int32((Packed>>(Axis*10))&1023)-511)/511.,-1.,1.);
      Input.Translation[Axis]=FMath::Clamp((int32((Packed>>((Axis+3)*10))&1023)-511)/511.,-1.,1.);}
     Input.bAugmenter=(Packed&(1ull<<60))!=0; Input.bPrimary=(Packed&(1ull<<61))!=0;
-    ServerPilotInput_Implementation(Input);
+    const FName Principal=Session.Principal(FPlatformTime::Seconds());
+    if (!Principal.IsNone() && Principal==ControlledPrincipal)
+        if (auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>()) Service->SubmitFlight(Principal,Input);
 }
 void AFractalVerseController::ServerFireSecondary_Implementation() {ServerShipCommand_Implementation(TEXT("IA_FireSecondary"));}
 void AFractalVerseController::ServerTargetCommand_Implementation(FName Action) {ServerShipCommand_Implementation(Action);}

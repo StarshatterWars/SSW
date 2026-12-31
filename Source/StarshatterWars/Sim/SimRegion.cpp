@@ -27,6 +27,8 @@
 #include "Sim.h"
 #include "MissionEvent.h"
 #include "MiningCrystalCatalog.h"
+#include "FractalVerseSubsystem.h"
+#include "Misc/CommandLine.h"
 #include "MiningCrystalEquipment.h"
 
 // Core world types:
@@ -1066,6 +1068,20 @@ void SimRegion::DamageShips()
                     const double Seconds = Shot->MiningStepSeconds();
                     double& Loaded = OreLoadedThisFrame.FindOrAdd(Miner);
                     const double Intake = FMath::Max(0.0, Miner->Design()->CargoCapacity.LoadTonnesPerSecond * Seconds - Loaded);
+                    if (IsRunningDedicatedServer() && FParse::Param(FCommandLine::Get(),TEXT("SSWFreeverseWorker")) &&
+                        !GetTrainingAsteroidField().IsSet())
+                    {
+                        // No speculative inventory credit while the service saves the debit.
+                        if (auto* World=GEngine?GEngine->GetCurrentPlayWorld():nullptr)
+                            if (auto* Instance=World->GetGameInstance())
+                                if (auto* Worker=Instance->GetSubsystem<UFractalVerseSubsystem>())
+                                {
+                                    const double Amount=FMath::Min3(Resource.AmountTonnes,Rate*Seconds,Intake);
+                                    Worker->MineContact(*Miner,*Deposit,Amount,Shot->GetMiningCrystal());
+                                    Loaded+=Amount;
+                                }
+                        continue;
+                    }
                     const double Accepted = Miner->LoadMinedOre(Resource.GetMineralName().ToString(),
                         FMath::Min3(Resource.AmountTonnes, Rate * Seconds, Intake));
                     Deposit->ExtractOre(Accepted);

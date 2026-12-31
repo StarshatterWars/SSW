@@ -122,6 +122,32 @@ with tempfile.TemporaryDirectory() as tmp:
                 hits=[r for r in view(region)["near"] if r["name"]==name]
                 assert len(hits)==1,(region,name)
                 return hits[0]
+            owner=dict(hold="Ship/test",actor="Pilot/Test")
+            if not restart:
+                item=dict(**owner,holdVersion=0,region="Jarnell Outer Belt",system="Jarnell",
+                          fieldId="belt-001",rock=1,expectedRemaining=1.,mineral="Olivine",
+                          capacityTonnes=5.,surveyTonnes=8.,tonnes=4.,
+                          catalogVersion=header["catalogVersion"],asteroidDay=header["asteroidDay"])
+                send("mine_to_hold",403,False,id="untrusted-load",**item)
+                for bad in (dict(rock=99999),dict(mineral="stim"),dict(tonnes=-1),dict(holdVersion=1),dict(region="Janek"),
+                            dict(catalogVersion="stale"),dict(asteroidDay=0),dict(surveyTonnes=1.e12)):
+                    send("mine_to_hold",400,id="invalid-load",**dict(item,**bad))
+                assert send("mining_hold",**owner)["inventory"]["tonnes"]==0
+                result=send("mine_to_hold",id="first-load",**item)
+                assert result==send("mine_to_hold",id="first-load",**item)
+                assert result["remaining"]==.5 and result["inventory"]["tonnes"]==4
+                part=dict(item,expectedRemaining=.5,holdVersion=1)
+                send("mine_to_hold",400,id="foreign-load",**dict(part,actor="Pilot/Other"))
+                send("mine_to_hold",400,id="changed-ore",**dict(part,mineral="Gold"))
+                second=send("mine_to_hold",id="second-load",**part)
+                assert second["acceptedTonnes"]==1 and second["remaining"]==.375
+                send("mine_to_hold",400,id="full",**dict(part,expectedRemaining=.375,holdVersion=2))
+                assert read("Jarnell")["beltRemaining"]["belt-001"]["1"]==.375
+            else:
+                assert send("mining_hold",**owner)["inventory"]==second["inventory"]
+                assert send("mine_to_hold",id="second-load",**part)==second
+                send("mining_hold",400,hold="Ship/test",actor="Pilot/Other")
+                print("Atomic mining, partial capacity, wrong pilot, replay and restart passed")
             if not restart:
                 field="belt-001"
                 test=dict(fieldId=field,rock=0,expectedRemaining=1.,fraction=.875,

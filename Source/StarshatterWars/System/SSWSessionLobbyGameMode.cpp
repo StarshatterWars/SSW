@@ -303,6 +303,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
     MissionShips.Reset();
     MissionProjectiles.Reset();
     const bool bRegional = UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
+    TMap<int64, ASSWSessionLobbyController*> PilotControllers;
     TMap<int64, FString> PilotNames;
     TFractalVerseAudience<AFractalVerseController*> Observers;
     for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
@@ -317,6 +318,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             SimRegion* Local = Assigned ? Assigned->GetRegion() : nullptr;
             if (!Observers.Subscribe(Local, OwnerPilot)) { OwnerPilot->PublishRegion({}); continue; }
         }
+        if (Pilot->GetMissionShipId()) PilotControllers.Add(Pilot->GetMissionShipId(),Pilot);
         if (Pilot->GetMissionShipId())
             if (const auto* PlayerState = Pilot->GetPlayerState<APlayerState>())
                 PilotNames.Add(Pilot->GetMissionShipId(), PlayerState->GetPlayerName());
@@ -335,6 +337,8 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             if (!PilotShip) continue;
             FSSWReplicatedShipState State = MakeShipState(*PilotShip);
             State.SampleSeconds = Now;
+            if (auto* Controller=PilotControllers.FindRef(State.ObjectId))
+                Controller->PublishPilotMotion(*PilotShip,State);
             if (const FString* PilotName = PilotNames.Find(State.ObjectId))
                 State.PilotName = *PilotName;
             ListIter<SimSystem> Systems = PilotShip->GetSystems();
@@ -480,6 +484,8 @@ bool ASSWSessionLobbyController::AssignMissionShip(int64 ObjectId)
     {
         if (const auto* State = GetWorld()->GetGameState<ASSWSessionGameState>())
             if (Ship* Previous = State->FindMissionShip(MissionShipId)) Previous->SetNetworkPilot(false);
+        LastAppliedFlight=0;
+        OwnerMotion={};
         MissionShipId = 0;
         return true;
     }
@@ -1253,6 +1259,7 @@ void ASSWSessionLobbyGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void ASSWSessionLobbyController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME_CONDITION(ASSWSessionLobbyController, OwnerMotion, COND_OwnerOnly);
     DOREPLIFETIME_CONDITION(ASSWSessionLobbyController, MissionShipId, COND_OwnerOnly);
     DOREPLIFETIME_CONDITION(ASSWSessionLobbyController, RespawnDeadline, COND_OwnerOnly);
 }
@@ -1278,9 +1285,15 @@ namespace
     }
 }
 
-void ASSWSessionLobbyController::ServerFlightInput_Implementation(uint64 PackedControls, uint8 Throttle)
+void ASSWSessionLobbyController::PublishPilotMotion(Ship& Vessel,const FSSWReplicatedShipState& Snapshot)
 {
-    if (!CanSendNetworkCommand()) return;
+    if (HasAuthority() && !IsLocalController() && Snapshot.ObjectId==MissionShipId)
+        OwnerMotion.Capture(Vessel,Snapshot.VisualPosition,Snapshot.Region,Snapshot.SampleSeconds,AppliedFlightId());
+}
+
+void ASSWSessionLobbyController::ServerFlightInput_Implementation(uint64 PackedControls, uint8 Throttle,int64 Sequence,int64 HullId)
+{
+    if (!CanSendNetworkCommand() || Sequence<=LastAppliedFlight || HullId!=MissionShipId || !HullId || PackedControls>>62) return;
     const double Now = FPlatformTime::Seconds();
     if (Now - LastFlightInput < 0.035) return;
 
@@ -1288,6 +1301,7 @@ void ASSWSessionLobbyController::ServerFlightInput_Implementation(uint64 PackedC
     Ship* Fighter = State && State->bMissionStartReady ? State->FindMissionShip(MissionShipId) : nullptr;
     if (!Fighter || Fighter->IsDead() || Fighter->IsDying()) return;
 
+    LastAppliedFlight=Sequence;
     LastFlightInput = Now;
     FVector Rotation,Translation;
     for(int32 Axis=0;Axis<3;++Axis)
@@ -1529,21 +1543,20 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         PendingTranslation = FVector::ZeroVector;
         bPrimaryPressed = false;
     }
-    UpdateFlightView(*State, *Fighter, DeltaTime);
-    if (!ShouldPollFlightInput() || MissionChatPanel || ResignDialog)
+    if (!ShouldPollFlightInput() || MissionChatPanel || ResignDialog || Fighter->bDestroyed || Fighter->bRetired)
     {
+        UpdateFlightView(*State, *Fighter, DeltaTime);
         RotationIntegral = FVector::ZeroVector;
         RotationSeconds = 0.f;
         return;
     }
-    if (Fighter->bDestroyed || Fighter->bRetired) return;
-
     if (const auto* Radio = FlightActions.Find(TEXT("IA_RadioMenu"));
         Radio && *Radio && (*Radio)->Triggers.IsEmpty() && (*Radio)->Modifiers.IsEmpty())
         for (const auto& Mapping : FlightInputContexts[0]->GetMappings())
             if (Mapping.Action == *Radio && Mapping.Triggers.IsEmpty() && Mapping.Modifiers.IsEmpty() &&
                 WasInputKeyJustPressed(Mapping.Key))
             {
+                UpdateFlightView(*State, *Fighter, DeltaTime);
                 OpenMissionChat();
                 return;
             }
@@ -1564,6 +1577,21 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
     const FVector Sample(Read(TEXT("IA_Pitch")).Get<float>(), Read(TEXT("IA_Yaw")).Get<float>(), Read(TEXT("IA_Roll")).Get<float>());
     RotationIntegral += Sample * DeltaTime;
     RotationSeconds += DeltaTime;
+    // Immediate local motion between network sends. Only submitted commands enter replay.
+    const bool bAugmenter = Read(TEXT("IA_Augmenter")).Get<bool>();
+    if (bAugmenter) FlightThrottle = 100.0;
+    if (!HasAuthority() && LocalMotion.Hull==MissionShipId && NextFlightSequence<MAX_int64)
+    {
+        uint64 Axes=bAugmenter?AugmenterBit:0;
+        for (int32 Axis=0; Axis<3; ++Axis)
+        {
+            Axes|=EncodeFlightAxis(Sample[Axis])<<(Axis*FlightAxisBits);
+            Axes|=EncodeFlightAxis(Translation[Axis])<<((Axis+3)*FlightAxisBits);
+        }
+        LocalMotion.Preview={NextFlightSequence+1,GetWorld()->GetTimeSeconds(),Axes,
+            uint8(FMath::RoundToInt(FMath::Clamp(FlightThrottle,0.,100.)*2.55))};
+    }
+    UpdateFlightView(*State, *Fighter, DeltaTime);
     if (Now < NextFlightInput) return;
 
     // Preserve the 20 Hz input cadence across uneven frames without a catch-up burst.
@@ -1571,8 +1599,6 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
     const FVector Rotation = RotationSeconds > 0.f ? RotationIntegral / RotationSeconds : Sample;
     RotationIntegral = FVector::ZeroVector;
     RotationSeconds = 0.f;
-    const bool bAugmenter = Read(TEXT("IA_Augmenter")).Get<bool>();
-    if (bAugmenter) FlightThrottle = 100.0;
     SendFlightControls(Rotation, PendingTranslation, FlightThrottle, bAugmenter, bPrimaryPressed);
     PendingTranslation = FVector::ZeroVector;
     bPrimaryPressed = false;
@@ -1587,7 +1613,12 @@ void ASSWSessionLobbyController::SendFlightControls(const FVector& Rotation, con
         PackedControls |= EncodeFlightAxis(Translation[Axis]) << ((Axis + 3) * FlightAxisBits);
     }
     const float SafeThrottle = FMath::IsFinite(Throttle) ? FMath::Clamp(Throttle, 0.0f, 100.0f) : 0.0f;
-    ServerFlightInput(PackedControls, uint8(FMath::RoundToInt(SafeThrottle * (255.0f / 100.0f))));
+    if (!MissionShipId || NextFlightSequence==MAX_int64) return;
+    const uint8 PackedThrottle=uint8(FMath::RoundToInt(SafeThrottle * (255.0f / 100.0f)));
+    ++NextFlightSequence;
+    if (!HasAuthority() && LocalMotion.Hull==MissionShipId)
+        LocalMotion.History.Push({NextFlightSequence,GetWorld()->GetTimeSeconds(),PackedControls,PackedThrottle});
+    ServerFlightInput(PackedControls,PackedThrottle,NextFlightSequence,MissionShipId);
 }
 
 void ASSWSessionLobbyController::UpdateFlightView(
@@ -1664,6 +1695,8 @@ void ASSWSessionLobbyController::UpdateFlightView(
     const double PresentationTime = GetWorld()->GetTimeSeconds();
     // Both chase camera and hull sample the same track. Networked presentation
     // uses one Unreal unit per simulation metre. Never write this to physics.
+    const auto* LocalPilotState = GetPlayerState<APlayerState>();
+    const double FlightRtt = LocalPilotState && !HasAuthority() ? LocalPilotState->GetPingInMilliseconds() * .001 : 0.;
     const auto TrackFor = [&](const FSSWReplicatedShipState& Sample) -> FViewTrack&
     {
         auto& Track = FlightTracks.FindOrAdd(Sample.ObjectId);
@@ -1678,7 +1711,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
         const bool Continuous = LastStamp >= 0 && Interval >= .01 && Interval <= .3 &&
             FVector::DistSquared(Track.Location.Read(PresentationTime), Sample.VisualPosition) <= SnapDistanceSquared;
         if (Track.Location.Feed(Sample.SampleSeconds, PresentationTime, Sample.VisualPosition, ToUE(Sample.Velocity),
-            [](const FVector& A, const FVector& B) { return FVector::DistSquared(A, B); }))
+            [](const FVector& A, const FVector& B) { return FVector::DistSquared(A, B); }, FlightRtt, DeltaTime))
         {
             const FQuat NewFacing = FRotationMatrix::MakeFromXZ(ToUE(Sample.Heading), ToUE(Sample.Up)).ToQuat();
             FQuat Change = NewFacing * Track.Facing.Inverse();
@@ -1691,12 +1724,17 @@ void ASSWSessionLobbyController::UpdateFlightView(
         return Track;
     };
     const auto& PilotTrack = TrackFor(Fighter);
-    const FQuat PilotFacing = PilotTrack.PredictedFacing(PresentationTime);
+    FQuat PilotFacing = PilotTrack.PredictedFacing(PresentationTime);
+    FVector PilotPoint=PilotTrack.Location.Read(PresentationTime);
+    const bool Own=!HasAuthority() && OwnerMotion.ShipId==MissionShipId && MissionShipId==Fighter.ObjectId &&
+        OwnerMotion.Region==Fighter.Region && !Fighter.bDestroyed && !Fighter.bRetired;
+    if (Own) LocalMotion.Present(OwnerMotion,PresentationTime,FlightRtt*.5,PilotPoint,PilotFacing);
+    else if (LocalMotion.Hull) LocalMotion=FSSWPilotReplay{};
     const FVector Forward = PilotFacing.GetForwardVector();
     const FVector Up = PilotFacing.GetUpVector();
     if (ClientSceneBuilder.IsValid() && Fighter.Region == State.ArenaSector)
         ClientSceneBuilder->UpdateMissionSpace(State.ArenaOrbitalOrigin, ToUE(Fighter.Position));
-    const FVector Eye = PilotTrack.Location.Read(PresentationTime) - Forward * (130.0 * ChaseZoom) + Up * 32.0;
+    const FVector Eye = PilotPoint - Forward * (130.0 * ChaseZoom) + Up * 32.0;
 
     const FVector CameraPosition = FlightCamera->GetActorLocation();
     const bool bSnapCamera = FVector::DistSquared(CameraPosition, Eye) > SnapDistanceSquared;
@@ -1712,7 +1750,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
         Visible.Add(ShipState.ObjectId);
         auto& Actor = RemoteFighters.FindOrAdd(ShipState.ObjectId);
         const auto& Track = TrackFor(ShipState);
-        const FVector RenderPosition = Track.Location.Read(PresentationTime);
+        const FVector RenderPosition = ShipState.ObjectId==Fighter.ObjectId?PilotPoint:Track.Location.Read(PresentationTime);
         const FQuat Facing = ShipState.ObjectId == Fighter.ObjectId ? PilotFacing : Track.PredictedFacing(PresentationTime);
         if (!Actor)
         {

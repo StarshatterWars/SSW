@@ -133,6 +133,8 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         fields_[id]=field;
         // The label belongs to the region. The original rock indices belong
         // to the field and may not be reassigned by a catalog edit.
+        fields_[id]["region"]=key;
+        fields_[id]["system"]=entry.first;
         fields_[id]["layoutDigest"]=digest(field.dump());
         std::set<std::string> products;
         for(const auto& mine:economy.mines)

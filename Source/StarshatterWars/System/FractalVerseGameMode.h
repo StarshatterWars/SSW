@@ -32,7 +32,7 @@ public:
     void EndPlay(const EEndPlayReason::Type) override;
     UFUNCTION(Server, Reliable) void ServerAuthenticate(const FString& ProductUserId, const FString& IdToken);
     UFUNCTION(Server, Reliable) void ServerLogout();
-    UFUNCTION(Server, Unreliable) void ServerPilotInput(const FFractalVerseFlightInput& Input);
+    int64 AppliedFlightId() const override;
     UFUNCTION(Server, Reliable) void ServerShipCommand(FName Action);
     UFUNCTION(Client, Unreliable) void ClientShip(const FFractalVerseShipView& View);
 
@@ -59,12 +59,11 @@ private:
 #endif
     bool CanSendNetworkCommand() const override;
     bool UsesVerifiedPilotIdentity() const override { return true; }
-    void ServerFlightInput_Implementation(uint64 PackedControls,uint8 Throttle) override;
+    void ServerFlightInput_Implementation(uint64 PackedControls,uint8 Throttle,int64 Sequence,int64 HullId) override;
     void ServerFireSecondary_Implementation() override;
     void ServerTargetCommand_Implementation(FName Action) override;
     void ServerSensorCommand_Implementation(FName Action) override;
     void ServerSelfDestruct_Implementation() override;
-    int64 ReceivedFlightSequence=0;
     double LastShipCommand=-100;
     TSharedPtr<class SWidget> ConnectionReview;
     FFractalVerseSession Session;
