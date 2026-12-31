@@ -164,6 +164,12 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
             Record.Position=FVector(3000.*(Slot-1),250.*(Slot-1),30000.);
             Record.Heading=FVector(0,0,1);
             Record.Up=FVector(0,1,0);
+            if (Seats==4 && !Split && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineDuel")))
+            {
+                Record.Heading=FVector(0.,0.,Slot<=2 ? 1. : -1.);
+                Record.Position=FVector(Slot%2 ? -600. : 600.,0.,30000.)-Record.Heading*3200.;
+                Record.Hull.LoadoutStations={1,2,2,1};
+            }
             if (Seats==64 && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCombat")))
             {
                 const double Angle=2.*PI*(Split ? ((Slot-1)/2)/32. : (Slot-1)/64.);
@@ -392,6 +398,53 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
             FParse::Param(Args,TEXT("SSWOfflinePair")) && FParse::Param(Args,TEXT("NullRHI")) &&
             FParse::Value(Args,TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1");
     }();
+    static const bool Duel=[] {
+        FString Adapter;
+        const auto* Args=FCommandLine::Get();
+        return FParse::Param(Args,TEXT("SSWOfflineDuel")) && FParse::Param(Args,TEXT("SSWOfflinePair")) &&
+            FParse::Param(Args,TEXT("NullRHI")) && FParse::Value(Args,TEXT("MULTIHOME="),Adapter) &&
+            Adapter==TEXT("127.0.0.1");
+    }();
+    if (Duel && OfflineSeats==0 && ControlledShips.Num()==4)
+    {
+        static FString LastDuel;
+        auto* Simulation=Sim::GetSim();
+        if (Simulation && Simulation->HasSimulationAuthority() && LastDuel!=InstanceId)
+        {
+            Ship* Pilots[4]{};
+            bool Ready=true;
+            for (int I=0;I<4;++I)
+            {
+                FName Key(*FString::Printf(TEXT("OfflineSeat%d"),I+1));
+                Pilots[I]=Simulation->FindShipByObjID(ControlledShips.FindRef(Key));
+                Ready &= Pilots[0] && Pilots[I] && Pilots[I]->GetRegion() && Pilots[I]->GetRegion()==Pilots[0]->GetRegion();
+            }
+            if (Ready)
+            {
+                for (int I=0;I<4;++I)
+                {
+                    const int Side=I<2 ? 1 : 2;
+                    if (Pilots[I]->GetIFF()!=Side) Pilots[I]->SetIFF(Side);
+                    if (Pilots[I]->GetEMCON()!=3) Pilots[I]->SetEMCON(3);
+                }
+                for (int I=0;I<4;++I)
+                {
+                    Ship* Opponent=Pilots[I^2];
+                    // The last connected fighter may still be waiting for
+                    // its first sensor sweep. Retry through normal lock rules.
+                    if (Pilots[I]->GetTarget()!=Opponent) Pilots[I]->LockTarget(Opponent);
+                    Ready &= Pilots[I]->GetTarget()==Opponent;
+                }
+                if (Ready) for (int I=0;I<4;++I)
+                {
+                    UE_LOG(LogTemp,Display,TEXT("[DuelSeat] hull=%u side=%d target=%u region=%hs"),
+                        uint32(Pilots[I]->GetObjID()),Pilots[I]->GetIFF(),Pilots[I]->GetTarget()?uint32(Pilots[I]->GetTarget()->GetObjID()):0u,
+                        Pilots[I]->GetRegion()->GetName());
+                }
+                if (Ready) LastDuel=InstanceId;
+            }
+        }
+    }
     if (CombatRange && OfflineSeats==0 && ControlledShips.Num()==64)
         TickOfflineRange(InstanceId,ControlledShips);
 #endif

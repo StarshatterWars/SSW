@@ -27,7 +27,11 @@ def local_logs(work,out,name):
 
 def run(service,out,count,combat=False,single=False,patrol=False,fleet=False):
     if combat and count!=64: raise ValueError("Combat requires 64 seats")
-    assert count in (2,64)
+    assert count in (2,4,64)
+    pvp=count==4
+    if pvp:
+        assert not (combat or patrol or fleet)
+        single=True
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
@@ -49,13 +53,14 @@ def run(service,out,count,combat=False,single=False,patrol=False,fleet=False):
                     config.write_text(json.dumps(settings))
                 samples=[]
                 with local_logs(work,out,name) as logs, worker(binary,pilots,state,logs,name,17883,
-                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}"]+([] if single else ["-SSWOfflineSplit"])+(["-SSWOfflineCombat"] if combat else [])+(["-SSWOfflinePatrolRange"] if patrol else [])+(["-SSWOfflineCVBG"] if fleet else []),instance,720) as p:
+                    ["-SSWOfflinePair",f"-SSWOfflineSeats={count}"]+(["-SSWOfflineDuel"] if pvp else [])+([] if single else ["-SSWOfflineSplit"])+(["-SSWOfflineCombat"] if combat else [])+(["-SSWOfflinePatrolRange"] if patrol else [])+(["-SSWOfflineCVBG"] if fleet else []),instance,720) as p:
                     ready=out/(name+".ready")
                     pending=ready.with_suffix(".pending")
                     pending.write_text(str(count))
                     if fleet: (out/(name+".fleet")).touch()
                     if single: (out/(name+".single")).touch()
                     if combat: (out/(name+".combat")).touch()
+                    if pvp: (out/(name+".pvp")).touch()
                     pending.replace(ready)
                     # Optional WSL main-thread trace. Buffer on the Linux side to
                     # keep disk and Windows file sharing off the sample path.
@@ -92,6 +97,18 @@ def run(service,out,count,combat=False,single=False,patrol=False,fleet=False):
                 assert len(set(ids))==count and max(r[1] for r in samples)==count
                 if combat:
                     assert set(re.findall(r"\[RangeStart\] region=(\w+)",log))==({"Janek"} if single else {"Janek","Trellis"}),"Missing range defenders"
+                if pvp:
+                    paired=re.findall(r"\[DuelSeat\] hull=(\d+) side=(\d+) target=(\d+) region=Janek",log)
+                    teams={a:b for a,b,c in paired}
+                    assert len(teams)==4 and sorted(teams.values())==["1","1","2","2"],paired
+                    assert len(paired)==4 and all(c in teams and teams[c]!=b for a,b,c in paired),paired
+                    for kind in ("bolt","missile"):
+                        sources=set(re.findall(r"\[DuelShot\] hull=(\d+) kind="+kind,log))
+                        assert sources==set(teams),(kind,sources)
+                    assert "[DuelDamage]" in log and "[RangeStart]" not in log
+                if fleet:
+                    moved=set(re.findall(r"\[ScreenMotion\] ship=(\S+)",log))
+                    assert moved=={"Orion","Courageous","Asher","Shaw","Wardstone"},moved
                 uid,revision=re.search(r"Server world ready: (\w+) revision (\d+)",log).groups()
                 seats=re.findall(r"\[PairSeat\] (OfflineSeat\d+)",log)
                 assert len(seats)==len(ids)==count and len(set(seats))==count

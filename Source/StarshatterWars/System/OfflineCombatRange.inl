@@ -7,6 +7,9 @@ struct FOfflineGuard
 {
     uint32 Id=0;
     TArray<uint32> Escorts;
+    TMap<uint32,FVector> Stations;
+    FVector Centre=FVector(0.,0.,30000.);
+    double Started=0.;
     int32 Wave=0, PriorHits=0, CurrentHits=0;
     double LostHull=0.;
     double InitialHull=0.;
@@ -59,13 +62,13 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
             if (Row.Id && Simulation->FindShipByObjID(Row.Id)) continue;
             const FString Name=FString::Printf(TEXT("RangeGuard-%s-%d"),*Key.ToString(),Row.Wave+1);
             // CreateShip takes authored map axes. The pilot ring is in simulation axes.
-            const FVector Centre(0,0,30000);
+            const FVector Centre=Row.Centre;
             auto* Guard=Simulation->CreateShip(TCHAR_TO_UTF8(*Name),"",Design,Area->GetName(),OtherHand(Centre),2,0,nullptr);
             if (!Guard) continue;
             const double Range=FVector::Distance(Guard->GetLocation(),Pilot->GetLocation());
             if (!Guard->GetLocation().Equals(Centre,.1) || (!Row.Wave && FMath::Abs(Range-(FParse::Param(FCommandLine::Get(),TEXT("SSWOfflinePatrolRange")) ? 15000. : 4500.))>5.))
                 UE_LOG(LogTemp,Error,TEXT("[Range] Invalid spawn distance %.3f"),Range);
-            // Hold station. Native point defence chooses its own tracks and fires.
+            // Native point defence chooses its own tracks and fires.
             const int32 Mounts=PrepareRangeDefender(Guard);
             if (!Row.Wave && FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineCVBG")))
             {
@@ -78,6 +81,7 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
                     {"Shaw","301",TEXT("Asher")},
                     {"Wardstone","390",TEXT("Aegis")}
                 };
+                Row.Started=Now;
                 uint16 Taken=0;
                 for (const auto& Unit:Screen)
                 {
@@ -98,6 +102,7 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
                     if (!Escort->GetLocation().Equals(Centre+Station,.1))
                         UE_LOG(LogTemp,Error,TEXT("[Range] Invalid screen position"));
                     Row.Escorts.Add(Escort->GetObjID());
+                    Row.Stations.Add(Escort->GetObjID(),Station);
                     UE_LOG(LogTemp,Display,TEXT("[RangeEscort] name=%hs registry=%hs design=%s mounts=%d"),
                         Unit.Name,Unit.Number,Unit.Class,Count);
                 }
@@ -119,6 +124,26 @@ void TickOfflineRange(const FString& Instance,const TMap<FName,uint32>& Pilots)
         Ship* Guard=Simulation->FindShipByObjID(Row.Id);
         if (!Guard || !Guard->GetRegion()) continue;
         auto* Area=Guard->GetRegion();
+        if (!Row.Stations.IsEmpty())
+        {
+            // Script the helm only. Physics integrates motion and each escort
+            // corrects station error against the live lead, even after a loss.
+            Row.Centre=Guard->GetLocation();
+            const double Angle=(Now-Row.Started)*.065;
+            const FVector Course(24.*FMath::Sin(Angle),0.,24.*FMath::Cos(Angle));
+            if (!Guard->IsDying() && !Guard->IsDead()) Guard->SetVelocity(Course);
+            if (Now>=Report)
+                UE_LOG(LogTemp,Display,TEXT("[ScreenMotion] ship=Orion x=%.2f z=%.2f error=0"),Row.Centre.X,Row.Centre.Z);
+            for (uint32 Id:Row.Escorts)
+                if (Ship* Escort=Simulation->FindShipByObjID(Id); Escort && !Escort->IsDead() && !Escort->IsDying())
+                {
+                    const FVector Error=Row.Centre+Row.Stations.FindChecked(Id)-Escort->GetLocation();
+                    Escort->SetVelocity(Course+(Error*.5).GetClampedToMaxSize(12.));
+                    if (Now>=Report)
+                        UE_LOG(LogTemp,Display,TEXT("[ScreenMotion] ship=%hs x=%.2f z=%.2f error=%.2f"),
+                            Escort->GetName(),Escort->GetLocation().X,Escort->GetLocation().Z,Error.Size());
+                }
+        }
         if (Now>=Report)
         {
             int32 Hits=0,Locked=0,Tracking=0;

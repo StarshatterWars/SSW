@@ -207,19 +207,38 @@ const char* Sensor::GetObserverName() const
 
 // +--------------------------------------------------------------------+
 
-bool Sensor::PublishReport(SimContact& Local, List<SimContact>& Shared, int Level)
+// The shared list owns contacts. Index it only for this sensor pass so
+// removals by the simulation cannot leave stale pointers on the next tick.
+using FTrackLookup=TMap<const SimObject*,SimContact*,TInlineSetAllocator<128>>;
+static const SimObject* TrackObject(SimContact& Contact)
+{
+    return Contact.GetShip() ? static_cast<const SimObject*>(Contact.GetShip()) : Contact.GetShot();
+}
+
+static bool MergeObservation(SimContact& Local,List<SimContact>& Shared,int Level,FTrackLookup* Index)
 {
     // A disconnected observer keeps only its latest sample. Merge retains
     // the original measurement time, including when the link comes back.
-    if (!SharesPicture(Level) || Local.Age()<=0. || !Local.ConsumeObservation()) return false;
-    SimContact* Report = Shared.find(&Local);
+    if (!Sensor::SharesPicture(Level) || Local.Age()<=0. || !Local.ConsumeObservation()) return false;
+    const SimObject* Key=TrackObject(Local);
+    if (!Key) return false;
+    if (Index && Index->IsEmpty())
+        for (ListIter<SimContact> Entry=Shared; ++Entry;)
+            if (const auto* Object=TrackObject(*Entry.value())) Index->Add(Object,Entry.value());
+    SimContact* Report=Index ? Index->FindRef(Key) : Shared.find(&Local);
     if (!Report) {
         Report = Local.GetShip() ? new SimContact(Local.GetShip(),0.f,0.f)
                                  : new SimContact(Local.GetShot(),0.f,0.f);
         Shared.append(Report);
+        if (Index) Index->Add(Key,Report);
     }
     Report->Merge(&Local);
     return true;
+}
+
+bool Sensor::PublishReport(SimContact& Local,List<SimContact>& Shared,int Level)
+{
+    return MergeObservation(Local,Shared,Level,nullptr);
 }
 
 void Sensor::ExecFrame(double seconds)
@@ -321,6 +340,8 @@ void Sensor::ExecFrame(double seconds)
 
         const bool LinkOnline=ship->CanShareTracks();
         List<SimContact>& track_list = ship->GetRegion()->GetTrackList(ship->GetIFF());
+        FTrackLookup SharedIndex;
+        FTrackLookup* Lookup=LinkOnline && contacts.size()>=32 && track_list.size()>=32 ? &SharedIndex : nullptr;
         ListIter<SimContact> c_iter(contacts);
 
         while (++c_iter) {
@@ -347,7 +368,7 @@ void Sensor::ExecFrame(double seconds)
                 delete c_iter.removeItem();
             }
             else if (LinkOnline && ship->GetIFF() >= 0 && ship->GetIFF() < 5)
-                PublishReport(*contact,track_list,ship->GetEMCON());
+                MergeObservation(*contact,track_list,ship->GetEMCON(),Lookup);
         }
 
         if (mode == ESensorMode::ACM) {

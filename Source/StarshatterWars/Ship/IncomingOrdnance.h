@@ -23,7 +23,18 @@ inline bool Inbound(const Ship& Hull, const SimShot& Round)
     const double SpeedSq=Relative.SizeSquared();
     if (SpeedSq<UE_SMALL_NUMBER) return false;
     const double Time=FMath::Min(Closing/SpeedSq,double(Round.GetLife()));
-    return (Offset+Relative*Time).SizeSquared() <= FMath::Square(double(Hull.GetRadius()+Round.GetRadius()));
+    // Ship::HitBy can detonate an armed overshoot outside the hull.
+    // Anticipate that envelope before arming so the mount can traverse.
+    const double Envelope=Hull.GetRadius()+FMath::Max(double(Round.GetRadius()),double(Spec->GetLethalRadius()));
+    if ((Offset+Relative*Time).SizeSquared()<=Envelope*Envelope) return true;
+    // Just after release the inherited launcher velocity is a poor
+    // predictor. Also test the powered flight path along the motor axis.
+    if (Spec->thrust<=0. || Round.GetThrust()>=Spec->thrust || Round.GetMass()<=0.) return false;
+    const double Horizon=FMath::Min(1.,double(Round.GetLife()));
+    const double Force=FMath::Min(double(Spec->thrust),Round.GetThrust()+2500.*Horizon);
+    const FVector Boosted=Relative+Round.GetCam().vpn()*(.5*Force*Horizon/Round.GetMass());
+    const double T=FMath::Clamp(-FVector::DotProduct(Offset,Boosted)/FMath::Max(1.,Boosted.SizeSquared()),0.,double(Round.GetLife()));
+    return T>0. && (Offset+Boosted*T).SizeSquared()<=Envelope*Envelope;
 }
 
 // An escort can screen its assigned hull even when a boresight launch

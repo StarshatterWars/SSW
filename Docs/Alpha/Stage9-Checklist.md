@@ -194,3 +194,11 @@ Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add -
 - Offline WSL combat64-1231-14, Linux 59aca05aeddc, Win64 313e3b27a33e. Use pilot_runs.py with 64 --combat --single --fleet and check flight_metrics.py. All 64 headless launcher pilots fired in Janek. Flat 4.5 km saturation starts inside normal missile minima. The fixture holds the guards at assigned stations and keeps attackers active. Moving formation acquisition and turns still need verification.
 - 256 launches, 33 confirmed Phalanx kills (Asher 11, Wardstone 9, Shaw 6, Courageous 2, Orion 5). Capture 12 recorded six before the lead change. Capture 13 timed out during startup and is excluded. 106 impacts on carrier hulls and 19 on escorts. Do not count unresolved shots as kills. Asher and four successive Orions were lost. The range replaces only the carrier to sustain load.
 - All 64 active for 55.33 seconds, mean 28.84 Hz, p99 74.92 ms, longest tick 608.64 ms. During 4.97% loss the mean was 29.57 Hz. Combat telemetry passed. Sustained 30 Hz and carrier survival under saturation remain open.
+
+### 31 December 2026 - strategic service and regional combat
+
+- [x] Netherlands universe service upgraded with a verified shutdown checkpoint and rollback binary. Revision 510466 restored with 676800 deliveries. The private WSL adapter returned the same world ID and 376 Farcasters. The WSL tactical process listens on loopback only.
+- [x] Packaged Linux server and four headless Windows pilots, duel4-1231-2. All four fired and took damage in 2v2. 18 bolts, four missiles, 22 damage events. 301 measured ticks, 30.00 Hz, p99 33.531 ms. No injected loss.
+- [ ] Moving fleet saturation remains open. combat64-1231-16 measured 29.56 Hz and p99 55.615 ms. 65 of 256 intercepted, 83 carrier impacts, nine escort impacts and three carrier losses with range replacement. Scripted group movement reached 539 m with 56.9 m maximum station error. Repeat after owner damage update staggering. Four-pilot results do not establish 64-pilot performance.
+- [ ] Automate tactical worker leasing, handoff and retirement in production. Keep strategic fleet ownership in the universe service.
+- [ ] Bound temporary freight inventory growth. Validate compaction on an isolated checkpoint, including stranded cargo, reservations, replay and balance conservation before live cleanup.

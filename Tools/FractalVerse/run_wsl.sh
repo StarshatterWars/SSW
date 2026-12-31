@@ -34,8 +34,14 @@ LOCALAPPDATA="$state/link"
 adapter="$LOCALAPPDATA/Fractal Dev Games/FractalEconomy/LocalEconomy"
 tls="$LOCALAPPDATA/Fractal Dev Games/SSW/NL"
 mkdir -p "$tls" "$adapter"
+# Follow the same pinned private link selection as Launcher/EconomyMonitor.cs.
 client="$link/economy_link.py"
-[[ $(sha256sum "$client" | cut -d' ' -f1) == 5bb2e2efe8e40f5f92bcf0d2b9cdd271150414c4c384c41b1e270c0cfda1e23c ]] || exit 3
+expected=5bb2e2efe8e40f5f92bcf0d2b9cdd271150414c4c384c41b1e270c0cfda1e23c
+if [[ -f "$link/economy_link_fv2.py" ]]; then
+    client="$link/economy_link_fv2.py"
+    expected=83a0eadd7411b66a97ebc1339318dec9acb54d22d56632dbc0616dc997e93ad0
+fi
+[[ $(sha256sum "$client" | cut -d' ' -f1) == "$expected" ]] || exit 3
 host=$(python3 -I - "$source_dir" "$state" "$adapter" <<'PY'
 import json,sys
 from pathlib import Path

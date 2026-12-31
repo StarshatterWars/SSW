@@ -180,6 +180,7 @@ void ASSWSessionGameState::ClearMissionState()
     RetiredShips.Reset();
     ShotCounts.Reset();
     DamageCounts.Reset();
+    DamagedOwners.Reset();
     NextSnapshotTime = 0.0;
     ForceNetUpdate();
 }
@@ -192,13 +193,30 @@ void ASSWSessionGameState::ShipStateChanged(const Ship&)
 void ASSWSessionGameState::ShipDamaged(const Ship& DamagedShip)
 {
     ++DamageCounts.FindOrAdd(DamagedShip.GetObjID());
-    ShipStateChanged(DamagedShip);
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    static const bool DuelDamage=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineDuel"));
+    if (DuelDamage) UE_LOG(LogTemp,Display,TEXT("[DuelDamage] hull=%u side=%d integrity=%.2f"),
+        uint32(DamagedShip.GetObjID()),DamagedShip.GetIFF(),DamagedShip.GetIntegrity());
+#endif
+    // A hit must update the victim's cockpit immediately. Other regional
+    // observers receive the authoritative damage count on their own slot.
+    if (UFractalVerseSubsystem::ProcessRole()==EFractalVerseRole::Server)
+        DamagedOwners.Add(DamagedShip.GetObjID());
+    else
+        ShipStateChanged(DamagedShip);
 }
 
 void ASSWSessionGameState::ProjectileAdded(const SimShot& Shot, const SimRegion&)
 {
     if (const Ship* Shooter = Shot.Owner())
+    {
         ++ShotCounts.FindOrAdd(Shooter->GetObjID());
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+        static const bool DuelShots=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineDuel"));
+        if (DuelShots && !Shot.IsDecoy() && !Shot.IsProbe())
+            UE_LOG(LogTemp,Display,TEXT("[DuelShot] hull=%u kind=%s"),uint32(Shooter->GetObjID()),Shot.IsMissile()?TEXT("missile"):TEXT("bolt"));
+#endif
+    }
 }
 
 void ASSWSessionGameState::ShipTransferred(const Ship& TransferredShip, const SimRegion&, const SimRegion&)
@@ -292,8 +310,8 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
     if (!HasAuthority() || BoundSimulation != &Simulation) return;
     const bool bRegional = UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
     if (!bRegional && Now < NextSnapshotTime) return;
-    // Stagger contact replication over three 30 Hz server ticks. Damage, transfers,
-    // retirements and other state changes invalidate the schedule immediately.
+    // Stagger contact replication over three 30 Hz server ticks. Transfers,
+    // retirements and targeting still invalidate the entire schedule.
     const bool bUrgent=NextSnapshotTime==0.;
     NextSnapshotTime = Now + 0.1;
 #if WITH_EDITOR
@@ -323,7 +341,8 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             if (!Local || !Local->GetSystem()) { OwnerPilot->PublishRegion({}); continue; }
             // Names belong to every contact. Only collect private details for
             // owners receiving this tick's snapshot. Never defer access revocation.
-            if (bUrgent || uint64(Pilot->GetMissionShipId())%3==GFrameCounter%3)
+            if (bUrgent || uint64(Pilot->GetMissionShipId())%3==GFrameCounter%3 ||
+                DamagedOwners.Contains(Assigned->GetObjID()))
             {
                 Observers.Subscribe(Local,OwnerPilot);
                 PilotControllers.Add(Pilot->GetMissionShipId(),Pilot);
@@ -334,6 +353,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             if (const auto* PlayerState = Pilot->GetPlayerState<APlayerState>())
                 PilotNames.Add(Pilot->GetMissionShipId(), PlayerState->GetPlayerName());
     }
+    DamagedOwners.Reset();
     if (bRegional && Observers.IsEmpty()) return;
 
     auto BuildFrame = [&](SimRegion* Region, const TArray<AFractalVerseController*>* Recipients)
@@ -1609,7 +1629,22 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         LastFlightInput=Now;
         static const bool Combat=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")) &&
             FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_QA_COMBAT"))==TEXT("1");
-        if (Combat)
+        static const bool Duel=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineLoad")) &&
+            FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_QA_DUEL"))==TEXT("1");
+        if (Duel)
+        {
+            static double Start=-1.;
+            if (Start<0. && State->MissionShips.Num()==4 && Fighter->TargetId>0) Start=T;
+            const double Elapsed=Start<0. ? -1. : T-Start;
+            SendFlightControls(FVector::ZeroVector,FVector::ZeroVector,Elapsed>=0. ? 35.f : 0.f,
+                false,Elapsed>1. && Elapsed<1.5);
+            static int32 Volley=0;
+            if (Elapsed>2. && !Volley) { ServerFireSecondary(); ++Volley; }
+            if (Elapsed>=0. && NextFlightSequence%5==0)
+                UE_LOG(LogTemp,Display,TEXT("[RangeClient] volleys=%d shots=%d guided=%d"),Volley,State->MissionProjectiles.Num(),
+                    State->MissionProjectiles.ContainsByPredicate([](const auto& S){return S.bMissile && S.ObjectId!=0;}));
+        }
+        else if (Combat)
         {
             // One isolated launcher process per pilot. Stagger both triggers.
             static double Start=-1.;

@@ -10,8 +10,7 @@ stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 install -m755 "$binary" "$stage/FractalEconomy"
 files=(
-    Campaigns/OOB/Alliance.json
-    Campaigns/OOB/Hegemony.json
+    Galaxy/terrain_regions.json
     Cargo/cargo.json
     Cargo/recipes.json
     Cargo/background_mining.json
@@ -25,6 +24,10 @@ files=(
     Ships/ships.json
     Ships/commerce.json
 )
+# Universe::register_fleets reads every navy, including independent factions.
+for roster in "$root"/Content/GameData/Campaigns/OOB/*.json; do
+    files+=("Campaigns/OOB/${roster##*/}")
+done
 for asset in "${files[@]}"; do
     install -Dm644 "$root/Content/GameData/$asset" "$stage/GameData/$asset"
 done

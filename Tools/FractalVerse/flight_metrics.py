@@ -34,10 +34,12 @@ def summarize(root):
             end-=us/1e6
     frames=[(stamp(line),int(line[26:29])) for line in lines
             if "[PlayerFlight]" in line]
-    assert len(flights)==64 and len(windows)==3
+    duel=(root/"run1.pvp").exists()
+    count=4 if duel else 64
+    assert len(flights)==count and len(windows)==(1 if duel else 3)
     combat=(root/"run1.combat").exists()
     areas={"Janek"} if (root/"run1.single").exists() else {"Janek","Trellis"}
-    size=64//len(areas)
+    size=count//len(areas)
     fleet=(root/"run1.fleet").exists()
     defenders=5 if fleet else int(combat)
     # A destroyed guard can leave the final snapshot during recovery.
@@ -86,11 +88,18 @@ def summarize(root):
                         cockpit.add(log.parent.name)
                         if combat and f" visible={size+defenders} " in line:
                             saw_guard.add(log.parent.name)
-    attempted,dropped=map(sum,zip(*run["packets"].values()))
-    assert len(cockpit) in (0,64)
-    summary=dict(cockpits=len(cockpit),dropFraction=dropped/attempted)
+    attempted,dropped=(0,0) if duel else map(sum,zip(*run["packets"].values()))
+    assert len(cockpit) in (0,count)
+    summary=dict(cockpits=len(cockpit),dropFraction=None if duel else dropped/attempted)
     profile=root/"run1.profile.json"
     if profile.exists(): summary["profile"]=json.loads(profile.read_bytes())
+    if duel:
+        assert not combat and areas=={"Janek"} and len(cockpit)==4
+        assert all(p["combat"]["volleys"] and p["combat"]["guided"] for p in flights)
+        summary["duel"]=dict(bolts=sum("[DuelShot]" in l and "kind=bolt" in l for l in lines),
+                             missiles=sum("[DuelShot]" in l and "kind=missile" in l for l in lines),
+                             damageEvents=sum("[DuelDamage]" in l for l in lines))
+        assert all(summary["duel"].values())
     if combat:
         guards={}
         for line in lines:
@@ -131,6 +140,21 @@ def summarize(root):
             summary["combat"]["killsByHull"]=dict(kills)
             summary["combat"]["carrierCredits"]=guards["Janek"]["intercepts"]
             summary["combat"]["fleetKills"]=sum(kills.values())
+            motion={}
+            for line in lines:
+                sample=re.search(r"\[ScreenMotion\] ship=(\S+) x=([-0-9.]+) z=([-0-9.]+) error=([0-9.]+)",line)
+                if sample:
+                    motion.setdefault(sample[1],[]).append(tuple(map(float,sample.groups()[1:])))
+            if motion:
+                assert set(motion)==set(escorts)|{"Orion"},motion.keys()
+                travel={}
+                for ship,positions in motion.items():
+                    x0,z0,_=positions[0]
+                    travel[ship]=dict(samples=len(positions),
+                        excursion=max(((x-x0)**2+(z-z0)**2)**.5 for x,z,_ in positions),
+                        maxStationError=max(e for x,z,e in positions))
+                    assert len(positions)>=3 and travel[ship]["excursion"]>25 and travel[ship]["maxStationError"]<250,(ship,travel[ship])
+                summary["combat"]["movement"]=travel
         summary["combat"]["verified"]=(
             set(guards)==areas and len(saw_guard)==64 and
             all(g.get("gunners")==size and g.get("launchers")==size and
@@ -145,7 +169,7 @@ def summarize(root):
         phase=row["phase"]
         a,b=windows[phase]
         series=[r for r in samples if a<=r[0]<=b]
-        assert min(r[1] for r in series)==64
+        assert min(r[1] for r in series)==count
         events=[r for r in frames if a<=r[0]<=b]
         # UE's printed frame counter wraps every thousand frames.
         assert all(0<=v[0]-u[0]<20 for u,v in zip(events,events[1:]))

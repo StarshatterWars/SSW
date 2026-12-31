@@ -37,6 +37,8 @@ def run(out,name,count,stress=False):
         time.sleep(.5)
     assert int(ready.read_text())==count
     combat=(out/(name+".combat")).exists()
+    pvp=(out/(name+".pvp")).exists()
+    assert pvp==(count==4)
     (out/(name+".profile.json")).write_text(json.dumps(profile))
     launcher=ROOT/"Saved/FleetLauncher/StarshatterWarsLauncher.exe"
     stage=ROOT/"Saved/PairCook/ClientStage/Windows"
@@ -78,7 +80,7 @@ def run(out,name,count,stress=False):
                     folder=out/name/f"p{i+1:02}"
                     folders.append(folder)
                     children.append(subprocess.Popen([launcher,"--verify-universe","pair",folder,stage],
-                        cwd=ROOT,env=dict(os.environ,SSW_QA_LOAD="1",SSW_QA_COMBAT="1" if combat else "0")))
+                        cwd=ROOT,env=dict(os.environ,SSW_QA_LOAD="1",SSW_QA_COMBAT="1" if combat else "0",SSW_QA_DUEL="1" if pvp else "0")))
                     time.sleep(.25)
                 until=time.monotonic()+90
                 while True:
@@ -133,7 +135,7 @@ def analyze(out,name,count,windows,stats,folders):
         assert len(regions)==1,regions
         pilot=dict(region=regions.pop(),visible=int(marks[-1][2]),
                    sampledFrameMs=[round(1000*float(v),2) for v in re.findall(r"\[LoadFlight\].*? dt=([0-9.]+)",log)])
-        if (out/(name+".combat")).exists():
+        if count==4 or (out/(name+".combat")).exists():
             observations=re.findall(r"\[RangeClient\] volleys=(\d+) shots=(\d+) guided=(\d+)",log)
             pilot["combat"]=dict(volleys=max((int(a) for a,b,c in observations),default=0),
                 peak=max((int(b) for a,b,c in observations),default=0),guided=any(c=="1" for a,b,c in observations))
@@ -170,9 +172,13 @@ def analyze(out,name,count,windows,stats,folders):
             assert row["ackEnd"]>row["ackStart"]+10 and row["predicted"]>10 and row["peakSpeed"]>1,p
     if count==64:
         assert len(stats)==128 and all(d>0 for n,d in stats.values())
-    if (out/(name+".combat")).exists():
+    if count==4 or (out/(name+".combat")).exists():
         assert all(p["combat"]["volleys"]>0 and p["combat"]["guided"] for p in report["pilots"]), "Missing missile traffic"
-        print(name,"Client checks passed. Verify server combat with flight_metrics.py",flush=True)
+        if count==4:
+            assert all(p["visible"]==4 for p in report["pilots"])
+            print(name,"4 PvP cockpits verified",flush=True)
+        else:
+            print(name,"Client checks passed. Verify server combat with flight_metrics.py",flush=True)
     else:
         print(name,"PASS",count,"pilots",flush=True)
 
@@ -181,7 +187,7 @@ if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
     out=Path(sys.argv[1]).resolve()
     count=int(sys.argv[2])
-    assert count in (2,64)
+    assert count in (2,4,64)
     if sys.argv[3:] and (sys.argv[3:]!=["--stress"] or count!=64):
         raise SystemExit("Only 64-pilot runs support --stress")
     for name in (["run1","run2"] if count==2 else ["run1"]):

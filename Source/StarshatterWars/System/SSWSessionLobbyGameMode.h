@@ -260,6 +260,7 @@ private:
     Sim* BoundSimulation = nullptr;
     TMap<uint32, int32> ShotCounts;
     TMap<uint32, int32> DamageCounts;
+    TSet<uint32> DamagedOwners;
     TMap<uint32, FSSWReplicatedShipState> RetiredShips;
     double NextSnapshotTime = 0.0;
 };

@@ -692,23 +692,22 @@ void Weapon::SelectTarget()
                 if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF())) {
                     const bool Direct = c_shot->IsTracking(ship) ||
                         (Defense && SSWPointDefence::Inbound(*ship,*c_shot));
-                    if (!Direct && !contact->Threat(ship)) {
+                    const Ship* WardHull=ship->GetWard();
+                    const bool WardThreat=Assist && contact->HasFix() && WardHull &&
+                        SSWPointDefence::InboundToWard(*ship,*c_shot);
+                    if (!Direct && !WardThreat && !contact->Threat(ship)) {
                         if (!Assist || !contact->HasFix() || !ship->IsHostileTo(c_shot) ||
                             c_shot->GetRegion() != ship->GetRegion() || c_shot->IsPrimary() ||
                             c_shot->IsDecoy() || !c_shot->GetDesign() || !c_shot->GetDesign()->guided ||
                             c_shot->GetDesign()->probe || c_shot->GetDesign()->decoy_type ||
                             c_shot->GetDesign()->damage <= 0) continue;
-                        const auto* Aim = SSWPointDefence::InboundToWard(*ship,*c_shot)
-                            ? static_cast<const SimObject*>(ship->GetWard()) : c_shot->GetTarget();
+                        const auto* Aim = c_shot->GetTarget();
                         if (!Aim || Aim->GetType() != ESimObject::SHIP) continue;
                         const auto* Ally = static_cast<const Ship*>(Aim);
                         if (Ally->GetRegion() != ship->GetRegion() || Ally->GetIFF() != ship->GetIFF() ||
                             Ally->IsDead() || Ally->IsDying()) continue;
                     }
-                    const Ship* WardHull=ship->GetWard();
-                    const bool CarrierThreat=Defense && WardHull &&
-                        WardHull->GetClassification()==CLASSIFICATION::CARRIER &&
-                        SSWPointDefence::InboundToWard(*ship,*c_shot);
+                    const bool CarrierThreat=WardThreat && WardHull->GetClassification()==CLASSIFICATION::CARRIER;
                     const int Priority=Defense ? (CarrierThreat ? 2 : Direct ? 1 : 0) : 0;
                     if (Priority<BestPriority) continue;
                     TraceGate(c_shot,2);
@@ -759,8 +758,16 @@ void Weapon::SelectTarget()
                         const double Speed = (c_shot->GetVelocity()-ship->GetVelocity()).Size();
                         Cost += Speed * (Turn/design->slew_rate - (target == c_shot ? .06 : 0.));
                     }
-                    if (Defense && !CloseIn && !guided && c_shot->OtherStationTracking(ship->GetIFF(),ship->GetIdentity(),index))
+                    // A traversing neighbour is a soft claim. Allow redundant
+                    // coverage if nothing else can be engaged in time.
+                    if (Defense && (!guided || InterceptorOnly) && c_shot->OtherStationTracking(ship->GetIFF(),ship->GetIdentity(),index))
                         Cost += .30 * (c_shot->GetVelocity()-ship->GetVelocity()).Size();
+                    if (CloseIn && CarrierThreat)
+                    {
+                        // Sort on remaining distance to the protected hull,
+                        // keeping some preference for a short bolt flight.
+                        Cost += .75 * (FVector::Dist(c_shot->GetLocation(),WardHull->GetLocation())-Distance);
+                    }
                     if (Priority>BestPriority || Cost < BestCost)
                     {
                         BestPriority = Priority;
@@ -834,7 +841,7 @@ void Weapon::SelectTarget()
         SetTarget(targ, 0);
         if (targ && target == targ && targ->GetType() == ESimObject::SHOT) {
             TraceGate(targ,6);
-            if (!guided && design->name != "Phalanx Cannon" && orders == WeaponsOrders::POINT_DEFENSE && refire <= .1f && energy > design->min_charge &&
+            if ((!guided || design->name=="Mk7 Interceptor") && orders == WeaponsOrders::POINT_DEFENSE && refire <= .1f && energy > design->min_charge &&
                 IsPowerOn() && !blocked)
                 static_cast<SimShot*>(targ)->TrackForDefense(ship->GetIFF(),ship->GetIdentity(),index);
         }
@@ -1615,12 +1622,20 @@ bool Weapon::CanLockPoint(const FVector& test, double& az, double& el, FVector* 
     if (pt.Z < 0) az -= PI;
     if (az < -PI) az += 2 * PI;
 
-    // then, rotate target into az-coords to compute el:
-    Camera tmp;
-    tmp.Clone(aim_cam);
-    aim_cam.Yaw(az);
-    pt = Transform(test);
-    aim_cam.Clone(tmp);
+    // Selecting a track only needs elevation. Yaw preserves local Y
+    // and aligns forward with the projection onto the XZ plane.
+    if (!obj && orders==WeaponsOrders::POINT_DEFENSE && FMath::Abs(pt.Z)>.1)
+    {
+        pt.Z=FMath::Sqrt(pt.X*pt.X+pt.Z*pt.Z);
+    }
+    else
+    {
+        Camera tmp;
+        tmp.Clone(aim_cam);
+        aim_cam.Yaw(az);
+        pt = Transform(test);
+        aim_cam.Clone(tmp);
+    }
 
     if (fabs(pt.Z) < 0.1) pt.Z = 0.1;
     el = atan(pt.Y / pt.Z);
