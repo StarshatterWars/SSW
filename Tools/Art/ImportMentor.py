@@ -5,7 +5,7 @@ import unreal as u
 for fighter in ('Falcon','Raptor'):
     asset=u.load_asset(f'/Game/Models/{fighter}/{fighter}')
     u.log(f'PARK_CHECK {fighter} {asset.get_bounds()}')
-for hull in ('Mentor','Varkesh'):
+for hull in (('Mentor',) if '-MentorOnly' in u.SystemLibrary.get_command_line() else ('Mentor','Varkesh')):
     wide=hull=='Varkesh'
     dst=f'/Game/Models/{hull}'
     lib=u.EditorAssetLibrary
@@ -37,8 +37,8 @@ for hull in ('Mentor','Varkesh'):
     bounds=mesh.get_bounds()
     collision=len(mesh.get_editor_property('body_setup').get_editor_property('agg_geom').get_editor_property('convex_elems'))
     u.log(f'{hull} geometry {bounds.origin} {bounds.box_extent} convex={collision}')
-    assert abs(bounds.box_extent.x-(526.5 if wide else 444.5))<.1 and abs(bounds.box_extent.y-(355 if wide else 262.88))<.1
-    assert abs(bounds.origin.x-(47.5 if wide else -4.5))<.1 and collision>=17
+    assert abs(bounds.box_extent.x-(526.5 if wide else 488))<.1 and abs(bounds.box_extent.y-(355 if wide else 262.88))<.1
+    assert abs(bounds.origin.x-(47.5 if wide else 39))<.1 and collision==(23 if wide else 58)
     colors={'Titanium':(.38,.455,.52),'FleetBlue':(.035,.135,.28),'FlightDeck':(.075,.102,.134),
             'Machinery':(.025,.045,.075),'Ivory':(.78,.80,.73),'Guidance':(.09,.68,1),'Amber':(1,.39,.058)}
     if wide:

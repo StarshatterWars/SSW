@@ -29,6 +29,14 @@ verts=[];faces=[];ids=[];colliders=[]
 
 
 def loft(sections,slot):
+    # Reflection flips the YZ profile. Keep the port armour outward-facing
+    # under Unreal's single-sided materials, including the end caps.
+    if not marakan:
+        profile=sections[0][1]
+        area=sum(y*b-z*a for (y,z),(a,b) in zip(profile,profile[1:]+profile[:1]))
+        assert abs(area)>1.e-7 and sections[-1][0]>sections[0][0]
+        if area<0:
+            sections=[(x,p[::-1]) for x,p in sections]
     start=len(verts)
     n=len(sections[0][1])
     for x,profile in sections:
@@ -59,9 +67,9 @@ def box(x,y,z,l,w,h,slot=0,ch=0,solid=False):
         colliders.append((x,y,z,l,w,h))
 
 
-def ring(x,y,z,length,radius,inner,slot):
-    for j in range(20):
-        p=[(y+r*cos(tau*k/20),z+r*sin(tau*k/20)) for r,k in
+def ring(x,y,z,length,radius,inner,slot,steps=20):
+    for j in range(steps):
+        p=[(y+r*cos(tau*k/steps),z+r*sin(tau*k/steps)) for r,k in
            [(inner,j),(radius,j),(radius,j+1),(inner,j+1)]]
         loft([(x,p),(x+length,p)],slot)
 
@@ -173,12 +181,13 @@ if not marakan:
     for s in (-1,1):
         for j in range(17):
             x=-398+j*48
-            edge=260-j*8.7
+            rake=6.3/48
+            edge=260.78-j*6.3
             inner=136 if 18<x<157 else 78
             def rib(a,inset,cap):
-                outer=edge-.18*(a-x)-inset
+                outer=edge-rake*(a-x)-inset
                 # A continuous raked shoulder and narrow chine, leaving the deck clear.
-                h=cap-(outer-inner)*.23
+                h=cap-(outer-inner)*.12
                 pts=[(inner,-18),(outer-18,-11),(outer,9),(outer,h-6),
                      (outer-6,h),(inner+10,cap),(inner,cap)]
                 return a,[(s*y,z) for y,z in pts]
@@ -189,12 +198,77 @@ if not marakan:
                 loft([(a,section(s*108,55+(cap-55)/2,62,cap-55,1))
                       for a,cap in [(x-20,67),(x-16,74),(x+14,74),(x+18,67)]],0)
                 box(x+23,s*108,59,14,62,8,3,1)
+            # Follow the exact rib plane at each end so the raised panels are seated.
+            def skin(dx,dy,length,width,base,top,mat):
+                panels=[]
+                for u in (dx-length/2,dx+length/2):
+                    span=edge-rake*u-inner
+                    pitch=.12*span/(span-16)
+                    panels.append((x+u,[(s*(inner+d),74-(d-10)*pitch+v)
+                        for d,v in [(dy,base),(dy+width,base),(dy+width,top),(dy,top)]]))
+                loft(panels,mat)
+            reach=edge-inner
+            skin(-1,15,26,reach-30,-1,.38,2)
+            skin(-1,16,24,reach-32,.22,.78,0)
+            skin(-1,reach-25,24,3,.5,1,1)
+            if j%3==0:
+                skin(-1,20,17,13,.56,1.1,3)
+                skin(-1,21,15,11,.9,1.4,4)
+                skin(-1,23,10,7,1.1,1.65,0)
+            else:
+                skin(-1,21,17,14,.5,1.15,3)
+                for n in range(4):
+                    skin(-1,22+n*3,15,1.1,.92,1.55,0)
+            if reach>105:
+                skin(-1,47,24,1,.5,1,3)
+                skin(8,52,3,reach-84,.5,1.3,1)
+                skin(-6,reach-35,7,2,.55,1.4,6)
+            # Paired lateral station-keeping jets. Local X is the nozzle axis.
+            if j in (2,5,12,16):
+                box(x-1,s*(edge-1),34,28,8,18,3,2)
+                for offset in (-7,5):
+                    first=len(verts)
+                    for start,length,radius,bore,material in [
+                            (2,3,5.7,4.1,0),(4.8,1.6,5.3,4.1,1),
+                            (3,3.2,4.1,3.2,3),(3.1,.4,3.2,1.9,5)]:
+                        ring(start,0,0,length,radius,bore,material,steps=12)
+                    for k in range(first,len(verts)):
+                        u,v,w=verts[k]
+                        verts[k]=(x+offset-s*v,s*(edge+u),34+w)
             # Inset strips follow the same rake as the front edge.
             for band,depth,slot in [(11,1,3),(6,1.4,5)]:
-                loft([(a,section(s*(edge-.18*(a-x)),16,depth,4 if slot==3 else 1.7,0))
+                loft([(a,section(s*(edge-rake*(a-x)),16,depth,4 if slot==3 else 1.7,0))
                       for a in (x-band,x+band)],slot)
             box(x-1,s*82,71,31,17,5,0,1)
             colliders.append((x,s*(edge-5+inner)/2,17,36,edge-5-inner,49))
+        # Aft service gallery flanks the recovery aperture. Set into the first rib.
+        box(-418,s*186,24,4,119,49,3,7)
+        box(-420,s*186,24,2,115,45,0,6)
+        for y in (148,183,218):
+            box(-421,s*y,23,2,32,34,2,3)
+            box(-422,s*y,23,1,30,32,0,3)
+            box(-422.6,s*y,13,1,26,6,1,1)
+            if y==183:
+                box(-423,s*y,27,2,23,16,3,2)
+                box(-424,s*y,27,1,20,13,0,1)
+                box(-424.5,s*y,27,1,1,13,3)
+                box(-424,s*y,37,2,10,1.2,6)
+            else:
+                box(-423,s*y,27,2,24,17,3,1)
+                for n in range(5):
+                    box(-424,s*y,21+3*n,2,22,1.2,2,.3)
+        for y in (133,236):
+            box(-421,s*y,42,2,6,2,6)
+        # Exposed thrust frame, segmented engine lips and radiator shutters.
+        for z in (7,44):
+            box(-431,s*104,z,10,39,36,3,5)
+            for n in range(12):
+                t=tau*n/12
+                box(-447.6,s*104+14*cos(t),z+14*sin(t),2.8,2,2,4,.32)
+        for x0 in (-323,-139,189,278):
+            box(x0,s*57 if x0<0 else s*40,92,36,19,1.8,3,.5)
+            for n in range(7):
+                box(x0-15+5*n,s*57 if x0<0 else s*40,93,2.4,17,1.6,0,.4)
         # Long paired dorsal plates with segmented fleet-colour inserts.
         for a,b,y,width in [(-381,-70,57,69),(131,368,40,48)]:
             def plate(offset,z,w,h):
@@ -211,7 +285,22 @@ if not marakan:
         box(386,s*101,29,84,25,31,3,5)
         box(403,s*101,29,70,20,25,0,4)
         box(425,s*101,29,28,10,13,1,2)
-        box(439,s*101,29,1.5,7,8,5,1)
+        # Two forward antennae extend beyond the deck on the existing spars.
+        # Preserve the original pivot, launch endpoint and clear lane between them.
+        def mast(x,r):
+            return x,[(s*101+r*cos(tau*i/12),29+r*sin(tau*i/12)) for i in range(12)]
+        for mat,stages in [
+                (3,[(435,9),(442,9),(447,6)]),
+                (0,[(446,6.4),(456,6.4),(460,4.4)]),
+                (2,[(459,4.5),(495,3.6)]),
+                (0,[(494,3.8),(499,3.8),(502,2.6)]),
+                (4,[(501,2.5),(524,1.7)]),
+                (5,[(523.9,1.8),(526,1.8),(527,.8)])]:
+            loft([mast(xx,r) for xx,r in stages],mat)
+        for xx,r,mat in [(444,8.6,1),(452,6.9,4),(464,4.9,0),(479,4.6,0),(492,4.3,1)]:
+            loft([mast(xx,r),mast(xx+2,r)],mat)
+        colliders.extend([(449,s*101,29,26,13,13),(480,s*101,29,40,8,8),
+                          (513,s*101,29,26,4,4)])
     for z,w,l,m in [(79,86,185,0),(85,79,152,4),(91,66,137,1),(94,45,90,0)]:
         box(24,0,z,l,w,7,m,2)
     box(0,0,102,74,44,8,3,3,True)
@@ -291,7 +380,7 @@ def verify():
                 assert (max(v.x for v in points)<=(84 if marakan else 42) or min(v.x for v in points)>=(264 if marakan else 132) or
                         min(v.y for v in points)>=(266 if marakan else 133) or max(v.y for v in points)<=(-266 if marakan else -133)),o.name
     obj=bpy.data.objects[name]
-    assert abs(obj.dimensions.x-(1053 if marakan else 889))<.05 and len(obj.data.uv_layers)==1
+    assert abs(obj.dimensions.x-(1053 if marakan else 976))<.05 and len(obj.data.uv_layers)==1
     assert [m.name for m in obj.data.materials]==['Titanium','FleetBlue','FlightDeck','Machinery','Ivory','Guidance','Amber']
     print(name+'_VERIFIED',tuple(obj.dimensions),len(obj.data.loop_triangles),len(bpy.context.scene.objects)-1)
 bpy.context.view_layer.update()

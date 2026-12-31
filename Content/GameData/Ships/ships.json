@@ -55491,9 +55491,9 @@
   {
     "Row": "Mentor",
     "ShipName": "Mentor",
-    "DisplayName": "Mentor",
+    "DisplayName": "Avenger-class light carrier",
     "Abrv": "CVL",
-    "Description": "CVL-9 Mentor is the permanent Alliance training carrier in Janek orbit. Its two straight practice lanes are open from stern to bow for touch-and-go circuits. The ship has no campaign deployment orders.",
+    "Description": "CVL-9 Mentor is an Avenger-class light carrier permanently stationed in Janek orbit for Alliance flight training. Its two straight practice lanes are open from stern to bow for touch-and-go circuits. The ship has no campaign deployment orders.",
     "Model": "Mentor",
     "ShipClass": "Carrier",
     "ShipEmpire": "Terellian",
