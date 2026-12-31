@@ -2518,7 +2518,7 @@
 			"probability": 0,
 			"system": "Garrison",
 			"region": "Volante",
-			"title": "Hood Destroyed",
+			"title": "Marak IV Destroyed",
 			"source": "TACNET",
 			"message": "Actions/11b-hood-destroyed.txt",
 			"image": "AA-volante-sector",
@@ -2543,7 +2543,7 @@
 					"combatant1": "Marakan Hegemony",
 					"combatant2": "",
 					"groupType": 9,
-					"groupId": 9,
+					"groupId": 14,
 					"comp": 0,
 					"intel": "KNOWN",
 					"score": 500
@@ -2595,7 +2595,7 @@
 					"combatant1": "Marakan Hegemony",
 					"combatant2": "",
 					"groupType": 9,
-					"groupId": 10,
+					"groupId": 15,
 					"comp": 0,
 					"intel": "KNOWN",
 					"score": 500

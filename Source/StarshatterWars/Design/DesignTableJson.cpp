@@ -2,6 +2,7 @@
 
 #include "Dom/JsonObject.h"
 #include "Engine/DataTable.h"
+#include "GameStructs.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -63,6 +64,8 @@ bool DesignTableJson::Import(UDataTable& Table, UScriptStruct& RowType, const FS
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Rows) || Rows.IsEmpty())
         return false;
 
+    const bool bCombatGroups = &RowType == FS_CombatGroup::StaticStruct();
+    TSet<FName> PersistentKeys;
     TSet<FName> SeenKeys;
     TArray<FName> Keys;
     TArray<FName> ImportKeys;
@@ -74,6 +77,23 @@ bool DesignTableJson::Import(UDataTable& Table, UScriptStruct& RowType, const FS
             Key.IsEmpty() || Key != Key.TrimStartAndEnd() || Key.Len() >= NAME_SIZE)
             return false;
 
+        if (bCombatGroups)
+        {
+            // The universe service reads the historical identity from the catalog.
+            // Only strip this metadata from the temporary DataTable input.
+            FString Identity = Key;
+            if ((*Object)->HasField(TEXT("PersistentRow")))
+            {
+                if (!(*Object)->HasTypedField<EJson::String>(TEXT("PersistentRow")) ||
+                    !(*Object)->TryGetStringField(TEXT("PersistentRow"), Identity) ||
+                    Identity.IsEmpty() || Identity != Identity.TrimStartAndEnd() || Identity.Len() >= NAME_SIZE)
+                    return false;
+                (*Object)->RemoveField(TEXT("PersistentRow"));
+            }
+            const FName PersistentName(*Identity);
+            if (PersistentName.IsNone() || PersistentKeys.Contains(PersistentName)) return false;
+            PersistentKeys.Add(PersistentName);
+        }
         const FName Name(*Key);
         if (Name.IsNone() || SeenKeys.Contains(Name)) return false;
         SeenKeys.Add(Name);
