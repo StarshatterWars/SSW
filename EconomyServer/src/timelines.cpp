@@ -1,0 +1,221 @@
+#include "ssw/timelines.hpp"
+#include <algorithm>
+#include <iostream>
+
+namespace ssw {
+namespace {
+using Error = TimelineRegistry::Error;
+using Clock = TimelineRegistry::Clock;
+constexpr auto lease = std::chrono::minutes(2);
+
+std::string label(const json& body, const char* key) {
+    const auto value = body.at(key).get<std::string>();
+    if (value.empty() || value.size()>128 || value.find_first_of("\r\n\0",0,3)!=std::string::npos)
+        throw Error{400,"Invalid identifier"};
+    return value;
+}
+void check_id(const std::string& id) {
+    if (id.size()!=64 || id.find_first_not_of("0123456789abcdef")!=std::string::npos)
+        throw Error{400,"Invalid worldId"};
+}
+}
+
+struct TimelineRegistry::Run {
+    struct Session { std::string pilot; Clock::time_point expires; };
+    std::mutex mutex;
+    World world;
+    std::filesystem::path file;
+    std::map<std::string,Session> sessions;
+    Clock::time_point last=Clock::now();
+    bool dirty=false, failed=false;
+
+    Run(const Catalog& seed, std::filesystem::path path):world(seed),file(std::move(path)) {}
+
+    void advance(Clock::time_point now) {
+        if (failed) throw Error{503,"Campaign unavailable"};
+        auto until=last;
+        for (const auto& [key,s]:sessions) until=std::max(until,std::min(now,s.expires));
+        if (until>last) {
+            try { world.advance(std::chrono::duration<double>(until-last).count()); }
+            catch (...) { failed=true; throw Error{503,"Campaign clock suspended"}; }
+            dirty=true;
+        }
+        last=now;
+        std::erase_if(sessions,[now](const auto& pair){return pair.second.expires<=now;});
+    }
+
+    void save() {
+        if (!dirty) return;
+        try { world.checkpoint(file); dirty=false; }
+        catch (...) { failed=true; throw Error{503,"Campaign checkpoint failed"}; }
+    }
+};
+
+TimelineRegistry::TimelineRegistry(std::filesystem::path root, Catalog seed,
+                                   const Universe& universe, Token token)
+    :root_(std::move(root)),seed_(std::move(seed)),universe_(universe),token_(std::move(token)) {}
+
+std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::string& id,bool joining) {
+    check_id(id);
+    std::lock_guard lock(registry_);
+    if (auto it=runs_.find(id);it!=runs_.end()) return it->second;
+    if (!joining) throw Error{403,"Session required"};
+    const auto file=root_/id/"economy.json";
+    if (!std::filesystem::exists(file)) throw Error{403,"Membership required"};
+    auto run=std::make_shared<Run>(seed_,file);
+    // Never fall back to an older membership list after a revocation.
+    try {
+        if (!run->world.load_checkpoint(file,false)) throw Error{503,"Missing campaign"};
+        const auto& state=run->world.state();
+        const auto& meta=state.at("campaign");
+        if (state.at("worldId")!=id || meta.at("schema")!=1 ||
+            !meta.at("members").is_array() || std::find(meta.at("members").begin(),meta.at("members").end(),meta.at("leader"))==meta.at("members").end())
+            throw Error{503,"Invalid campaign checkpoint"};
+        if (meta.at("catalogVersion")!=universe_.clock(0).at("catalogVersion"))
+            throw Error{409,"Campaign requires catalog migration"};
+    } catch (const std::exception&) { throw Error{503,"Cannot restore campaign"}; }
+    runs_.emplace(id,run);
+    return run;
+}
+
+json TimelineRegistry::request(const std::string& op,const json& input,const std::string& session) {
+    if (!input.is_object()) throw Error{400,"Object required"};
+    if (op=="create") {
+        if (!session.empty() || input.contains("worldId")) throw Error{400,"New run requires a fresh identity"};
+        const auto mode=label(input,"mode"),leader=label(input,"pilotId"),campaign=label(input,"campaignId");
+        if (mode!="solo" && mode!="coop") throw Error{400,"Unknown campaign mode"};
+        const auto id=token_();
+        check_id(id);
+        const auto epoch=std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        auto run=std::make_shared<Run>(seed_,root_/id/"economy.json");
+        auto& state=run->world.state_;
+        state["worldId"]=id;
+        state["campaign"]={{"schema",1},{"campaignId",campaign},{"mode",mode},{"leader",leader},
+            {"members",json::array({leader})},{"epoch",epoch},{"catalogVersion",universe_.clock(epoch).at("catalogVersion")},
+            {"missions",json::array()},{"revision",0}};
+        std::filesystem::create_directories(root_);
+        if (!std::filesystem::create_directory(root_/id)) throw Error{409,"Run already exists"};
+        run->dirty=true;
+        run->save();
+        return {{"worldId",id},{"campaign",state["campaign"]}};
+    }
+
+    const auto id=label(input,"worldId");
+    auto run=resolve(id,op=="join");
+    std::lock_guard lock(run->mutex);
+    const auto now=Clock::now();
+    run->advance(now);
+    auto& state=run->world.state_;
+    auto& meta=state.at("campaign");
+    auto& members=meta.at("members");
+    if (op=="join") {
+        if (!session.empty()) throw Error{400,"Join requires an adapter identity"};
+        const auto pilot=label(input,"pilotId");
+        if (std::find(members.begin(),members.end(),pilot)==members.end()) throw Error{403,"Membership required"};
+        const auto key=token_();
+        std::erase_if(run->sessions,[&](const auto& pair){return pair.second.pilot==pilot;});
+        run->sessions.emplace(key,Run::Session{pilot,now+lease});
+        return {{"worldId",id},{"session",key},{"leaseSeconds",std::chrono::duration_cast<std::chrono::seconds>(lease).count()}};
+    }
+    auto it=run->sessions.find(session);
+    if (it==run->sessions.end()) throw Error{403,"Session required"};
+    const auto pilot=it->second.pilot;
+    it->second.expires=now+lease;
+    if (op=="leave") {
+        run->sessions.erase(it);
+        run->save();
+        return {{"worldId",id},{"left",true}};
+    }
+    const auto instant=meta.at("epoch").get<std::int64_t>()+static_cast<std::int64_t>(state.at("clock").get<double>());
+    auto frame=universe_.clock(instant);
+    if (op=="state") {
+        frame["worldId"]=id;
+        frame["campaign"]=meta;
+        frame["economySeconds"]=state.at("clock");
+        frame["economyRevision"]=state.at("revision");
+        frame["online"]=run->sessions.size();
+        if (input.contains("system")) {
+            const auto system=label(input,"system");
+            if (!universe_.has(system)) throw Error{404,"Unknown system"};
+            frame["system"]=universe_.sample(system,instant);
+            auto& remaining=frame["beltRemaining"]=json::object();
+            if (state.contains("beltDay") && state.at("beltDay")==frame.at("asteroidDay")) {
+                for (const auto& body:frame["system"].at("bodies"))
+                    for (const auto& region:body.at("regions")) if (region.contains("asteroidField")) {
+                        const std::string field=region.at("asteroidField").at("id");
+                        if (state.at("beltRemaining").contains(field)) remaining[field]=state.at("beltRemaining").at(field);
+                    }
+            }
+        }
+        return frame;
+    }
+    if (op=="extract") {
+        auto command=input;
+        if (command.at("catalogVersion")!=frame.at("catalogVersion") ||
+            command.at("asteroidDay")!=frame.at("asteroidDay") || !command.at("rock").is_number_unsigned() ||
+            command.at("rock")>=universe_.belt_size(label(command,"fieldId")))
+            throw Error{409,"Invalid campaign mining request"};
+        command["action"]="extract_asteroid";
+        command["id"]=json::array({pilot,label(command,"id")}).dump();
+        json result;
+        try { result=run->world.execute(command); }
+        catch (const std::exception&) { throw Error{409,"Campaign claim conflict"}; }
+        run->dirty=true;
+        run->save();
+        result["id"]=input.at("id");
+        return result;
+    }
+    if (meta.at("leader")!=pilot) throw Error{403,"Campaign leader required"};
+    if (op=="grant" || op=="revoke") {
+        if (meta.at("mode")!="coop") throw Error{403,"Solo campaign"};
+        const auto target=label(input,"memberId");
+        if (target==pilot) throw Error{409,"Cannot change leader membership"};
+        auto member=std::find(members.begin(),members.end(),target);
+        if (op=="grant" && member==members.end()) {
+            if (members.size()>=64) throw Error{409,"Campaign full"};
+            members.push_back(target);
+        } else if (op=="revoke" && member!=members.end()) {
+            members.erase(member);
+            std::erase_if(run->sessions,[&](const auto& pair){return pair.second.pilot==target;});
+        } else return {{"worldId",id},{"campaign",meta}};
+    } else if (op=="complete") {
+        const auto mission=label(input,"missionId"),attempt=label(input,"attemptId");
+        auto& log=meta.at("missions");
+        for (const auto& row:log) if (row.at("attemptId")==attempt) {
+            if (row.at("missionId")!=mission) throw Error{409,"Attempt already recorded"};
+            return {{"worldId",id},{"campaign",meta}};
+        }
+        if (input.at("expectedStep")!=log.size()) throw Error{409,"Stale campaign step"};
+        log.push_back({{"attemptId",attempt},{"missionId",mission},{"leader",pilot},{"at",instant}});
+    } else throw Error{404,"Unknown campaign operation"};
+    meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;
+    run->dirty=true;
+    run->save();
+    return {{"worldId",id},{"campaign",meta}};
+}
+
+void TimelineRegistry::flush(bool closing) {
+    std::vector<std::pair<std::string,std::shared_ptr<Run>>> active;
+    {
+        std::lock_guard lock(registry_);
+        active.assign(runs_.begin(),runs_.end());
+    }
+    bool failed=false;
+    for (auto& [id,run]:active) {
+        std::lock_guard lock(run->mutex);
+        try {
+            run->advance(Clock::now());
+            run->save();
+            if (run->sessions.empty()) {
+                std::lock_guard guard(registry_);
+                if (run.use_count()==2) runs_.erase(id);
+            }
+        } catch (const Error& e) {
+            failed=true;
+            std::cerr<<"Campaign "<<id<<": "<<e.message<<'\n';
+        }
+    }
+    if (failed && closing) throw std::runtime_error("Campaign shutdown checkpoint failed");
+}
+}

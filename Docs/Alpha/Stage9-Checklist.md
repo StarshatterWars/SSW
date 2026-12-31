@@ -4,7 +4,8 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 
 ## 1. Universe and campaign ownership
 
-- [x] Audit FractalVerse services and checkpoints. [WSL baseline, cold migration and rollback](Phase9-Timeline-Audit.md) passed on disposable data. Concurrent hosting is still pending.
+- [x] Audit FractalVerse services and checkpoints. [WSL baseline, cold migration and rollback](Phase9-Timeline-Audit.md) passed on disposable data.
+- [x] Implement the [native timeline registry and campaign session routes](../../EconomyServer/CampaignSessions.md). WSL verified simultaneous co-op runs, a solo run and Freeverse on one service. Shared membership, immediate revocation, leader-only mission advancement, restart, failed recovery isolation and a real 120-second session timeout passed.
 - [ ] Give Freeverse a shared persistent timeline. Save a separate timeline per solo or co-op campaign, with its own clock, progression, fleet orders and casualties. Keep arena sessions isolated.
 - [ ] Define campaign membership, who can advance a mission, reconnect and host departure. Test joining another pilot at a different story point without overwriting either career.
 - [ ] Scope hull IDs and rewards by timeline. Verify retries, duplicate debriefs and rollbacks cannot duplicate credits, ships or campaign awards.

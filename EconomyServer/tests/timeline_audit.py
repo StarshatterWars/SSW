@@ -29,9 +29,11 @@ def running(exe, data, state):
 
     client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
-    def call(path, body=None, expected=200):
+    def call(path, body=None, expected=200, session=None, authority=True):
         headers = {"Content-Type": "application/json"}
-        if path != "/status":
+        if session is not None:
+            headers["X-SSW-Session"] = session
+        if path != "/status" and authority:
             headers["X-SSW-Authority"] = (state/"authority.key").read_text().strip()
         req = urllib.request.Request(f"http://127.0.0.1:{port}" + path,
                                      None if body is None else json.dumps(body).encode(), headers)

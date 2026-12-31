@@ -34,7 +34,7 @@ WSL Ubuntu, g++ 15.2, C++20, a single production binary on loopback, no renderin
 ~~~sh
 set -eu
 out=$(mktemp -d)
-for unit in universe economy external_trade authority_handoff game_bridge main; do
+for unit in timelines universe economy external_trade authority_handoff game_bridge main; do
   g++ -std=c++20 -O0 -Wall -Wextra -Wpedantic -Werror -IEconomyServer/include -isystem EconomyServer/third_party -c EconomyServer/src/$unit.cpp -o "$out/$unit.o"
 done
 g++ "$out"/*.o -pthread -o "$out/FractalEconomy"
@@ -47,6 +47,12 @@ done
 - timeline_audit passed seven sequential service starts. Fresh seeds produced three different world IDs with one catalog version. The same Jarnell rock and command ID yielded independent balances of 75%, 50% and 25% after restart. Foreign mining requests were rejected. Identical retries returned their original receipts.
 - Cold migration retained identity. Mining the migrated copy down to 50% left the original at 75% on rollback. This is an offline rehearsal before external transactions. Never run both copies as live writers or roll back settled transactions without reconciliation.
 
-## Next implementation gate
+## Next implementation gate at the time of the audit
 
 Introduce a server-owned timeline registry and scoped session routing first. Prove two simultaneous branches and two clients sharing a branch. Test cross-branch reads and writes, clock suspension, lease loss, double debrief, interrupted saves and old-client compatibility in WSL before any live migration. The audit does not implement multiplayer or modify production runtime behaviour.
+
+## Implementation follow-up, 31 December 2026
+
+[Native routing and WSL test procedure](../../EconomyServer/CampaignSessions.md). One service hosted Freeverse, a solo run and two co-op runs of the same campaign. The leader and wingman saw the same Jarnell balance. The second party saw its own balance. Simultaneous identical mission completions advanced one step. Rejoining replaced the previous token. Disconnecting the final member stopped the clock at 120 seconds while another branch remained active. Restart retained progress and membership but invalidated sessions. A deliberately corrupted campaign failed closed. Freeverse and the second campaign remained usable.
+
+Remaining boundaries include connecting Unreal careers, authoritative scenario selection, cross-timeline reward policy, deputy succession, fleet orders and casualties. No live rollout was performed.

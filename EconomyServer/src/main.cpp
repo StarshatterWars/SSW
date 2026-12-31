@@ -1,5 +1,6 @@
 #include "ssw/economy.hpp"
 #include "ssw/universe.hpp"
+#include "ssw/timelines.hpp"
 #include <httplib.h>
 #include <atomic>
 #include <chrono>
@@ -112,6 +113,8 @@ int run(int argc,char** argv){
         const auto checkpoint=state_directory/"economy.json";
         ssw::World world(ssw::Catalog::load(data));
         const ssw::Universe universe(data/"Galaxy/galaxy.json",world.catalog());
+        // Capture clean seed data before restoring any Freeverse inventories or traffic.
+        ssw::TimelineRegistry campaigns(state_directory/"campaigns",world.catalog(),universe,token);
         const bool restored=world.load_checkpoint(checkpoint);if(world.state().value("worldId",std::string()).empty()){auto identified=world.state();identified["worldId"]=token();world.restore(identified);world.checkpoint(checkpoint);}if(!restored){if(await_bootstrap){auto standby=world.state();standby["npcAuthorityActive"]=false;world.restore(standby);}world.checkpoint(checkpoint);}
         #ifdef _WIN32
         HANDLE writer=nullptr;
@@ -153,6 +156,31 @@ int run(int argc,char** argv){
         http.set_socket_options([](socket_t socket){int yes=1;setsockopt(socket,SOL_SOCKET,SO_EXCLUSIVEADDRUSE,reinterpret_cast<const char*>(&yes),sizeof(yes));});
 #endif
         const auto authorized=[&](const httplib::Request& request,httplib::Response& response){if(request.get_header_value("X-SSW-Authority")!=key&&request.get_header_value("Authorization")!="Bearer "+key){respond(response,{{"ok",false},{"error","Local gameplay-authority key required"}},403);return false;}return true;};
+        // Never reinterpret a campaign session as an unscoped Freeverse request.
+        http.set_pre_routing_handler([](const httplib::Request& req,httplib::Response& res){
+            if (req.has_header("X-SSW-Session") && !req.path.starts_with("/v2/campaigns/")) {
+                respond(res,{{"error","Campaign session on wrong route"}},403);
+                return httplib::Server::HandlerResponse::Handled;
+            }
+            return httplib::Server::HandlerResponse::Unhandled;
+        });
+        http.Post(R"(/v2/campaigns/([a-z]+))",[&](const httplib::Request& req,httplib::Response& res){
+            if (!authorized(req,res)) return;
+            if (stopping.load()) {respond(res,{{"error","Service draining"}},503);return;}
+            if (req.body.size()>16384) {respond(res,{{"error","Campaign request too large"}},413);return;}
+            try {
+                respond(res,campaigns.request(req.matches[1].str(),ssw::json::parse(req.body),
+                                               req.get_header_value("X-SSW-Session")));
+            } catch (const ssw::TimelineRegistry::Error& e) {
+                respond(res,{{"error",e.message}},e.status);
+            } catch (const ssw::json::exception&) {
+                respond(res,{{"error","Invalid campaign request"}},400);
+            } catch (const std::out_of_range&) {
+                respond(res,{{"error","Unknown catalog entry"}},400);
+            } catch (const std::exception&) {
+                respond(res,{{"error","Campaign service unavailable"}},503);
+            }
+        });
         http.Get("/livez",[&](const httplib::Request&,httplib::Response& response){
             const bool live=!stopping.load();
             respond(response,{{"live",live}},live?200:503);
@@ -230,6 +258,11 @@ int run(int argc,char** argv){
             if(action=="create_account"||action=="buy"){respond(response,{{"ok",false},{"error","Player wallets and cargo belong to the player domain; use prepared external trades"}},400);return;}
             std::unique_lock lock(mutex);
             if(stopping.load()){respond(response,{{"ok",false},{"error","Service draining"}},503);return;}
+            // Validate scope before projection cache hits or long polling.
+            if (command.contains("worldId") && command.at("worldId")!=world.state().at("worldId")) {
+                respond(response,{{"ok",false},{"error","Freeverse world mismatch"}},400);
+                return;
+            }
             if(action=="freight_lookup"){auto page=world.execute(command);lock.unlock();respond(response,page);return;}
             if(action=="npc_projection"){
                 if(!display_waiting && command.value("waitForDisplayChange",false) && command.contains("sinceRevision") &&
@@ -317,12 +350,24 @@ int run(int argc,char** argv){
             }
         });
 #endif
+        std::jthread campaign_timer([&](std::stop_token stop){
+            std::mutex m;
+            std::condition_variable_any timer;
+            std::unique_lock guard(m);
+            while (!stop.stop_requested()) {
+                timer.wait_for(guard,stop,std::chrono::seconds(30),[]{return false;});
+                if (!stop.stop_requested()) campaigns.flush(false);
+            }
+        });
         const bool listening=http.listen_after_bind();stopping=true;wake.notify_all();scheduler.join();
 #ifdef __linux__
         drain.request_stop();
         drain.join();
         if(termination_requested.load()) world.checkpoint(checkpoint);
 #endif
+        campaign_timer.request_stop();
+        campaign_timer.join();
+        campaigns.flush(true);
         if(!listening)throw std::runtime_error("Economy HTTP service stopped unexpectedly");
 #ifdef _WIN32
         if(writer)CloseHandle(writer);CloseHandle(instance);

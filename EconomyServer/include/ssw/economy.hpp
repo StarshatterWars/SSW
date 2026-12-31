@@ -41,6 +41,7 @@ struct Catalog {
     std::vector<std::string> route(const std::string& from,const std::string& to) const;
 };
 class World {
+    friend class TimelineRegistry;
 public:
     explicit World(Catalog catalog);
     const Catalog& catalog() const{return catalog_;}
@@ -52,7 +53,7 @@ public:
     json bootstrap(const json& command);
     void validate() const;
     void checkpoint(const std::filesystem::path& file) const;
-    bool load_checkpoint(const std::filesystem::path& file);
+    bool load_checkpoint(const std::filesystem::path& file, bool allow_backup=true);
     double next_deadline() const;
 private:
     Catalog catalog_;

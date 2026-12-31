@@ -1,0 +1,156 @@
+"""One loopback service, independent pilot sessions and disposable saves only."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+
+from timeline_audit import running
+
+ROUTE = "/v2/campaigns/"
+
+
+def run(exe, data, fixture, state):
+    field = json.loads((data/"Galaxy/asteroid_fields.json").read_bytes())["Jarnell Outer Belt"]["id"]
+    pilot = "Nugget"
+    wing = "Sparrow"
+
+    def join(world, who, status=200):
+        return call(ROUTE+"join", dict(worldId=world, pilotId=who), status).get("session")
+
+    def action(world, key, op="state", status=200, **extra):
+        return call(ROUTE+op, dict(worldId=world, **extra), status, session=key)
+
+    with running(exe, data, state) as call:
+        call("/v1/commands", dict(action="bootstrap_npc", format="SSW-UE-NPC-1",
+                                  sourceId="audit", handoffId="fixture",
+                                  snapshot=json.loads(fixture.read_bytes())))
+        free = call("/v1/universe")
+        seed = dict(campaignId="Solus", mode="coop", pilotId=pilot)
+        call(ROUTE+"create", seed, 403, authority=False)
+        call(ROUTE+"create", dict(seed, mode="arena"), 400)
+        a, b, solo = [call(ROUTE+"create", dict(seed, mode=m))["worldId"] for m in ("coop","coop","solo")]
+        assert len({free["worldId"], a, b, solo}) == 4
+        join("../freeverse", pilot, 400)
+        join(free["worldId"], pilot, 403)
+        join(a, wing, 403)
+        owner, other, single = [join(w, pilot) for w in (a,b,solo)]
+        action(solo, single, "grant", 403, memberId=wing)
+        action(a, owner, "grant", memberId=wing)
+        member = join(a, wing)
+        join(b, wing, 403)
+        action(a, member, "grant", 403, memberId="third")
+        action(b, member, status=403)
+        action(b, owner, status=403)
+        action(a, None, status=403)
+        call("/v1/snapshot", expected=403, session=member)
+        call("/v1/commands", dict(action="npc_projection",worldId=a), 400)
+        call("/v1/commands", {}, 403, session=owner)
+        call(ROUTE+"state", {"worldId":a}, 403, session=member, authority=False)
+        assert action(a, member)["online"] == 2
+        print("Distinct Freeverse, solo and two co-op runs. Authority, scope and membership gates passed.")
+
+        # Launch requests at the same instant against the same server and rock.
+        gate = threading.Barrier(2)
+        def mine(w, session, amount):
+            frame = action(w,session)
+            args = dict(id="mine-1", catalogVersion=frame["catalogVersion"],
+                        asteroidDay=frame["asteroidDay"], fieldId=field, rock=0,
+                        expectedRemaining=1., fraction=amount)
+            gate.wait(timeout=10)
+            first = action(w,session,"extract",**args)
+            assert first == action(w,session,"extract",**args)
+            assert first["remaining"] == 1-amount
+        with ThreadPoolExecutor(2) as pool:
+            jobs = [pool.submit(mine,a,member,.25),pool.submit(mine,b,other,.75)]
+            for job in jobs:
+                job.result()
+
+        def belt(w, key):
+            return action(w,key,system="Jarnell")["beltRemaining"]
+        assert belt(a,owner) == belt(a,member) == {field: {"0":.75}}
+        assert belt(b,other) == {field: {"0":.25}}
+        assert not belt(solo,single)
+        assert not call("/v1/universe/systems/Jarnell")["beltRemaining"]
+        print("Simultaneous mining passed. Wingman and leader share 75%, other party 25%, solo and Freeverse full.")
+
+        result = dict(missionId="Broken Circuit",attemptId="sortie-1",expectedStep=0)
+        action(a,member,"complete",403,**result)
+        action(b,owner,"complete",403,**result)
+        with ThreadPoolExecutor(2) as pool:
+            replies = list(pool.map(lambda _: action(a,owner,"complete",**result),range(2)))
+        assert replies[0]==replies[1]
+        assert len(action(a,member)["campaign"]["missions"])==1
+        assert not action(b,other)["campaign"]["missions"]
+        assert not action(solo,single)["campaign"]["missions"]
+        action(a,owner,"complete",409,**dict(result, attemptId="stale"))
+        action(a,owner,"complete",409,**dict(result, missionId="changed"))
+        action(a,owner,"leave")
+        action(a,owner,status=403)
+        assert action(a,member)["online"]==1
+        action(a,member,"complete",403,**result)
+        owner = join(a,pilot)
+        action(a,owner,"revoke",memberId=wing)
+        action(a,member,status=403)
+        join(a,wing,403)
+        action(a,owner,"grant",memberId=wing)
+        member = join(a,wing)
+        replacement = join(a,wing)
+        action(a,member,status=403)
+        action(a,replacement,"leave")
+        action(a,owner,"leave")
+        saved = state/"campaigns"/a/"economy.json"
+        paused = json.loads(saved.read_bytes())["payload"]["clock"]
+        before = action(b,other)["economySeconds"]
+        time.sleep(1.2)
+        assert action(b,other)["economySeconds"] >= before+1
+        owner = join(a,pilot)
+        assert action(a,owner)["economySeconds"] < paused+.9
+        print("Leader-only progression, duplicate debrief, disconnect, revocation, reconnect and clock pause passed.")
+
+    with running(exe,data,state) as call:
+        assert call("/v1/universe")["worldId"]==free["worldId"]
+        action(a,owner,status=403)
+        member = join(a,wing)
+        owner = join(a,pilot)
+        other = join(b,pilot)
+        assert action(a,member)["campaign"]["missions"]==replies[0]["campaign"]["missions"]
+        assert len(action(a,owner,"complete",**result)["campaign"]["missions"])==1
+        assert not action(b,other)["campaign"]["missions"]
+        assert belt(a,member)=={field: {"0":.75}} and belt(b,other)=={field: {"0":.25}}
+        action(a,owner,"revoke",memberId=wing)
+        if "--expiry" in sys.argv:
+            # No leave or application shutdown. Keep the second run alive.
+            crashed = join(solo,pilot)
+            start = action(solo,crashed)["economySeconds"]
+            for _ in range(5):
+                time.sleep(25)
+                action(b,other)
+            action(solo,crashed,status=403)
+            resumed = join(solo,pilot)
+            elapsed = action(solo,resumed)["economySeconds"]-start
+            assert 119 <= elapsed < 123, elapsed
+            assert action(b,other)["online"] == 1
+            print("Expired session rejected. Disconnected branch advanced %.2f seconds." % elapsed)
+        print("Restart restored members, campaign progress and both independent rock balances. Old tokens rejected.")
+
+    with running(exe,data,state) as call:
+        join(a,wing,403)
+        assert action(b,join(b,pilot))["worldId"]==b
+    # A damaged primary must never restore an obsolete roster from backup.
+    assert Path(str(saved)+".bak").exists()
+    saved.write_text("invalid")
+    with running(exe,data,state) as call:
+        join(a,pilot,503)
+        assert action(b,join(b,pilot))["worldId"]==b
+        assert call("/v1/universe")["worldId"]==free["worldId"]
+    print("A corrupt campaign failed closed without interrupting the other campaign or Freeverse.")
+
+
+if __name__=="__main__":
+    if not __debug__:
+        raise SystemExit("Assertions required")
+    with tempfile.TemporaryDirectory(prefix="ssw-session-") as tmp:
+        run(*(Path(p).resolve() for p in sys.argv[1:4]), Path(tmp))

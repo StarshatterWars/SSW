@@ -1,0 +1,41 @@
+# Campaign sessions on the native universe service
+
+## Trust boundary
+
+Use loopback only. All operations require the existing local gameplay authority key. Only the trusted adapter may attest a pilot ID at create or join, or report a completed sortie. Never distribute the authority key to players. This service does not verify an Epic identity, validate mission objectives or transfer career rewards. The adapter must retain the returned world ID in its save index and associate only the correct session with each connection.
+
+The existing v1 API remains Freeverse. A campaign session on a v1 request is rejected, as is a command naming a different world, including cached projection requests. The v2 campaign API does not forward arbitrary economy commands. Arena sessions cannot create a campaign.
+
+## Adapter contract
+
+POST JSON to /v2/campaigns/ followed by an operation below. The service issues opaque world IDs. All calls except create require worldId in the JSON body. All calls except create and join additionally require the X-SSW-Session header returned by join. Keep tokens in memory and out of logs. Requests are limited to 16 KiB.
+
+| Operation | Additional fields | Behaviour |
+|---|---|---|
+| create | campaignId, pilotId, mode (solo or coop) | Create a fresh run with one leader. Returns worldId and campaign metadata. Each call creates a separate run, even for the same campaign. |
+| join | pilotId | Only a registered member may join. Returns session and leaseSeconds. Rejoining replaces the previous session for this pilot in this run. |
+| state | optional system | Read the shared campaign, mission log, economy time, orbital sample and system-specific depletion. Also renews the lease. |
+| grant / revoke | memberId | Co-op leader only. Up to 64 members including the leader. Revocation closes an active session immediately. The leader cannot remove themselves. |
+| complete | missionId, attemptId, expectedStep | Leader only. expectedStep is the number of completed missions before this one. Retries of the same attempt and mission do not append again. A reused attempt with another mission or a stale step fails with 409. No credits or equipment are issued. |
+| extract | id, catalogVersion, asteroidDay, fieldId, rock, expectedRemaining, fraction | Use the selected campaign clock and world. Receipt IDs are scoped by pilot within the run. |
+| leave | none | End this session and checkpoint the run. Membership survives. |
+
+Use a state request at least once per minute while connected. Sessions expire after 120 seconds without a request. A 403 requires fresh authorization or a new join. A 409 indicates a state conflict. A 503 indicates an unavailable run. Do not fall back to Freeverse.
+
+## Ownership and saves
+
+- Freeverse retains its original economy.json. Each campaign starts from the native catalog before Freeverse recovery. The current implementation does not seed campaign-specific ships, mission graphs or inherited NPC traffic.
+- Campaign saves are campaigns/<worldId>/economy.json beneath the service state directory. Membership, story attempts and simulation state share one checksummed payload. Session tokens never persist. A corrupt primary fails closed, even if a backup contains an earlier roster.
+- Each active campaign has a simulation lock. Shared galaxy data is read-only. World state is advanced on access and every 30 seconds, charging elapsed time only up to the last active lease. A run with no sessions pauses and is evicted on maintenance. Server downtime is excluded. The initial campaign epoch is creation time, pending authored story epochs.
+- A connected wingman can continue to view the run after the leader leaves. Only the leader can advance story progress. Leadership transfer and authentication of game clients are separate work.
+- Mission, membership and mining changes checkpoint before acknowledgement. Shutdown checkpoints active runs. Independent campaign and economy revisions are returned. A stale catalog requires migration.
+
+## Offline regression
+
+From the project root with an existing UE wire fixture and compiled native service, run one service at a time:
+
+~~~sh
+python3 -B EconomyServer/tests/campaign_sessions.py /path/to/FractalEconomy Content/GameData Saved/Automation/EconomyWireFixture.json --expiry
+~~~
+
+The optional expiry check takes a real 125 seconds and keeps a second branch alive. The shorter case also registers with Linux CTest when the fixture exists at configure time. All state directories are temporary. Tests use loopback and no renderer.

@@ -975,10 +975,10 @@ void World::checkpoint(const std::filesystem::path& path) const {
     std::filesystem::rename(temporary,path);
 #endif
 }
-bool World::load_checkpoint(const std::filesystem::path& path){
+bool World::load_checkpoint(const std::filesystem::path& path, bool allow_backup){
     auto backup=path;backup+=".bak";auto live=path;live+=".live";
     if(!std::filesystem::exists(path)&&!std::filesystem::exists(backup)){require(!std::filesystem::exists(live),"Live checkpoints are missing; refusing to reset persistent stock");return false;}
-    for(const auto& candidate:{path,backup})try{if(candidate==backup&&std::filesystem::exists(live))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");restore(std::move(payload));return true;}catch(const std::exception&){}
+    for(const auto& candidate:{path,backup})try{if(candidate==backup&&(!allow_backup||std::filesystem::exists(live)))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");restore(std::move(payload));return true;}catch(const std::exception&){}
     throw std::runtime_error("No valid economy checkpoint; refusing to reset persistent stock");
 }
 }

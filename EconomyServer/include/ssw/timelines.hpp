@@ -1,0 +1,28 @@
+#pragma once
+#include "universe.hpp"
+#include <chrono>
+#include <functional>
+#include <memory>
+#include <mutex>
+
+namespace ssw {
+// Only the trusted gameplay adapter may create runs or attest a pilot at join.
+class TimelineRegistry {
+public:
+    using Clock = std::chrono::steady_clock;
+    using Token = std::function<std::string()>;
+    struct Error { int status; const char* message; };
+    TimelineRegistry(std::filesystem::path root, Catalog seed, const Universe& universe, Token token);
+    json request(const std::string& operation, const json& input, const std::string& session);
+    void flush(bool closing);
+private:
+    struct Run;
+    std::filesystem::path root_;
+    const Catalog seed_;
+    const Universe& universe_;
+    Token token_;
+    std::mutex registry_;
+    std::map<std::string,std::shared_ptr<Run>> runs_;
+    std::shared_ptr<Run> resolve(const std::string& id, bool joining);
+};
+}
