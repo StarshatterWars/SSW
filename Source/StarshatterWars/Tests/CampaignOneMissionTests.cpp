@@ -22,6 +22,31 @@
 #include "Misc/Parse.h"
 #include "Misc/FileHelper.h"
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLightCarrierBlueprintTest,"Starshatter.Campaign1.LightCarrierBlueprints",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLightCarrierBlueprintTest::RunTest(const FString&)
+{
+    struct FCarrier { const TCHAR* Design; UClass* Parent; const TCHAR* Hull; };
+    const FCarrier Cases[]={
+        {TEXT("Mentor"),AMentorCarrierActor::StaticClass(),TEXT("Mentor")},
+        {TEXT("AvengerCVL"),AAvengerCarrierActor::StaticClass(),TEXT("Mentor")},
+        {TEXT("Varkesh"),AVarkeshCarrierActor::StaticClass(),TEXT("Varkesh")},
+        {TEXT("VarkeshFCL"),AVarkeshCarrierActor::StaticClass(),TEXT("Varkesh")}
+    };
+    for (const FCarrier& Item : Cases)
+    {
+        UClass* Visual=ShipVisualCatalog::Resolve(Item.Design,Item.Hull);
+        const FString Expected=FString::Printf(TEXT("/Game/Models/%s/BP_%s.BP_%s_C"),Item.Design,Item.Design,Item.Design);
+        if(!TestTrue(Item.Design,Visual && Visual->GetPathName()==Expected && Visual->GetSuperClass()==Item.Parent))return false;
+        auto* Hull=LoadObject<UStaticMesh>(nullptr,*FString::Printf(TEXT("/Game/Models/%s/SM_%s.SM_%s"),Item.Hull,Item.Hull,Item.Hull));
+        TArray<UObject*> Parts;
+        Visual->GetDefaultObject()->GetDefaultSubobjects(Parts);
+        TestTrue(TEXT("Mounted hull"),Hull && Parts.ContainsByPredicate(
+            [Hull](UObject* Part){const auto* Mesh=Cast<UStaticMeshComponent>(Part);return Mesh && Mesh->GetStaticMesh()==Hull;}));
+    }
+    return true;
+}
+
 class FTrainingCampaignFixture : public Campaign { public: using Campaign::Campaign; using Campaign::SetCampaignData; };
 
 IMPLEMENT_COMPLEX_AUTOMATION_TEST(FCampaignOneMissionAudit, "Starshatter.Campaign1.Missions",
@@ -84,22 +109,7 @@ bool FCampaignOneMissionAudit::RunTest(const FString& Parameters)
         {
             const auto* Visual=ShipDesignRegistry::Find(FName(*Element.Design));
             const FString Path=ShipVisualCatalog::CanonicalClassPath(Element.Design,Visual?Visual->Model:FString());
-            if(Path.StartsWith(TEXT("/Script/")))
-            {
-                auto* Native=ShipVisualCatalog::Resolve(Element.Design,Visual?Visual->Model:FString());
-                if(!Native || Native->GetPathName()!=Path || !Native->IsChildOf(AActor::StaticClass()))
-                    MissingModels.AddUnique(Element.Design);
-                else if(Element.Design==TEXT("Mentor"))
-                {
-                    TestTrue(TEXT("Native training carrier"),Native==AMentorCarrierActor::StaticClass());
-                    auto* Hull=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Mentor/SM_Mentor.SM_Mentor"));
-                    TArray<UObject*> Parts;
-                    Native->GetDefaultObject()->GetDefaultSubobjects(Parts);
-                    TestTrue(TEXT("Mentor mounts the training hull"),Hull && Parts.ContainsByPredicate(
-                        [Hull](UObject* Part){const auto* Mesh=Cast<UStaticMeshComponent>(Part);return Mesh && Mesh->GetStaticMesh()==Hull;}));
-                }
-            }
-            else if(!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))MissingModels.AddUnique(Element.Design);
+            if(!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))MissingModels.AddUnique(Element.Design);
         }
     }
     if(Id==107)TestEqual(TEXT("Carrier Operations retains legacy elapsed-hours start"),UFormattingUtils::ParseStarshatterTime(Row->StartTime),466200);

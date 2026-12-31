@@ -127,9 +127,6 @@ const ShipVisualCatalog::FEntry Definitions[] = {
 };
 FString ClassPath(const FString& Name)
 {
-    if (Name==TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass()->GetPathName();
-    if (Name==TEXT("AvengerCVL")) return AAvengerCarrierActor::StaticClass()->GetPathName();
-    if (Name==TEXT("Mentor")) return AMentorCarrierActor::StaticClass()->GetPathName();
     if (Name==TEXT("GOD")) return AOrbitalDefenceActor::StaticClass()->GetPathName();
     const bool bGround = [&]() { for (const auto& E : Definitions)
         if (Name==E.Definition) return FString(E.Kind)==TEXT("building") || FString(E.Kind)==TEXT("sam");
@@ -142,7 +139,7 @@ TConstArrayView<ShipVisualCatalog::FEntry> ShipVisualCatalog::Entries() { return
 FString ShipVisualCatalog::DefinitionName(const FString& DesignName, const FString& ModelName)
 {
     if (DesignName.Equals(TEXT("AvengerCVL"), ESearchCase::IgnoreCase)) return TEXT("AvengerCVL");
-    if (DesignName.Equals(TEXT("VarkeshFCL"), ESearchCase::IgnoreCase)) return TEXT("Varkesh");
+    if (DesignName.Equals(TEXT("VarkeshFCL"), ESearchCase::IgnoreCase)) return TEXT("VarkeshFCL");
     if(DesignName.Equals(TEXT("Marakan Farcaster"),ESearchCase::IgnoreCase))return TEXT("Farcaster2");
     if (const TCHAR* Hull=SSWFleetDefense::Hull(DesignName)) return Hull;
     for (const auto& Entry : Definitions)
@@ -174,7 +171,9 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) Names.AddUnique(TEXT("Zodiac"));
     if (Names[0] == TEXT("AsteroidBase") || Names[0] == TEXT("MiningStation")) Names.AddUnique(TEXT("FreightXfer"));
     if (DesignName.Equals(TEXT("BerentsMedical"))) Names.AddUnique(TEXT("Berents"));
-    if (!ModelName.IsEmpty()) Names.AddUnique(ModelName);
+    // A legacy model alias must never substitute the Avenger fighter for a light carrier.
+    if (!ModelName.IsEmpty() && Names[0]!=TEXT("AvengerCVL") && Names[0]!=TEXT("VarkeshFCL"))
+        Names.AddUnique(ModelName);
     for (const FString& Name : Names)
     {
         if (Name.IsEmpty()) continue;
@@ -183,7 +182,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
         if (UClass* Class = LoadClass<AShipActor>(nullptr, *ClassPath(Name))) return Class;
     }
     // Prefer the authored Blueprint; retain the original native fallback for older packs.
-    if (Names[0] == TEXT("Varkesh")) return AVarkeshCarrierActor::StaticClass();
+    if (Names[0] == TEXT("Varkesh") || Names[0] == TEXT("VarkeshFCL")) return AVarkeshCarrierActor::StaticClass();
     if (Names[0] == TEXT("AvengerCVL")) return AAvengerCarrierActor::StaticClass();
     if (Names[0] == TEXT("Mentor")) return AMentorCarrierActor::StaticClass();
     if (Names[0] == TEXT("GOD")) return AOrbitalDefenceActor::StaticClass();
