@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private readonly EconomyServerManager economyServer = new();
     private EconomyMonitor? remoteMonitor;
     private WslFlightLink? flightLink;
+    private UniverseServerSettings? readyFlightSettings;
     private int? readyFlightPort;
 
     private readonly Task<PlatformSignIn.EpicSession?> storeLogin;
@@ -137,7 +138,9 @@ public partial class MainWindow : Window
             {
                 var config=JsonSerializer.Deserialize<LauncherSettings>(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"launcher.json"),closing.Token),JsonOptions);
                 var connection=await universeServer.RefreshAsync(config?.UniverseServer??new UniverseServerSettings(),game,closing.Token);
-                readyFlightPort=connection.Label=="ONLINE - WSL" && connection.Status?.CheckpointReady==true ? config?.UniverseServer?.Port : null;
+                readyFlightSettings=connection.Label=="MATCHMAKING" ||
+                    (connection.Label=="ONLINE - WSL" && connection.Status?.CheckpointReady==true) ? config?.UniverseServer : null;
+                readyFlightPort=readyFlightSettings?.Port;
                 StartUniverse.Visibility=connection.Label is "MANUAL" or "DISCONNECTED" &&
                     string.IsNullOrEmpty(config?.UniverseServer?.PermanentStatusUrl) ? Visibility.Visible : Visibility.Collapsed;
                 JoinFlight.Visibility=readyFlightPort.HasValue ? Visibility.Visible : Visibility.Collapsed;
@@ -736,8 +739,13 @@ public partial class MainWindow : Window
             if(readyFlightPort!=port || GameIsRunning(includeServer:false))
                 throw new InvalidOperationException("Check FractalVerse status and close any running game before joining.");
             flightLink?.Dispose();
-            flightLink=await WslFlightLink.OpenAsync(port,closing.Token);
+            var flightSettings=readyFlightSettings;
+            if (!string.IsNullOrWhiteSpace(flightSettings?.MatchRegion))
+                LaunchStatus.Text=$"Waiting for {flightSettings.MatchRegion} and its fleet...";
+            flightLink=await WslFlightLink.OpenAsync(port,closing.Token,flightSettings);
             GameClient.AddFlightArguments(start,flightLink);
+            if (flightLink.CatalogPath is {} catalog)
+                start.ArgumentList.Add("-SSWFreeverseCatalog="+catalog);
 #if SSW_LOCAL_FLIGHT
             start.ArgumentList.Add("-UserDir="+Path.Combine(AppContext.BaseDirectory,"PracticeUser"));
             start.ArgumentList.Add("-SSWLogging");
@@ -770,12 +778,15 @@ public partial class MainWindow : Window
             int? exitCode = process.HasExited ? process.ExitCode : null;
             LaunchStatus.Text = GameLaunchDiagnostics.Describe(provider, exitCode, running);
             if (running) StopMusic();
-            if (flightPort.HasValue && flightLink is {} active)
-                _=ReleaseFlightLinkAsync(active);
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
             LaunchStatus.Text = $"Could not start the game. {ex.Message}";
+        }
+        finally
+        {
+            if (flightPort.HasValue && flightLink is {} active)
+                _=ReleaseFlightLinkAsync(active);
         }
     }
 

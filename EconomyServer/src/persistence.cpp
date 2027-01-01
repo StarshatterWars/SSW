@@ -37,6 +37,13 @@ V surface(V p,double radius){
 }
 }
 void Universe::register_sites(const std::filesystem::path& root,const json& catalog,const Catalog& economy){
+    auto& agents=directory_["Agents"]=json::array();
+    if(std::filesystem::exists(root/"Agents/agents.json")){
+        const auto catalogAgents=read_json(root/"Agents/agents.json");
+        for(const auto& a:catalogAgents)
+            agents.push_back({a.at("DisplayName"),a.at("Division"),a.at("Empire"),a.at("System"),
+                a.at("Region"),a.at("Station"),a.at("Level"),a.at("MissionIds").size(),a.at("Name")});
+    }
     std::map<S,V> anchors;
     std::map<S,double> radii;
     std::map<S,S> terrain;
@@ -304,6 +311,38 @@ void Universe::seed(json& state)const{
         if(formations_.contains(id))formation["name"]=formations_.at(id).at("name");
     }
 }
+json Universe::roster(const json& state,std::int64_t utc)const{
+    json result=directory_;
+    for(auto key:{"Systems","Regions","Groups","Ships","Fields","Sites","Farcasters"})result[key]=json::array();
+    for(const auto& s:summary_)
+        result["Systems"].push_back({s.at("name"),s.at("catalogEmpire"),s.at("bodyCount"),s.at("facilities"),s.at("mines")});
+    for(const auto& [r,s]:regions_)result["Regions"].push_back({r,s});
+    for(const auto& g:gates_)result["Farcasters"].push_back({g.at("region"),g.at("destination"),g.at("system"),g.at("design")});
+    for(const auto& [id,s]:sites_.items()){
+        auto owner=s.at("owner");
+        if(state.contains("siteChanges") && state.at("siteChanges").contains(id)){
+            const auto& delta=state.at("siteChanges").at(id);
+            if(delta.contains("owner"))owner=delta.at("owner");
+        }
+        result["Sites"].push_back({s.at("name"),s.at("kind"),s.at("system"),s.at("region"),owner});
+    }
+    const auto day=clock(utc).at("asteroidDay").get<std::int64_t>();
+    for(const auto& [id,f]:fields_.items()){
+        const auto p=pressure(state,id,day);
+        result["Fields"].push_back({id,f.at("system"),f.at("region"),belt_size(id),p.at("stress"),p.at("used"),f.at("products")});
+    }
+    if(state.contains("formations"))for(const auto& [id,f]:state.at("formations").items()){
+        const auto& hulls=f.at("hulls");
+        if(hulls.empty())continue;
+        result["Groups"].push_back({f.at("name"),id,f.at("empire"),f.at("system"),f.at("region"),
+            hulls.size(),f.at("reserve")?"Reserve":"Active",f.at("order"),f.at("owner")});
+        for(const auto& h:hulls)
+            result["Ships"].push_back({h.at("name"),h.at("registry"),h.at("design"),f.at("name"),id,
+                f.at("system"),f.at("region"),h.at("damage"),h.at("fuel")});
+    }
+    return result;
+}
+
 json Universe::fleets(const json& state,const json& request,double now)const{
     const S local=request.value("region","");
     const S system=local.empty()?request.value("system",""):regions_.at(local);

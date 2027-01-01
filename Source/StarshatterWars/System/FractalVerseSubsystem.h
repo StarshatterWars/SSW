@@ -84,6 +84,7 @@ private:
     void CapturePlayerShips();
     void PlayerShipRetired(const class Ship& Vessel,const class SimRegion& Region);
     TSharedPtr<class Mission> FlightWorld;
+    TSharedPtr<struct FRegionalFleet> RegionalFleet;
     TMap<FName,FString> ProvisionErrors;
 
     ssw::prediction::Clock RemoteClock;

@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace StarshatterWarsLauncher;
 
-internal sealed record UniverseServerSettings(bool AutoStartLocal = false, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391, bool UseWslUbuntu = false);
+internal sealed record UniverseServerSettings(bool AutoStartLocal = false, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391, bool UseWslUbuntu = false, string? RegionalWorldId = null, string? MatchRegion = null);
 internal sealed record UniversePeer(string Name = "Pilot", double PingMs = -1)
 { public string Ping => PingMs>=0?$"{PingMs:0} ms":"-"; }
 internal sealed record UniverseStatus(int Protocol = 1, bool Online = false, string Server = "FractalVerse", string? Instance = null,
@@ -148,6 +148,12 @@ internal sealed class UniverseServerManager : IDisposable
     {
         token.ThrowIfCancellationRequested();
         if(suspended)return new("UPDATING", "Universe server is stopped while game files are updated.");
+        if (!string.IsNullOrWhiteSpace(settings.MatchRegion))
+        {
+            if (!settings.UseWslUbuntu || string.IsNullOrWhiteSpace(settings.RegionalWorldId))
+                return new("SERVER CONFIGURATION","Regional matchmaking requires the Ubuntu adapter and a world ID.");
+            return new("MATCHMAKING", $"Join {settings.MatchRegion} to request a regional server.");
+        }
         if (!localSelected && settings.PermanentStatusUrl is { Length: > 0 } url)
         {
             try

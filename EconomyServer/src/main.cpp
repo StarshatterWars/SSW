@@ -288,6 +288,36 @@ int run(int argc,char** argv){
         http.Get(R"(/v1/universe/systems/([^/]{1,96}))",[&](const httplib::Request& request,httplib::Response& response){
             universe_read(request,response,request.matches[1].str());
         });
+        // Authored public definitions only. Tactical ownership and hidden intelligence
+        // never travel in the launcher catalog.
+        ssw::json definitions={{"oob",ssw::json::object()}};
+        if(std::ifstream agents(data/"Agents/agents.json");agents){
+            definitions["agents"]=ssw::json::parse(agents);
+            for(const auto& file:std::filesystem::directory_iterator(data/"Campaigns/OOB")){
+                if(file.path().extension()!=".json")continue;
+                std::ifstream navy(file.path());
+                definitions["oob"][file.path().stem().string()]=ssw::json::parse(navy);
+            }
+        }
+        definitions["worldId"]=world.state().at("worldId");
+        const auto sessionCatalog=definitions.dump();
+        http.Get("/v1/universe/definitions",[&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
+                respond(res,{{"error","Supervisor required"}},403);return;
+            }
+            res.set_content(sessionCatalog,"application/json");
+        });
+        http.Get("/v1/ops/roster",[&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
+                respond(res,{{"error","Private operations only"}},403);return;
+            }
+            std::unique_lock lock(mutex);
+            auto roster=universe.roster(world.state(),utc());
+            lock.unlock();
+            respond(res,roster);
+        });
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});
         http.Post("/v1/commands",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;try{const auto command=ssw::json::parse(request.body);
             const auto action=command.value("action",std::string());

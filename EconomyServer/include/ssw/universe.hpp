@@ -5,6 +5,7 @@ namespace ssw {
 // The catalog is immutable after startup. There is no second simulation writer.
 class Universe {
     std::map<std::string,json> systems_;
+    json directory_=json::object();
     json summary_, gates_;
     std::map<std::string, std::size_t> belt_sizes_;
     std::string version_, site_version_;
@@ -16,6 +17,7 @@ class Universe {
 public:
     Universe(const std::filesystem::path& file, const Catalog& economy);
     void seed(json& state) const;
+    json roster(const json& state,std::int64_t utc) const;
     json fleets(const json&,const json&,double) const;
     void record_extraction(json&,const json&,json&) const;
     json change(json&,const json&,double) const;

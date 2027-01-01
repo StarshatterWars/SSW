@@ -34,3 +34,14 @@ The timer publishes an atomic aggregate snapshot every 15 seconds into
 Verify anonymous GETs to both the dashboard and status.json return 401
 and that authenticated snapshots advance. Check certbot.timer and the
 nginx deploy hook after certificate changes.
+
+The private Ops viewer needs the matching universe binary, Agents/agents.json,
+admin_report.py and all four Website/ops-private files including roster.js.
+The service reads the authored catalog at startup. The dashboard exporter
+uses both local credentials on loopback and publishes only projected fields.
+Agents are catalog assignments. Formation and hull rows describe live
+Freeverse state. No player reward or assignment journal is published.
+To check a disposable roster and the table logic, use a new sample path.
+
+    python3 -B EconomyServer/tests/ops_roster.py /path/to/FractalEconomy /tmp/roster-sample.json
+    node Website/test_roster.cjs /tmp/roster-sample.json

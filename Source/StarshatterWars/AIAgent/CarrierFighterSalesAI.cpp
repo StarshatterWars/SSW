@@ -1,4 +1,5 @@
 #include "CarrierFighterSalesAI.h"
+#include "SessionCatalog.h"
 #include "ShipCommerceAI.h"
 #include "CampaignFleet.h"
 #include "Campaign.h"
@@ -23,7 +24,7 @@ const TArray<FOOBFaction>& Rosters()
     static const TArray<FOOBFaction> Cached=[]()
     {
         TArray<FOOBFaction> Out;TArray<FString> Files;
-        const FString Dir=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/OOB");
+        const FString Dir=SSWSessionCatalog::Root()/TEXT("Campaigns/OOB");
         IFileManager::Get().FindFiles(Files,*(Dir/TEXT("*.json")),true,false);Files.Sort();
         for(const auto& File:Files)
         {

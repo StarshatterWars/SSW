@@ -19,6 +19,7 @@
 =============================================================================*/
 
 #include "SSWCombatGroupSubsystem.h"
+#include "SessionCatalog.h"
 #include "OOBJsonCatalog.h"
 
 #include "StarshatterAssetRegistrySubsystem.h"
@@ -185,7 +186,7 @@ bool USSWCombatGroupSubsystem::ResolveCombatGroupDataTable()
 void USSWCombatGroupSubsystem::LoadAll(bool bFull)
 {
     TMap<FName,FS_CombatGroup> Rows;FString Error;
-    if(!OOBJsonCatalog::LoadDirectory(Rows,FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/OOB"),Error))
+    if(!OOBJsonCatalog::LoadDirectory(Rows,SSWSessionCatalog::Root()/TEXT("Campaigns/OOB"),Error))
     {UE_LOG(LogTemp,Error,TEXT("[OOBJson] %s; previous native roster retained"),*Error);return;}
     CombatRosterData.Reset();CombatGroupMapByRow.Reset();CombatGroupRowByName.Reset();CombatGroupRowByKey.Reset();
     CombatGroupRegistry::Clear();
@@ -233,7 +234,7 @@ void USSWCombatGroupSubsystem::InitializeCombatRoster()
         return;
     }
 
-    const FString JsonDirectory = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/OOB");
+    const FString JsonDirectory = SSWSessionCatalog::Root()/TEXT("Campaigns/OOB");
     FString Error;
     if (!OOBJsonCatalog::ImportDirectory(*CombatGroupDataTable, JsonDirectory, Error))
         UE_LOG(LogTemp, Error, TEXT("[OOBJson] %s"), *Error);

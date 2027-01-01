@@ -1,5 +1,6 @@
 
 #include "StarshatterGameDataSubsystem.h"
+#include "SessionCatalog.h"
 #include "TrainingLessons.h"
 #include "SSWRuntimeSubsystem.h"
 #include "OOBJsonCatalog.h"
@@ -1884,7 +1885,7 @@ void UStarshatterGameDataSubsystem::LoadCampaignData(const char* fs, bool full)
 void UStarshatterGameDataSubsystem::ReadCombatRosterData()
 {
     TMap<FName,FS_CombatGroup> Rows;FString Error;
-    if(!OOBJsonCatalog::LoadDirectory(Rows,FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/OOB"),Error))
+    if(!OOBJsonCatalog::LoadDirectory(Rows,SSWSessionCatalog::Root()/TEXT("Campaigns/OOB"),Error))
     {UE_LOG(LogTemp,Error,TEXT("[OOBJson] %s; previous roster retained"),*Error);return;}
     CombatRosterData.Reset();CombatGroupRegistry::Clear();
     for(const auto& Pair:Rows){auto Group=Pair.Value;for(auto& Unit:Group.Unit)if(Unit.UnitDesign.Equals(TEXT("Blockade Mine"),ESearchCase::IgnoreCase))Unit.UnitDesign=TEXT("BlockadeMine");CombatRosterData.Add(Group);CombatGroupRegistry::RegisterGroup(Pair.Key,Group);}

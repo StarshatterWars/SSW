@@ -46,3 +46,55 @@ and content. It uses real server processes and real lease time. The development
 fleet probe supplies deterministic damage and submits versioned commands.
 The test drives demand and signals the probe. Production matchmaking, automatic
 fleet selection and live weapon combat are separate from this test.
+
+## Launcher-managed Freeverse regions
+
+Use matchmaker.py instead of region_pool.py for automatic admission. Run it
+as the same Ubuntu user as the WSL bridge, with a private loopback adapter.
+It exclusively owns the pool and reads no demand file.
+
+    python3 -B Tools/FractalVerse/matchmaker.py /path/to/FractalVerse /path/to/adapter "$HOME/.local/state/ssw/fractalverse/pool" /path/to/regions.json
+
+Example regions.json (replace the world ID with the local universe ID)
+
+    {"worldId":"<worldId>","regions":{"Jarnell":null,"Janek":[]},"first":17900,"capacity":4,"grace":60}
+
+A null policy selects the region's supported active carrier groups, battle
+groups and destroyer squadrons on hold. A list selects only matching formation
+IDs. An empty list requests a region without fleet handoff. Capacity bounds
+simultaneous workers. Grace is the idle interval in seconds.
+
+In launcher.json set UniverseServer.UseWslUbuntu to true, RegionalWorldId to
+the same ID and MatchRegion to a configured region. Leave MatchRegion unset
+to keep existing fixed-endpoint behavior. Join Flight holds a local socket
+reservation for the lifetime of the game bridge. The first admission waits
+for a UE fleet snapshot and universe acknowledgement. Checkpoints renew
+every 15 seconds. After a crash request Join Flight again. A replacement must
+wait for the previous lease to expire before acquiring the last committed
+state. Uncommitted changes since that checkpoint can be lost.
+
+The local socket is private to the Ubuntu account. This adapter does not
+expose a public endpoint or provide internet player authentication. Keep
+campaign timelines separate. Run the offline integration check from the
+checkout with SSW_REGION_STAGE pointing at the matching LinuxServer cook.
+
+    python3 -Bu EconomyServer/tests/live_match.py /path/to/FractalEconomy "$(mktemp -d)"
+
+### Catalog authority
+
+The universe server is the source of the master OOB and agent definitions.
+The supervisor reads /v1/universe/definitions on startup under both local
+credentials and checks the world ID. Restart the supervisor after changing
+the server catalog. Managed Freeverse sends the same authored records to
+the worker and launcher. The Windows bridge materializes them in a temporary
+directory for the game and removes it on disposal. No player journal, secret,
+live fleet positions or combat reports are included. The private Ops endpoint
+is separate. The worker receives live hull state only under a versioned lease.
+Neither a launcher cache nor a client-edited file can submit fleet changes.
+
+Existing campaign selection, offline files and saves retain their behavior.
+Campaigns 02 through 05 have 20, 11, 17 and 17 explicit group references
+before expansion. Campaign 01 has no initial combatant list. For any future
+campaign subset migration, preserve the Dantari file context for FREIGHT
+3000 and WAR_PRODUCTION 3000. Both have Unknown as their authored EmpireId.
+Do not infer absence from that field or reseed destroyed ships on load.

@@ -1,5 +1,6 @@
 
 #include "AgentCatalogSubsystem.h"
+#include "SessionCatalog.h"
 #include "TrainingLessons.h"
 #include "Ship.h"
 #include "ShipDesignRegistry.h"
@@ -44,7 +45,7 @@
 
 void UAgentCatalogSubsystem::LoadCatalog()
 {
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Agents/agents.json");
+    const FString Path = SSWSessionCatalog::Root()/TEXT("Agents/agents.json");
     TMap<FName, FS_AgentCatalogRow> Imported;
     FString Error;
     if (!SSWJsonRecords::Load(Path, Imported, Error))

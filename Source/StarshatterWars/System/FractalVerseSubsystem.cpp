@@ -40,6 +40,7 @@
 #if UE_SERVER
 #include "Misc/App.h"
 #include "FractalServerPacer.inl"
+#include "RegionalFleet.inl"
 #if UE_BUILD_DEVELOPMENT
 #include "Weapon.h"
 #include "WeaponGroup.h"
@@ -370,6 +371,23 @@ bool UFractalVerseSubsystem::Submit(const FFractalVerseAccess& Access, const FFr
 void UFractalVerseSubsystem::Tick(float DeltaSeconds)
 {
     if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds<=0) return;
+#if UE_SERVER
+    if (Role==EFractalVerseRole::Server && bReady && bPersistenceReady &&
+        FParse::Param(FCommandLine::Get(),TEXT("SSWManagedFleet")))
+    {
+        if (!RegionalFleet) RegionalFleet=MakeShared<FRegionalFleet>();
+        FString Region;
+        if (!FParse::Value(FCommandLine::Get(),TEXT("FractalVerseRegion="),Region) ||
+            !RegionalFleet->Sync(Directory,InstanceId,Region,
+                [this](FName System,FName Area){return EnsureFlightWorld(System,Area);},
+                GetWorld() && GetWorld()->GetNumPlayerControllers()==0 && Status().ConnectedClients==0))
+        {
+            UE_LOG(LogTemp,Warning,TEXT("[RegionalFleet] Authority or state unavailable. Stopping worker."));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+    }
+#endif
 #if UE_BUILD_DEVELOPMENT && UE_SERVER
     static const bool Probe=FParse::Param(FCommandLine::Get(),TEXT("SSWOfflineFleet"));
     if (Probe && Role==EFractalVerseRole::Server && bReady && bPersistenceReady && TestExitDeadline>0.)
@@ -909,6 +927,9 @@ void UFractalVerseSubsystem::CapturePlayerShips()
 
 void UFractalVerseSubsystem::PlayerShipRetired(const Ship& Vessel,const SimRegion&)
 {
+#if UE_SERVER
+    if (RegionalFleet) RegionalFleet->Retired(Vessel);
+#endif
     CapturePlayerShips();
     // Retirement is not always destruction (unload/transfer). Do not grant replacements.
     for(const auto& Pair:ResidentShips) if(Pair.Value==Vessel.GetObjID())

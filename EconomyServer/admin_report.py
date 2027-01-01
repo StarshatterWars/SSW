@@ -2,7 +2,28 @@
 import json
 from pathlib import Path
 import sqlite3
-from urllib.request import urlopen
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def collect(root, port=17881):
+    http = build_opener(ProxyHandler({}), NoRedirect())
+    base = f"http://127.0.0.1:{port}"
+    with http.open(base+"/status", timeout=5) as response:
+        packet = report(root, json.load(response))
+    request = Request(base+"/v1/ops/roster", headers={
+        "X-SSW-Authority": (root/"authority.key").read_text().strip(),
+        "X-SSW-Regional": (root/"regional.key").read_text().strip()})
+    with http.open(request, timeout=4) as response:
+        roster = json.load(response)
+    packet["snapshot"]["roster"] = {key: roster[key] for key in
+        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Farcasters")}
+    return packet
+
 
 def report(root, s):
     keys = ['lastDailySweepUtc','lastDailySweepRemoved','serverUtc','online','revision','checkpointReady','checkpointBytes','inventories',
@@ -42,8 +63,7 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--publish', type=Path)
     args = parser.parse_args()
-    with urlopen('http://127.0.0.1:17881/status',timeout=8) as response:
-        packet = report(Path('/var/lib/ssw-economy/live'),json.load(response))
+    packet = collect(Path("/var/lib/ssw-economy/live"))
     if args.publish:
         publish(args.publish,packet)
     else:
