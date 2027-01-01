@@ -1,4 +1,5 @@
 #include "PilotSaveRecovery.h"
+#include "EconomyOwnership.h"
 #include "LocalGameStateSubsystem.h"
 #include "PlayerSaveGame.h"
 #include "Kismet/GameplayStatics.h"
@@ -49,7 +50,7 @@ bool Read(const FString& Directory,const FString& Slot,FS_PlayerGameInfo& Player
     }
     if(!ULocalGameStateSubsystem::ValidateGeneration(*M,Areas))return false;
     Player=CastChecked<ULocalPilotState>(Areas[0])->Pilot;
-    Player.Economy=CastChecked<ULocalEconomyState>(Areas[1])->Economy;
+    CastChecked<ULocalEconomyState>(Areas[1])->Restore(Player);
     Player.Skills=CastChecked<ULocalSkillState>(Areas[2])->Skills;
     Player.SkillQueue=CastChecked<ULocalSkillState>(Areas[2])->Queue;
     Utc=M->SavedUtc; return true;
@@ -83,6 +84,8 @@ TSharedRef<FJsonObject> Execute(const FJsonObject& Request,const FString& Direct
     {Result->SetStringField(TEXT("error"),TEXT("The selected checkpoint changed or failed validation. No saves were replaced."));return Result;}
     FString Account,Unused;Profile.Split(TEXT("_Profile_"),&Account,&Unused);
     TStrongObjectPtr<UPlayerSaveGame> Save(NewObject<UPlayerSaveGame>());Save->SaveVersion=2;Save->PlayerInfo=P;
+    SSWEconomyOwnership::RemoveRemoteSnapshot(Save->PlayerInfo.Economy);
+    if(!Save->PlayerInfo.Economy.NpcAuthorityWorldId.IsEmpty()) Save->PlayerInfo.Traffic={};
     TStrongObjectPtr<UPlayerSaveIndexGame> Index(Cast<UPlayerSaveIndexGame>(Load(Directory,Account+TEXT("_Profiles"))));
     if(Index && Index->Version!=1){Result->SetStringField(TEXT("error"),TEXT("This profile index requires a newer game version."));return Result;}
     if(!Index)

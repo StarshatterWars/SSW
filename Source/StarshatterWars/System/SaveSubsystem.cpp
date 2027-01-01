@@ -1,4 +1,5 @@
 #include "SaveSubsystem.h"
+#include "EconomyOwnership.h"
 #include "LocalGameStateSubsystem.h"
 #include "SSWGameInstance.h"
 
@@ -133,6 +134,8 @@ bool USaveSubsystem::SavePlayer(const FString& SlotName, bool /*bForce*/)
 		return false;
 
 	SaveObj->PlayerInfo = PlayerInfo;
+    SSWEconomyOwnership::RemoveRemoteSnapshot(SaveObj->PlayerInfo.Economy);
+    if(!SaveObj->PlayerInfo.Economy.NpcAuthorityWorldId.IsEmpty()) SaveObj->PlayerInfo.Traffic={};
 	return UGameplayStatics::SaveGameToSlot(SaveObj, SlotName, UserIndex);
 }
 

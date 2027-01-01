@@ -211,11 +211,20 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         FParse::Value(FCommandLine::Get(),TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1") &&
         Directory.Contains(TEXT("SSWPilotFixture-")))
     {
-        const FString User=TEXT("aaaabbbbccccddddeeeeffff00001111");
+        FString User=TEXT("aaaabbbbccccddddeeeeffff00001111");
+        FString Epic=TEXT("11112222333344445555666677778888");
+        const bool bImportCopy=FParse::Param(FCommandLine::Get(),TEXT("SSWPilotImportCopy"));
+        if(bImportCopy)
+        {
+            TArray<FString> Identity;
+            if(!FFileHelper::LoadFileToStringArray(Identity,*(Directory/TEXT("verified-slot.txt"))) || Identity.Num()!=2) return;
+            Epic=Identity[0].ToLower(); User=Identity[1].ToLower();
+        }
         const FName Key(*(FString(TEXT("EOS:"))+User));
-        const FString Slot=FFractalVersePilotMigration::EpicAccountSlot(TEXT("11112222333344445555666677778888"),User);
+        const FString Slot=FFractalVersePilotMigration::EpicAccountSlot(Epic,User);
         const FString Folder=Directory/TEXT("LegacyImports");
         const FString File=Folder/(Slot+TEXT(".sav"));
+        if (bImportCopy && (Slot.IsEmpty() || !IFileManager::Get().FileExists(*File))) return;
         if (FParse::Param(FCommandLine::Get(),TEXT("FractalVerseImportLegacyPilots")) && !IFileManager::Get().FileExists(*File) && !Authority.Read().Pilots.Contains(Key))
         {
             auto* Sample=NewObject<UPlayerSaveGame>(); Sample->SaveVersion=2;

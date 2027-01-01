@@ -96,6 +96,57 @@ bool FInventoryIndex::Matches(const FEconomyState& Local) const
     }
     return true;
 }
+void RemoveRemoteSnapshot(FEconomyState& Copy)
+{
+    // An offline economy has no other authority and must remain self-contained.
+    if (Copy.NpcAuthorityWorldId.IsEmpty()) return;
+    const auto Mine=[&](FName Account){return FEconomyLedger::IsPlayerOwner(Copy,Account);};
+    const auto Filter=[](auto& Map,auto Keep)
+    {
+        for(auto It=Map.CreateIterator();It;++It)
+            if(!Keep(It.Key(),It.Value())) It.RemoveCurrent();
+        Map.Compact();
+    };
+    const auto Owned=[&](const auto&,const auto& Value){return Mine(Value.Owner);};
+    Filter(Copy.Inventories,Owned);
+    Filter(Copy.Wallets,[&](FName Key,int64){return Mine(Key);});
+    Filter(Copy.Reservations,Owned);
+    Filter(Copy.Blueprints,Owned);
+    Filter(Copy.BlueprintReceipts,[&](FGuid Key,FGuid){return Copy.Blueprints.Contains(Key);});
+    Filter(Copy.MarketOrders,Owned);
+    Filter(Copy.MiningLeases,[&](FName,const auto& Lease){return Mine(Lease.Claimant);});
+    Filter(Copy.MiningDrones,[&](FName Key,const auto&){return Copy.Inventories.Contains(Key);});
+    Filter(Copy.MiningOptics,[&](FName Key,const auto&){
+        FString Hold;
+        return Copy.Inventories.Contains(Key) || (Key.ToString().Split(TEXT("/Optics/"),&Hold,nullptr) &&
+            Copy.Inventories.Contains(FName(*Hold)));
+    });
+    Filter(Copy.Contracts,[&](FName,const auto& C){
+        return Mine(C.Issuer)||Mine(C.Acceptor)||Mine(C.HighBidder)||Mine(C.Terms.AssignedToId);
+    });
+    Filter(Copy.SerializedHulls,[&](FGuid,const auto& Hull){
+        return Copy.Inventories.Contains(Hull.Inventory) || (Hull.bWithdrawn && Copy.HullPurchaseReceipts.Contains(Hull.SoldReceipt));
+    });
+    Filter(Copy.UsedHullStock,[&](FGuid Id,const auto&){return Copy.SerializedHulls.Contains(Id);});
+    Copy.Jobs.RemoveAll([&](const auto& Job){return !Mine(Job.Owner);});
+    Copy.Journal.RemoveAll([&](const FEconomyTransaction& T){
+        if(Mine(T.From)||Mine(T.To)) return false;
+        for(const auto& Pair:T.WalletDeltas) if(Mine(Pair.Key)) return false;
+        return true;
+    });
+    for(auto& T:Copy.Journal)
+    {
+        const auto Personal=[&](FName Key,int64){return Mine(Key);};
+        Filter(T.WalletBalancesAfter,Personal);
+        Filter(T.WalletDeltas,Personal);
+    }
+    // Preserve outstanding trade/repair obligations and replay protection with
+    // the balance. The service supplies the shared economy on reconnect.
+    Copy.RegionalMarkets.Reset(); Copy.IndustryPolicies.Reset(); Copy.RecipeActivities.Reset();
+    Copy.BackgroundOreRemaining.Reset(); Copy.BackgroundMineDeadlines.Reset(); Copy.BackgroundMineLastCycle.Reset();
+    Copy.OfflineFacilities.Reset(); Copy.GroundFactories.Reset();
+    for(auto It=Copy.InitializedMarkets.CreateIterator();It;++It) if(*It!=FName(TEXT("Career starting grant"))) It.RemoveCurrent();
+}
 void ApplyNpcProjection(FEconomyState& Local,const FEconomyState& Remote)
 {
     FInventoryIndex Index(Local);

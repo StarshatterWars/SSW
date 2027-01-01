@@ -100,6 +100,13 @@ class ULocalEconomyState : public ULocalStateArea
     GENERATED_BODY()
 public:
     UPROPERTY(SaveGame) FEconomyState Economy;
+    UPROPERTY(SaveGame) bool bHasTraffic=false;
+    UPROPERTY(SaveGame) FGalaxyTrafficState Traffic;
+    void Restore(FS_PlayerGameInfo& Player) const
+    {
+        Player.Economy=Economy;
+        if(bHasTraffic) Player.Traffic=Traffic;
+    }
 };
 UCLASS()
 class ULocalSkillState : public ULocalStateArea

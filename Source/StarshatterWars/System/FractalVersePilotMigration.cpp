@@ -23,6 +23,8 @@ bool SafeSlot(const FString& Value)
                             (C>=TEXT('0')&&C<=TEXT('9')) || C==TEXT('_'))) return false;
     return true;
 }
+// Local legacy saves can include an entire world. Network payloads retain their separate limit.
+constexpr int64 MaxLegacySaveBytes=512LL*1024*1024;
 class FReadOnlyPilotFiles final:public IPlayerProgressSlotIO
 {
 public:
@@ -36,7 +38,7 @@ public:
         TUniquePtr<IFileHandle> File(FPlatformFileManager::Get().GetPlatformPhysical().OpenRead(*(Directory/(Slot+TEXT(".sav")))));
         if (!File) return false;
         const int64 Size=File->Size();
-        if (Size<16 || Size>64*1024*1024) return false;
+        if (Size<16 || Size>MaxLegacySaveBytes) return false;
         Out.SetNumUninitialized(static_cast<int32>(Size)); return File->Read(Out.GetData(),Out.Num());
     }
     bool Write(const FString&,const TArray<uint8>&) override { return false; }
@@ -50,7 +52,7 @@ USaveGame* ReadObject(IPlayerProgressSlotIO& IO,const FString& Slot,TMap<FString
 {
     if (!SafeSlot(Slot)) return nullptr;
     TArray<uint8> Bytes;
-    if (!IO.Read(Slot,Bytes) || Bytes.Num()<16 || Bytes.Num()>64*1024*1024 ||
+    if (!IO.Read(Slot,Bytes) || Bytes.Num()<16 || Bytes.Num()>MaxLegacySaveBytes ||
         Bytes[0]!='G' || Bytes[1]!='V' || Bytes[2]!='A' || Bytes[3]!='S') return nullptr;
     USaveGame* Object=UGameplayStatics::LoadGameFromMemory(Bytes);
     if (Object) Sources.Add(Slot,MoveTemp(Bytes));
@@ -127,7 +129,7 @@ bool FFractalVersePilotMigration::Read(IPlayerProgressSlotIO& IO,const FString& 
         if (M->PlayerRevision>=Candidate.Pilot.LocalStateRevision)
         {
             Candidate.Pilot=CastChecked<ULocalPilotState>(Areas[0])->Pilot;
-            Candidate.Pilot.Economy=CastChecked<ULocalEconomyState>(Areas[1])->Economy;
+            CastChecked<ULocalEconomyState>(Areas[1])->Restore(Candidate.Pilot);
             Candidate.Pilot.Skills=CastChecked<ULocalSkillState>(Areas[2])->Skills;
             Candidate.Pilot.SkillQueue=CastChecked<ULocalSkillState>(Areas[2])->Queue;
             Candidate.World.Reset(CastChecked<ULocalUniverseState>(Areas[3]));
@@ -148,7 +150,11 @@ bool FFractalVersePilotMigration::Read(IPlayerProgressSlotIO& IO,const FString& 
         if (const auto* Unsigned=CastField<FUInt64Property>(Property)) return MakeShared<FJsonValueString>(LexToString(Unsigned->GetPropertyValue(Value)));
         return nullptr;
     });
+    // Avoid creating a JSON tree for the legacy world just to discard it.
+    auto SavedEconomy=MoveTemp(Candidate.Pilot.Economy);
+    Candidate.Pilot.Economy={};
     auto Career=FJsonObjectConverter::UStructToJsonObject(Candidate.Pilot,0,0,&ExactIntegers);
+    Candidate.Pilot.Economy=MoveTemp(SavedEconomy);
     if (!Career) { Reason=TEXT("Pilot progression could not be converted."); return false; }
     Career->RemoveField(TEXT("economy")); Career->RemoveField(TEXT("traffic")); Career->RemoveField(TEXT("insuranceCredits"));
     auto Writer=TJsonWriterFactory<>::Create(&Candidate.CareerJson);

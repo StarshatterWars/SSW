@@ -6,6 +6,8 @@ namespace SSWEconomyOwnership
     // Deliberate allowlist. Unrecognized owners stay in their existing domain.
     bool IsNpcOwner(const FEconomyState&,FName Owner);
     bool MatchesNpc(const FEconomyState&,const FEconomyState&);
+    // Only on a detached save copy. LocalGameState keeps the full economy checkpoint.
+    void RemoveRemoteSnapshot(FEconomyState& Copy);
     FEconomyState ExtractNpc(const FEconomyState&);
     // Plain identities only. Quantities, receipts and player transactions remain live.
     struct FInventoryIndex

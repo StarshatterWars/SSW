@@ -4,6 +4,7 @@
 #include "GuildCareerProgression.h"
 #include "StarterCraftOwnership.h"
 #include "LocalGameStateSubsystem.h"
+#include "EconomyOwnership.h"
 #include "PlayerCharacter.h"
 #include "PlayerProgressSaveTransaction.h"
 #include "OwnedHullCondition.h"
@@ -329,6 +330,8 @@ bool UStarshatterPlayerSubsystem::SaveActivePlayerProgress()
     auto* Save = NewObject<UPlayerSaveGame>();
     Save->SaveVersion = CURRENT_SAVE_VERSION;
     Save->PlayerInfo = PlayerInfo;
+    SSWEconomyOwnership::RemoveRemoteSnapshot(Save->PlayerInfo.Economy);
+    if(!Save->PlayerInfo.Economy.NpcAuthorityWorldId.IsEmpty()) Save->PlayerInfo.Traffic={};
     Save->PlayerInfo.LocalStateRevision=FMath::Min(PlayerInfo.LocalStateRevision,MAX_int64-1)+1;
     TArray<uint8> Candidate;
     if (!UGameplayStatics::SaveGameToMemory(Save, Candidate)) return false;
@@ -363,6 +366,8 @@ bool UStarshatterPlayerSubsystem::SaveGameInternal(
     if (&InPlayerData == &PlayerInfo) FOwnedHullCondition::CaptureActive(PlayerInfo);
     SaveObject->SaveVersion = InSaveVersion;
     SaveObject->PlayerInfo = InPlayerData;
+    SSWEconomyOwnership::RemoveRemoteSnapshot(SaveObject->PlayerInfo.Economy);
+    if(!SaveObject->PlayerInfo.Economy.NpcAuthorityWorldId.IsEmpty()) SaveObject->PlayerInfo.Traffic={};
     if (&InPlayerData == &PlayerInfo)
         if (const auto* Game = Cast<USSWGameInstance>(GetGameInstance()))
             SaveObject->PlayerInfo.AgentJournalJson = const_cast<USSWGameInstance*>(Game)->GetPersistentTrainingAgent().SaveJournal();
@@ -474,6 +479,8 @@ UPlayerSaveIndexGame* UStarshatterPlayerSubsystem::ReadPlayerIndex(bool bImportL
         Entry.DisplayName=Legacy->PlayerInfo.Name.IsEmpty()?TEXT("Pilot"):Legacy->PlayerInfo.Name;
         Entry.SavedAt=FDateTime::UtcNow();Index->Players.Add(Entry);Index->ActiveSlot=Entry.Slot;
         // Import as a separate named save. The existing authoritative save is preserved.
+        SSWEconomyOwnership::RemoveRemoteSnapshot(Legacy->PlayerInfo.Economy);
+        if(!Legacy->PlayerInfo.Economy.NpcAuthorityWorldId.IsEmpty()) Legacy->PlayerInfo.Traffic={};
         if(!UGameplayStatics::SaveGameToSlot(Legacy,Entry.Slot,UserIndex)) return nullptr;
         if(!WritePlayerIndex(Index)) {UGameplayStatics::DeleteGameInSlot(Entry.Slot,UserIndex);return nullptr;}
     }

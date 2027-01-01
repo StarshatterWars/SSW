@@ -21,6 +21,16 @@ bool FEconomyOwnershipBoundaryTest::RunTest(const FString&)
     TestTrue(TEXT("Player-only mutation does not write the NPC projection"),SSWEconomyOwnership::MatchesNpc(Local,PlayerMutation));
     auto NpcMutation=Local;NpcMutation.Inventories.FindChecked(TEXT("Old/NPC/Stock")).ReservedOutputTonnes=1;
     TestFalse(TEXT("NPC stock reservation changes need the remote adapter"),SSWEconomyOwnership::MatchesNpc(Local,NpcMutation));
+    FEconomyState Disk=Local;
+    SSWEconomyOwnership::RemoveRemoteSnapshot(Disk);
+    TestTrue(TEXT("Offline saves retain NPC stock"),Disk.Inventories.Contains(TEXT("Old/NPC/Stock")));
+    Disk.NpcAuthorityWorldId=TEXT("verified-world");
+    SSWEconomyOwnership::RemoveRemoteSnapshot(Disk);
+    TestFalse(TEXT("Remote NPC stock stays out of pilot saves"),Disk.Inventories.Contains(TEXT("Old/NPC/Stock")));
+    TestFalse(TEXT("Foreign carrier hold excluded"),Disk.Inventories.Contains(TEXT("Carrier/UnknownDomain")));
+    TestTrue(TEXT("Source snapshot stays intact"),Local.Inventories.Contains(TEXT("Old/NPC/Stock")));
+    TestEqual(TEXT("Missing cache cannot reset pilot balance"),Disk.Wallets.FindRef(TEXT("Pilot")),425000LL);
+    TestTrue(TEXT("Pilot cargo and jobs remain"),Disk.Inventories.Contains(TEXT("Pilot/Cargo")) && Disk.Blueprints.Contains(BP.Id) && Disk.Jobs.Num()>0);
     const auto OnlyNpc=SSWEconomyOwnership::ExtractNpc(Local);
     TestFalse(TEXT("NPC export contains no pilot hold"),OnlyNpc.Inventories.Contains(TEXT("Pilot/Cargo")));
     TestFalse(TEXT("NPC export contains no pilot wallet"),OnlyNpc.Wallets.Contains(TEXT("Pilot")));

@@ -45,7 +45,8 @@ bool ULocalGameStateSubsystem::CaptureGeneration()
     PendingManifest->Generation=FGuid::NewGuid();PendingManifest->ProfileSlot=ProfileKey(*Players);PendingManifest->SavedUtc=FDateTime::UtcNow().ToUnixTimestamp();PendingManifest->PlayerRevision=Players->GetPlayerInfo().LocalStateRevision;
     auto* Pilot=NewObject<ULocalPilotState>(this);Pilot->Pilot=Players->GetPlayerInfo();
     if(auto* Game=Cast<USSWGameInstance>(GetGameInstance()))Pilot->Pilot.AgentJournalJson=Game->GetPersistentTrainingAgent().SaveJournal();
-    auto* Economy=NewObject<ULocalEconomyState>(this);Economy->Economy=Pilot->Pilot.Economy;
+    auto* Economy=NewObject<ULocalEconomyState>(this);Economy->Economy=MoveTemp(Pilot->Pilot.Economy);
+    Economy->Traffic=MoveTemp(Pilot->Pilot.Traffic);Economy->bHasTraffic=true;Pilot->Pilot.Traffic={};
     auto* Skills=NewObject<ULocalSkillState>(this);Skills->Skills=Pilot->Pilot.Skills;Skills->Queue=Pilot->Pilot.SkillQueue;
     Pilot->Pilot.Economy={};Pilot->Pilot.Skills.Reset();Pilot->Pilot.SkillQueue.Reset();
     auto* Universe=CachedWorld?DuplicateObject<ULocalUniverseState>(CachedWorld,this):NewObject<ULocalUniverseState>(this);
@@ -148,7 +149,7 @@ bool ULocalGameStateSubsystem::ReadCheckpoint(FS_PlayerGameInfo& Player,const FS
         World=M->PlayerRevision>=Player.LocalStateRevision?CastChecked<ULocalUniverseState>(Areas[3]):nullptr;
         // A later atomic pilot transaction takes precedence over an older autosave.
         if(M->PlayerRevision>=Player.LocalStateRevision)
-        {Player=CastChecked<ULocalPilotState>(Areas[0])->Pilot;Player.Economy=CastChecked<ULocalEconomyState>(Areas[1])->Economy;Player.Skills=CastChecked<ULocalSkillState>(Areas[2])->Skills;Player.SkillQueue=CastChecked<ULocalSkillState>(Areas[2])->Queue;}
+        {Player=CastChecked<ULocalPilotState>(Areas[0])->Pilot;CastChecked<ULocalEconomyState>(Areas[1])->Restore(Player);Player.Skills=CastChecked<ULocalSkillState>(Areas[2])->Skills;Player.SkillQueue=CastChecked<ULocalSkillState>(Areas[2])->Queue;}
         UE_LOG(LogTemp,Display,TEXT("[LocalState] Restored generation=%s Profile=%s Ships=%d"),*M->Generation.ToString(),*Profile,World?World->Ships.Num():0);return true;
     }
     return false;
