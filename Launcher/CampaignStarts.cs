@@ -12,17 +12,9 @@ public partial class MainWindow
     private readonly List<PublicStart> starts = new();
     private int startIndex;
 
-    private void AddPreviews()
-    {
-        starts.Add(new("3","Operation Shining Fortress",default,true));
-        starts.Add(new("4","Operation Firestorm",default,true));
-        starts.Add(new("5","Operation Nightfall",default,true));
-    }
-
     private async Task MonitorStartsAsync()
     {
-        AddPreviews();
-        ShowStart();
+
         var token = closing.Token;
         while (!token.IsCancellationRequested)
         {
@@ -36,14 +28,12 @@ public partial class MainWindow
                 foreach (var row in response.RootElement.GetProperty("starts").EnumerateArray())
                 {
                     var id = row.GetProperty("campaignId").GetString();
-                    var title = id switch {
-                        "2" => "Operation Highland", "3" => "Operation Shining Fortress",
-                        "4" => "Operation Firestorm", "5" => "Operation Nightfall", _ => null };
-                    if (title is null || id != "2") continue;
+                    if (id != "2") continue;
+                    const string title = "Operation Highland";
                     var seconds = row.GetProperty("startsAtUtc").GetInt64();
                     starts.Add(new(id,title,DateTimeOffset.FromUnixTimeSeconds(seconds),seconds>now));
                 }
-                AddPreviews();
+                starts.Sort((a,b) => a.Future != b.Future ? (a.Future ? -1 : 1) : a.Future ? a.At.CompareTo(b.At) : b.At.CompareTo(a.At));
                 startIndex = previous is null || startIndex==0 ? 0 : Math.Max(0,starts.IndexOf(previous));
                 ShowStart();
             }
@@ -52,9 +42,8 @@ public partial class MainWindow
                 ArgumentOutOfRangeException or IOException)
             {
                 starts.Clear();
-                AddPreviews();
                 startIndex=0;
-                ShowStart();
+                ShowStart(false);
             }
             try { await Task.Delay(60000,token); }
             catch (OperationCanceledException) { return; }
@@ -68,16 +57,18 @@ public partial class MainWindow
         ShowStart();
     }
 
-    private void ShowStart()
+    private void ShowStart(bool online = true)
     {
-        StartCard.Visibility = starts.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (starts.Count == 0) return;
-        var item = starts[startIndex];
-        StartArt.Source = new BitmapImage(new Uri($"pack://application:,,,/Campaign{item.Id}.png"));
-        StartTitle.Text = item.Title;
-        StartLabel.Text = item.At==default ? "CAMPAIGN "+item.Id+"   /   COMING SOON" : item.Future ? "PUBLIC CAMPAIGN   /   UPCOMING" : "PUBLIC CAMPAIGN   /   LAUNCHED";
-        StartTime.Text = item.At==default ? "Public registration is not yet open." : $"{item.At.ToLocalTime():ddd, dd MMM yyyy  HH:mm} local   ·   {item.At:dd MMM HH:mm} UTC";
         MoreStarts.Visibility = starts.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (starts.Count == 0)
+        {
+            StartLabel.Text = "02   /   PUBLIC CAMPAIGN";
+            StartTime.Text = online ? "No public start scheduled" : "Schedule unavailable";
+            return;
+        }
+        var item = starts[startIndex];
+        StartLabel.Text = item.Future ? "02   /   UPCOMING" : "02   /   LAUNCHED";
+        StartTime.Text = $"{item.At.ToLocalTime():ddd, dd MMM yyyy  HH:mm} local\n{item.At:dd MMM  HH:mm} UTC";
         MoreStarts.Content = $"Next   {startIndex+1} / {starts.Count}";
     }
 }

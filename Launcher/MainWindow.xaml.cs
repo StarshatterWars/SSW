@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
 #if SSW_LOCAL_FLIGHT
         JoinFlight.Content="Join practice flight · Epic";
         JoinFlight.ToolTip="Local development client and a separate WSL pilot copy. Keep the launcher open.";
