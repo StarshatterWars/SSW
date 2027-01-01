@@ -65,6 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("banks", type=int, nargs="*")
-    parser.add_argument("--batch", choices=["001-Commands", "002-Commands", "003-Radio"], default="001-Commands")
+    parser.add_argument("--batch", choices=["001-Commands", "002-Commands", "003-Radio", "004-Radio"], default="001-Commands")
     args = parser.parse_args()
     verify(args.root, args.banks or range(1, 17), args.batch)
