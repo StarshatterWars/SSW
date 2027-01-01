@@ -276,6 +276,9 @@ void UFractalVerseSubsystem::PublishDiscovery()
     Json->SetNumberField(TEXT("revision"),State.Revision); Json->SetNumberField(TEXT("serverUtc"),FDateTime::UtcNow().ToUnixTimestamp());
     Json->SetNumberField(TEXT("uptimeSeconds"),State.UptimeSeconds); Json->SetNumberField(TEXT("maximumClients"),State.MaximumClients);
     Json->SetNumberField(TEXT("connectedClients"),State.ConnectedClients);
+    FString Assigned;
+    if (FParse::Value(FCommandLine::Get(), TEXT("FractalVerseRegion="), Assigned))
+        Json->SetStringField(TEXT("assignedRegion"), Assigned);
     Json->SetStringField(TEXT("universeUtc"),FDateTime::FromUnixTimestamp(State.UniverseBaseUtc+State.UniverseSeconds).ToIso8601());
     TArray<TSharedPtr<FJsonValue>> Players;
     for(const auto& Peer:State.Players)
@@ -467,7 +470,20 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
                         const auto* Hold=OreHolds.Find(Vessel->GetHullId());
                         if (!Hold || Hold->Version<0) ReadOreHold(Pair.Key,*Vessel);
                     }
+        // Recheck occupancy on the game thread. A pilot may have joined
+        // since the supervisor read the last discovery heartbeat.
         FString StopInstance;
+        const FString Retire = Directory / TEXT("retire.request");
+        if (FFileHelper::LoadFileToString(StopInstance, *Retire) && StopInstance.TrimStartAndEnd()==InstanceId)
+        {
+            IFileManager::Get().Delete(*Retire);
+            if (Status().ConnectedClients==0 && GetWorld() && GetWorld()->GetNumPlayerControllers()==0 && Save())
+            {
+                UE_LOG(LogTemp,Display,TEXT("[FractalVerse] Idle region saved and retired %s"),*InstanceId);
+                FPlatformMisc::RequestExit(false);
+                return;
+            }
+        }
         if (FFileHelper::LoadFileToString(StopInstance,*(Directory/TEXT("shutdown.request"))) && StopInstance.TrimStartAndEnd()==InstanceId)
         {
             IFileManager::Get().Delete(*(Directory/TEXT("shutdown.request")));
@@ -663,6 +679,9 @@ bool UFractalVerseSubsystem::ShipCommand(FName Principal,FName Action)
 
 bool UFractalVerseSubsystem::EnsureFlightWorld(FName System,FName RegionName)
 {
+    FString Assigned;
+    if (FParse::Value(FCommandLine::Get(), TEXT("FractalVerseRegion="), Assigned) &&
+        (Assigned.IsEmpty() || RegionName != FName(*Assigned))) return false;
     auto* Instance=GetGameInstance(); auto* World=GetWorld();
     if(Role!=EFractalVerseRole::Server || !World || !Instance) return false;
     auto* State=World->GetGameState<ASSWSessionGameState>();

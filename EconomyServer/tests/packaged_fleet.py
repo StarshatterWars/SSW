@@ -38,7 +38,7 @@ def setup(work):
         path.symlink_to(STAGE/folder)
     binary=work/"StarshatterWars/Binaries/Linux/FractalVerse"
     binary.parent.mkdir(parents=True)
-    for src in [BINARY,*BINARY.parent.glob("*.so")]:
+    for src in [BINARY,*(STAGE/"StarshatterWars/Binaries/Linux").glob("*.so")]:
         shutil.copyfile(src,binary.parent/src.name)
     binary.chmod(0o700)
     def sha(path):
@@ -101,7 +101,7 @@ def get_group(call,world):
     return row,[h for h in view["hulks"] if h["formationId"]==row["id"]]
 
 
-def main(service,out):
+def main(service,out,managed=False):
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
@@ -112,11 +112,53 @@ def main(service,out):
             world=bootstrap(call,state)
             start,wrecks=get_group(call,world)
             assert start["owner"]=="universe" and len(start["hulls"])==4 and not wrecks
-            a,b=[stack.enter_context(worker(binary,work/name,state,out,name,port,
-                 ["-SSWOfflineFleet","-SSWProbeWorker="+name]))
-                 for name,port in [("primary",17884),("standby",17885)]]
-            assert a.pid!=b.pid and a.poll() is None and b.poll() is None
-            print("1 PASS two concurrent packaged workers, one universe",world,flush=True)
+            if managed:
+                sys.path.insert(0,str(ROOT/"Tools/FractalVerse"))
+                from region_pool import Pool, Universe, tick, publish
+
+                class ProbePool(Pool):
+                    def options(self,region):
+                        if region!="Jarnell":
+                            return ()
+                        name="standby" if (state/"primary.result").exists() else "primary"
+                        return ("-SSWOfflineFleet","-SSWProbeWorker="+name,"-FractalVerseTestSeconds=500")
+
+                universe=Universe(state)
+                pool=ProbePool(binary,state,work/"pool",world,capacity=2,grace=4)
+                stack.callback(pool.close)
+                def demand(*regions):
+                    publish(pool.root/"demand.json",dict(worldId=world,regions=regions))
+                def until(check,timeout=120):
+                    deadline=time.monotonic()+timeout
+                    while time.monotonic()<deadline:
+                        routes=tick(pool,universe)
+                        if check(routes):
+                            return
+                        time.sleep(.5)
+                    raise TimeoutError(str([(k,w.proc.poll(),w.heartbeat()) for k,w in pool.workers.items()]))
+                def capture(name,w):
+                    shutil.copyfile(w.log,out/(name+".log"))
+                demand()
+                assert not tick(pool,universe) and not pool.workers
+                demand("Janek","Jarnell","Jarnell")
+                until(lambda routes:len(routes)==2)
+                other=pool.workers["Janek"]
+                assert other.port!=pool.workers["Jarnell"].port
+                demand("Jarnell","Jarnell")
+                until(lambda routes:"Janek" not in pool.workers and "Jarnell" in routes,30)
+                assert other.proc.returncode==0
+                print("PASS independent Janek retirement with Jarnell still serving",flush=True)
+                until(lambda routes: "Jarnell" in routes)
+                primary=pool.workers["Jarnell"]
+                a=primary.proc
+                assert len(pool.workers)==1 and tick(pool,universe)["Jarnell"]["instance"]==primary.instance
+                print("1 PASS duplicate demand started one assigned worker",flush=True)
+            else:
+                a,b=[stack.enter_context(worker(binary,work/name,state,out,name,port,
+                     ["-SSWOfflineFleet","-SSWProbeWorker="+name]))
+                     for name,port in [("primary",17884),("standby",17885)]]
+                assert a.pid!=b.pid and a.poll() is None and b.poll() is None
+                print("1 PASS two concurrent packaged workers, one universe",world,flush=True)
             def execute(name,p):
                 (state/(name+".go")).touch()
                 result=state/(name+".result")
@@ -135,16 +177,30 @@ def main(service,out):
             print("2 PASS accepted, hit, checkpoint and replay",row["version"],flush=True)
             a.kill()
             assert a.wait(timeout=15)==-9
+            if managed:
+                capture("primary",primary)
+                until(lambda routes:"Jarnell" in routes)
+                replacement=pool.workers["Jarnell"]
+                b=replacement.proc
+                assert primary.instance!=replacement.instance and a.pid!=b.pid
+                demand()
+                for _ in range(7):
+                    assert not tick(pool,universe)
+                    time.sleep(1)
+                assert replacement.retiring is None and b.poll() is None and universe.leased("Jarnell")
+                print("PASS lease prevented idle retirement",flush=True)
             def reject(action,owner,group,**kw):
                 call("/v1/commands",dict(action=action,worldId=world,formationId=row["id"],
                      version=group["version"],region="Jarnell",id=str(uuid.uuid4()),
                      worker=owner,**kw),400,regional=True)
             reject("handoff","standby",row,recover=True)
             print("Primary killed, premature takeover rejected. Waiting for actual lease expiry.",flush=True)
-            until=time.monotonic()+135
+            lease_deadline=time.monotonic()+135
             while time.time()<row["expires"]+.5:
-                assert b.poll() is None and time.monotonic()<until
-                time.sleep(.5)
+                assert b.poll() is None and time.monotonic()<lease_deadline
+                if managed:
+                    assert not tick(pool,universe) and replacement.retiring is None
+                time.sleep(1)
             execute("standby",b)
             end,after=get_group(call,world)
             assert end["owner"]=="universe" and end["version"]==row["version"]+3
@@ -155,6 +211,12 @@ def main(service,out):
             reject("return_fleet","primary",row,hulls=row["hulls"],positionM=row["positionM"])
             assert get_group(call,world)==(end,after)
             print("3 PASS recovered existing damage, returned survivors, rejected stale owner",flush=True)
+            if managed:
+                until(lambda routes:not pool.workers,30)
+                capture("standby",replacement)
+                assert b.returncode==0 and "Idle region saved and retired" in replacement.log.read_text(errors="replace")
+                assert json.loads(pool.routes.read_bytes())=={}
+                print("PASS idle worker saved, exited and released route",flush=True)
         with running(service,DATA,state) as call:
             assert call("/v1/universe")["worldId"]==world
             assert get_group(call,world)==(end,after)
@@ -167,4 +229,9 @@ def main(service,out):
 
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
-    main(*[Path(s).resolve() for s in sys.argv[1:]])
+    managed="--managed" in sys.argv
+    if managed:
+        sys.argv.remove("--managed")
+        STAGE=Path(os.environ["SSW_REGION_STAGE"]).resolve()
+        BINARY=ROOT/"Binaries/Linux/FractalVerse"
+    main(*[Path(s).resolve() for s in sys.argv[1:]],managed=managed)
