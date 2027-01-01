@@ -82,7 +82,7 @@ checkout with SSW_REGION_STAGE pointing at the matching LinuxServer cook.
 
 ### Catalog authority
 
-The universe server is the source of the master OOB and agent definitions.
+The universe server is the source of the master OOB, agent definitions and skill catalog.
 The supervisor reads /v1/universe/definitions on startup under both local
 credentials and checks the world ID. Restart the supervisor after changing
 the server catalog. Managed Freeverse sends the same authored records to
@@ -98,3 +98,11 @@ before expansion. Campaign 01 has no initial combatant list. For any future
 campaign subset migration, preserve the Dantari file context for FREIGHT
 3000 and WAR_PRODUCTION 3000. Both have Unknown as their authored EmpireId.
 Do not infer absence from that field or reseed destroyed ships on load.
+
+Managed sessions require skills.json, skillbooks.json, advanced_skillbooks.json
+and training.json in the universe data directory under Skills. The supervisor
+checks that both book lists cover the same unique skill IDs and that all ten
+level durations exist. Any inconsistency prevents a new managed session.
+This transport does not migrate pilot skill ownership, queues or journals.
+Run live_match.py with --clean-return to exercise the normal release path.
+Omit that switch to exercise lease expiry after a forced worker loss.

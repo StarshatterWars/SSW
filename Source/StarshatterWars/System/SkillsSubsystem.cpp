@@ -1,4 +1,5 @@
 #include "SkillsSubsystem.h"
+#include "SessionCatalog.h"
 #include "SimDataEvents.h"
 #include "GalaxyTrafficSubsystem.h"
 
@@ -50,7 +51,7 @@ void USkillsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 bool USkillsSubsystem::LoadCatalog()
 {
     FString Json; TArray<TSharedPtr<FJsonValue>> Rows;
-    if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() / TEXT("GameData/Skills/skills.json"))) ||
+    if (!FFileHelper::LoadFileToString(Json, *(SSWSessionCatalog::Root()/TEXT("Skills/skills.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Rows)) return false;
     TMap<FName, FSkillDefinition> Imported;
     TMap<int32,FName> NamesByType;
@@ -66,7 +67,7 @@ bool USkillsSubsystem::LoadCatalog()
     }
     // Skill definitions and NPC book offers are independent JSON catalogs. Neither needs a DataTable.
     TArray<TSharedPtr<FJsonValue>> Books;
-    if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir()/TEXT("GameData/Skills/skillbooks.json"))) ||
+    if (!FFileHelper::LoadFileToString(Json, *(SSWSessionCatalog::Root()/TEXT("Skills/skillbooks.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Books)) return false;
     TSet<int32> Offered;
     for (const auto& Value : Books)
@@ -82,7 +83,7 @@ bool USkillsSubsystem::LoadCatalog()
     }
     if (Offered.Num()!=Imported.Num()) return false;
     TArray<TSharedPtr<FJsonValue>> Advanced;
-    if(!FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Skills/advanced_skillbooks.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Advanced))return false;
+    if(!FFileHelper::LoadFileToString(Json,*(SSWSessionCatalog::Root()/TEXT("Skills/advanced_skillbooks.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Advanced))return false;
     TSet<int32> AdvancedTypes;
     for(const auto& V:Advanced){const auto O=V.IsValid()?V->AsObject():nullptr;int32 Type=0,Level=0;double Price=0;
         if(!O || !O->TryGetNumberField(TEXT("SkillTypeID"),Type) || !NamesByType.Contains(Type) || AdvancedTypes.Contains(Type) || !O->TryGetNumberField(TEXT("UnlockLevel"),Level) || Level!=10 || !O->TryGetNumberField(TEXT("BasePrice"),Price) || !FMath::IsFinite(Price) || Price<0 || Price>1.e12)return false;
@@ -160,7 +161,7 @@ int64 FSkillTrainingRules::Duration(int32 Level)
 {
     static const TArray<int64> Times=[](){TArray<int64> T={1500,3067,6272,12825,26224,53624,109651,224215,458477,937500};
         FString Json;TSharedPtr<FJsonObject> Root;const TArray<TSharedPtr<FJsonValue>>* Values=nullptr;
-        if(FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Skills/training.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) && Root && Root->TryGetArrayField(TEXT("LevelSeconds"),Values) && Values->Num()==10)
+        if(FFileHelper::LoadFileToString(Json,*(SSWSessionCatalog::Root()/TEXT("Skills/training.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) && Root && Root->TryGetArrayField(TEXT("LevelSeconds"),Values) && Values->Num()==10)
         {TArray<int64> Candidate;for(const auto& V:*Values){const double N=V->AsNumber();if(!FMath::IsFinite(N) || N<1 || N>31536000 || N!=FMath::FloorToDouble(N))return T;Candidate.Add(static_cast<int64>(N));}T=MoveTemp(Candidate);}return T;}();
     return Times.IsValidIndex(Level-1)?Times[Level-1]:0;
 }

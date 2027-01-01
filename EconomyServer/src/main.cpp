@@ -293,6 +293,10 @@ int run(int argc,char** argv){
         ssw::json definitions={{"oob",ssw::json::object()}};
         if(std::ifstream agents(data/"Agents/agents.json");agents){
             definitions["agents"]=ssw::json::parse(agents);
+            for(const std::string name:{"skills","skillbooks","advanced_skillbooks","training"}){
+                std::ifstream source(data/"Skills"/(name+".json"));
+                if(source)definitions["skills"][name]=ssw::json::parse(source);
+            }
             for(const auto& file:std::filesystem::directory_iterator(data/"Campaigns/OOB")){
                 if(file.path().extension()!=".json")continue;
                 std::ifstream navy(file.path());
@@ -301,6 +305,32 @@ int run(int argc,char** argv){
         }
         definitions["worldId"]=world.state().at("worldId");
         const auto sessionCatalog=definitions.dump();
+        // The private viewer gets a fixed projection. Never include learned
+        // levels, pilot IDs, training queues or the raw definitions payload.
+        auto skillRows=ssw::json::array(),trainingRows=ssw::json::array();
+        if(definitions.contains("skills") && definitions.at("skills").size()==4){
+            const auto& books=definitions.at("skills");
+            std::map<int,ssw::json> standard,advanced;
+            for(const auto& offer:books.at("skillbooks"))standard.emplace(offer.at("SkillTypeID").get<int>(),offer);
+            for(const auto& offer:books.at("advanced_skillbooks"))advanced.emplace(offer.at("SkillTypeID").get<int>(),offer);
+            for(const auto& skill:books.at("skills")){
+                const int id=skill.at("SkillTypeID");
+                const auto& basic=standard.at(id);
+                const auto& extra=advanced.at(id);
+                std::vector<std::string> requiresList;
+                for(const auto& item:skill.at("Prerequisites")){
+                    const auto name=item.get<std::string>();
+                    requiresList.push_back(name+" "+std::to_string(skill.at("RequiredSkillLevels").value(name,1)));
+                }
+                skillRows.push_back({skill.at("DisplayName"),skill.at("Group"),id,skill.at("MaximumLevel"),
+                    skill.at("MinimumRank"),requiresList,basic.at("BasePrice"),extra.at("BasePrice"),
+                    extra.at("UnlockLevel"),basic.at("IsPublished") && basic.at("IsAvailableForPurchase")?"Available":"Unavailable",
+                    skill.at("TrainingMultiplier"),skill.at("Description")});
+            }
+            int level=0;
+            for(const auto& seconds:books.at("training").at("LevelSeconds"))
+                trainingRows.push_back({++level,seconds});
+        }
         http.Get("/v1/universe/definitions",[&](const httplib::Request& req,httplib::Response& res){
             if(!authorized(req,res))return;
             if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
@@ -316,6 +346,8 @@ int run(int argc,char** argv){
             std::unique_lock lock(mutex);
             auto roster=universe.roster(world.state(),utc());
             lock.unlock();
+            roster["Skills"]=skillRows;
+            roster["Training"]=trainingRows;
             respond(res,roster);
         });
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});

@@ -79,6 +79,15 @@ while True:
         var dir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Campaigns","OOB")).FullName;
         var agentDir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Agents")).FullName;
         await File.WriteAllTextAsync(Path.Combine(agentDir,"agents.json"),agents.GetRawText(),token);
+        var skills=root.GetProperty("skills");
+        var skillDir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Skills")).FullName;
+        foreach(var file in new[]{"skills","skillbooks","advanced_skillbooks","training"})
+        {
+            var part=skills.GetProperty(file);
+            if(file=="training" ? part.GetProperty("LevelSeconds").GetArrayLength()!=10 : part.GetArrayLength()==0)
+                throw new IOException("Incomplete skill catalog.");
+            await File.WriteAllTextAsync(Path.Combine(skillDir,file+".json"),part.GetRawText(),token);
+        }
         foreach(var navy in navies.EnumerateObject())
         {
             if(navy.Name.Length is 0 or >64 || !navy.Name.All(c=>char.IsAsciiLetterOrDigit(c)||c=='_'||c=='-')

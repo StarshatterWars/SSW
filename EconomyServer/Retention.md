@@ -45,3 +45,12 @@ To check a disposable roster and the table logic, use a new sample path.
 
     python3 -B EconomyServer/tests/ops_roster.py /path/to/FractalEconomy /tmp/roster-sample.json
     node Website/test_roster.cjs /tmp/roster-sample.json
+
+For Skills, include the four Skills files listed in stage-linux.sh.
+The private table lists prerequisites, minimum rank, maximum level,
+standard and advanced base prices and standard availability. Selecting
+a skill opens its base level times. The mining screen uses the Surveying
+level to limit report distance. Levels 0, 2, 4, 6, 8 and 10 respectively
+show the current region, current system, and up to 1, 2, 3 and 4 jumps.
+This is a UI filter over existing mine reports. It does not authorize
+clients to query the private administrative rock or ship rosters.

@@ -14,7 +14,7 @@ import packaged_fleet as pkg
 from timeline_audit import running
 
 
-def main(service, out):
+def main(service, out, crash=True):
     pkg.STAGE = Path(os.environ["SSW_REGION_STAGE"])
     pkg.BINARY = pkg.ROOT/"Binaries/Linux/FractalVerse"
     binary = pkg.setup(out)
@@ -45,7 +45,8 @@ def main(service, out):
                 size = int.from_bytes(p.stdout.read(4),"big")
                 assert 0<size<=8388608
                 data = json.loads(p.stdout.read(size))
-                assert data["worldId"]==world and set(data)=={"worldId","oob","agents"}
+                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills"}
+                assert data["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
                 assert data["agents"]==json.loads((pkg.DATA/"Agents/agents.json").read_bytes())
                 assert data["oob"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Campaigns/OOB").glob("*.json")}
                 return p
@@ -81,19 +82,27 @@ def main(service, out):
                 assert info["instance"]==route["instance"]
                 args = Path(f"/proc/{pid}/cmdline").read_bytes()
                 assert route["instance"].encode() in args and bytes(root) in args
-                os.kill(pid,9)
-                b.wait(8)
-                assert not routes()
-                print("Killed worker after checkpoint",saved["version"],"waiting for lease expiry")
-                c = join()
-                recovered = group()
-                assert recovered["worker"]!=saved["worker"] and recovered["owner"]=="regional"
-                assert recovered["version"]>=saved["version"]+3
-                assert recovered["hulls"].keys()==saved["hulls"].keys()
-                call("/v1/commands",dict(action="return_fleet",id=str(uuid.uuid4()),worldId=world,
-                    formationId=saved["id"],worker=saved["worker"],version=saved["version"],
-                    region="Jarnell",positionM=saved["positionM"],hulls=saved["hulls"]),400,regional=True)
-                print("Recovered",recovered["worker"],recovered["version"])
+                startup = status.parent.parent.joinpath("server.log").read_text(errors="replace")
+                assert "Imported 100 agents from "+str(root/"catalog/Agents/agents.json") in startup
+                assert "[Skills] Loaded 155 skill books" in startup
+                assert "[OOBJson] Loaded 745 groups" in startup
+                print("Managed catalogs loaded")
+                if crash:
+                    os.kill(pid,9)
+                    b.wait(8)
+                    assert not routes()
+                    print("Killed worker after checkpoint",saved["version"],"waiting for lease expiry")
+                    c = join()
+                    recovered = group()
+                    assert recovered["worker"]!=saved["worker"] and recovered["owner"]=="regional"
+                    assert recovered["version"]>=saved["version"]+3
+                    assert recovered["hulls"].keys()==saved["hulls"].keys()
+                    call("/v1/commands",dict(action="return_fleet",id=str(uuid.uuid4()),worldId=world,
+                        formationId=saved["id"],worker=saved["worker"],version=saved["version"],
+                        region="Jarnell",positionM=saved["positionM"],hulls=saved["hulls"]),400,regional=True)
+                    print("Recovered",recovered["worker"],recovered["version"])
+                else:
+                    c,recovered = b,saved
                 replacement = json.loads(status.read_bytes())
                 assert replacement["instance"]==recovered["worker"]
                 c.stdin.close()
@@ -119,4 +128,4 @@ def main(service, out):
 
 
 if __name__=="__main__":
-    main(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())
+    main(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),"--clean-return" not in sys.argv[3:])

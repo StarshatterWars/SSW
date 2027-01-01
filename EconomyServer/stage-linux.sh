@@ -11,6 +11,10 @@ trap 'rm -rf -- "$stage"' EXIT
 install -m755 "$binary" "$stage/FractalEconomy"
 files=(
     Agents/agents.json
+    Skills/skills.json
+    Skills/skillbooks.json
+    Skills/advanced_skillbooks.json
+    Skills/training.json
     Galaxy/terrain_regions.json
     Cargo/cargo.json
     Cargo/recipes.json

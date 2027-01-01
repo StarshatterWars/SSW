@@ -18,7 +18,8 @@ with tempfile.TemporaryDirectory() as tmp:
         call("/v1/universe/definitions",expected=403)
         definitions = call("/v1/universe/definitions",regional=True)
         assert definitions["worldId"]==world
-        assert set(definitions)=={"worldId","agents","oob"}
+        assert set(definitions)=={"worldId","agents","oob","skills"}
+        assert definitions["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
         assert definitions["agents"]==json.loads((pkg.DATA/"Agents/agents.json").read_bytes())
         assert definitions["oob"]=={p.stem:json.loads(p.read_bytes()) for p in (pkg.DATA/"Campaigns/OOB").glob("*.json")}
         stamp = call("/v1/universe")
@@ -40,6 +41,13 @@ with tempfile.TemporaryDirectory() as tmp:
         tables = snapshot["roster"]
         counts = {k:len(v) for k,v in tables.items()}
         print(counts)
+        books=definitions["skills"]
+        basic={r["SkillTypeID"]:r for r in books["skillbooks"]}
+        advanced={r["SkillTypeID"]:r for r in books["advanced_skillbooks"]}
+        assert counts["Skills"]==len(books["skills"])==len(basic)==len(advanced)
+        for row in tables["Skills"]:
+            assert row[6]==basic[row[2]]["BasePrice"] and row[7]==advanced[row[2]]["BasePrice"]
+        assert tables["Training"]==[[i,t] for i,t in enumerate(books["training"]["LevelSeconds"],1)]
         for k in ("Sites","Systems","Regions","Farcasters","Fields"):
             assert counts[k]==snapshot["catalog"]["asteroidFields" if k=="Fields" else k.lower()]
         rocks = {r[0]:r for r in tables["Rocks"] if r[1]==field}

@@ -141,7 +141,19 @@ class MatchPool(Pool):
         if (data.get("worldId") != self.world or not data.get("agents") or not data.get("oob")
                 or not all(re.fullmatch("[A-Za-z0-9_-]{1,64}", name) for name in data["oob"])):
             raise ValueError("incomplete Freeverse catalog")
+        skill_files = ("skills","skillbooks","advanced_skillbooks","training")
+        skills = data.get("skills",{})
+        if (set(skills)!=set(skill_files) or len(skills["training"]["LevelSeconds"])!=10
+                or not skills["skills"]):
+            raise ValueError("incomplete skill catalog")
+        ids = {r["SkillTypeID"] for r in skills["skills"]}
+        for section in skill_files[:3]:
+            if len(skills[section])!=len(ids) or {r["SkillTypeID"] for r in skills[section]}!=ids:
+                raise ValueError("inconsistent skill book catalog")
         self.catalog = root/"catalog"
+        (self.catalog/"Skills").mkdir(parents=True,exist_ok=True)
+        for name in skill_files:
+            publish(self.catalog/"Skills"/(name+".json"),skills[name])
         navies = self.catalog/"Campaigns/OOB"
         navies.mkdir(parents=True,exist_ok=True)
         (self.catalog/"Agents").mkdir(exist_ok=True)
