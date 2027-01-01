@@ -12,7 +12,8 @@ from admin_report import collect
 
 site=pkg.ROOT/"Website/ops-private"
 assets={"index.html":"text/html; charset=utf-8","ops.css":"text/css","ops.js":"text/javascript","roster.js":"text/javascript"}
-assets.update({f"campaign{i}.png":"image/png" for i in (3,4,5)})
+assets.update({f"campaign{i}.png":"image/png" for i in (2,3,4,5)})
+hosts={"localhost:18872","127.0.0.1:18872"}
 class Mirror(BaseHTTPRequestHandler):
     def send(self,body,mime):
         self.send_response(200)
@@ -22,14 +23,21 @@ class Mirror(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
-        if self.headers.get("Host")!="127.0.0.1:18872":return self.send_error(403)
-        path=self.path.removeprefix("/ops/") or "index.html"
+        if self.headers.get("Host") not in hosts:return self.send_error(403)
+        if urlsplit(self.path).path in ("/","/ops"):
+            self.send_response(302)
+            self.send_header("Location","/ops/#campaigns")
+            return self.end_headers()
+        path=urlsplit(self.path).path.removeprefix("/ops/") or "index.html"
+        if path=="combat.json":
+            report=root/"combat-display.json"
+            return self.send(report.read_bytes() if report.exists() else b'{"status":"Preparing headless simulation"}',"application/json")
         if path in assets:return self.send((site/path).read_bytes(),assets[path])
         if path=="status.json":return self.send(json.dumps(collect(state,port)).encode(),"application/json")
         self.send_error(404)
     def do_POST(self):
-        if (self.path!="/ops/moderate" or self.headers.get("Origin")!="http://127.0.0.1:18872" or
-            self.headers.get("Host")!="127.0.0.1:18872" or self.headers.get("X-SSW-Ops")!="pilot-status"):
+        if (self.path!="/ops/moderate" or self.headers.get("Origin")!="http://"+self.headers.get("Host","") or
+            self.headers.get("Host") not in hosts or self.headers.get("X-SSW-Ops")!="pilot-status"):
             return self.send_error(403)
         size=int(self.headers.get("Content-Length",0))
         if not 0<size<=256:return self.send_error(400)
@@ -65,5 +73,5 @@ if __name__=="__main__":
             port=urlsplit(call.endpoint).port
             print(root,port,flush=True)
             server.timeout=1
-            until=time.monotonic()+3600
+            until=time.monotonic()+28800
             while time.monotonic()<until and not (root/"stop").exists():server.handle_request()

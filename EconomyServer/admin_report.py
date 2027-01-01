@@ -38,6 +38,17 @@ def collect(root, port=17881):
             row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
         ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Campaigns","Missions","Aircrew")}
+    # Public announcements have no run identifier. Keep them separate from private roster rows.
+    try:
+        with http.open(base+"/campaign-starts", timeout=1) as response:
+            schedule = json.load(response)
+        packet["snapshot"]["highlandStarts"] = sorted({
+            row["startsAtUtc"] for row in schedule["starts"]
+            if row.get("campaignId") == "2" and type(row.get("startsAtUtc")) is int
+            and schedule["nowUtc"] < row["startsAtUtc"] < 253402300800
+        })
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass  # Keep roster monitoring available if the optional schedule fails.
     definitions = Request(base+"/v1/universe/definitions", headers=request.headers)
     with http.open(definitions, timeout=5) as response:
         tables = json.load(response)
