@@ -199,6 +199,7 @@ int run(int argc,char** argv){
         });
         std::mutex admission;
         ssw::MissionDesk desk(data);
+        campaigns.mission_schedule=[&desk](const std::string& c){return desk.schedule_for(c);};
         campaigns.mission_reward=[&desk](const std::string& c,const std::string& id){return desk.reward_for(c,id);};
         ssw::PilotRegistry pilots(state_directory/"pilots",desk);
         pilots.roster(world.state().at("worldId").get<std::string>());
@@ -220,6 +221,9 @@ int run(int argc,char** argv){
             if (req.body.size()>(regional?262144u:16384u)) {respond(res,{{"error","Campaign request too large"}},413);return;}
             try {
                 const auto body=ssw::json::parse(req.body);
+                if(body.contains("outcome") && req.get_header_value("X-SSW-Regional")!=regional_key){
+                    respond(res,{{"error","Regional result required"}},403);return;
+                }
                 std::unique_lock guard(admission,std::defer_lock);
                 if(req.matches[1].str()=="sortie"){
                     guard.lock();

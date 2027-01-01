@@ -17,6 +17,7 @@ public:
     std::function<bool(const std::string&)> unavailable;
     std::vector<std::string> occupied_pilots(const std::string& except);
     std::function<json(const std::string&,const std::string&)> mission_reward;
+    std::function<json(const std::string&)> mission_schedule;
     void mission_roster(json& roster);
     void flush(bool closing);
 private:
@@ -26,6 +27,9 @@ private:
     const Universe& universe_;
     Token token_;
     std::mutex registry_;
+    std::mutex newsMutex_;
+    bool newsIndexed_=false;
+    std::map<std::string,json> announcements_;
     std::map<std::string,std::shared_ptr<Run>> runs_;
     std::shared_ptr<Run> resolve(const std::string& id, bool joining);
 };

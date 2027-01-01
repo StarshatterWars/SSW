@@ -7,7 +7,35 @@ namespace {
 using Error = TimelineRegistry::Error;
 using Clock = TimelineRegistry::Clock;
 constexpr size_t seats=8;
+std::int64_t campaignUtc() {
+    return std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+bool scheduled(const json& meta) {
+    return meta.value("startsAtUtc",std::int64_t{0})>campaignUtc();
+}
 constexpr auto lease = std::chrono::minutes(2);
+
+// Narrative time is independent of the continuously running Freeverse and
+// the occupied campaign simulation. Store integer seconds and a UTC anchor.
+// Elapsed time beyond the next hold is discarded, never banked.
+using Seconds=std::int64_t;
+Seconds campaign_seconds(const json& meta,Seconds now) {
+    const Seconds base=meta.value("campaignSeconds",Seconds{0});
+    if(!meta.contains("clockAnchorUtc"))return base;
+    const Seconds elapsed=std::max<Seconds>(0,now-meta.at("clockAnchorUtc").get<Seconds>());
+    return std::min(base+elapsed,meta.value("holdAtSeconds",base+elapsed));
+}
+void resume_story(json& meta,Seconds current,Seconds now,const json& times) {
+    meta["campaignSeconds"]=current;
+    meta["clockAnchorUtc"]=now;
+    meta.erase("holdAtSeconds");
+    for(const auto& value:times) {
+        const auto start=value.get<Seconds>();
+        if(start>current && (!meta.contains("holdAtSeconds") || start<meta.at("holdAtSeconds").get<Seconds>()))
+            meta["holdAtSeconds"]=start;
+    }
+}
 
 std::string label(const json& body, const char* key) {
     const auto value = body.at(key).get<std::string>();
@@ -29,6 +57,7 @@ struct TimelineRegistry::Run {
     std::map<std::string,Session> sessions;
     Clock::time_point last=Clock::now();
     bool dirty=false, failed=false;
+    json plan; // Immutable catalog snapshot, protected by this run's mutex.
 
     Run(const Catalog& seed, std::filesystem::path path):world(seed),file(std::move(path)) {}
 
@@ -178,10 +207,12 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     if (!input.is_object()) throw Error{400,"Object required"};
     if ((op=="create" || op=="join") && label(input,"pilotId")!=graduate)
         throw Error{403,"Pass flight training first"};
-    if (op=="browse") {
+    if (op=="browse" || op=="news") {
         const auto pilot=label(input,"pilotId");
         json rows=json::array();
-        if (std::filesystem::exists(root_)) for (const auto& dir:std::filesystem::directory_iterator(root_)) {
+        std::unique_lock newsLock(newsMutex_,std::defer_lock);
+        if(op=="news")newsLock.lock();
+        if ((op!="news" || !newsIndexed_) && std::filesystem::exists(root_)) for (const auto& dir:std::filesystem::directory_iterator(root_)) {
             if (dir.is_symlink() || !dir.is_directory()) continue;
             const auto id=dir.path().filename().string();
             try {
@@ -189,6 +220,13 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                 std::lock_guard lock(run->mutex);
                 if (run->failed) continue;
                 const auto& meta=run->world.state().at("campaign");
+                if (op=="news") {
+                    if (meta.at("mode")=="coop" && meta.value("public",false) && meta.contains("startsAtUtc"))
+                        announcements_[id]={{"campaignId",meta.at("campaignId")},{"startsAtUtc",meta.at("startsAtUtc")}};
+                    std::lock_guard guard(registry_);
+                    if (run.use_count()==2 && run->sessions.empty() && !run->dirty) runs_.erase(id);
+                    continue;
+                }
                 const auto& members=meta.at("members");
                 const bool mine=std::find(members.begin(),members.end(),pilot)!=members.end();
                 const auto blocked=meta.value("revoked",json::array());
@@ -203,12 +241,29 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                     rows.push_back({{"worldId",id},{"campaignId",meta.at("campaignId")},{"leader",meta.at("leader")},
                         {"mode",meta.at("mode")},{"public",open},{"member",mine},{"invited",invited},
                         {"capacity",meta.at("mode")=="solo"?1:seats},{"pilots",members.size()},
+                        {"startsAtUtc",meta.value("startsAtUtc",std::int64_t{0})},{"scheduled",scheduled(meta)},
                         {"online",online},{"inFlight",meta.contains("sortie")},{"completed",meta.at("missions").size()}});
                 }
                 // Don't retain an idle simulation just because somebody opened the browser.
                 std::lock_guard guard(registry_);
                 if (run.use_count()==2 && run->sessions.empty() && !run->dirty) runs_.erase(id);
             } catch (const Error&) { continue; }
+        }
+        if(op=="news"){
+            newsIndexed_=true;
+            const Seconds now=campaignUtc();
+            for(auto it=announcements_.begin();it!=announcements_.end();){
+                const auto start=it->second.at("startsAtUtc").get<Seconds>();
+                if(now-start>=86400){it=announcements_.erase(it);continue;}
+                if(start<=now)rows.push_back(it->second);
+                ++it;
+            }
+            newsLock.unlock();
+            std::sort(rows.begin(),rows.end(),[](const json& a,const json& b){
+                return a.at("startsAtUtc")==b.at("startsAtUtc") ? a.at("campaignId")<b.at("campaignId") :
+                    a.at("startsAtUtc")>b.at("startsAtUtc");
+            });
+            return {{"bulletins",rows}};
         }
         return {{"campaigns",rows},{"qualified",graduate==pilot}};
     }
@@ -218,20 +273,30 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (mode!="solo" && mode!="coop") throw Error{400,"Unknown campaign mode"};
         const auto id=token_();
         check_id(id);
-        const auto epoch=std::chrono::duration_cast<std::chrono::seconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count();
+        const auto nowUtc=campaignUtc();
+        auto epoch=nowUtc;
+        if (input.contains("startsAtUtc")) {
+            const auto& start=input.at("startsAtUtc");
+            if (!start.is_number_integer() || start<=0 || start>253402300799LL)
+                throw Error{400,"Expected a UTC start in Unix seconds"};
+            epoch=std::max(nowUtc,start.get<std::int64_t>());
+        }
         auto run=std::make_shared<Run>(seed_,root_/id/"economy.json");
         auto& state=run->world.state_;
         universe_.seed(state);
         state["worldId"]=id;
         state["campaign"]={{"schema",1},{"campaignId",campaign},{"mode",mode},{"leader",leader},
             {"public",mode=="coop" && input.value("public",false)},{"invites",json::array()},
-            {"members",json::array({leader})},{"epoch",epoch},{"catalogVersion",universe_.clock(epoch).at("catalogVersion")},
-            {"missions",json::array()},{"revision",0}};
+            {"members",json::array({leader})},{"epoch",epoch},{"startsAtUtc",epoch},{"catalogVersion",universe_.clock(epoch).at("catalogVersion")},
+            {"campaignSeconds",0},{"missions",json::array()},{"revision",0}};
         std::filesystem::create_directories(root_);
         if (!std::filesystem::create_directory(root_/id)) throw Error{409,"Run already exists"};
         run->dirty=true;
         run->save();
+        if(state.at("campaign").at("public")==true){
+            std::lock_guard lock(newsMutex_);
+            announcements_[id]={{"campaignId",campaign},{"startsAtUtc",epoch}};
+        }
         return {{"worldId",id},{"campaign",state["campaign"]}};
     }
 
@@ -248,6 +313,9 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     if (!meta.contains("revoked")) meta["revoked"]=json::array();
     auto& blocked=meta.at("revoked");
     if (op=="join") {
+        // Derive availability from persisted UTC even after a restart. The
+        // monotonic session clock starts only when a pilot actually joins.
+        if (scheduled(meta)) throw Error{409,"Campaign has not started yet"};
         if (!session.empty()) throw Error{400,"Join requires an adapter identity"};
         if (meta.contains("sortie")) throw Error{409,"Flight roster locked until debrief"};
         const auto pilot=label(input,"pilotId");
@@ -278,6 +346,11 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         run->save();
         return {{"worldId",id},{"left",true}};
     }
+    const auto utc=campaignUtc();
+    if(mission_schedule && run->plan.is_null())
+        run->plan=mission_schedule(meta.at("campaignId").get<std::string>());
+    const auto& plan=run->plan;
+    const auto storyTime=campaign_seconds(meta,utc);
     const auto instant=meta.at("epoch").get<std::int64_t>()+static_cast<std::int64_t>(state.at("clock").get<double>());
     auto frame=universe_.clock(instant);
     if(op=="regional"){
@@ -308,6 +381,36 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     if (op=="state") {
         frame["worldId"]=id;
         frame["campaign"]=meta;
+        if(mission_schedule) {
+            const auto& ids=plan.at("ids");
+            const auto& titles=plan.at("titles");
+            const auto& order=plan.at("order");
+            json done=json::object();
+            auto& personal=frame["flown"]=json::array();
+            for(const auto& leg:meta.at("missions")){
+                const auto old=leg.at("missionId").get<std::string>();
+                const auto key=ids.value(old,old);
+                done[key]=true;
+                if(leg.contains("bypassed"))for(const auto& skip:leg.at("bypassed"))
+                    done[skip.get<std::string>()]=false;
+                if(leg.contains("crew") && std::find(leg.at("crew").begin(),leg.at("crew").end(),pilot)!=leg.at("crew").end())
+                    personal.push_back(key);
+            }
+            auto& recap=frame["catchUp"]=json::array();
+            for(const auto& leg:order){
+                const auto id=leg.get<std::string>();
+                const auto title=titles.value(id,id);
+                if(!done.contains(id)){
+                    const Seconds start=plan.at("times").at(id).get<Seconds>();
+                    frame["nextStory"]={{"missionId",id},{"title",title},{"startSeconds",start},
+                        {"timeReached",storyTime>=start},{"inFlight",meta.contains("sortie")}};
+                    break;
+                }
+                if(done.at(id)==true && std::find(personal.begin(),personal.end(),id)==personal.end())recap.push_back(title);
+            }
+        }
+        frame["campaignSeconds"]=storyTime;
+        frame["campaignPaused"]=!meta.contains("clockAnchorUtc") || (meta.contains("holdAtSeconds") && storyTime>=meta.at("holdAtSeconds").get<Seconds>());
         frame["economySeconds"]=state.at("clock");
         frame["economyRevision"]=state.at("revision");
         frame["online"]=run->sessions.size();
@@ -373,6 +476,62 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     // The authority can finish a live sortie via a surviving pilot if its leader drops.
     if (meta.at("leader")!=pilot && !(op=="complete" && !run->online(meta.at("leader")) && ownsSlot()))
         throw Error{403,"Campaign leader required"};
+    json times=json::object();
+    bool advances=false;
+    json bypassed=json::array();
+    std::string outcome;
+    Seconds nextHold=-1;
+    if ((op=="sortie" || op=="complete") && mission_schedule) {
+        times=plan.value("times",json::object());
+        const auto& ids=plan.at("ids");
+        const auto& order=plan.at("order");
+        const auto key=label(input,"missionId");
+        const auto canonical=ids.value(key,key);
+        json done=json::object();
+        for(const auto& previous:meta.at("missions")){
+            const auto old=previous.at("missionId").get<std::string>();
+            done[ids.value(old,old)]=true;
+            if(previous.contains("bypassed"))for(const auto& skip:previous.at("bypassed"))
+                done[skip.get<std::string>()]=false;
+        }
+        if(done.contains(canonical) && done.at(canonical)==false)
+            throw Error{409,"Mission outside the selected branch"};
+        const auto& branches=plan.at("branches");
+        if(branches.contains(canonical) && done.contains(canonical)){
+            for(const auto& row:meta.at("missions"))
+                if(op=="complete" && row.at("attemptId")==input.at("attemptId") && row.at("missionId")==key &&
+                   row.value("outcome","")==input.value("outcome",""))return {{"worldId",id},{"campaign",meta}};
+            throw Error{409,"Campaign branch already resolved"};
+        }
+        if(input.contains("outcome") && (op!="complete" || !branches.contains(canonical)))
+            throw Error{400,"Unexpected campaign result"};
+        for(auto leg=order.begin();leg!=order.end();++leg){
+            const auto id=leg->get<std::string>();
+            if(done.contains(id))continue;
+            if(id!=canonical && !done.contains(canonical) &&
+               std::find(order.begin(),order.end(),canonical)!=order.end())
+                throw Error{409,"Complete the preceding story mission first"};
+            if(id==canonical){
+                auto next=leg+1;
+                if(op=="complete" && branches.contains(id)){
+                    if(!meta.contains("sortie"))throw Error{409,"A branch requires a live sortie"};
+                    if(!input.contains("outcome"))throw Error{400,"Campaign result required"};
+                    outcome=label(input,"outcome");
+                    const auto& routes=branches.at(id);
+                    if(!routes.contains(outcome))throw Error{400,"Unknown campaign result"};
+                    const auto target=std::find(next,order.end(),routes.at(outcome));
+                    if(target==order.end())throw Error{409,"Invalid forward story branch"};
+                    while(next!=target)bypassed.push_back(*next++);
+                }
+                while(next!=order.end() && done.contains(next->get<std::string>()))++next;
+                if(next!=order.end())nextHold=times.at(next->get<std::string>()).get<Seconds>();
+                advances=next==order.end() || nextHold>storyTime;
+            }
+            break;
+        }
+        if(times.value(key,Seconds{0})>storyTime)
+            throw Error{409,"Mission start time has not been reached"};
+    }
     if (op=="sortie") {
         const auto mission=label(input,"missionId"), attempt=label(input,"attemptId");
         if (input.at("expectedStep")!=meta.at("missions").size()) throw Error{409,"Stale campaign step"};
@@ -447,14 +606,31 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (input.at("expectedStep")!=log.size()) throw Error{409,"Stale campaign step"};
         if (meta.contains("sortieHistory")) for (const auto& row:meta.at("sortieHistory"))
             if (row.at("attemptId")==attempt) throw Error{409,"Sortie closed"};
+        json crew=json::array();
         if (meta.contains("sortie")) {
             auto& flight=meta.at("sortie");
+            for(const auto& slot:flight.at("slots"))
+                if(slot.at("control")=="pilot" && run->online(slot.at("pilotId")))crew.push_back(slot.at("pilotId"));
             if (flight.at("attemptId")!=attempt || flight.at("missionId")!=mission) throw Error{409,"Wrong sortie"};
             flight["outcome"]="complete";
             meta["sortieHistory"].push_back(flight);
             meta.erase("sortie");
         }
-        log.push_back({{"attemptId",attempt},{"missionId",mission},{"leader",pilot},{"at",instant}});
+        // Only a new debrief can release a hold. A replay of an earlier
+        // leg, a duplicate attempt or a reserve sortie cannot skip a milestone.
+        const auto start=times.value(mission,Seconds{-1});
+        if (times.empty() || (advances && start==storyTime && (!meta.contains("clockAnchorUtc") ||
+            meta.value("holdAtSeconds",Seconds{-1})==storyTime)))
+        {
+            resume_story(meta,storyTime,utc,times);
+            if(nextHold>=0)meta["holdAtSeconds"]=nextHold;
+            else if(!times.empty()){meta.erase("holdAtSeconds");meta.erase("clockAnchorUtc");}
+        }
+        log.push_back({{"crew",crew},{"campaignSeconds",storyTime},{"attemptId",attempt},{"missionId",mission},{"leader",pilot},{"at",instant}});
+        if(!outcome.empty()){
+            log.back()["outcome"]=outcome;
+            log.back()["bypassed"]=bypassed;
+        }
     } else throw Error{404,"Unknown campaign operation"};
     meta["revision"]=meta.at("revision").get<std::uint64_t>()+1;
     run->dirty=true;

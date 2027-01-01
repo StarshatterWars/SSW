@@ -31,7 +31,26 @@ def run(exe, data, fixture, state):
         seed = dict(campaignId="Solus", mode="coop", pilotId=pilot)
         call(ROUTE+"create", seed, 403, authority=False)
         call(ROUTE+"create", dict(seed, mode="arena"), 400, graduate=pilot)
+        call(ROUTE+"create", dict(seed, startsAtUtc=-1), 400, graduate=pilot)
+        start = int(time.time()) + 4
+        scheduled = call(ROUTE+"create", dict(seed, public=True, startsAtUtc=start), graduate=pilot)["worldId"]
+        def listing():
+            return next(row for row in call(ROUTE+"browse", {"pilotId":wing})["campaigns"] if row["worldId"]==scheduled)
+        def news():
+            return call(ROUTE+"news",{"pilotId":"cadet"})["bulletins"]
+        assert listing()["scheduled"] and not news()
+        join(scheduled, pilot, 409)
+        checkpoint = state/"campaigns"/scheduled/"economy.json"
+        initial = json.loads(checkpoint.read_bytes())["payload"]["clock"]
+        time.sleep(max(0, start-time.time()) + 1.1)
+        assert not listing()["scheduled"] and listing()["online"] == 0
+        assert news()==[{"campaignId":"Solus","startsAtUtc":start}]
+        visitor = join(scheduled, wing)
+        assert action(scheduled, visitor)["economySeconds"] < initial + .9
+        action(scheduled, visitor, "leave")
+        print("Scheduled opening, early join refusal and empty-world pause passed.")
         a, b, solo = [call(ROUTE+"create", dict(seed, mode=m), graduate=pilot)["worldId"] for m in ("coop","coop","solo")]
+        assert news()==[{"campaignId":"Solus","startsAtUtc":start}]
         assert len({free["worldId"], a, b, solo}) == 4
         join("../freeverse", pilot, 400)
         join(free["worldId"], pilot, 403)

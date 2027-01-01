@@ -72,6 +72,24 @@ public:
             slot=row;
         }
     }
+    json schedule_for(const std::string& campaign) const {
+        if(!titles.contains("missionStartSeconds")) return {{"ids",json::object()},{"order",json::array()},{"titles",json::object()},{"times",json::object()},{"branches",json::object()}};
+        std::string key=campaign.size()==2 && campaign.front()=='0'?campaign.substr(1):campaign;
+        for(const auto& [id,name]:titles.at("campaigns").items()) if(name==campaign) key=id;
+        auto times=titles.at("missionStartSeconds").value(key,json::object());
+        json ids=json::object();
+        if(!times.empty()) for(const auto& [alias,title]:titles.at("missions").at(key).items()) {
+            for(const auto& [number,offset]:titles.at("missionStartSeconds").at(key).items())
+                if(titles.at("missions").at(key).at(number)==title) {
+                    ids[alias]=number;
+                    ids[number]=number;
+                    ids[title.get<std::string>()]=number;
+                    times[alias]=offset;
+                    times[title.get<std::string>()]=offset;
+                }
+        }
+        return {{"branches",titles.value("missionBranches",json::object()).value(key,json::object())},{"titles",titles.at("missions").value(key,json::object())},{"times",times},{"ids",ids},{"order",titles.at("missionOrder").value(key,json::array())}};
+    }
     json reward_for(const std::string& campaign,const std::string& mission) const {
         std::string key=campaign.size()==2 && campaign.front()=='0'?campaign.substr(1):campaign;
         for(const auto& [id,name]:titles.at("campaigns").items()) if(name==campaign) key=id;
