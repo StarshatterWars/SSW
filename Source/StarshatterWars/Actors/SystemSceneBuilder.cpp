@@ -52,6 +52,7 @@
 #include "SystemUtils.h"
 
 #include "StarSystem.h"
+#include "BodyRotation.h"
 #include "Orbital.h"
 #include "OrbitalBody.h"
 #include "Graphic.h" // Complete Graphic type for Body->Rep()->Location() in Phase 9 projection
@@ -1021,7 +1022,7 @@ void ASystemSceneBuilder::RefreshRuntimeBodyRotations()
         // WorldScape's live collision and the graded runway share a fixed frame.
         // Do not turn the globe under its stations or animate its proxy separately.
         if (Actor->IsA<AWorldScapeRoot>()) continue;
-        const double Phase = -2.0 * PI * FMath::Fmod(StarSystem::GetStardate(), Body->Rotation()) / Body->Rotation();
+        const double Phase = BodyRotation::Phase(*Body,StarSystem::GetStardate());
         if (!FMath::IsFinite(Phase)) continue;
         if (auto* Planet = Cast<APlanetActor>(Actor)) Planet->SetAxialRotationPhaseRadians(Phase);
         else if (Actor->IsA<AGasGiantActor>())

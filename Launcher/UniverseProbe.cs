@@ -9,7 +9,7 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("pair" or "ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart")) return 2;
+        if (args.Length != 4 || args[1] is not ("pair" or "ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart" or "survey-viewer")) return 2;
         bool restart=args[1]=="agent-restart";
         var phase=Environment.GetEnvironmentVariable("SSW_AGENT_RESTART");
         if (restart && phase is not ("1" or "2" or "3")) return 2;
@@ -29,6 +29,21 @@ internal static class UniverseProbe
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
+        if (args[1]=="survey-viewer")
+        {
+            if (!packaged) return 2;
+            foreach (var option in new[]{"-windowed","-ResX=1920","-ResY=1080","-ForceRes","-RenderOffscreen",
+                "-NoEOS","-NoSteam","-NoAnalytics","-nosound","-nosplash","-SSWLogging","-unattended","-dx12","-sm6",
+                "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ini:Engine:[SystemSettings]:t.MaxFPS=30","-UserDir="+isolated,"-abslog="+Path.Combine(folder,"client.log"),
+                "-ReferenceCaptureDir="+folder,"-ExecCmds=Automation RunTests Starshatter.Menu.PlanetarySurvey",
+                "-TestExit=Automation Test Queue Empty","-ReportExportPath="+Path.Combine(folder,"report")})
+                start.ArgumentList.Add(option);
+            using var viewer=Process.Start(start)!;
+            if (!viewer.WaitForExit(150000)) { viewer.Kill(true); return 3; }
+            return viewer.ExitCode;
+        }
         if (restart && !packaged) return 2;
         if (restart || args[1]=="gates" && Environment.GetEnvironmentVariable("SSW_PROBE_LIVE_GATES")=="1")
         {

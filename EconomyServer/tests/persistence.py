@@ -143,7 +143,30 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert second["acceptedTonnes"]==1 and second["remaining"]==.375
                 send("mine_to_hold",400,id="full",**dict(part,expectedRemaining=.375,holdVersion=2))
                 assert read("Jarnell")["beltRemaining"]["belt-001"]["1"]==.375
-            else:
+                # Two independent regional requests contend for one rock. The
+                # loser must read the winner's revision before continuing.
+                peers=[dict(item,actor="Pilot/"+x,hold="Ship/"+x,rock=2) for x in ("East","West")]
+                def compete(i):
+                    try:
+                        return send("mine_to_hold",id="pair-"+str(i),**peers[i])
+                    except AssertionError as exc:
+                        assert exc.args[0][1]==400
+                def observe(_):
+                    return read("Jarnell")["beltRemaining"]["belt-001"]["2"]
+                with ThreadPoolExecutor(2) as pool:
+                    receipts=list(pool.map(compete,range(2)))
+                    assert sum(bool(r) for r in receipts)==1
+                    assert list(pool.map(observe,range(2)))==[.5,.5]
+                    retry=dict(peers[receipts.index(None)],expectedRemaining=.5,tonnes=3.)
+                    claim=send("mine_to_hold",id="pair-retry",**retry)
+                    assert claim["remaining"]==.125 and math.isclose(claim["radiusScale"],.5)
+                    assert list(pool.map(observe,range(2)))==[.125,.125]
+                print("Mining pair: two holds, one stale write rejected, 7 t loaded, 50% radius")
+            if restart in (1,2):
+                assert observe(0)==observe(1)==.125
+                totals=[send("mining_hold",actor=peer["actor"],hold=peer["hold"])["inventory"]["tonnes"] for peer in peers]
+                assert sorted(totals)==[3.,4.]
+            if restart:
                 assert send("mining_hold",**owner)["inventory"]==second["inventory"]
                 assert send("mine_to_hold",id="second-load",**part)==second
                 send("mining_hold",400,hold="Ship/test",actor="Pilot/Other")

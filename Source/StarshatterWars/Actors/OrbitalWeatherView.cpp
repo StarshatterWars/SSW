@@ -1,4 +1,5 @@
 #include "SystemSceneBuilder.h"
+#include "RegionalWeather.h"
 #include "OrbitalWeather.h"
 #include "OrbitalBody.h"
 #include "BodyRotation.h"
@@ -117,7 +118,8 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     auto* Shell=State.Shell.Get();
     auto* Material=State.Material.Get();
     if (!Shell || !Material) return;
-    const double Now=StarSystem::GetStardate();
+    const auto* Shared=FRegionalWeather::Find(Key,GetWorld());
+    const double Now=Shared ? Shared->Seconds : StarSystem::GetStardate();
     const double Rate=Target->Rotation()>0. ? UE_DOUBLE_TWO_PI/Target->Rotation() : 0.;
     const auto* Planet=Target->GetType()==Orbital::MOON ? Target->Primary() : Target;
     const auto* Star=Planet->Primary();
@@ -136,9 +138,9 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
         State.Declination=Year.Declination;
         State.OrbitalDelta=Survey.Response*Survey.EquilibriumK*(FMath::Sqrt(FMath::Sqrt(Year.FluxRatio))-1.);
     }
-    const double Declination=State.Declination;
+    const double Declination=Shared ? Shared->Declination : State.Declination;
     const double Longitude=FMath::Atan2(Equatorial.Y,Equatorial.X)-Spin;
-    const FVector BodySun(FMath::Cos(Longitude)*FMath::Cos(Declination),
+    const FVector BodySun=Shared ? Shared->Sun : FVector(FMath::Cos(Longitude)*FMath::Cos(Declination),
         FMath::Sin(Longitude)*FMath::Cos(Declination),FMath::Sin(Declination));
     const FVector Light=FQuat(FVector::UpVector,Phase).RotateVector(BodySun);
     if (State.Pending.IsValid() && State.Pending.IsReady())
@@ -175,7 +177,10 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     {
         State.Requested=Key;
         State.RequestedAt=Now;
-        const OrbitalWeather::FInput Input{FCrc::StrCrc32(*Key),Target->Radius(),Now,
+        const OrbitalWeather::FInput Input=Shared ? OrbitalWeather::FInput{
+            Shared->Seed,Shared->Radius,Now,Shared->SpinRate,Shared->Humidity,Shared->Celsius+Shared->TemperatureDelta,
+            Declination,BodySun,Shared->Dust,Shared->Pressure,Shared->Gravity,Shared->GasConstant,Shared->Celsius}
+            : OrbitalWeather::FInput{FCrc::StrCrc32(*Key),Target->Radius(),Now,
             Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius+State.OrbitalDelta,
             Declination,BodySun,Survey.Classification==EPlanetSurveyClass::H,
             Survey.DatumHpa,Survey.GravityMps2,Survey.SpecificGasConstant,Survey.MeanCelsius};

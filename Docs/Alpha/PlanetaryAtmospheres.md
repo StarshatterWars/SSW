@@ -27,4 +27,12 @@ On a ground mission choose Request ATIS for the selected friendly recovery field
 
 ## Multiplayer data
 
-The universe service loads the baked climate catalog after computing the historical world identity. Each system exposes a separate weatherVersion, each non-stellar body the atmosphere record and climate forcing. The weatherSeed uses the same CRC32 byte order as the UE system/body key. Private Ops lists the baseline in Geography under Planets and moons. Live local readings are still calculated in Unreal. The service does not yet publish an authoritative regional ATIS issue or storm checkpoint.
+The universe service loads the baked climate catalog after computing the historical world identity. Each system exposes a separate weatherVersion, each non-stellar body the atmosphere record and climate forcing. The weatherSeed uses the same CRC32 byte order as the UE system/body key. Private Ops lists the baseline in Geography under Planets and moons. The regional Unreal worker samples the universe orbit clock. Its owner-only regional frame carries the current atmospheric forcing and sample time to subscribed pilots every five universe seconds and on region changes. The clients evaluate the same field at the requested location and altitude. Indoor exposure and visual effects remain local. ATIS uses the shared weather time for the hourly letter. The universe service does not store a separate storm checkpoint or stream pre-recorded bulletins.
+
+## Planetary dates
+
+One universal second advances all orbital clocks. Story scheduling is separate. The first partial local year containing the start of the universe epoch is year 1. The next periapsis starts year 2. Each month covers 30 degrees of true anomaly, with elapsed time calculated from eccentricity using Kepler's equation. Day 1 begins with the month and each subsequent day counts a complete mean solar rotation from that boundary. A month can end with a partial day. Bodies without a finite solar day omit the day number. Moons use their parent's solar year and their own solar day. Jarnell uses the Terellian Gregorian calendar.
+
+Marakan ceremonial months in order are Sacramentum, Inauguratio, Velum, Curia, Ascensus, Solium, Sol Aureus, Classis, Tributum, Vigilia, Memoria and Renovatio. Other non-Jarnell worlds use M01 through M12.
+
+Run Tools/FractalVerse/CheckWeatherPair.py on the parent run directory from PairFlight.md to compare server and both client observations. Compile Tools/FractalVerse/OrbitalCalendarTest.cpp with C++20 for the standalone boundary checks.

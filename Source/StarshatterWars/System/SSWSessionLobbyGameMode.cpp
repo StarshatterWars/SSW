@@ -460,6 +460,15 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             Frame.System = UTF8_TO_TCHAR(Region->GetSystem()->GetName());
             Frame.Region = UTF8_TO_TCHAR(Region->GetName());
             Frame.Origin = Region->GetLocation();
+            if (Recipients->Num())
+            {
+                Frame.WeatherSample = (*Recipients)[0]->RegionalWeather();
+                const auto* Universe=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
+                const double UniversalSeconds=Universe ? Universe->OrbitClockSeconds() : -1.;
+                if (UniversalSeconds>=0.)
+                    Frame.WeatherSample.Refresh(Region->GetOrbitalRegion(),Frame.System,Frame.Region,UniversalSeconds);
+                else Frame.WeatherSample={};
+            }
             for (auto* Recipient : *Recipients)
             {
                 const int64 Id=Recipient->GetMissionShipId();

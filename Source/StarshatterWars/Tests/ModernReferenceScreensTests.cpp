@@ -139,3 +139,82 @@ bool FModernReferenceScreensTest::RunTest(const FString& Parameters)
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS && !WITH_EDITOR && !UE_SERVER
+#include "Misc/AutomationTest.h"
+#include "TacRefDlg.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "Components/RichTextBlock.h"
+#include "Components/ScrollBox.h"
+#include "Components/ComboBoxString.h"
+#include "Slate/WidgetRenderer.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "ImageUtils.h"
+#include "RenderingThread.h"
+#include "StarshatterEnvironmentSubsystem.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRegionalSurveyViewerTest,"Starshatter.Menu.PlanetarySurvey",
+    EAutomationTestFlags::ClientContext|EAutomationTestFlags::EngineFilter)
+bool FRegionalSurveyViewerTest::RunTest(const FString&)
+{
+    FString Output;
+    if (!FParse::Value(FCommandLine::Get(),TEXT("ReferenceCaptureDir="),Output)) return true;
+    UWorld* World=nullptr;
+    for (const auto& Context:GEngine->GetWorldContexts())
+        if (Context.WorldType==EWorldType::Game && Context.World()) World=Context.World();
+    if (!World || !World->GetGameInstance()) { AddError(TEXT("No game world")); return false; }
+    auto* Environment=World->GetGameInstance()->GetSubsystem<UStarshatterEnvironmentSubsystem>();
+    if (!Environment) return false;
+    if (!Environment->FindGalaxyByName(TEXT("Janus"))) Environment->LoadGalaxyMap();
+    auto* Class=LoadClass<UTacRefDlg>(nullptr,TEXT("/Game/Screens/TacRef/WBP_TacRefScreen.WBP_TacRefScreen_C"));
+    if (!Class) return false;
+    auto* Ref=CreateWidget<UTacRefDlg>(World,Class);
+    if (!Ref) return false;
+    auto Widget=Ref->TakeWidget();
+    Ref->HandleGazetteerClicked();
+    if (!Ref->GazetteerText || !Ref->GazetteerSelector || !Ref->GazetteerScroll) return false;
+    const auto Text=Ref->GazetteerText->GetText().ToString();
+    TestTrue(TEXT("Selected Janus"),Ref->GazetteerSelector->GetSelectedOption().Contains(TEXT("Janus")));
+    TestTrue(TEXT("Janek pressure"),Text.Contains(TEXT("Janek")) && Text.Contains(TEXT("988.5 hPa")));
+    TestTrue(TEXT("Local climate"),Text.Contains(TEXT("% RH")) && Text.Contains(TEXT("Solar day")));
+    TestTrue(TEXT("Orbital calendar"),Text.Contains(TEXT(" M")) && Text.Contains(TEXT(" D")));
+    FFileHelper::SaveStringToFile(Text,*FPaths::Combine(Output,TEXT("Survey.txt")));
+    FWidgetRenderer Renderer(true,false);
+    for (int32 Pass=0;Pass<5;++Pass)
+    {
+        if (Pass>=3)
+        {
+            const FString Name=Pass==3 ? TEXT("Marak") : TEXT("Jarnell");
+            for (int32 i=0;i<Ref->GazetteerSelector->GetOptionCount();++i)
+                if (UTacRefDlg::GetGazetteerSystemName(Ref->GazetteerSelector->GetOptionAtIndex(i))==Name)
+                {
+                    Ref->GazetteerSelector->SetSelectedIndex(i);
+                    break;
+                }
+            const FString Page=Ref->GazetteerText->GetText().ToString();
+            TestTrue(TEXT("Correct system"),Page.Contains(Name) && Page.Contains(TEXT("Solar day")));
+            FFileHelper::SaveStringToFile(Page,*FPaths::Combine(Output,Name+TEXT(".txt")));
+            Ref->GazetteerScroll->SetScrollOffset(160.f);
+        }
+        if (Pass==1) Ref->GazetteerScroll->SetScrollOffset(280.f);
+        if (Pass==2) Ref->GazetteerScroll->ScrollToEnd();
+        Widget->SlatePrepass();
+        Renderer.DrawWidget(Widget,FVector2D(1920,1080));
+        FlushRenderingCommands();
+        auto* Target=Renderer.DrawWidget(Widget,FVector2D(1920,1080));
+        FlushRenderingCommands();
+        if (!Target) return false;
+        TArray<FColor> Pixels;
+        FReadSurfaceDataFlags Flags(RCM_UNorm);
+        Flags.SetLinearToGamma(false);
+        if (!Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels,Flags)) return false;
+        TArray64<uint8> PNG;
+        FImageUtils::PNGCompressImageArray(1920,1080,Pixels,PNG);
+        TestTrue(TEXT("Viewer image saved"),FFileHelper::SaveArrayToFile(PNG,
+            *FPaths::Combine(Output,FString::Printf(TEXT("Survey%d.png"),Pass))));
+    }
+    return true;
+}
+#endif

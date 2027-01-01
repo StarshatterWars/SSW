@@ -1,5 +1,6 @@
 #pragma once
 #include "ForecastClouds.h"
+#include "RegionalWeather.h"
 #include "Terrain.h"
 #include "FieldPressure.h"
 #include "StarSystem.h"
@@ -173,7 +174,7 @@ namespace AirfieldATIS
         const auto* Parent=Region->Primary();
         if(!System || !Parent) return {};
         const auto Survey=UHyperClimateLibrary::GetPlanetSurvey(UTF8_TO_TCHAR(System->GetName()),UTF8_TO_TCHAR(Parent->GetName()));
-        const double Seconds=FMath::Max(0.,StarSystem::GetStardate());
+        const double Seconds=FMath::Max(0.,FRegionalWeather::Time(*Region));
         const int64 SolarHour=Survey.SolarHourSeconds>0. ? int64(Seconds/Survey.SolarHourSeconds) : 0;
         const double Anomaly=W.FrontStrength()>=0. ? W.PressureOffset() : Sample.WeatherState==Weather::STORM?-18.:
             Sample.WeatherState==Weather::OVERCAST?-6.:Sample.WeatherState==Weather::CLEAR?4.:0.;

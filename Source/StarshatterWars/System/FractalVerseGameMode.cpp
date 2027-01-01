@@ -301,6 +301,7 @@ void AFractalVerseController::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 void AFractalVerseController::PublishRegion(FFractalVerseRegionFrame Frame)
 {
     if (!HasAuthority() || (Frame.Region.IsEmpty() && LocalFrame.Region.IsEmpty())) return;
+    if (Frame.WeatherSample.Stamp!=LocalFrame.WeatherSample.Stamp) Frame.WeatherSample.Trace(TEXT("server"));
     LocalFrame = MoveTemp(Frame);
     ForceNetUpdate();
 }
@@ -313,6 +314,11 @@ void AFractalVerseController::OnRep_LocalFrame()
     if (LocalFrame.Ships.Num()!=LocalFrame.Poses.Num()) return;
     for (int32 I=0;I<LocalFrame.Ships.Num();++I)
         if (LocalFrame.Ships[I].ObjectId!=LocalFrame.Poses[I].Id) return;
+    if (LastWeatherTrace!=LocalFrame.WeatherSample.Stamp)
+    {
+        LastWeatherTrace=LocalFrame.WeatherSample.Stamp;
+        LocalFrame.WeatherSample.Trace(TEXT("client"));
+    }
     State->MissionShips = LocalFrame.Ships;
     for (int32 I=0;I<State->MissionShips.Num();++I)
     {

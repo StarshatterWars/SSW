@@ -23,6 +23,7 @@
 #include "TerrainLayer.h"
 #include "TerrainPatch.h"
 #include "TerrainRegion.h"
+#include "RegionalWeather.h"
 #include "Water.h"
 
 #include "CameraView.h"
@@ -596,7 +597,8 @@ Terrain::SelectDetail(SimProjector* projector)
 		}
 	}
 
-	const double Hour = region->DayPhase();
+	const auto* SharedWeather=FRegionalWeather::ForSite(*region);
+    const double Hour = SharedWeather && SharedWeather->Hour>=0. ? SharedWeather->Hour : region->DayPhase();
 
 	if (Hour < 12)
 		fog_fade = (Hour) / 12.0;

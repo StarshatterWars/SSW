@@ -1,4 +1,5 @@
 #include "PlanetFront.h"
+#include "RegionalWeather.h"
 #include "TerrainRegion.h"
 #include "Terrain.h"
 #include "OrbitalBody.h"
@@ -11,13 +12,13 @@ void TerrainRegion::UpdateWeatherObserver(const FVector& Position, const Terrain
     const FVector2D NorthEast(Position.X,Position.Z);
     if (Position.ContainsNaN() || (WeatherTime.IsSet() &&
         (WeatherPosition-NorthEast).SizeSquared()<10000. &&
-        FMath::Abs(StarSystem::GetStardate()-WeatherTime.GetValue())<10.)) return;
+        FMath::Abs(FRegionalWeather::Time(*this)-WeatherTime.GetValue())<10.)) return;
     RefreshWeather(NorthEast,Ground.Height(Position.X,Position.Z));
 }
 
 void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
 {
-    const double Now = StarSystem::GetStardate();
+    const double Now = FRegionalWeather::Time(*this);
     if (WeatherTime.IsSet() && FMath::Abs(Now - WeatherTime.GetValue()) < 10. &&
         (WeatherPosition - NorthEast).SizeSquared() < 10000. && FMath::Abs(Elevation - WeatherElevation) < 50.)
         return;
@@ -30,7 +31,7 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
 // A remote weather query must not relocate the pilot forecast or advance scripted weather.
 bool TerrainRegion::ForecastAtSite(FVector2D NorthEast,double Elevation,Weather& Out) const
 {
-    const double Now=StarSystem::GetStardate();
+    const double Now=FRegionalWeather::Time(*this);
     if (weather_profile == TEXT("Clear"))
     {
         Out.ApplyState(Weather::CLEAR);
@@ -77,8 +78,19 @@ bool TerrainRegion::ForecastAtSite(FVector2D NorthEast,double Elevation,Weather&
     const double Longitude=FMath::Atan2(Anchor.Y,Anchor.X)+(Climate.LocalHour-12.)*UE_DOUBLE_TWO_PI/24.;
     const double CosDec=FMath::Cos(Climate.SolarDeclination);
     const FVector Sun(FMath::Cos(Longitude)*CosDec,FMath::Sin(Longitude)*CosDec,FMath::Sin(Climate.SolarDeclination));
-    const Weather::FForcing Input{Seed,RadiusMetres,Now,Rate,Climate.Humidity,Climate.TemperatureCelsius,
+    Weather::FForcing Input{Seed,RadiusMetres,Now,Rate,Climate.Humidity,Climate.TemperatureCelsius,
         Climate.SolarDeclination,Sun,Dust,Survey.DatumHpa,Survey.GravityMps2,Survey.SpecificGasConstant,Survey.MeanCelsius};
+    if (const auto* Shared=FRegionalWeather::ForSite(*this))
+    {
+        Input.Seed=Shared->Seed;
+        Input.Time=Shared->Seconds;
+        Input.Rate=Shared->SpinRate;
+        Input.Declination=Shared->Declination;
+        Input.DatumHpa=Shared->Pressure;
+        Input.Gravity=Shared->Gravity;
+        Input.GasConstant=Shared->GasConstant;
+        Input.SourceCelsius=Shared->Celsius;
+    }
     auto Front=Weather::ForecastAt(Input,Point,Elevation);
     const auto ToSurface=[&](FVector V)
     {

@@ -346,12 +346,8 @@ void UTacRefDlg::SelectShipByIndex(int32 Index)
     // Show the ship in the tactical viewer.
     if (UWorld* World = GetWorld())
     {
-        ATacticalReferenceActor* Viewer = nullptr;
-        for (TActorIterator<ATacticalReferenceActor> It(World); It; ++It)
-        {
-            Viewer = *It;
-            break;
-        }
+        TActorIterator<ATacticalReferenceActor> Existing(World);
+        ATacticalReferenceActor* Viewer = Existing ? *Existing : nullptr;
         if (!Viewer)
         {
             FActorSpawnParameters Params;
@@ -853,14 +849,14 @@ void UTacRefDlg::BuildModernShell()
         TextColumn->AddChildToVerticalBox(Text)->SetPadding(FMargin(0,0,0,22));
     }
     BuildGazetteer(*Shell.Body);
-    RepairManualButton = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("Repair Manual / Crafting"));
+    RepairManualButton = AddCategoryButton(nullptr, TEXT("Repair Manual / Crafting"), EShipSystemIcon::Repair);
     RepairManualButton->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleRepairManualClicked);
     auto* ManualHost = WidgetTree->ConstructWidget<UNativeWidgetHost>();
     ManualHost->SetContent(RepairManual::Build(GetGameInstance()));
     ManualHost->SetVisibility(ESlateVisibility::Collapsed);
     Shell.Body->AddChildToVerticalBox(ManualHost)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     RepairManualPanel = ManualHost;
-    OrionOpsButton = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("Orion Ops Manual"));
+    OrionOpsButton = AddCategoryButton(nullptr, TEXT("Orion Ops Manual"), EShipSystemIcon::Deck);
     OrionOpsButton->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleOrionOpsClicked);
     auto* OpsHost = WidgetTree->ConstructWidget<UNativeWidgetHost>();
     OpsHost->SetContent(OrionOpsManual::Build());
@@ -1159,7 +1155,7 @@ FString UTacRefDlg::BuildGazetteerDetails(const FString& Entry, const UGameInsta
             TArray<FString> Cities;
             TArray<FString> Production;
             int64 Population = 0;
-            const auto AddBody = [&](const auto& Body)
+            const auto AddBody = [&](const auto& Body,const FPlanet& Parent,double Year)
             {
                 const auto Survey=UHyperClimateLibrary::GetPlanetSurvey(SystemName,Body.Name);
                 if(Survey.AtmosphereType!=EAtmosphereType::Unknown)
@@ -1169,6 +1165,8 @@ FString UTacRefDlg::BuildGazetteerDetails(const FString& Entry, const UGameInsta
                         *Body.Name,*Code,Survey.MeanCelsius,*AtmosphereDisplay::Pressure(Survey),
                         *AtmosphereDisplay::Climate(Survey),*AtmosphereDisplay::Day(Survey),
                         Survey.bRequiresSealedHabitat?TEXT("  /  Sealed habitat required"):TEXT("")));
+                    const auto Local=AtmosphereDisplay::Date(Instance,Body.Name,Year,Parent.Eccentricity,Survey.SolarHourSeconds,System->Empire==EEMPIRE_NAME::Marakan);
+                    if (!Local.IsEmpty()) Surveys.Last()+=TEXT("  /  ")+Local;
                 }
                 Population += Body.Population;
                 if (!Body.Production.IsEmpty()) Production.AddUnique(Body.Production);
@@ -1181,8 +1179,10 @@ FString UTacRefDlg::BuildGazetteerDetails(const FString& Entry, const UGameInsta
                 for (const FPlanet& Planet : Star.Planet)
                 {
                     Planets.AddUnique(Planet.Name);
-                    AddBody(Planet);
-                    for (const FMoon& Moon : Planet.Moon) AddBody(Moon);
+                    const double Year=OrbitalCalendar::Tau*FMath::Sqrt(Planet.Orbit*Planet.Orbit*Planet.Orbit/
+                        (GRAV*(Star.Mass+Planet.Mass)));
+                    AddBody(Planet,Planet,Year);
+                    for (const FMoon& Moon : Planet.Moon) AddBody(Moon,Planet,Year);
                 }
             AddFact(TEXT("POPULATION"), FText::AsNumber(Population).ToString());
             AddFact(TEXT("CITIES AND SETTLEMENTS"), FString::Join(Cities, TEXT(" · ")));

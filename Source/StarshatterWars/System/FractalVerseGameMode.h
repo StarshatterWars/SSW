@@ -4,6 +4,7 @@
 #include "SSWSessionLobbyGameMode.h"
 #include "FractalVerseState.h"
 #include "FractalVerseSession.h"
+#include "RegionalWeather.h"
 #include "FractalVerseGameMode.generated.h"
 
 // One time stamp per regional sample. Retain double positions even far from the origin.
@@ -37,6 +38,7 @@ template<> struct TStructOpsTypeTraits<FFractalVersePose> : TStructOpsTypeTraits
     enum { WithNetSerializer=true };
 };
 
+
 // The owning pilot sees the authoritative region only. No client-supplied subscription.
 USTRUCT()
 struct FFractalVerseRegionFrame
@@ -45,6 +47,7 @@ struct FFractalVerseRegionFrame
     UPROPERTY() FString System;
     UPROPERTY() FString Region;
     UPROPERTY() FVector Origin = FVector::ZeroVector;
+    UPROPERTY() FRegionalWeather WeatherSample;
     UPROPERTY() double SampleTime=0.;
     UPROPERTY() TArray<FFractalVersePose> Poses;
     UPROPERTY() TArray<FSSWReplicatedShipState> Ships;
@@ -57,6 +60,7 @@ class STARSHATTERWARS_API AFractalVerseController : public ASSWSessionLobbyContr
 public:
     AFractalVerseController();
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    const FRegionalWeather& RegionalWeather() const { return LocalFrame.WeatherSample; }
     void PublishRegion(FFractalVerseRegionFrame Frame);
     bool HasRegionAccess() const { return CanSendNetworkCommand(); }
     const FString& FlightRegion() const { return LocalFrame.Region; }
@@ -79,6 +83,7 @@ public:
 private:
     UPROPERTY(ReplicatedUsing=OnRep_LocalFrame) FFractalVerseRegionFrame LocalFrame;
     UFUNCTION() void OnRep_LocalFrame();
+    double LastWeatherTrace=-1.;
     bool bAwaitingGameState = false;
     void RequestStatus();
     bool CanUseNetworkFlight() const override;

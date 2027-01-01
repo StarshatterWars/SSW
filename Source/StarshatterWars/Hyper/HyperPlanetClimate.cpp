@@ -1,4 +1,5 @@
 #include "HyperPlanetClimate.h"
+#include "RegionalWeather.h"
 #include "SolarHeating.h"
 #include "HyperBiomes.h"
 #include "WSClimateTable.h"
@@ -381,7 +382,10 @@ FPlanetClimateSample HyperPlanetClimate::Sample(const TerrainRegion& Region, con
     // HydratePlanet and HydrateMoon create OrbitalBody instances for terrain.
     const auto* Body = Parent && (Parent->GetType()==Orbital::PLANET || Parent->GetType()==Orbital::MOON)
         ? static_cast<const OrbitalBody*>(Parent) : nullptr;
+    const auto* Shared=FRegionalWeather::ForSite(Region);
     return Sample(System ? UTF8_TO_TCHAR(System->GetName()) : TEXT(""),
         Parent ? UTF8_TO_TCHAR(Parent->GetName()) : TEXT(""), UTF8_TO_TCHAR(Region.GetName()),
-        SurfaceMetres, ElevationMetres, Slope, Region.DayPhase(), StarSystem::GetStardate(), Region.GetWeather().State(),Body,Bake);
+        SurfaceMetres, ElevationMetres, Slope,
+        Shared && Shared->Hour>=0. ? Shared->Hour : Region.DayPhase(),
+        Shared ? Shared->Seconds : StarSystem::GetStardate(), Region.GetWeather().State(),Body,Bake);
 }

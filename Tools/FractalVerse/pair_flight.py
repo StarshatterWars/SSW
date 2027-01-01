@@ -3,6 +3,7 @@ from pathlib import Path
 import heapq
 import itertools
 import json
+import os
 import queue
 import random
 import re
@@ -101,7 +102,13 @@ def run(directory, launcher, stage):
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
         sock.bind(("127.0.0.1",17883))
         sock.setblocking(False)
-        bridge = subprocess.Popen(["wsl.exe","-d","Ubuntu","--exec","python3","-I","loopback.py"],
+        relay_args = ["wsl.exe","-d","Ubuntu","--exec"]
+        namespace = os.environ.get("SSW_PAIR_NETNS")
+        if namespace:
+            if not namespace.isdecimal() or int(namespace)<2:
+                raise ValueError("Expected the private pair server namespace PID")
+            relay_args += ["nsenter","-t",namespace,"-U","-n","--preserve-credentials"]
+        bridge = subprocess.Popen(relay_args+["python3","-I","loopback.py"],
                                   cwd=Path(__file__).parent,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
         threading.Thread(target=read_responses,args=(bridge.stdout,inbox),daemon=True).start()
         try:

@@ -1925,6 +1925,7 @@ int32 USystemMapPanel::NativePaint(
         return LayerId;
     }
 
+    bool bMarakanCalendar=false;
     FString EmpireName = TEXT("Unknown empire");
     FLinearColor EmpireColor = FLinearColor::Gray;
     if (UGameInstance* GI = GetGameInstance())
@@ -1934,6 +1935,7 @@ int32 USystemMapPanel::NativePaint(
         {
             if (const FS_Galaxy* Data = Env->FindGalaxyByName(ViewedSystemName))
             {
+                bMarakanCalendar=Data->Empire==EEMPIRE_NAME::Marakan;
                 EmpireName = UFormattingUtils::GetEmpireDisplayName(Data->Empire);
                 // Match the empire palette used by SystemMarker.
                 switch (Data->Empire)
@@ -2037,7 +2039,7 @@ int32 USystemMapPanel::NativePaint(
         const float Width = FMath::Max(1.0f, FMath::Min(260.0f,
             static_cast<float>(PanelSize.X) * 0.5f - 24.0f));
         const float BodyHeight = (FocusedMoon ? 98.0f
-            : 124.0f + FMath::Max(1, BodyNames.Num()) * 20.0f) + (DisplayBody ? 80.f : 0.f);
+            : 124.0f + FMath::Max(1, BodyNames.Num()) * 20.0f) + (DisplayBody ? 122.f : 0.f);
         const float RegionHeight = RegionLines.IsEmpty() ? 0.0f
             : 54.0f + RegionLines.Num() * 24.0f;
         const float Height = FMath::Max(BodyHeight, RegionHeight);
@@ -2077,10 +2079,14 @@ int32 USystemMapPanel::NativePaint(
                 DrawInfoLine(AtmosphereDisplay::Pressure(Survey),80.f,10,Ink);
                 DrawInfoLine(AtmosphereDisplay::Climate(Survey),100.f,10,Ink);
                 DrawInfoLine(AtmosphereDisplay::Day(Survey),120.f,10,Ink);
-                ListTop+=80.f;
+                const auto* Parent=FocusedMoon ? DisplayBody->Primary() : DisplayBody;
+                if (Parent)
+                    DrawInfoLine(AtmosphereDisplay::Date(GetGameInstance(),BodyName,Parent->Period(),
+                        Parent->Eccentricity(),Survey.SolarHourSeconds,bMarakanCalendar),140.f,10,Ink);
+                ListTop+=100.f;
                 if(Survey.bRequiresSealedHabitat)
                 {
-                    DrawInfoLine(TEXT("Sealed habitat required"),140.f,10,FLinearColor(1.f,.8f,.45f));
+                    DrawInfoLine(TEXT("Sealed habitat required"),160.f,10,FLinearColor(1.f,.8f,.45f));
                     ListTop+=20.f;
                 }
             }
