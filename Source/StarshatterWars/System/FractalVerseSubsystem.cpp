@@ -58,6 +58,7 @@
 #include "WeaponGroup.h"
 #include "SimRegion.h"
 #include "OfflineCombatRange.inl"
+#include "OfflineHighland.inl"
 #endif
 #endif
 
@@ -474,6 +475,19 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
     }
 #endif
 #if UE_SERVER && UE_BUILD_DEVELOPMENT
+    if(bReady && bPersistenceReady && Role==EFractalVerseRole::Server && OfflineHighland::Enabled())
+    {
+        FString Sector,Star;
+        if(!FParse::Value(FCommandLine::Get(),TEXT("FractalVerseRegion="),Sector) ||
+           !FParse::Value(FCommandLine::Get(),TEXT("HighlandSystem="),Star) ||
+           !EnsureFlightWorld(FName(*Star),FName(*Sector)))
+        {
+            UE_LOG(LogTemp,Error,TEXT("[Highland] Failed to load authored sortie"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        OfflineHighland::Report(*Sim::GetSim(),Directory);
+    }
     // OfflineSeats counts unclaimed seats. Start only after the last binding.
     static const bool CombatRange=[] {
         FString Adapter;
@@ -789,8 +803,14 @@ bool UFractalVerseSubsystem::EnsureFlightWorld(FName System,FName RegionName)
     if (!Region) return false;
     FlightWorld=MakeShared<Mission>(); FlightWorld->SetName("FractalVerse Live Universe");
     FlightWorld->SetSystem(TCHAR_TO_UTF8(*System.ToString())); FlightWorld->SetRegion(Region->GetName());
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    if(OfflineHighland::Enabled() && !OfflineHighland::Load(Instance,*FlightWorld,Directory,RegionName))return false;
+#endif
     FlightWorld->SetOK(true); Simulation->LoadMission(FlightWorld.Get(),false); Simulation->ActivateRegion(Region);
     Simulation->SetNetworkWorld(World); State->BindSimulation(*Simulation);
+#if UE_SERVER && UE_BUILD_DEVELOPMENT
+    if(OfflineHighland::Enabled())Simulation->ExecMission();
+#endif
     // Each controller receives its own system, sector and origin. The first pilot
     // must never select the map for later arrivals.
     State->ArenaRadius=0;
