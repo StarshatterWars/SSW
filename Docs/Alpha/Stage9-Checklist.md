@@ -222,14 +222,15 @@ Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add -
 - [x] Twelve carrier checks and two GOD grid and armament checks passed without rendering.
 - [ ] Verify carrier and GOD visuals, shield effects, missile departures and damage in a rendered session.
 
-### Campaign 6 opening arcs (private development, no public schedule)
+### Campaign 6 — End Game opening arcs (private development, no public schedule)
 
 - [x] GOD-0101. Verify four sealed 24-round banks on a spawned platform and the generic 20-round Fusion default.
 - [x] Two 25-second offline runs against twelve scripted Falcons with autonomous target selection, the original forward scan cone and a 30 Hz simulation clock. Both logged 38 pulse releases, 32 impacts, two concurrent locks and zero torpedo launches. Pulse traverse is +/-75 degrees. The 0.2 s refire delay is unchanged.
 - [x] Validate both Endgame agent chains, the 94-scenario import, faction isolation and heading conversion.
 - [x] Verify 250 km scan setting, independent mount assignments, and rate-limited pitch and yaw toward an elevated broadside track without translation.
 - [x] Run 32 seconds against each 24-platform grid and two attacking carriers. Marak logged 14 releases and 10 impacts, Jarnell 6 and 4. Each had two simultaneous weapon locks on one platform.
-- [ ] Replay a failed step in both new chains.
+- [x] Replay a failed step in both new chains. Grid97 exercised retry, rejection of duplicate results and a journal reload in a second Unreal process.
+- [x] Grid97 headless opening checks. Each run covered 32 seconds with 24 GOD platforms. Platform releases and hits were 9/7, 11/10 and 16/9 at Marak and 3/2, 6/2 and 6/4 at Jarnell, in reconnaissance, escort and finale order. Full playthroughs remain open.
 - [ ] Alliance playthrough with Orion and Antares. Ghost Bearings, Iron Tide, then Endgame at Marak.
 - [ ] Marakan playthrough with Dragon and Serpent. Silent Crown, Crimson Wake, then Endgame at Jarnell.
 - [ ] Check persistence after relaunch and ensure neither arc advances a numbered story campaign.

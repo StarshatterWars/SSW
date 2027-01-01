@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "ShutterGear.h"
 #include "SharedSceneBudget.h"
 #include "Engine/TextureCube.h"
 #include "OrionDuty.h"
@@ -2149,11 +2150,17 @@ void UOrionLaunchBayComponent::RefreshTransferDoorFloodlights()
     }
 }
 
-void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening)
+void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening, FShutterGear* Gear)
 {
     if (TransferDoorOpening == Opening)
         return;
 
+    // Multiple panel batches describe the same aperture. Trigger one motor.
+    if (Gear && !TransferDoors.IsEmpty())
+    {
+        const FVector Center = GetComponentTransform().InverseTransformPosition(TransferDoors[0]->Bounds.Origin);
+        Gear->Move(4, Opening, *this, Center);
+    }
     TransferDoorOpening = Opening;
     for (UInstancedStaticMeshComponent* Door : TransferDoors)
         Door->SetRelativeLocation(FVector(0.0, 0.0, OrionTransferShutter::OffsetCm(Opening)));

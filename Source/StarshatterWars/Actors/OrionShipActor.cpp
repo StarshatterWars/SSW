@@ -64,6 +64,7 @@ namespace
 
 AOrionShipActor::AOrionShipActor()
 {
+    HangarGear.LoadInConstructor();
     static ConstructorHelpers::FObjectFinder<USoundCue> Klaxon(
         TEXT("/Game/VattalusAssets/Common/SoundEffects/S_Alarm1_Cue.S_Alarm1_Cue"));
     LaunchBayKlaxonCue = Klaxon.Object;
@@ -374,7 +375,7 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
     FighterTransferProgress = FMath::Clamp((FighterTransferElapsed - DoorSeconds) / TaxiSeconds, 0.f, 1.f);
     const float Opening = FMath::Clamp(FMath::Min(FighterTransferElapsed,
         2.f * DoorSeconds + TaxiSeconds - FighterTransferElapsed) / DoorSeconds, 0.f, 1.f);
-    LaunchBayPresentation->SetTransferDoorOpening(Opening);
+    LaunchBayPresentation->SetTransferDoorOpening(Opening, &HangarGear);
     bFighterTransferInProgress = bStaging && FighterTransferElapsed < 2.f * DoorSeconds + TaxiSeconds;
     const bool bLaunchAlert = bPreparingLaunch && Pilot && !Pilot->IsDead() && !Pilot->IsDying() &&
         Pilot->GetCarrier() == GetCarrierSimulation() && Pilot->GetFlightPhase() < EOPSMode::LAUNCH;
@@ -800,6 +801,7 @@ void AOrionShipActor::SetRecoveryTransferDoors(int32 DeckIndex, float Fraction)
 
     FOrionRecoveryBay& Bay = RecoveryBays[DeckIndex - 2];
     Bay.DoorOpening = FMath::Clamp(Fraction, 0.f, 1.f);
+    HangarGear.Move(DeckIndex, Bay.DoorOpening, *Bay.ShutterFrame, FVector::ZeroVector);
     Bay.bTransferDoorClosing = false;
     const double Offset = OrionTransferShutter::OffsetCm(Bay.DoorOpening) *
         Bay.TransferDoor->GetRelativeScale3D().Z;
@@ -857,6 +859,7 @@ void AOrionShipActor::SetBulkheadDoorOpening(bool bPositiveX, float Fraction)
     UStaticMeshComponent* Door = bPositiveX ? PositiveBulkheadDoor : NegativeBulkheadDoor;
     if (const UStaticMesh* Mesh = Door->GetStaticMesh())
     {
+        HangarGear.Move(bPositiveX ? 0 : 1, Fraction, *Door, Mesh->GetBoundingBox().GetCenter());
         const double Travel = BulkheadThresholdZ - Mesh->GetBoundingBox().Max.Z;
         Door->SetRelativeLocation(FVector(0, 0, Travel * FMath::Clamp(Fraction, 0.0f, 1.0f)));
     }

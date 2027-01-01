@@ -102,6 +102,7 @@ void AJanekStationShipActor::MoveShutters()
         if (!Leaf || !Barrier || State.Fraction==Goal) continue;
         const auto Door=DoorAt(Index);
         State.Fraction=FMath::FInterpConstantTo(State.Fraction,Goal,ShutterStep,Index ? .2 : .4);
+        if (auto* Frame=Leaf->GetAttachParent()) HangarGear.Move(Index,State.Fraction,*Frame,FVector(Door.X,Door.Y,Door.Height)*100.);
         const double Lift=Door.Lift(State.Fraction);
         const bool Clear=State.Fraction>=1.;
         Leaf->SetVisibility(!Clear);

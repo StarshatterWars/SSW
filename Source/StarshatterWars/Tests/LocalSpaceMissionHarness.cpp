@@ -467,6 +467,30 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                         Pilot->IsAutoNavEngaged(), Complete(0), Complete(1), Complete(2), Simulation->IsComplete());
                 }
             }
+            if (Pilot && (MissionId==64 || MissionId==65) && Pilot->GetRegion() &&
+                FParse::Param(FCommandLine::Get(), TEXT("SSWGridReview")))
+            {
+                static const char* const Subjects[][4] = {
+                    {"Marak Vigil 23", "Orion", "Marak Vigil 24", "Antares"},
+                    {"Jarnell Sentinel 23", "Dragon", "Jarnell Sentinel 24", "Serpent"}
+                };
+                // Keep advancing even when the requested ship has already been destroyed.
+                const int32 Shot = Sample++ / 90;
+                Ship* Subject = Pilot->GetRegion()->FindShip(Subjects[MissionId-64][Shot % 4]);
+                if (Subject && Subject->GetNativePresentation())
+                {
+                    if (!PaintCamera) PaintCamera = FSceneViewExtensions::NewExtension<FFighterPaintView>();
+                    PaintCamera->Fighter = Subject->GetNativePresentation();
+                    PaintCamera->Angle = Shot / 4;
+                    if (Sample % 90 == 45)
+                    {
+                        FString Directory;
+                        if (FParse::Value(FCommandLine::Get(),TEXT("SSWGridOutput="),Directory))
+                            FScreenshotRequest::RequestScreenshot(Directory/FString::Printf(TEXT("grid-%04d.png"),Sample),false,false);
+                        UE_LOG(LogTemp,Display,TEXT("[GridReview] mission=%d sample=%d subject=%hs"),MissionId,Sample,Subject->GetName());
+                    }
+                }
+            }
             if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWFighterPaintReview")))
             {
                 if (!PaintCamera) PaintCamera = FSceneViewExtensions::NewExtension<FFighterPaintView>();

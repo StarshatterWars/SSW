@@ -25,7 +25,7 @@ IMPLEMENT_COMPLEX_AUTOMATION_TEST(FEndgameRange,"Starshatter.Endgame",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 void FEndgameRange::GetTests(TArray<FString>& Names,TArray<FString>& Commands) const
 {
-    Names={TEXT("Mixed"),TEXT("Squadron"),TEXT("Marak"),TEXT("Jarnell")};
+    Names={TEXT("Mixed"),TEXT("Squadron"),TEXT("Marak"),TEXT("Jarnell"),TEXT("ReconMarak"),TEXT("ReconJarnell"),TEXT("EscortMarak"),TEXT("EscortJarnell")};
     Commands=Names;
 }
 
@@ -42,8 +42,11 @@ bool FEndgameRange::RunTest(const FString& Case)
     if(Weapons)NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>())->LoadWeaponDesigns();
     if(Ships)NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>())->LoadAll(false);
     const bool Range=Case==TEXT("Squadron");
-    const int32 Id=Case==TEXT("Jarnell")?65:64;
-    const char* Home=Id==65?"Jarnell":"Marak";
+    const bool Recon=Case.StartsWith(TEXT("Recon"));
+    const bool Escort=Case.StartsWith(TEXT("Escort"));
+    const bool Jarnell=Case.EndsWith(TEXT("Jarnell"));
+    const int32 Id=(Jarnell?65:64)+(Recon?2:Escort?4:0);
+    const char* Home=Jarnell?"Jarnell":"Marak";
     StarSystem System(Home,FVector::ZeroVector);
     OrbitalRegion Region(&System,Home,0,1,1);
     Mission Scenario(Mission::RegionalAgentMissionOffset+Id);
@@ -180,7 +183,7 @@ bool FEndgameRange::RunTest(const FString& Case)
     }
     TSet<int32> Platforms;
     int32 CVs=0;
-    const auto* CarrierDesign=ShipDesignRegistry::FindLegacy(FName(Id==65?TEXT("Dragon"):TEXT("Orion")));
+    const auto* CarrierDesign=ShipDesignRegistry::FindLegacy(FName(Jarnell?TEXT("Dragon"):TEXT("Orion")));
     const auto* PlatformDesign=ShipDesignRegistry::FindLegacy(FName(TEXT("GOD")));
     for(ListIter<Ship> Hull=Area->GetShips();++Hull;)
     {
@@ -188,7 +191,7 @@ bool FEndgameRange::RunTest(const FString& Case)
         if(Hull->Design()==CarrierDesign)++CVs;
     }
     TestEqual(TEXT("Live grid"),Platforms.Num(),Range?1:24);
-    if(!Range)TestEqual(TEXT("Live carriers"),CVs,2);
+    if(!Range)TestEqual(TEXT("Live carriers"),CVs,Recon?1:2);
     int32 Out=0,Incoming=0,Hits=0,GridHits=0;
     int32 Tracks=0,Targets=0,Locks=0;
     TMap<FString,int32> Releases;
@@ -206,7 +209,7 @@ bool FEndgameRange::RunTest(const FString& Case)
                 Tracks=FMath::Max(Tracks,int32(Hull->GetContactList().size()));
                 if(!Range && Frame==119 && FString(UTF8_TO_TCHAR(Hull->GetName())).EndsWith(TEXT("23")))
                 {
-                    const auto* Carrier=Area->FindShip(Id==64?"Orion":"Dragon");
+                    const auto* Carrier=Area->FindShip(!Jarnell?"Orion":"Dragon");
                     int32 Fixes=0,Hostiles=0,Automatic=0;
                     for(ListIter<SimContact> Report=Hull->GetContactList();++Report;)
                     {
@@ -263,7 +266,7 @@ bool FEndgameRange::RunTest(const FString& Case)
     for(const auto& Entry:Releases)
         AddInfo(FString::Printf(TEXT("Platform weapon %s releases %d"),*Entry.Key,Entry.Value));
     AddInfo(FString::Printf(TEXT("Grid impacts %d peak tracks %d peak targets %d peak locks %d"),GridHits,Tracks,Targets,Locks));
-    if(!Range)
+    if(!Range && !Recon && !Escort)
     {
         TestTrue(TEXT("Platform acquires a target"),Targets>0);
         TestTrue(TEXT("Platform locks a target"),Locks>0);

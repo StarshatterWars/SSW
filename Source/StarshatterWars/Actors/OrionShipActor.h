@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CarrierActor.h"
+#include "ShutterGear.h"
 #include "OrionShipActor.generated.h"
 
 class UCarrierInteriorBuilderComponent;
@@ -51,6 +52,7 @@ class STARSHATTERWARS_API AOrionShipActor : public ACarrierActor
     GENERATED_BODY()
 public:
     AOrionShipActor();
+    UPROPERTY() FShutterGear HangarGear;
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void Tick(float DeltaTime) override;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Carrier|Interior")

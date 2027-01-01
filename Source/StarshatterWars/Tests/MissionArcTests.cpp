@@ -2,6 +2,8 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "MissionArcRules.h"
 #include "AgentAI.h"
 
@@ -23,6 +25,47 @@ bool FShortMissionArcTest::RunTest(const FString&)
         TestTrue(TEXT("Reconnaissance unlocks escort"),Catalog.Requirement(Id+4,Recon).IsEmpty());
         TestFalse(TEXT("Strike waits for escort"),Catalog.Requirement(Id,Recon).IsEmpty());
         TestTrue(TEXT("Both victories unlock Endgame"),Catalog.Requirement(Id,Both).IsEmpty());
+
+        // Exercise the real offer journal across a failed attempt and a fresh agent instance.
+        const FName Cadet(TEXT("Endgame QA"));
+        const FName Issuer(Id==910064 ? TEXT("EndgameOrion") : TEXT("EndgameDragon"));
+        FString Journal;
+        for (const int32 Step : {Id+2, Id+4, Id})
+        {
+            AgentAI Desk;
+            if (!Journal.IsEmpty() && !TestTrue(TEXT("Restore prior victories"),Desk.RestoreJournal(Journal))) return false;
+            const int32 Offer[]={Step};
+            if (!TestNotNull(TEXT("Next operation offered"),Desk.Request(Cadet,Offer,Issuer))) return false;
+            TestTrue(TEXT("Accept operation"),Desk.Accept(Cadet,Step));
+            TestTrue(TEXT("Launch operation"),Desk.Start(Cadet,Step));
+            TestTrue(TEXT("Settle failure"),Desk.Resolve(Cadet,Step,false));
+            AgentAI Retry;
+            if (!TestTrue(TEXT("Restore after failure"),Retry.RestoreJournal(Desk.SaveJournal()))) return false;
+            TestFalse(TEXT("Loss never counts as a victory"),Retry.IsCompleted(Cadet,Step));
+            if (Step!=Id) TestFalse(TEXT("Next operation stays locked"),Retry.ArcRequirement(Cadet,Step==Id+2?Id+4:Id).IsEmpty());
+            if (!TestNotNull(TEXT("Replay failed operation"),Retry.Request(Cadet,Offer,Issuer,true))) return false;
+            TestTrue(TEXT("Accept replay"),Retry.Accept(Cadet,Step));
+            TestTrue(TEXT("Launch replay"),Retry.Start(Cadet,Step));
+            TestTrue(TEXT("Complete replay"),Retry.Resolve(Cadet,Step,true));
+            TestFalse(TEXT("Duplicate debrief rejected"),Retry.Resolve(Cadet,Step,true));
+            Journal=Retry.SaveJournal();
+        }
+        // Optional two-process check. No access to a player's save slot.
+        const FString Fixture = FPaths::ProjectSavedDir()/TEXT("Automation")/FString::Printf(TEXT("Endgame-%d.json"),Id);
+        if (FParse::Param(FCommandLine::Get(),TEXT("SSWWriteArcFixture")))
+        {
+            if (!TestTrue(TEXT("Persist isolated agent journal"),FFileHelper::SaveStringToFile(Journal,*Fixture))) return false;
+        }
+        else if (FParse::Param(FCommandLine::Get(),TEXT("SSWReadArcFixture")))
+        {
+            Journal.Reset();
+            if (!TestTrue(TEXT("Read previous process journal"),FFileHelper::LoadFileToString(Journal,*Fixture))) return false;
+        }
+        AgentAI Reloaded;
+        TestTrue(TEXT("Restore completed arc"),Reloaded.RestoreJournal(Journal));
+        for(const int32 Step : {Id+2,Id+4,Id})
+            TestTrue(TEXT("Victory survives journal reload"),Reloaded.IsCompleted(Cadet,Step));
+        TestFalse(TEXT("Other navy remains untouched"),Reloaded.IsCompleted(Cadet,Id==910064?910065:910064));
     }
     constexpr int32 First=910017, Second=910015, Third=910016;
     const FName Pilot(TEXT("Arc Test Pilot")); AgentAI Agent;

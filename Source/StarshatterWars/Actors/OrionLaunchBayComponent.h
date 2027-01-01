@@ -362,7 +362,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
     bool SetCorridorSectionAlert(FName SectionId, EOrionCorridorAlert Alert);
-    void SetTransferDoorOpening(float Opening);
+    void SetTransferDoorOpening(float Opening, struct FShutterGear* Gear = nullptr);
     TOptional<FVector> WatchEye;
     void RefreshLightScale();
     void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint, const UStaticMeshComponent* FighterHull = nullptr);
