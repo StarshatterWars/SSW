@@ -19,19 +19,19 @@ def read_pcm(path):
         return data
 
 
-def verify(root, banks):
+def verify(root, banks, batch="001-Commands"):
     hashes = set()
     commands = None
     for bank in banks:
         folder = root / str(bank)
-        master = read_pcm(folder / "001-Commands.wav")
+        master = read_pcm(folder / (batch + ".wav"))
         digest = hashlib.sha256(master).digest()
         if digest in hashes:
             raise ValueError(f"Duplicate master in {folder}")
         hashes.add(digest)
         with (folder / "Session/Takes.csv").open(encoding="utf-8-sig", newline="") as stream:
-            rows = [r for r in csv.DictReader(stream) if r["Script"] == "001-Commands.txt"]
-        out = folder / "Review/001-Commands"
+            rows = [r for r in csv.DictReader(stream) if r["Script"] == batch + ".txt"]
+        out = folder / "Review" / batch
         cuts = json.loads((out / "cuts.json").read_text(encoding="utf-8"))
         names = [row["WAV"] for row in rows]
         if commands is None:
@@ -65,5 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("banks", type=int, nargs="*")
+    parser.add_argument("--batch", choices=["001-Commands", "002-Commands"], default="001-Commands")
     args = parser.parse_args()
-    verify(args.root, args.banks or range(1, 17))
+    verify(args.root, args.banks or range(1, 17), args.batch)
