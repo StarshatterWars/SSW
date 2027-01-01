@@ -81,6 +81,7 @@ public partial class MainWindow : Window
             StartMusic();
             _ = MonitorUniverseAsync();
             _ = MonitorEconomyAsync();
+            _ = MonitorStartsAsync();
             await PrepareLocalFeedServerAsync();
             if (!closing.IsCancellationRequested) await Task.WhenAll(LoadFeedAsync(), LoadPatchNotesAsync());
         };

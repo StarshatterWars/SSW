@@ -42,6 +42,9 @@ internal sealed class EconomyMonitor : IDisposable
         http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5), MaxResponseContentBufferSize = 65536 };
     }
 
+    internal Task<string> StartsAsync(CancellationToken token) =>
+        http.GetStringAsync(address + "/campaign-starts", token);
+
     internal async Task<EconomyConnection> InspectAsync(CancellationToken token)
     {
         // Diagnostic status is deliberately separate from the launch authorization path.
