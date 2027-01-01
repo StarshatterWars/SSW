@@ -1,5 +1,6 @@
 """Freeverse admissions and tactical authority. No client-supplied fleet data."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -131,11 +132,53 @@ class Battle:
         self.deploy()
 
 
+def pilot_mail(worker, service):
+    """Only the server world directory is trusted. No pilot fields from the launcher."""
+    for path in worker.world.glob("pilot-*.request"):
+        if not re.fullmatch(r"pilot-[a-f0-9]{32}", path.stem):
+            continue
+        reply = path.with_suffix(".response")
+        try:
+            if path.stat().st_size > 16*1024*1024:
+                raise ValueError("Oversized pilot registration")
+            body = json.loads(path.read_bytes().decode("utf-8-sig"))
+            if body.pop("instance") != worker.instance:
+                path.unlink(missing_ok=True)
+                continue
+            expected = body.pop("expectedDigest", "")
+            body["worldId"] = service.world
+            if body["action"] == "migrate":
+                bundle = body["bundle"]
+                files = bundle["files"]
+                summary = "".join(k+":"+files[k].upper()+"\n" for k in sorted(files))
+                if hashlib.sha1(summary.encode()).hexdigest() != bundle["sourceDigest"].lower():
+                    raise ValueError("Migration manifest changed")
+                bundle["sourceDigest"] = bundle["sourceDigest"].lower()
+                bundle["files"] = {k:v.lower() for k,v in files.items()}
+            result = service.read("/v1/universe/pilot",body)
+            ok = result["ok"] and all(result[k]==body[k] for k in ("principal","authorityId","worldId"))
+            if body["action"]=="lookup":
+                ok = ok and result["found"] and result["record"].get("sourceDigest","")==expected
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            ok = False
+        path.unlink(missing_ok=True)
+        tmp = path.with_suffix(".ack")
+        tmp.write_text(path.stem[6:] if ok else "denied")
+        tmp.replace(reply)
+
+
 class MatchPool(Pool):
     def options(self, region):
-        return ("-SSWManagedFleet", "-SSWFreeverseWorker", f'-SSWFreeverseCatalog="{self.catalog}"')
+        return (*self.pilot_options,"-SSWManagedFleet", "-SSWFreeverseWorker", f'-SSWFreeverseCatalog="{self.catalog}"')
 
     def __init__(self, binary, adapter, root, service, policies, **options):
+        policy = options.pop("pilot_policy","existing")
+        self.pilot_options = ("-SSWUniversePilots",) + {
+            "existing": (), "register": ("-FractalVerseAllowNewPilot",),
+            "migrate": ("-FractalVerseImportLegacyPilots",)
+        }[policy]
+        if options.pop("verify_eos",False) is True:
+            self.pilot_options += ("-SSWVerifyEOS",)
         super().__init__(binary, adapter, root, service.world, **options)
         data = service.read("/v1/universe/definitions")
         if (data.get("worldId") != self.world or not data.get("agents") or not data.get("oob")
@@ -188,6 +231,7 @@ class MatchPool(Pool):
                 if w.proc.poll() is not None and battle and not battle.done:
                     keep.add(name)
                 continue
+            pilot_mail(w,self.service)
             if not battle or battle.worker != w:
                 battle = self.battles[name] = Battle(w,self.service,self.policies[name])
             try:
@@ -289,6 +333,7 @@ def main():
             raise ValueError("Invalid region policy")
         service.leased(name)
     pool = MatchPool(args.binary.resolve(),args.adapter.resolve(),args.root.resolve(),service,policies,
+                     pilot_policy=config.get("pilotPolicy","existing"),verify_eos=config.get("verifyEOS",False),
                      first=config.get("first",17900),capacity=config.get("capacity",4),grace=config.get("grace",60))
     broker = Broker(pool)
     stopping = False

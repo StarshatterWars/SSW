@@ -93,6 +93,7 @@ std::string token(){
 }
 void respond(httplib::Response& response,const ssw::json& body,int code=200){response.status=code;response.set_header("Cache-Control","no-store");response.set_content(body.dump(),"application/json");}
 }
+#include "pilot_registry.hpp"
 int run(int argc,char** argv){
     try{
         std::filesystem::path data,state_directory;int port=17881;bool await_bootstrap=false;
@@ -381,6 +382,28 @@ int run(int argc,char** argv){
             for(const auto& seconds:books.at("training").at("LevelSeconds"))
                 trainingRows.push_back({++level,seconds});
         }
+        ssw::PilotRegistry pilots(state_directory/"pilots");
+        http.Post("/v1/universe/pilot",[&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
+                respond(res,{{"error","Private pilot authority required"}},403);return;
+            }
+            try {
+                auto input=ssw::json::parse(req.body);
+                std::string identity;
+                {
+                    std::lock_guard lock(mutex);
+                    if(stopping.load() || !persistence_error.empty() || !world.state().value("npcAuthorityActive",false)){
+                        respond(res,{{"error","Pilot registration unavailable"}},503);return;
+                    }
+                    identity=world.state().at("worldId");
+                }
+                auto reply=pilots.run(input,identity,token().substr(0,16));
+                respond(res,reply,reply.at("ok").get<bool>()?200:409);
+            }catch(const ssw::json::exception&){respond(res,{{"error","Malformed pilot record"}},400);}
+             catch(const std::invalid_argument&){respond(res,{{"error","Invalid pilot request"}},400);}
+             catch(const std::exception&){respond(res,{{"error","Pilot storage unavailable"}},503);}
+        });
         http.Get("/v1/universe/definitions",[&](const httplib::Request& req,httplib::Response& res){
             if(!authorized(req,res))return;
             if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
@@ -406,6 +429,8 @@ int run(int argc,char** argv){
                 int col=6;
                 for(const auto* status:{"Running","Queued","Blocked","Paused"})site[col++]=jobs[status];
             }
+            try { roster["Pilots"]=pilots.roster(definitions.at("worldId").get<std::string>()); }
+            catch(const std::exception&){respond(res,{{"error","Pilot roster unavailable"}},503);return;}
             roster["Items"]=items;
             roster["Recipes"]=recipes;
             roster["Blueprints"]=prints;

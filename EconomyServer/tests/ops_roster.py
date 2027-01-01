@@ -33,6 +33,10 @@ with tempfile.TemporaryDirectory() as tmp:
         reply = call("/v1/commands",claim)
         assert reply["remaining"]==.75
         call("/v1/commands",dict(claim,id="ops-empty",rock=1,fraction=1.))
+        assert call("/v1/ops/roster",regional=True)["Pilots"]==[]
+        for uid in ["a"*32,"b"*32]:
+            call("/v1/universe/pilot",dict(action="register",authorityId="c"*32,worldId=world,
+                 principal="EOS:"+uid),regional=True)
         packet = collect(state,urlsplit(call.endpoint).port)
         target = state/"status.json"
         publish(target,packet)
@@ -42,6 +46,8 @@ with tempfile.TemporaryDirectory() as tmp:
         snapshot = json.loads(raw)["snapshot"]
         tables = snapshot["roster"]
         counts = {k:len(v) for k,v in tables.items()}
+        assert "EOS:" not in raw and "c"*32 not in raw
+        assert counts["Pilots"]==2 and len({r[1] for r in tables["Pilots"]})==2
         print(counts)
         production=definitions["production"]
         assert counts["Items"]==len(production["Cargo/cargo"])

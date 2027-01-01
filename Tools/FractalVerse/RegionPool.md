@@ -117,3 +117,42 @@ manufacturing jobs. Publishing definitions does not transfer ownership of
 individual originals or copies, move research progress or change job state.
 Use the matching launcher, worker and server together. An incomplete set
 of definitions prevents admission rather than mixing catalog revisions.
+
+### Freeverse pilot registration
+
+The account key is EOS followed by a colon and the lowercase 32-hex Connect
+Product User ID verified by the dedicated server for its configured product,
+sandbox and deployment. Names, launcher parameters and raw Steam IDs are
+never proof. A linked Steam login returning the same PUID can reopen an
+existing pilot. Initial legacy disk import requires the verified Epic slot.
+Do not grant a fresh career to resolve a missing Steam association.
+
+Managed workers use the private supervisor mailbox. Keep the entire worker
+world directory, service keys, PilotImports backups and service pilots
+directory inaccessible to clients. Back up these directories together.
+The supervisor submits only the validated career and pilot ledger to
+/v1/universe/pilot on loopback. The service requires both authority headers.
+The banned field defaults to false and is informational only. Registration
+and migration cannot set it. The registration receipt is immutable and scoped to the Freeverse world.
+It records the opening balance once. It is not a second spendable wallet.
+Current progress still lives in the dedicated checkpoint. A different
+checkpoint must fail closed until a separate ownership transfer is implemented.
+
+The matchmaker config accepts pilotPolicy. Default existing only opens
+pilots already in both stores. Use migrate for an import window with
+operator-staged copies in the worker world's LegacyImports directory.
+Use register only for confirmed new accounts. These policies are mutually
+exclusive. An invalid or unavailable save never falls back to a fresh grant
+in migrate mode. The serialized request ceiling is 16 MiB. After an interrupted
+commit retry with the same worker checkpoint and unchanged staged files.
+A conflicting record needs operator investigation. Never delete the source.
+The registry defaults to offline testing. Setting verifyEOS to true allows
+the dedicated process to use its configured EOS environment.
+
+Run from the project root in WSL with a current Linux dedicated binary and
+matching staged content. Both processes use disposable directories.
+
+    python3 -B EconomyServer/tests/pilot_registry.py /path/to/FractalEconomy
+
+The development fixture uses a synthetic identity after the identity boundary.
+It cannot authenticate a client. No external sign-in or production save is used.

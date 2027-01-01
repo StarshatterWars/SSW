@@ -148,25 +148,33 @@ void AFractalVerseController::ServerAuthenticate_Implementation(const FString& P
     TWeakObjectPtr<AFractalVerseController> WeakThis(this);
     FFractalVerseIdentity::VerifyAccount(ProductUserId,IdToken,[WeakThis,Now,Epoch](FFractalVerseVerifiedIdentity Identity)
     {
-        auto* Controller=WeakThis.Get();
-        if (!Controller || Controller->IsActorBeingDestroyed() || !Controller->GetWorld() || !Controller->GetGameInstance() || Controller->AuthenticationEpoch!=Epoch) return;
-        Controller->bVerificationPending=false;
-        const FName Principal=Identity.Principal;
-        if (Principal.IsNone() || FPlatformTime::Seconds()-Now>20 || !Controller->Session.MayBind(Principal))
-        { Controller->Session.Clear(); Controller->ClientPilot(FFractalVersePilotView()); return; }
-        // One active connection owns a pilot; reconnect cannot create concurrent writers.
-        for (auto Iter=Controller->GetWorld()->GetPlayerControllerIterator();Iter;++Iter)
-            if (auto* Other=Cast<AFractalVerseController>(Iter->Get()); Other && Other!=Controller && !Other->IsActorBeingDestroyed() && Other->Session.Principal(FPlatformTime::Seconds())==Principal)
-            { Controller->ClientPilot(FFractalVersePilotView()); return; }
-        FFractalVersePilotView View;
-        auto* Service=Controller->GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
-        if (Service && Service->BindVerifiedPilot(Principal,Identity.LegacySlot,View))
+        auto* PendingController=WeakThis.Get();
+        if (!PendingController || PendingController->IsActorBeingDestroyed() || !PendingController->GetWorld() || !PendingController->GetGameInstance() || PendingController->AuthenticationEpoch!=Epoch) return;
+        auto* Registry=PendingController->GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
+        if (!Registry || Identity.Principal.IsNone() || !PendingController->Session.MayBind(Identity.Principal) || FPlatformTime::Seconds()-Now>20)
+        { PendingController->bVerificationPending=false; PendingController->ClientPilot(FFractalVersePilotView()); return; }
+        Registry->RegisterVerifiedPilot(Identity.Principal,Identity.LegacySlot,[WeakThis,Now,Epoch,Identity](bool Registered)
         {
-            if (!Controller->Session.Bind(Principal,FPlatformTime::Seconds())) {Controller->ClientPilot(FFractalVersePilotView());return;}
-            Controller->bRefreshRequested=false; Controller->AuthenticationAttempts=0;
-            if (Controller->PlayerState) Controller->PlayerState->SetPlayerName(View.Callsign);
-        }
-        Controller->ClientPilot(View);
+            auto* Controller=WeakThis.Get();
+            if (!Controller || Controller->IsActorBeingDestroyed() || !Controller->GetWorld() || !Controller->GetGameInstance() || Controller->AuthenticationEpoch!=Epoch) return;
+            Controller->bVerificationPending=false;
+            const FName Principal=Identity.Principal;
+            if (!Registered || Principal.IsNone() || FPlatformTime::Seconds()-Now>20 || !Controller->Session.MayBind(Principal))
+            { Controller->Session.Clear(); Controller->ClientPilot(FFractalVersePilotView()); return; }
+            // One active connection owns a pilot; reconnect cannot create concurrent writers.
+            for (auto Iter=Controller->GetWorld()->GetPlayerControllerIterator();Iter;++Iter)
+                if (auto* Other=Cast<AFractalVerseController>(Iter->Get()); Other && Other!=Controller && !Other->IsActorBeingDestroyed() && Other->Session.Principal(FPlatformTime::Seconds())==Principal)
+                { Controller->ClientPilot(FFractalVersePilotView()); return; }
+            FFractalVersePilotView View;
+            auto* Service=Controller->GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
+            if (Service && Service->BindVerifiedPilot(Principal,Identity.LegacySlot,View))
+            {
+                if (!Controller->Session.Bind(Principal,FPlatformTime::Seconds())) {Controller->ClientPilot(FFractalVersePilotView());return;}
+                Controller->bRefreshRequested=false; Controller->AuthenticationAttempts=0;
+                if (Controller->PlayerState) Controller->PlayerState->SetPlayerName(View.Callsign);
+            }
+            Controller->ClientPilot(View);
+        });
     });
 }
 void AFractalVerseController::ServerLogout_Implementation()

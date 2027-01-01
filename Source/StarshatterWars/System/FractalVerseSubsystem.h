@@ -44,6 +44,7 @@ public:
 #if UE_BUILD_DEVELOPMENT
     FName TakeOfflineSeat();
 #endif
+    void RegisterVerifiedPilot(FName Principal,const FString& Slot,TFunction<void(bool)> Done);
     bool BindVerifiedPilot(FName Principal,const FString& VerifiedLegacySlot,FFractalVersePilotView& View);
     bool ReadPilot(FName Principal, FFractalVersePilotView& View) const;
     void ReceivePilot(const FFractalVersePilotView& View) { if (Role==EFractalVerseRole::Client) {RemotePilot=View; if(!View.bAuthenticated) RemoteShip=FFractalVerseShipView();} }

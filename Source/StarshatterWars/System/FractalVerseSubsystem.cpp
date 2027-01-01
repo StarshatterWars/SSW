@@ -37,6 +37,15 @@
 #include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
+#include "Containers/Ticker.h"
+#include "UObject/UnrealType.h"
+#include "FreeversePilotRegistry.inl"
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+#include "PlayerSaveGame.h"
+#include "Kismet/GameplayStatics.h"
+#include "ContractLedger.h"
+#endif
 #if UE_SERVER
 #include "Misc/App.h"
 #include "FractalServerPacer.inl"
@@ -191,6 +200,36 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 #endif
     Authority.SynchronizeClock(FDateTime::UtcNow().ToUnixTimestamp());
     bPersistenceReady = Save();
+#if UE_BUILD_DEVELOPMENT && UE_SERVER
+    // Non-network fixture. Never binds a controller or accepts a supplied account.
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWPilotRegistryFixture")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("SSWUniversePilots")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("NoEOS")) && FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) &&
+        FParse::Value(FCommandLine::Get(),TEXT("MULTIHOME="),Adapter) && Adapter==TEXT("127.0.0.1") &&
+        Directory.Contains(TEXT("SSWPilotFixture-")))
+    {
+        const FString User=TEXT("aaaabbbbccccddddeeeeffff00001111");
+        const FName Key(*(FString(TEXT("EOS:"))+User));
+        const FString Slot=FFractalVersePilotMigration::EpicAccountSlot(TEXT("11112222333344445555666677778888"),User);
+        const FString Folder=Directory/TEXT("LegacyImports");
+        const FString File=Folder/(Slot+TEXT(".sav"));
+        if (!IFileManager::Get().FileExists(*File) && !Authority.Read().Pilots.Contains(Key))
+        {
+            auto* Sample=NewObject<UPlayerSaveGame>(); Sample->SaveVersion=2;
+            Sample->PlayerInfo.Callsign=TEXT("Offline Pilot"); Sample->PlayerInfo.LocalStateRevision=1;
+            Sample->PlayerInfo.Economy.Wallets.Add(FEconomyLedger::Pilot(),9007199254740993LL);
+            Sample->PlayerInfo.Economy.bLegacyWalletMigrated=true;
+            TArray<uint8> Bytes;
+            if (!UGameplayStatics::SaveGameToMemory(Sample,Bytes) || !IFileManager::Get().MakeDirectory(*Folder,true) ||
+                !FFileHelper::SaveArrayToFile(Bytes,*File,&IFileManager::Get(),FILEWRITE_NoReplaceExisting)) return;
+        }
+        RegisterVerifiedPilot(Key,Slot,[this,Key](bool Registered){
+            FFractalVersePilotView View;
+            if (Registered && Authority.PilotView(Key,View) && View.Credits==9007199254740993LL)
+                FFileHelper::SaveStringToFile(InstanceId,*(Directory/TEXT("pilot.pass")));
+        });
+    }
+#endif
 #if UE_SERVER
     if (IsRunningDedicatedServer())
     {

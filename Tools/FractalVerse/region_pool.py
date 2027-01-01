@@ -36,13 +36,15 @@ class Worker:
             self.log.replace(folder / "previous.log")
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.bind(("127.0.0.1", port))
+        identity = [] if "-SSWVerifyEOS" in options else [
+            "-NoEOS", "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
+            "-ini:Engine:[OnlineSubsystemEOS]:bEnabled=false"]
         args = [binary, "/Game/Maps/Transition?game=/Script/StarshatterWars.FractalVerseGameMode",
                 "-server", "-SSWFractalVerseServer", "-MULTIHOME=127.0.0.1", f"-port={port}",
                 "-unattended", "-nosound", "-NullRHI", "-SSWLogging", f"-abslog={self.log}",
                 f"-UserDir={folder}/user", f"-FractalVerseSaveDir={self.world}",
-                "-NoEOS", "-NoSteam", "-NoAnalytics", f"-SSWServicesConfig={adapter}/services.json",
-                f"-SSWEconomyStateDir={adapter}", "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
-                "-ini:Engine:[OnlineSubsystemEOS]:bEnabled=false", f"-FractalVerseInstance={self.instance}",
+                *identity, "-NoSteam", "-NoAnalytics", f"-SSWServicesConfig={adapter}/services.json",
+                f"-SSWEconomyStateDir={adapter}", f"-FractalVerseInstance={self.instance}",
                 f'-FractalVerseRegion="{region}"', *options]
         with (folder / "console.log").open("wb") as output:
             self.proc = subprocess.Popen(args, cwd=binary.parent, stdout=output,
