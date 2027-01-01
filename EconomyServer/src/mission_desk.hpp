@@ -234,6 +234,11 @@ public:
         return {{"accepted",true},{"receipt",history.at(id)}};
     }
     void project(json& rows,const json& pilots) const {
+        if(rows.contains("Campaigns") && titles.contains("campaigns"))for(auto& row:rows["Campaigns"]){
+            const auto key=row.at(0).get<std::string>();
+            row[0]=titles.at("campaigns").value(key,key);
+            if(titles.at("missions").contains(key))row[2]=titles.at("missions").at(key).value(row.at(2).get<std::string>(),row.at(2).get<std::string>());
+        }
         auto& flights=rows["Missions"];
         auto& seats=rows["Aircrew"];
         for(auto& f:flights){

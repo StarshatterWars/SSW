@@ -47,12 +47,26 @@ with tempfile.TemporaryDirectory() as tmp:
     with running(exe,data,state) as call:
         call("/v1/commands",dict(action="bootstrap_npc",format="SSW-UE-NPC-1",sourceId="audit",handoffId="fixture",snapshot=json.loads(fixture.read_bytes())))
         future=int(time.time())+900
-        for c in "234":
+        for c in ("3","4","5","03","Operation Firestorm","Operation Nightfall"):
+            call(base+"create",dict(pilotId="outsider",campaignId=c,mode="coop",public=True),403,graduate="outsider")
+        for c in "23":
             call(base+"create",dict(pilotId="public"+c,campaignId=c,mode="coop",public=c!="3",startsAtUtc=future+int(c)),graduate="public"+c)
         assert not call(base+"news",dict(pilotId="cadet"))["bulletins"]
         for alive in [False,True]:
             start("3")
             fly("3001");fly("3002");blocked("3003")
+            call(base+"join",dict(worldId=world,pilotId="outsider"),403,graduate="outsider")
+            def fleet():
+                return request("regional",regional=True,action="fleet_view",region="Borova")["near"]
+            titan=next(r for r in fleet() if "Alliance/3" in r["hulls"])
+            if not alive:
+                for action in ("handoff","accept_handoff","return_fleet"):
+                    extra={}
+                    if action=="return_fleet":
+                        titan["hulls"]["Alliance/3"].update(damage=1,status="destroyed",positionM=titan["positionM"])
+                        extra=dict(hulls=titan["hulls"],positionM=titan["positionM"])
+                    titan=request("regional",regional=True,action=action,id="test-"+action,
+                        formationId=titan["id"],version=titan["version"],region="Borova",worker="test-worker",**extra)["formation"]
             fly("FS_Defend_Titan.json",dict(success=True,titanAlive=alive))
             assert request()["campaign"]["operations"]["titan"]==("saved" if alive else "destroyed")
             fly("3003")
@@ -76,5 +90,6 @@ with tempfile.TemporaryDirectory() as tmp:
         world=saved
         session=call(base+"join",dict(worldId=world,pilotId="host"),graduate="host")["session"]
         assert request()["campaign"]["operations"]["titan"]=="saved"
-        assert call("/campaign-starts",authority=False)["starts"]==[dict(campaignId=c,startsAtUtc=future+int(c)) for c in "24"]
+        assert any(f["hulls"].get("Alliance/3",{}).get("name")=="Titan" for f in fleet())
+        assert call("/campaign-starts",authority=False)["starts"]==[dict(campaignId=c,startsAtUtc=future+int(c)) for c in "2"]
         print("Passed campaign sets 3-5, regional authority, duplicate debriefs, restart, public launcher schedule and private filtering.")

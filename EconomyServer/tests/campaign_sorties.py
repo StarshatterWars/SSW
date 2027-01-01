@@ -19,7 +19,7 @@ def test(exe, data, fixture, state):
     with running(exe, data, state) as call:
         call("/v1/commands", dict(action="bootstrap_npc", format="SSW-UE-NPC-1",
              sourceId="audit", handoffId="fixture", snapshot=json.loads(fixture.read_bytes())))
-        world = call(route+"create", dict(campaignId="3", pilotId="host", mode="coop",
+        world = call(route+"create", dict(campaignId="2", pilotId="host", mode="coop",
                      public=True), graduate="host")["worldId"]
         host = join("host")
         first = dict(missionId="Second Watch", attemptId="a", expectedStep=0)

@@ -37,7 +37,7 @@ def collect(root, port=17881):
         if len(row) == 12:
             row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
-        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Missions","Aircrew")}
+        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Campaigns","Missions","Aircrew")}
     definitions = Request(base+"/v1/universe/definitions", headers=request.headers)
     with http.open(definitions, timeout=5) as response:
         tables = json.load(response)

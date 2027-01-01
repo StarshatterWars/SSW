@@ -18,6 +18,7 @@ public:
     std::vector<std::string> occupied_pilots(const std::string& except);
     std::function<json(const std::string&,const std::string&)> mission_reward;
     std::function<json(const std::string&)> mission_schedule;
+    json manage(const json& command);
     void mission_roster(json& roster);
     void flush(bool closing);
 private:

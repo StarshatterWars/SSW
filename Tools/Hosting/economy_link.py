@@ -19,7 +19,7 @@ import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-READS = ("/status", "/livez", "/readyz")
+READS = ("/campaign-starts", "/status", "/livez", "/readyz")
 COMMAND = "/v1/commands"
 MAX_BODY = 16 << 20
 MAX_REPLY = 128 << 20

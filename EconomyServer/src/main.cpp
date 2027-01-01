@@ -468,6 +468,11 @@ int run(int argc,char** argv){
                 if(stopping.load()){respond(res,{{"error","Service draining"}},503);return;}
                 const auto command=ssw::json::parse(req.body);
                 std::lock_guard guard(admission);
+                if(command.contains("campaignAction")){
+                    try{respond(res,campaigns.manage(command));}
+                    catch(const ssw::TimelineRegistry::Error& e){respond(res,{{"error",e.message}},e.status);}
+                    return;
+                }
                 if(command.contains("delete")) snapshot_flights("");
                 auto result=pilots.moderate(command,definitions.at("worldId").get<std::string>(),token());
                 respond(res,result,result.at("ok").get<bool>()?200:409);

@@ -235,7 +235,7 @@ class SOperations final : public SCompoundWidget
                     +SHorizontalBox::Slot().VAlign(VAlign_Center)[Label(Title(Id)+(Unlocked?TEXT(""):TEXT("  (locked)")))]
                     +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Solo"),[this,Id]{CreateRun(Id,false,false);},Graduate && Unlocked)]
                     +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Invite only"),[this,Id]{CreateRun(Id,true,false);},Graduate && Unlocked)]
-                    +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Public"),[this,Id]{CreateRun(Id,true,true);},Graduate && Unlocked)]);
+                    +SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Public"),[this,Id]{CreateRun(Id,true,true);},Graduate && Unlocked && Index==2)]);
             }
             return;
         }

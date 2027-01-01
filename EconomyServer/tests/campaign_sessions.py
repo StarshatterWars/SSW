@@ -28,7 +28,7 @@ def run(exe, data, fixture, state):
                                   sourceId="audit", handoffId="fixture",
                                   snapshot=json.loads(fixture.read_bytes())))
         free = call("/v1/universe")
-        seed = dict(campaignId="Solus", mode="coop", pilotId=pilot)
+        seed = dict(campaignId="2", mode="coop", pilotId=pilot)
         call(ROUTE+"create", seed, 403, authority=False)
         call(ROUTE+"create", dict(seed, mode="arena"), 400, graduate=pilot)
         call(ROUTE+"create", dict(seed, startsAtUtc=-1), 400, graduate=pilot)
@@ -44,13 +44,13 @@ def run(exe, data, fixture, state):
         initial = json.loads(checkpoint.read_bytes())["payload"]["clock"]
         time.sleep(max(0, start-time.time()) + 1.1)
         assert not listing()["scheduled"] and listing()["online"] == 0
-        assert news()==[{"campaignId":"Solus","startsAtUtc":start}]
+        assert news()==[{"campaignId":"2","startsAtUtc":start}]
         visitor = join(scheduled, wing)
         assert action(scheduled, visitor)["economySeconds"] < initial + .9
         action(scheduled, visitor, "leave")
         print("Scheduled opening, early join refusal and empty-world pause passed.")
         a, b, solo = [call(ROUTE+"create", dict(seed, mode=m), graduate=pilot)["worldId"] for m in ("coop","coop","solo")]
-        assert news()==[{"campaignId":"Solus","startsAtUtc":start}]
+        assert news()==[{"campaignId":"2","startsAtUtc":start}]
         assert len({free["worldId"], a, b, solo}) == 4
         join("../freeverse", pilot, 400)
         join(free["worldId"], pilot, 403)

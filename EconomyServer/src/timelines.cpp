@@ -12,6 +12,21 @@ std::int64_t campaignUtc() {
     return std::chrono::duration_cast<std::chrono::seconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
 }
+bool advertised(const json& meta){
+    return meta.at("mode")=="coop" && meta.value("public",false) && meta.at("campaignId")=="2";
+}
+void deploy_campaign(json& state){
+    const auto campaign=state.at("campaign").at("campaignId");
+        // Campaign opening deployment only. Freeverse and restored runs keep their locations.
+        if(campaign=="3" || campaign=="03" || campaign=="Operation Shining Fortress"){
+            for(auto& group:state.at("formations")){
+                if(group.at("hulls").contains("Alliance/3") && group.at("hulls").at("Alliance/3").at("name")=="Titan"){
+                    group["region"]="Borova";
+                    group["system"]="Borova";
+                }
+            }
+        }
+}
 bool scheduled(const json& meta) {
     return meta.value("startsAtUtc",std::int64_t{0})>campaignUtc();
 }
@@ -166,19 +181,115 @@ std::vector<std::string> TimelineRegistry::occupied_pilots(const std::string& ex
     return ids;
 }
 
+json TimelineRegistry::manage(const json& command){
+    const auto action=label(command,"campaignAction"),ref=label(command,"reference");
+    if((action!="delete" && action!="restart") || ref.size()!=16)throw Error{400,"Invalid campaign control"};
+    std::string id;
+    if(std::filesystem::exists(root_))for(const auto& dir:std::filesystem::directory_iterator(root_)){
+        const auto name=dir.path().filename().string();
+        if(dir.is_symlink() || !dir.is_directory() || name.size()!=64 || !name.starts_with(ref))continue;
+        if(!id.empty())throw Error{409,"Ambiguous campaign"};
+        id=name;
+    }
+    if(id.empty())throw Error{404,"Unknown campaign"};
+    auto run=resolve(id,true);
+    std::scoped_lock lock(newsMutex_,run->mutex,registry_);
+    if(run.use_count()!=2 || run->failed || !run->sessions.empty())
+        throw Error{409,"Campaign is busy"};
+    const auto& meta=run->world.state().at("campaign");
+    if(meta.contains("sortie") || command.at("revision")!=meta.at("revision"))
+        throw Error{409,"Campaign changed or in flight"};
+    const auto archive=root_.parent_path()/"retired-campaigns";
+    std::filesystem::create_directories(archive);
+    const auto retired=archive/(id+"-"+token_());
+    std::shared_ptr<Run> fresh;
+    if(action=="restart"){
+        fresh=std::make_shared<Run>(seed_,run->file);
+        auto& state=fresh->world.state_;
+        universe_.seed(state);
+        state["worldId"]=id;
+        auto& copy=state["campaign"]=json::object();
+        for(auto k:{"schema","campaignId","mode","leader","public","invites","members","revoked","catalogVersion"})
+            if(meta.contains(k))copy[k]=meta.at(k);
+        copy["epoch"]=copy["startsAtUtc"]=campaignUtc();
+        copy["campaignSeconds"]=0;
+        copy["missions"]=json::array();
+        copy["revision"]=meta.at("revision").get<std::uint64_t>()+1;
+        deploy_campaign(state);
+        fresh->dirty=true;
+    }
+    std::filesystem::rename(root_/id,retired);
+    if(fresh){
+        try{std::filesystem::create_directory(root_/id);fresh->save();}
+        catch(...){
+            if(std::filesystem::exists(root_/id))std::filesystem::rename(root_/id,archive/(id+"-failed-"+token_()));
+            std::filesystem::rename(retired,root_/id);
+            throw;
+        }
+        runs_[id]=fresh;
+    }else runs_.erase(id);
+    announcements_.erase(id);
+    newsIndexed_=false;
+    return {{"ok",true},{"reference",ref},{"campaignAction",action}};
+}
+
 void TimelineRegistry::mission_roster(json& roster) {
     std::vector<std::pair<std::string,std::shared_ptr<Run>>> current;
     {
         std::lock_guard guard(registry_);
         current.assign(runs_.begin(),runs_.end());
     }
+    // Include cold campaigns without activating their clocks or granting leases.
+    if(std::filesystem::exists(root_))for(const auto& dir:std::filesystem::directory_iterator(root_)){
+        const auto key=dir.path().filename().string();
+        if(dir.is_symlink() || !dir.is_directory() || key.size()!=64 ||
+           std::any_of(current.begin(),current.end(),[&](const auto& item){return item.first==key;}))continue;
+        try{current.emplace_back(key,resolve(key,true));}catch(const Error&){continue;}
+    }
+    auto& monitor=roster["Campaigns"]=json::array();
     auto& missions=roster["Missions"]=json::array();
     auto& crew=roster["Aircrew"]=json::array();
     for(const auto& [id,run]:current){
         std::lock_guard lock(run->mutex);
         if(run->failed) continue;
         const auto& meta=run->world.state().at("campaign");
-        if(!meta.contains("sortie")) continue;
+        const auto campaign=meta.at("campaignId").get<std::string>();
+        if(run->plan.is_null() && mission_schedule)run->plan=mission_schedule(campaign);
+        const auto& plan=run->plan;
+        const auto seconds=campaign_seconds(meta,campaignUtc());
+        std::string next,remaining,progress;
+        if(plan.is_object()){
+            json done=json::object();
+            for(const auto& leg:meta.at("missions")){
+                const auto key=leg.at("missionId").get<std::string>();
+                done[plan.at("ids").value(key,key)]=true;
+                for(const auto& skip:leg.value("bypassed",json::array()))done[skip.get<std::string>()]=true;
+            }
+            size_t count=0;
+            for(const auto& item:plan.at("order")){
+                const auto key=item.get<std::string>();
+                if(done.contains(key)){++count;continue;}
+                if(!next.empty())continue;
+                next=plan.at("titles").value(key,key);
+                const auto gate=sets::gate(key,meta);
+                auto goals=gate.value("objectives",json::array()),met=gate.value("completedObjectives",json::array());
+                if(key=="2204"){
+                    goals={"Minefield A","Minefield B","Minefield C","Minefield D","Minefield E","Udel 805"};
+                    met=meta.value("trellisResults",json::array());
+                }
+                for(const auto& goal:goals)if(std::find(met.begin(),met.end(),goal)==met.end())
+                    remaining+=(remaining.empty()?"":", ")+goal.get<std::string>();
+            }
+            progress=std::to_string(count)+"/"+std::to_string(plan.at("order").size());
+        }
+        const bool flying=meta.contains("sortie");
+        const std::string phase=scheduled(meta)?"Scheduled":flying?"In flight":next.empty()?"Story complete":
+            !meta.contains("clockAnchorUtc") || seconds>=meta.value("holdAtSeconds",seconds+1)?"Waiting":"Running";
+        monitor.push_back({campaign,id.substr(0,16),flying?meta.at("sortie").at("missionId"):json(""),0,0,0,"",
+            advertised(meta)?"Public":meta.at("mode")=="solo"?"Solo":"Invite only",phase,seconds,progress,next,remaining,
+            meta.value("operations",json::object()).value("titan",""),meta.at("revision"),
+            !flying && run->sessions.empty()?"Offline":"Busy"});
+        if(!flying)continue;
         const auto& flight=meta.at("sortie");
         const auto now=Clock::now();
         const auto ref=id.substr(0,16)+"/"+flight.at("attemptId").get<std::string>();
@@ -199,6 +310,8 @@ void TimelineRegistry::mission_roster(json& roster) {
         };
         for(const auto& slot:flight.at("slots")) add(slot,false);
         if(flight.contains("support")) for(const auto& slot:flight.at("support")) add(slot,true);
+        auto& row=monitor.back();
+        row[3]=active;row[4]=ai;row[5]=lost;row[6]=ref;
         missions.push_back({flight.at("missionId"),meta.at("campaignId"),active,ai,lost,offline,ref,
             flight.contains("reward")?flight.at("reward").at("BaseCredits"):json(nullptr)});
     }
@@ -222,7 +335,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                 if (run->failed) continue;
                 const auto& meta=run->world.state().at("campaign");
                 if (op=="news") {
-                    if (meta.at("mode")=="coop" && meta.value("public",false) && meta.contains("startsAtUtc"))
+                    if (advertised(meta) && meta.contains("startsAtUtc"))
                         announcements_[id]={{"campaignId",meta.at("campaignId")},{"startsAtUtc",meta.at("startsAtUtc")}};
                     std::lock_guard guard(registry_);
                     if (run.use_count()==2 && run->sessions.empty() && !run->dirty) runs_.erase(id);
@@ -231,7 +344,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                 const auto& members=meta.at("members");
                 const bool mine=std::find(members.begin(),members.end(),pilot)!=members.end();
                 const auto blocked=meta.value("revoked",json::array());
-                const bool open=meta.at("mode")=="coop" && meta.value("public",false) &&
+                const bool open=advertised(meta) &&
                     std::find(blocked.begin(),blocked.end(),pilot)==blocked.end();
                 const auto invites=meta.value("invites",json::array());
                 const bool invited=std::find(invites.begin(),invites.end(),pilot)!=invites.end();
@@ -288,6 +401,8 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (!session.empty() || input.contains("worldId")) throw Error{400,"New run requires a fresh identity"};
         const auto mode=label(input,"mode"),leader=label(input,"pilotId"),campaign=label(input,"campaignId");
         if (mode!="solo" && mode!="coop") throw Error{400,"Unknown campaign mode"};
+        if(input.value("public",false) && (campaign!="2" || mode!="coop"))
+            throw Error{403,"Public registration is open only for Operation Highland"};
         const auto id=token_();
         check_id(id);
         const auto nowUtc=campaignUtc();
@@ -306,6 +421,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             {"public",mode=="coop" && input.value("public",false)},{"invites",json::array()},
             {"members",json::array({leader})},{"epoch",epoch},{"startsAtUtc",epoch},{"catalogVersion",universe_.clock(epoch).at("catalogVersion")},
             {"campaignSeconds",0},{"missions",json::array()},{"revision",0}};
+        deploy_campaign(state);
         std::filesystem::create_directories(root_);
         if (!std::filesystem::create_directory(root_/id)) throw Error{409,"Run already exists"};
         run->dirty=true;
@@ -339,7 +455,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (std::find(members.begin(),members.end(),pilot)==members.end()) {
             auto invite=std::find(invites.begin(),invites.end(),pilot);
             if (std::find(blocked.begin(),blocked.end(),pilot)!=blocked.end() ||
-                meta.at("mode")!="coop" || (!meta.value("public",false) && invite==invites.end()))
+                meta.at("mode")!="coop" || (!advertised(meta) && invite==invites.end()))
                 throw Error{403,"Membership required"};
             if (members.size()>=seats) throw Error{409,"Campaign full"};
             if (invite!=invites.end()) invites.erase(invite);
@@ -643,7 +759,18 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (meta.contains("sortieHistory")) for (const auto& row:meta.at("sortieHistory"))
             if (row.at("attemptId")==attempt) throw Error{409,"Sortie closed"};
         json operations;
-        if(input.contains("operationResult"))operations=sets::report(meta,plan,mission,input.at("operationResult"));
+        if(input.contains("operationResult")){
+            operations=sets::report(meta,plan,mission,input.at("operationResult"));
+            if(operations.contains("titan") && !meta.value("operations",json::object()).contains("titan")){
+                bool alive=false;
+                for(const auto& group:state.at("formations"))
+                    if(group.at("hulls").contains("Alliance/3") && group.at("hulls").at("Alliance/3").at("name")=="Titan")
+                        alive=true;
+                if(alive!=input.at("operationResult").at("titanAlive").get<bool>() ||
+                   (!alive && !state.at("losses").contains("Alliance/3")))
+                    throw Error{409,"Commit the Titan fleet checkpoint before debrief"};
+            }
+        }
         auto results=cleared;
         if(input.contains("trellisResults")){
             const auto& facts=input.at("trellisResults");

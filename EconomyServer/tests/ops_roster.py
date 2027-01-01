@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
                  principal="EOS:"+uid),regional=True)
         def sortie(leader,wing):
             route="/v2/campaigns/"
-            run=call(route+"create",dict(campaignId="3",pilotId=leader,mode="coop",public=True),graduate=leader)["worldId"]
+            run=call(route+"create",dict(campaignId="2",pilotId=leader,mode="coop",public=True),graduate=leader)["worldId"]
             sessions=[call(route+"join",dict(worldId=run,pilotId=name),graduate=name)["session"] for name in (leader,wing)]
             call(route+"sortie",dict(worldId=run,missionId="Patrol",attemptId="1",expectedStep=0,aircraft=["A","B","C"]),session=sessions[0])
             return run,sessions

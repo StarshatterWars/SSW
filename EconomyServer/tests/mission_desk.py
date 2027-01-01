@@ -38,7 +38,7 @@ def check(exe):
             assert not sync("accept", id="wrong", **local)["mission"]["accepted"]
             campaign = "/v2/campaigns/"
             run = call(campaign+"create", dict(campaignId="3", pilotId=key, mode="coop",
-                       public=True), graduate=key)["worldId"]
+                       public=False), graduate=key)["worldId"]
             host = call(campaign+"join", dict(worldId=run, pilotId=key), graduate=key)["session"]
             sortie = dict(worldId=run, missionId="Second Watch", attemptId="a", expectedStep=0, aircraft=["F1"],ready=[])
             call(campaign+"sortie", sortie, 409, session=host)

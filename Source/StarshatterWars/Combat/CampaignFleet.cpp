@@ -23,6 +23,7 @@
 #include "ShipDesignRegistry.h"
 #include "Drive.h"
 #include "Power.h"
+#include "CampaignWorker.inl"
 
 FSSWCampaignFleetChanged& FCampaignFleet::Changed(){static FSSWCampaignFleetChanged Event;return Event;}
 void FCampaignFleet::Notify(){if(IsInGameThread())Changed().Broadcast();}
@@ -347,6 +348,7 @@ void FCampaignFleet::CommitObjectives(Campaign& Story,Mission& Assignment)
   for(int32 E=0;E<Assignment.GetElements().size();++E)if(auto* Target=Assignment.GetElements()[E];Target && Target->GetName()==Objective->GetTargetName())
       ClearMinefield(Story.GetPersistentFleet(),MinefieldKey(*Target),true,true);
  }
+ CampaignWorker::Commit(Story,Assignment,bPrimary,bWon);
 }
 
 bool FCampaignFleet::CanMove(Ship& Vessel)
