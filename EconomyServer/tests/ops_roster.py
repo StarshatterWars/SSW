@@ -21,6 +21,15 @@ with tempfile.TemporaryDirectory() as tmp:
         assert set(definitions)=={"worldId","agents","oob"}
         assert definitions["agents"]==json.loads((pkg.DATA/"Agents/agents.json").read_bytes())
         assert definitions["oob"]=={p.stem:json.loads(p.read_bytes()) for p in (pkg.DATA/"Campaigns/OOB").glob("*.json")}
+        stamp = call("/v1/universe")
+        belt = json.loads((pkg.DATA/"Galaxy/asteroid_fields.json").read_bytes())["Jarnell Outer Belt"]
+        field = belt["id"]
+        claim = dict(action="extract_asteroid",id="ops-test",worldId=world,
+                     catalogVersion=stamp["catalogVersion"],asteroidDay=stamp["asteroidDay"],
+                     fieldId=field,rock=0,expectedRemaining=1.,fraction=.25)
+        reply = call("/v1/commands",claim)
+        assert reply["remaining"]==.75
+        call("/v1/commands",dict(claim,id="ops-empty",rock=1,fraction=1.))
         packet = collect(state,urlsplit(call.endpoint).port)
         target = state/"status.json"
         publish(target,packet)
@@ -33,6 +42,13 @@ with tempfile.TemporaryDirectory() as tmp:
         print(counts)
         for k in ("Sites","Systems","Regions","Farcasters","Fields"):
             assert counts[k]==snapshot["catalog"]["asteroidFields" if k=="Fields" else k.lower()]
+        rocks = {r[0]:r for r in tables["Rocks"] if r[1]==field}
+        assert len(rocks)==len(belt["rocks"])
+        assert counts["Rocks"]==sum(f[3] for f in tables["Fields"])
+        assert rocks[0][3:7]==["Partial",reply["grade"],.75,reply["radiusScale"]]
+        assert rocks[0][7]==belt["rocks"][0][3]*.75
+        assert rocks[1][3]=="Depleted" and rocks[1][5:8]==[0,0,0]
+        assert rocks[2][3]=="Full" and rocks[2][5:7]==[1,1]
         assert counts["Agents"]==len(json.loads((pkg.DATA/"Agents/agents.json").read_bytes()))>0
         groups = {g[1]:g for g in tables["Groups"]}
         assert len(groups)==counts["Groups"]>0

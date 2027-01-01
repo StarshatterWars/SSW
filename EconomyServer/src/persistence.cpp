@@ -327,8 +327,18 @@ json Universe::roster(const json& state,std::int64_t utc)const{
         result["Sites"].push_back({s.at("name"),s.at("kind"),s.at("system"),s.at("region"),owner});
     }
     const auto day=clock(utc).at("asteroidDay").get<std::int64_t>();
+    auto& rocks=result["Rocks"]=json::array();
     for(const auto& [id,f]:fields_.items()){
         const auto p=pressure(state,id,day);
+        const auto* changes=state.contains("beltDay") && state.at("beltDay")==day &&
+            state.at("beltRemaining").contains(id)?&state.at("beltRemaining").at(id):nullptr;
+        for(std::size_t i=0;i<belt_size(id);++i){
+            const double left=changes?changes->value(std::to_string(i),1.):1.;
+            const auto& rock=f.at("rocks").at(i);
+            rocks.push_back({i,id,f.at("region"),left==0.?"Depleted":left==1.?"Full":"Partial",
+                grade(f,i,p.at("stress")),left,std::cbrt(left),rock.at(3).get<double>()*left,
+                rock.at(0),rock.at(1),rock.at(2),day});
+        }
         result["Fields"].push_back({id,f.at("system"),f.at("region"),belt_size(id),p.at("stress"),p.at("used"),f.at("products")});
     }
     if(state.contains("formations"))for(const auto& [id,f]:state.at("formations").items()){
