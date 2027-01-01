@@ -58,6 +58,8 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 - [x] Terminate a Linux worker mid-lease and recover on a second process. Repeat with two headless Unreal automation workers. Verify real timeout, prior-owner rejection, losses and return to universe authority.
 - [x] Repeat with two packaged dedicated servers running a scripted combat simulation. Direct structural hits exercise persistence. Automated weapon engagements and production worker routing remain separate checks.
 
+- [ ] Add a Customs/Police Zodiac variant with three separate holding cells in the aft cabin and flashing red and blue exterior police lights. Verify access to all three cells and check light visibility from outside the ship.
+
 ## 4. Mining
 
 - [x] Register permanent fields with stable seeds, layout versions and rock indices. Preserve existing layouts when renaming regions.
