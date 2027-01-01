@@ -374,7 +374,8 @@
     "PoliceWarrant": "The Gate Collector",
     "CustomsTrace": "False Manifest",
     "CustomsEscort": "Chain of Custody",
-    "CustomsRecovery": "Silent Witness"
+    "CustomsRecovery": "Silent Witness",
+    "CustomsTrafficStop": "Traffic Stop"
   },
   "missionStartSeconds": {
     "1": {},

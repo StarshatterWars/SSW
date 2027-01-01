@@ -158,7 +158,7 @@ FString ShipVisualCatalog::DefinitionName(const FString& DesignName, const FStri
 FString ShipVisualCatalog::CanonicalClassPath(const FString& DesignName, const FString& ModelName)
 {
     const FString Definition = DefinitionName(DesignName, ModelName);
-    if (Definition == TEXT("Prospector") || Definition == TEXT("CrewShuttle") || Definition == TEXT("ZodiacCargo")) return ClassPath(TEXT("Zodiac"));
+    if (Definition == TEXT("Prospector") || Definition == TEXT("CrewShuttle") || Definition == TEXT("ZodiacPolice") || Definition == TEXT("ZodiacCargo")) return ClassPath(TEXT("Zodiac"));
     if (Definition == TEXT("Rockhopper")) return ClassPath(TEXT("CargoA"));
     return ClassPath(Definition);
 }
@@ -168,7 +168,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
     Names.AddUnique(DefinitionName(DesignName, ModelName));
     Names.AddUnique(DesignName);
     if (DesignName.Equals(TEXT("Rockhopper"))) Names.AddUnique(TEXT("CargoA"));
-    if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) Names.AddUnique(TEXT("Zodiac"));
+    if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacPolice")) || DesignName.Equals(TEXT("ZodiacCargo"))) Names.AddUnique(TEXT("Zodiac"));
     if (Names[0] == TEXT("AsteroidBase") || Names[0] == TEXT("MiningStation")) Names.AddUnique(TEXT("FreightXfer"));
     if (DesignName.Equals(TEXT("BerentsMedical"))) Names.AddUnique(TEXT("Berents"));
     // A legacy model alias must never substitute the Avenger fighter for a light carrier.
@@ -197,7 +197,7 @@ FString ShipVisualCatalog::IconFolder(const FString& DesignName)
     if (DesignName.Equals(TEXT("Varkesh")) || DesignName.Equals(TEXT("VarkeshFCL"))) return TEXT("Dragon");
     if (DesignName.Equals(TEXT("GOD"))) return TEXT("Relay1");
     if (DesignName.Equals(TEXT("Shipyard"))) return TEXT("Station1");
-    if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");
+    if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacPolice")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");
     if (DesignName.Equals(TEXT("Rockhopper"))) return TEXT("CargoA");
     if (DesignName.Equals(TEXT("BerentsMedical"))) return TEXT("Berents");
     if (DesignName.Equals(TEXT("BaikalMedical"))) return TEXT("Baikal");

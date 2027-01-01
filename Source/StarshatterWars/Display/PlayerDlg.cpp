@@ -1424,6 +1424,7 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
         const auto* Catalog=WeakInstance.IsValid()?WeakInstance->GetSubsystem<UAgentCatalogSubsystem>():nullptr;
         return Catalog?Catalog->GetCurrentOperationName():INVTEXT("Unassigned");
     }));
+    AddStat(INVTEXT("Enforcement"), FText::AsNumber(Pilot.EnforcementStanding));
     AddStat(INVTEXT("Team score"), TAttribute<FText>::CreateLambda([]()
     {
         auto* Active = Campaign::GetCampaign();

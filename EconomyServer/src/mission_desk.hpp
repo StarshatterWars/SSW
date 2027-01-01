@@ -1,4 +1,5 @@
 #pragma once
+#include "TrafficStop.h"
 #include <random>
 #include <cmath>
 #include <set>
@@ -43,7 +44,7 @@ class MissionDesk {
         const int type=hull.at("ShipType").get<int>();
         const double capacity=hull.at("CargoCapacity").at("Tonnes");
         return capacity>=r.at("CargoTonnes").get<double>() && (role=="any" ||
-            (role=="fighter" && (type&6)) || (role=="shuttle" && ((type&8) || hull.at("Category")=="Transport")) ||
+            (role=="police" && design=="ZodiacPolice") || (role=="fighter" && (type&6)) || (role=="shuttle" && ((type&8) || hull.at("Category")=="Transport")) ||
             (role=="freighter" && capacity>=5) || (role=="mining" &&
             (design.find("Prospector")!=std::string::npos || design.find("Rockhopper")!=std::string::npos)));
     }
@@ -211,6 +212,36 @@ public:
             // These fields are supplied only by the authenticated simulation worker.
             if(cmd.at("hull")!=job.at("hull") || cmd.at("step").get<int>()!=job.at("step").get<int>()+1)
                 return fail("Stale objective or wrong hull");
+            if(job.at("kind")=="TrafficStop" && op!="failed"){
+                using namespace traffic;
+                State stop;
+                if(job.contains("inspection")){
+                    const auto& saved=job.at("inspection");
+                    stop={Phase(saved.at("phase").get<int>()),saved.at("clearMask"),saved.at("scanning"),
+                          saved.at("held"),saved.at("pursuit")};
+                }
+                if(op=="progress"){
+                    const auto& event=cmd.at("objectives");
+                    Sample sample{event.at("slot"),event.at("metres"),event.at("powered"),
+                                  event.at("harmed"),event.at("seconds")};
+                    if(sample.slot < -1 || sample.slot > 2 || sample.metres < 0 ||
+                       !(sample.seconds > 0 && sample.seconds <= 1)) return fail("Invalid scan interval");
+                    Advance(stop,job.at("seed").get<unsigned>(),sample);
+                    job["inspection"]={{"phase",int(stop.phase)},{"clearMask",stop.clearMask},
+                        {"scanning",stop.scanning},{"held",stop.held},{"pursuit",stop.pursuit}};
+                    if(stop.phase==Phase::Harm || stop.phase==Phase::Escape){
+                        job["outcome"]="failed";
+                        job["reason"]=stop.phase==Phase::Harm?"Protected transport damaged":"Smuggler escaped";
+                        state["enforcement"]=Standing(state.value("enforcement",0),stop.phase);
+                        history[id]=job;
+                        state.erase("active");
+                        return {{"accepted",true},{"receipt",history.at(id)}};
+                    }
+                }else if(op=="complete" && (stop.phase!=Phase::Return || !cmd.value("recovered",false) ||
+                                            cmd.at("deliveredPermille")!=1000)){
+                    return fail("Interdiction and recovery required");
+                }
+            }
             if(op=="progress"){
                 if(cmd.at("objectives").dump().size()>8192) return fail("Objective payload too large");
                 job["objectives"]=cmd.at("objectives");job["step"]=cmd.at("step");
@@ -225,6 +256,8 @@ public:
                 job["award"]=job.at("credits").get<std::int64_t>()*fraction/1000+
                     (elapsed<=r.at("TimeBonusSeconds").get<int>()?r.at("TimeBonusCredits").get<int>():0)+
                     (cmd.at("recovered").get<bool>()?r.at("RecoveryBonusCredits").get<int>():0);
+                if(job.at("kind")=="TrafficStop")
+                    state["enforcement"]=traffic::Standing(state.value("enforcement",0),traffic::Phase::Return);
                 job["outcome"]="completed";
                 state["unpaid"][id]=job.at("award");
             } else return fail("Unknown operation");

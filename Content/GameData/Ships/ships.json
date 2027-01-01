@@ -143061,5 +143061,1485 @@
     ],
     "Skin": [],
     "CollisionRadius": 660
+  },
+  {
+    "Row": "ZodiacPolice",
+    "ShipName": "ZodiacPolice",
+    "DisplayName": "Police Zodiac",
+    "Abrv": "LCA",
+    "Description": "Police and customs patrol Zodiac. Powered sensors check cargo manifests and transmit stop orders during Farcaster inspections.",
+    "Model": "Zodiac",
+    "ShipClass": "LCA",
+    "ShipEmpire": "All",
+    "Category": "Fighter",
+    "CockpitName": "FalconPit",
+    "BeautyName": "",
+    "HudIconName": "ZodiacHud",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 12,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 16
+    },
+    "BaseCost": 45900,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 2,
+    "ShipType": 8,
+    "Hidden": false,
+    "Scale": 0.1125,
+    "ExplosionScale": 0,
+    "Mass": 87,
+    "Vlimit": 250,
+    "Agility": 25,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 350,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 0.005,
+    "AutoRoll": 0,
+    "CL": 0.004999999888241291,
+    "CD": 9.999999747378752e-05,
+    "Stall": 0.4000000059604645,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 7,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 5250,
+    "Secret": false,
+    "RepairAuto": false,
+    "RepairScreen": false,
+    "WepScreen": false,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 2800,
+      "Y": 2800,
+      "Z": 2800
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -168.74999552965164,
+      "Z": 16.874999552965164
+    },
+    "BridgeVec": {
+      "X": 0,
+      "Y": 16.312499567866325,
+      "Z": 2.4749999344348907
+    },
+    "Power": [
+      {
+        "DesignName": "",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 80,
+        "Fuel": 0,
+        "Size": 32,
+        "Hull": 0.5,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
+    "Drive": [
+      {
+        "Name": "Plasma Drive",
+        "Abbrev": "DRIVE",
+        "DesignName": "Plasma Drive",
+        "Type": "PLASMA",
+        "Thrust": 45,
+        "Augmenter": 0,
+        "DriveScale": 0.75,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": -80
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "ExplosionType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bShowTrail": true,
+        "Ports": [
+          {
+            "PointName": "Drive_0",
+            "SocketName": "",
+            "Location": {
+              "X": -35.77499905228615,
+              "Y": -2.2499999403953552,
+              "Z": 1.1249999701976776
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 0.75,
+            "TrailScale": 0.75,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_1",
+            "SocketName": "",
+            "Location": {
+              "X": -35.77499905228615,
+              "Y": 2.2499999403953552,
+              "Z": 1.1249999701976776
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 0.75,
+            "TrailScale": 0.75,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Quantum": [],
+    "Farcaster": [],
+    "Thruster": [
+      {
+        "Type": "PLASMA",
+        "Thrust": 100,
+        "ThrusterScale": 0.5,
+        "DesignName": "Thruster",
+        "Location": {
+          "X": 0,
+          "Y": -20,
+          "Z": 128
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "Ports": [
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": -4.9499998688697815,
+              "Z": -3.1499999165534973
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 0,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": 4.9499998688697815,
+              "Z": -3.1499999165534973
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 0,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port",
+            "SocketName": "None",
+            "Location": {
+              "X": -18.56249950826168,
+              "Y": -4.9499998688697815,
+              "Z": -3.1499999165534973
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 0,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port",
+            "SocketName": "None",
+            "Location": {
+              "X": -18.56249950826168,
+              "Y": 4.9499998688697815,
+              "Z": -3.1499999165534973
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 0,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": -21.712499424815178,
+              "Z": -1.2374999672174454
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 68,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": -21.487499430775642,
+              "Z": -3.0374999195337296
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 68,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": 21.487499430775642,
+              "Z": -3.0374999195337296
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 132,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 0.8999999761581421,
+              "Y": 21.712499424815178,
+              "Z": -1.2374999672174454
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 132,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -17.887499526143074,
+              "Y": -21.712499424815178,
+              "Z": -1.2374999672174454
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 136,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -17.887499526143074,
+              "Y": -21.487499430775642,
+              "Z": -3.0374999195337296
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 136,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -17.887499526143074,
+              "Y": 21.487499430775642,
+              "Z": -3.0374999195337296
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 72,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -17.887499526143074,
+              "Y": 21.712499424815178,
+              "Z": -1.2374999672174454
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 72,
+            "PortScale": 0.5,
+            "FlareScale": 0.5,
+            "TrailScale": 0.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Navlight": [
+      {
+        "Name": "Navigation Lights",
+        "Abbrev": "NAV",
+        "DesignName": "Navigation Lights",
+        "Scale": 1,
+        "Period": 0.5,
+        "Beacons": [
+          {
+            "Name": "Port",
+            "Location": {
+              "X": 1.3499999642372131,
+              "Y": -21.374999433755875,
+              "Z": -0.22499999403953552
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "RED",
+            "Color": {
+              "R": 1,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 1250,
+            "Radius": 100,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Starboard",
+            "Location": {
+              "X": 1.3499999642372131,
+              "Y": 21.374999433755875,
+              "Z": -0.22499999403953552
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "GREEN",
+            "Color": {
+              "R": 0,
+              "G": 1,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 1250,
+            "Radius": 100,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0.25
+          },
+          {
+            "Name": "Aft",
+            "Location": {
+              "X": -34.1999990940094,
+              "Y": 0,
+              "Z": 1.6874999552965164
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 1250,
+            "Radius": 100,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
+    "FlightDeck": [],
+    "LandingGear": [
+      {
+        "Name": "Undercarriage",
+        "Abbrev": "Gear",
+        "DesignName": "",
+        "GearItems": [
+          {
+            "ModelName": "ZGearRight",
+            "Start": {
+              "X": 44,
+              "Y": -25,
+              "Z": -10
+            },
+            "End": {
+              "X": 74,
+              "Y": -60,
+              "Z": -10
+            }
+          },
+          {
+            "ModelName": "ZGearLeft",
+            "Start": {
+              "X": -44,
+              "Y": -25,
+              "Z": -10
+            },
+            "End": {
+              "X": -74,
+              "Y": -60,
+              "Z": -10
+            }
+          },
+          {
+            "ModelName": "ZGearRight",
+            "Start": {
+              "X": 44,
+              "Y": -25,
+              "Z": -128
+            },
+            "End": {
+              "X": 74,
+              "Y": -60,
+              "Z": -128
+            }
+          },
+          {
+            "ModelName": "ZGearLeft",
+            "Start": {
+              "X": -44,
+              "Y": -25,
+              "Z": -128
+            },
+            "End": {
+              "X": -74,
+              "Y": -60,
+              "Z": -128
+            }
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Weapon": [
+      {
+        "WeaponType": "Vulcan Cannon",
+        "Name": "Main Cannon",
+        "Abbrev": "Guns",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": -10,
+          "Z": 110
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -38,
+            "Y": -21,
+            "Z": 191
+          },
+          {
+            "X": -30,
+            "Y": -22,
+            "Z": 203
+          },
+          {
+            "X": 30,
+            "Y": -22,
+            "Z": 203
+          },
+          {
+            "X": 38,
+            "Y": -21,
+            "Z": 191
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "WeaponType": "LCA Turret",
+        "Name": "Turret",
+        "Abbrev": "Turret",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 74,
+          "Z": -189
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "AzimuthRadians": 3.141592653589793,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -16,
+            "Y": 0,
+            "Z": 148
+          },
+          {
+            "X": 16,
+            "Y": 0,
+            "Z": 148
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "",
+        "Ranges": [
+          25000,
+          50000,
+          75000
+        ],
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 100
+        },
+        "Size": 32,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "NavSys": [
+      {
+        "DesignName": "",
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 60
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Computer": [
+      {
+        "Name": "Avionics Package",
+        "Abbrev": "HUD",
+        "DesignName": "Avionics",
+        "Type": "AVIONICS",
+        "Location": {
+          "X": 20,
+          "Y": 0,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "Name": "Flight Computer",
+        "Abbrev": "Flight",
+        "DesignName": "Flight",
+        "Type": "FLIGHT",
+        "Location": {
+          "X": -20,
+          "Y": 0,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.20000000298023224,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "Name": "Tactical Computer",
+        "Abbrev": "Tact",
+        "DesignName": "Tactical",
+        "Type": "TACTICAL",
+        "Location": {
+          "X": -1,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 0.6,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      },
+      {
+        "Name": "Communications Computer",
+        "Abbrev": "Comm",
+        "DesignName": "Communications",
+        "Type": "COMMUNICATIONS",
+        "Location": {
+          "X": 1,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 0.6,
+        "HullFactor": 0.5,
+        "SourceIndex": 0,
+        "SourceFile": "GameData/Ships/ships.json"
+      }
+    ],
+    "Shield": [],
+    "Squadron": [],
+    "DeathSpiral": [
+      {
+        "Time": 1.2000000476837158,
+        "Explosions": [
+          {
+            "Time": 0.5,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -28
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 1,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": -10,
+              "Y": 10,
+              "Z": 30
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -12
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_BURST",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -12
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          }
+        ],
+        "Debris": [],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Map": [
+      {
+        "SpriteName": "z_map0",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map1",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map2",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map3",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map4",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map5",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map6",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "SpriteName": "z_map7",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      }
+    ],
+    "Skin": [
+      {
+        "Name": "Green",
+        "Cells": [
+          {
+            "CellIndex": -1,
+            "MaterialName": "Main",
+            "TextureName": "Zodiac_D2",
+            "AuxTextureName": "",
+            "SpecularTextureName": "Zodiac_S",
+            "BumpTextureName": "Zodiac_B",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 0.21223075687885284,
+              "G": 0.21223075687885284,
+              "B": 0.21223075687885284,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 0.6038273572921753,
+              "G": 0.6038273572921753,
+              "B": 0.6038273572921753,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 0,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "SpecularPower": 20,
+            "BumpScale": 2,
+            "bHasAmbientColor": true,
+            "bHasDiffuseColor": true,
+            "bHasSpecularColor": true,
+            "bHasEmissiveColor": true,
+            "bHasSpecularPower": true,
+            "bHasBumpScale": true,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/MI_Zodiac_Green_Main.MI_Zodiac_Green_Main"
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Zodiac.def"
+      },
+      {
+        "Name": "Naval Blue",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Naval_Blue.MI_Zodiac_Naval_Blue",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Arctic White",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Arctic_White.MI_Zodiac_Arctic_White",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Gunmetal",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Gunmetal.MI_Zodiac_Gunmetal",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Desert Sand",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Desert_Sand.MI_Zodiac_Desert_Sand",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Forest Green",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Forest_Green.MI_Zodiac_Forest_Green",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Rescue Orange",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Rescue_Orange.MI_Zodiac_Rescue_Orange",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Crimson",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Crimson.MI_Zodiac_Crimson",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      },
+      {
+        "Name": "Midnight",
+        "SourceFile": "skins.json",
+        "Cells": [
+          {
+            "MaterialName": "Main_003",
+            "CellIndex": -1,
+            "UnrealMaterial": "/Game/Materials/Ships/Skins/Starter/MI_Zodiac_Midnight.MI_Zodiac_Midnight",
+            "TextureName": "",
+            "AuxTextureName": "",
+            "SpecularTextureName": "",
+            "BumpTextureName": "",
+            "EmissiveTextureName": "",
+            "AmbientColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "DiffuseColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "EmissiveColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "SpecularPower": 1,
+            "BumpScale": 1,
+            "bHasAmbientColor": false,
+            "bHasDiffuseColor": false,
+            "bHasSpecularColor": false,
+            "bHasEmissiveColor": false,
+            "bHasSpecularPower": false,
+            "bHasBumpScale": false
+          }
+        ]
+      }
+    ],
+    "CollisionRadius": 173.98605346679688
   }
 ]

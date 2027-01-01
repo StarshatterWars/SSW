@@ -1,4 +1,5 @@
 #include "DynamicMissionAI.h"
+#include "../../../EconomyServer/include/TrafficStop.h"
 #include "../Mission/JanekOperations.h"
 #include "Computer.h"
 #include "QuantumDrive.h"
@@ -54,6 +55,7 @@ const FPlayerHangarShip* Hull(const FS_PlayerGameInfo& P,const Object& Rule,FTex
  const FString Role=Rule->GetStringField(TEXT("HullRole"));const double Cargo=Rule->GetNumberField(TEXT("CargoTonnes"));const FPlayerHangarShip* First=nullptr;
  for(const auto& H:P.HangarShips)
  {
+  if(Role==TEXT("police") && H.Design!=FName(TEXT("ZodiacPolice")))continue;
   if(H.bLost || H.bAssigned)continue;const auto* D=ShipDesignRegistry::Find(H.Design);FText Why;if(!D || !ShipyardAI::Eligible(P,*D,Why))continue;
   const bool Fighter=(D->ShipType&6)!=0,Shuttle=(D->ShipType&8)!=0;
   const bool Miner=H.Design.ToString().Contains(TEXT("Prospector")) || H.Design.ToString().Contains(TEXT("Rockhopper"));
@@ -86,7 +88,7 @@ bool IsWatchRoute(const FString& Kind)
 
 bool RequiresLocalRoute(const FString& Kind)
 {
- return IsWatchRoute(Kind) || Kind==TEXT("Salvage") || Kind==TEXT("Bounty");
+ return Kind==TEXT("TrafficStop") || IsWatchRoute(Kind) || Kind==TEXT("Salvage") || Kind==TEXT("Bounty");
 }
 
 bool HasWarrantKill(const Ship& PilotShip, const FString& Target)
@@ -110,6 +112,7 @@ FString ContractRoute(const FString& Kind)
  if(Kind==TEXT("RelayRepair"))return TEXT("Remote repair: hold within 1 km of the satellite hull for 5 s with communications on, verify the signal for 3 s, then return to your launch dock or departure fix.");
  if(Kind==TEXT("RelayCalibration"))return TEXT("Three relay holds, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("SignalTrace"))return TEXT("Two bearings, transmitter, then recover at the launch dock or return to the departure fix if already airborne.");
+ if(Kind==TEXT("TrafficStop"))return TEXT("Scan inbound traffic, stop the runner within 90 s and recover. Any transport hull damage fails the assignment.");
  if(Kind==TEXT("Bounty"))return TEXT("Intercept the marked outlaw. Confirm a personal gun or missile kill, then return to the launch dock or departure fix.");
  if(Kind==TEXT("Salvage"))return TEXT("Bring a shuttle with 0.05 t free. Hold within 500 m of the wreck for 5 seconds. Return the recorder to the launch dock or departure fix.");
  if(Kind==TEXT("Recon"))return TEXT("Visit four marked reconnaissance points in order.");
@@ -240,7 +243,7 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
  Out.Sitrep=Policy->TryGetStringField(TEXT("Briefing"),Brief) ? Brief+TEXT("\n\n")+Out.Objective : Out.Objective;
  // A generic recon recording gives the wrong orders for a remote repair.
  if(Kind==TEXT("RelayRepair"))Out.BriefingVoiceOver=Brief+TEXT("\n\n")+ContractRoute(Kind);
- Out.MissionType=Kind==TEXT("Salvage")?EMissionType::TRANSPORT:Kind==TEXT("Bounty")?EMissionType::INTERCEPT:IsWatchRoute(Kind) || Kind==TEXT("Recon")?EMissionType::RECON:Kind==TEXT("Survey")?EMissionType::SCOUT:Kind==TEXT("Intercept")?EMissionType::INTERCEPT:(Kind==TEXT("Escort") || Kind==TEXT("SupplyEscort"))?EMissionType::ESCORT_FREIGHT:Kind==TEXT("Defend")?EMissionType::DEFEND:Kind==TEXT("Strike")?EMissionType::ASSAULT:Kind==TEXT("Sweep")?EMissionType::SWEEP:(Kind==TEXT("Freight") || Kind==TEXT("OreDelivery"))?EMissionType::CARGO:(Kind==TEXT("Courier") || Kind==TEXT("Rescue"))?EMissionType::TRANSPORT:EMissionType::PATROL;
+ Out.MissionType=Kind==TEXT("TrafficStop")?EMissionType::RECON:Kind==TEXT("Salvage")?EMissionType::TRANSPORT:Kind==TEXT("Bounty")?EMissionType::INTERCEPT:IsWatchRoute(Kind) || Kind==TEXT("Recon")?EMissionType::RECON:Kind==TEXT("Survey")?EMissionType::SCOUT:Kind==TEXT("Intercept")?EMissionType::INTERCEPT:(Kind==TEXT("Escort") || Kind==TEXT("SupplyEscort"))?EMissionType::ESCORT_FREIGHT:Kind==TEXT("Defend")?EMissionType::DEFEND:Kind==TEXT("Strike")?EMissionType::ASSAULT:Kind==TEXT("Sweep")?EMissionType::SWEEP:(Kind==TEXT("Freight") || Kind==TEXT("OreDelivery"))?EMissionType::CARGO:(Kind==TEXT("Courier") || Kind==TEXT("Rescue"))?EMissionType::TRANSPORT:EMissionType::PATROL;
  return true;
 }
 bool DynamicMissionAI::Start(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName Pilot,int32 Id,FText& Reason)
@@ -281,6 +284,7 @@ static EParticipantState ParticipantState(bool WardLost, bool Missing, int32 Ali
 
 static bool MarkJobLoss(FJsonObject& Job, const FString& Suffix)
 {
+ if (Suffix.StartsWith(TEXT("Inbound"))) {Job.SetBoolField(TEXT("trafficLost"),true);return true;}
  if (Suffix==TEXT("Transport0") || Suffix==TEXT("Transport1") || Suffix==TEXT("Transport2"))
  {
   int32 Lost=0;
@@ -430,7 +434,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
   if (ServiceMode)
   {
    const FString Type=J->GetStringField(TEXT("kind"));
-   if (Type!=TEXT("SupplyEscort") && Type!=TEXT("RelayRepair")) continue;
+   if (Type!=TEXT("SupplyEscort") && Type!=TEXT("RelayRepair") && Type!=TEXT("TrafficStop")) continue;
   }
   const bool InTransfer=J->HasField(TEXT("transferStartedAt")) && J->GetIntegerField(TEXT("state"))==1;
   if (J->HasField(TEXT("reliefRemaining")) && !InTransfer) Changed|=TickRelief(S,*J,Seconds,Critical);
@@ -890,6 +894,12 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    const FString Home=J->GetStringField(TEXT("startDock"));
    if(!Local)
    {
+    if(Kind==TEXT("TrafficStop") && Stage==1)
+    {
+     P.EnforcementStanding=ssw::traffic::Standing(P.EnforcementStanding,ssw::traffic::Phase::Escape);
+     FailContract(TEXT("Left the inspection area. Enforcement -1."));
+     continue;
+    }
     J->SetNumberField(TEXT("hold"),0.);
     J->SetNumberField(TEXT("navStage"),-1);
     J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume."));
@@ -985,6 +995,142 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     }
     J->SetNumberField(TEXT("hold"),Clock);
    }
+   else if(Kind==TEXT("TrafficStop") && Stage!=3)
+   {
+    using namespace ssw::traffic;
+    if (Craft->GetFlightPhase()<=EOPSMode::ALERT && Stage==0)
+    {
+     J->SetStringField(TEXT("status"),TEXT("Launch the Police Zodiac to meet inbound traffic."));
+     continue;
+    }
+    if (FCStringAnsi::Stricmp(Craft->DesignName(),"ZodiacPolice")!=0)
+    {
+     FailContract(TEXT("Police Zodiac required."));
+     continue;
+    }
+    const unsigned Seed=uint32(J->GetIntegerField(TEXT("seed")));
+    const int Runner=int(ContrabandSlot(Seed));
+    State Stop;
+    if (J->HasField(TEXT("inspectionPhase")))
+    {
+     Stop.phase=Phase(J->GetIntegerField(TEXT("inspectionPhase")));
+     Stop.clearMask=J->GetIntegerField(TEXT("clearMask"));
+     Stop.scanning=J->GetIntegerField(TEXT("scanSlot"));
+     Stop.held=J->GetNumberField(TEXT("scanTime"));
+     Stop.pursuit=J->GetNumberField(TEXT("chaseTime"));
+    }
+    Ship* Traffic[3]={};
+    int Selected=-1;
+    double Range=0.;
+    bool Harmed=J->HasField(TEXT("trafficLost"));
+    auto* Transport=ShipDesignRegistry::FindLegacy(FName(TEXT("ZodiacCargo")));
+    if(!Transport){FailContract(TEXT("Inspection traffic unavailable."));continue;}
+    bool Missing=false;
+    for(int Slot=0;Slot<3 && !Harmed;++Slot)
+    {
+     const FString Name=Prefix+FString::Printf(TEXT("Inbound%d"),Slot+1);
+     auto* Vessel=S.FindShip(TCHAR_TO_UTF8(*Name));
+     const FString Key=FString::Printf(TEXT("traffic%d"),Slot);
+     if(!Vessel)
+     {
+      FVector Start=Origin+FVector(5500.,0.,(Slot-1)*1800.);
+      if(J->HasField(Key+TEXT("X")))
+       Start=FVector(J->GetNumberField(Key+TEXT("X")),J->GetNumberField(Key+TEXT("Y")),J->GetNumberField(Key+TEXT("Z")));
+      Vessel=S.CreateShip(TCHAR_TO_UTF8(*Name),"",Transport,Region->GetName(),OtherHand(Start),Craft->GetIFF());
+      if(!Vessel){Missing=true;break;}
+      SSWFreightManifest::FLoad Load;
+      Load.Item=Slot==Runner?TEXT("cipher relays"):Slot==0?TEXT("avionics"):TEXT("carbon composite");
+      Load.Unit=TEXT("units");
+      Load.Quantity=8;
+      Vessel->SetSimulatedCargo(MoveTemp(Load));
+      J->SetNumberField(Key+TEXT("Hull"),Vessel->GetIntegrity());
+     }
+     Traffic[Slot]=Vessel;
+     const FVector Pos=Vessel->GetLocation();
+     J->SetNumberField(Key+TEXT("X"),Pos.X);
+     J->SetNumberField(Key+TEXT("Y"),Pos.Y);
+     J->SetNumberField(Key+TEXT("Z"),Pos.Z);
+     Harmed=Vessel->IsDead() || Vessel->IsDying() || (J->HasField(Key+TEXT("Hull")) &&
+         Vessel->GetIntegrity()<J->GetNumberField(Key+TEXT("Hull")));
+     if(Craft->GetTarget()==Vessel)
+     {
+      Selected=Slot;
+      Range=FVector::Distance(Here,Pos);
+     }
+    }
+    if(Missing){FailContract(TEXT("Traffic could not be restored."));continue;}
+    auto* Scanner=Craft->GetSensor();
+    bool Powered=Scanner && Scanner->IsPowerOn() && Scanner->GetOperatingAvailability()>0. &&
+        Scanner->GetBeamRange()>=Range && Craft->GetFlightPhase()>EOPSMode::ALERT;
+    FString Cargo;
+    if(Selected>=0 && !Harmed)
+    {
+     const auto& Manifest=Traffic[Selected]->GetCargoManifest();
+     if(!Manifest.IsSet() || Manifest->Quantity<1){FailContract(TEXT("Cargo manifest missing."));continue;}
+     Cargo=Manifest->Item;
+     if((Cargo==TEXT("cipher relays"))!=(Selected==Runner)){FailContract(TEXT("Manifest mismatch."));continue;}
+    }
+    const auto Before=Stop.phase;
+    const int Cleared=Stop.clearMask;
+    ssw::traffic::Advance(Stop,Seed,{Selected,Range,Powered,Harmed,Seconds});
+    if(Stop.phase==Phase::Harm || Stop.phase==Phase::Escape)
+    {
+     P.EnforcementStanding=Standing(P.EnforcementStanding,Stop.phase);
+     FailContract(Stop.phase==Phase::Harm?TEXT("Protected transport damaged. Enforcement -5."):TEXT("Smuggler escaped. Enforcement -1."));
+     continue;
+    }
+    J->SetNumberField(TEXT("stage"),1);
+    J->SetNumberField(TEXT("inspectionPhase"),int(Stop.phase));
+    J->SetNumberField(TEXT("clearMask"),Stop.clearMask);
+    J->SetNumberField(TEXT("scanSlot"),Stop.scanning);
+    J->SetNumberField(TEXT("scanTime"),Stop.held);
+    J->SetNumberField(TEXT("chaseTime"),Stop.pursuit);
+    Critical|=Before!=Stop.phase || Cleared!=Stop.clearMask;
+    if(Stop.phase==Phase::Return)
+    {
+     Craft->SetAutoNav(false);
+     Craft->ClearFlightPlan();
+     J->SetNumberField(TEXT("stage"),3);
+     J->SetStringField(TEXT("status"),TEXT("Transport detained. Return to dispatch."));
+     Release();
+     continue;
+    }
+    const bool Chase=Stop.phase==Phase::Pursue;
+    if(Chase && Before!=Stop.phase){Craft->SetAutoNav(false);Craft->ClearFlightPlan();}
+    for(int Slot=0;Slot<3;++Slot)
+    {
+     Ship* Vessel=Traffic[Slot];
+     const bool Flee=Chase && Slot==Runner;
+     if(Flee && Before!=Stop.phase)Vessel->ClearFlightPlan();
+     if(!Vessel->GetFlightPlan().size())
+     {
+      auto* Route=new Instruction(Region,OtherHand(Origin+FVector(40000.,0.,(Slot-1)*1800.)));
+      Route->SetSpeed(Flee?95:20);
+      Route->SetWeaponsFree(0);
+      Vessel->AddNavPoint(Route);
+      Vessel->SetAutoNav(true);
+     }
+    }
+    int Next=Runner;
+    if(!Chase)for(int Slot=0;Slot<3;++Slot)if(!(Stop.clearMask & (1<<Slot))){Next=Slot;break;}
+    const FVector Aim=Traffic[Next]->GetLocation();
+    if(!J->HasField(TEXT("guide")) || J->GetIntegerField(TEXT("guide"))!=Next || !Craft->GetFlightPlan().size() ||
+       FVector::Distance(Aim,FVector(J->GetNumberField(TEXT("guideX")),J->GetNumberField(TEXT("guideY")),J->GetNumberField(TEXT("guideZ"))))>700.)
+    {
+     Craft->ClearFlightPlan();
+     auto* Guide=new Instruction(Region,OtherHand(Aim));
+     Guide->SetSpeed(140); Guide->SetWeaponsFree(0); Craft->AddNavPoint(Guide);
+     J->SetNumberField(TEXT("guide"),Next);
+     J->SetNumberField(TEXT("guideX"),Aim.X);
+     J->SetNumberField(TEXT("guideY"),Aim.Y);
+     J->SetNumberField(TEXT("guideZ"),Aim.Z);
+    }
+    FString Message=FString::Printf(TEXT("Target Inbound%d within 1.5 km. Weapons hold."),Next+1);
+    if(Chase)Message=FString::Printf(TEXT("Cipher relays! Pursue Inbound%d, hold within 500 m %.1f/4 s. %.0f s left."),Runner+1,Stop.held,90.-Stop.pursuit);
+    else if(Selected>=0 && (Stop.clearMask & (1<<Selected))) Message=FString::Printf(TEXT("%s cleared. Target Inbound%d."),*Cargo,Next+1);
+    else if(Selected>=0) Message=FString::Printf(TEXT("Inbound%d %.0f m. Powered scan within 1.5 km %.1f/3 s."),Selected+1,Range,Stop.held);
+    J->SetStringField(TEXT("status"),Message);
+   }
    else if(Bounty && Stage!=3)
    {
     // A missing actor after a reload is never proof of a kill.
@@ -1074,7 +1220,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     const TCHAR* Label=Stage==3 ? TEXT("Departure fix") : Relay ? TEXT("Relay") :
         Stage==2 ? TEXT("Transmitter") : TEXT("Bearing");
     FString Progress=FString::Printf(TEXT("%s %d/4, %.2f km"),Label,Stage+1,Range/1000.);
-    if((Bounty || Salvage || Kind==TEXT("RelayRepair")) && Stage==3)Progress=FString::Printf(TEXT("Departure fix, %.2f km"),Range/1000.);
+    if((Bounty || Salvage || Kind==TEXT("TrafficStop") || Kind==TEXT("RelayRepair")) && Stage==3)Progress=FString::Printf(TEXT("Departure fix, %.2f km"),Range/1000.);
     if(Relay && Stage<3)Progress+=FString::Printf(TEXT("  Hold %.1f/5 s"),Hold);
     J->SetStringField(TEXT("status"),Progress);
     if(Inside && (Stage==3 || !Relay || Hold>=5.))
@@ -1157,6 +1303,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    const int64 Balance=TransactionAI::Balance(Candidate);if(Balance>MAX_int64-Base-Bonus-Return)continue;
    if(!TransactionAI::ReconcileExternalBalance(Candidate,FEconomyLedger::Pilot(),Balance+Base+Bonus+Return,FName(*J->GetStringField(TEXT("title"))),TEXT("Independent agent assignment"),EWalletTransactionCategory::MissionReward,Receipt(Id),Receipt(Id)))continue;
    if(!Journal.Resolve(Pilot,Id,true))continue;P.Economy=MoveTemp(Candidate);if(Craft && !Supply)Craft->ApplyCargoInventoryToManifest(P.Economy);J->SetNumberField(TEXT("state"),2);P.MarkMissionCompleted(Campaign::SINGLE_MISSIONS,Id);
+   if(Kind==TEXT("TrafficStop"))P.EnforcementStanding=ssw::traffic::Standing(P.EnforcementStanding,ssw::traffic::Phase::Return);
    const int32 Points=Supply ? J->GetIntegerField(TEXT("score"))*Delivered/1000 : J->GetIntegerField(TEXT("score"));
    if(auto* Character=PlayerCharacter::GetCurrentPlayer();Character && AgentAI::PilotKey(*Character)==Pilot){Character->AddPoints(Points);P.PlayerPoints=Character->GetPoints();P.Rank=Character->GetRank();}else P.PlayerPoints=int32(FMath::Clamp(int64(P.PlayerPoints)+Points,0LL,int64(MAX_int32)));
    Release();

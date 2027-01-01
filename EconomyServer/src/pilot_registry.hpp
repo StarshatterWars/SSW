@@ -289,6 +289,7 @@ public:
             result["version"]=live.at("version");
             if(live.contains("desk")){
                 auto& journal=live.at("desk");
+                result["enforcement"]=journal.value("enforcement",0);
                 if(journal.contains("active")) result["activeMission"]=journal.at("active");
                 if(journal.contains("unpaid")) result["unpaid"]=journal.at("unpaid");
             }

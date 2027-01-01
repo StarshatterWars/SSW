@@ -15,6 +15,10 @@
 #if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
 #include <windowsx.h>
+// Keep the Win32 macro out of Slate accessibility declarations.
+#ifdef GetNextSibling
+#undef GetNextSibling
+#endif
 #endif
 #include <assert.h>
 #include <math.h>

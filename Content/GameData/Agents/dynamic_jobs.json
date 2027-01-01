@@ -3051,6 +3051,29 @@
       "TimeBonusSeconds": 1200,
       "RecoveryBonusCredits": 180,
       "Briefing": "A transport carrying undeclared cargo broke up near the gate. Recover its flight recorder in a shuttle and return it to investigators."
+    },
+    {
+      "Id": "CustomsTrafficStop",
+      "Pool": "FarcasterCustoms",
+      "Kind": "TrafficStop",
+      "Title": "Traffic Stop",
+      "HullRole": "police",
+      "CargoTonnes": 0,
+      "MinimumRank": 1,
+      "MinimumAgentLevel": 1,
+      "Weight": 12,
+      "Repeatable": true,
+      "RepeatChance": 0.8,
+      "CooldownSeconds": 1800,
+      "OfferExpirySeconds": 7200,
+      "TimeLimitSeconds": 3600,
+      "BaseCredits": 4800,
+      "LevelCreditMultiplier": 0.75,
+      "CompletionScore": 25,
+      "TimeBonusCredits": 900,
+      "TimeBonusSeconds": 1200,
+      "RecoveryBonusCredits": 180,
+      "Briefing": "Fly a Police Zodiac. Target inbound transports within 1.5 km for a three-second cargo scan. Pursue the cipher relay smuggler and hold a powered lock within 500 m for four seconds before it escapes. Protect all three crews. Weapons hold. Return for debrief."
     }
   ]
 }

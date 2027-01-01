@@ -25,6 +25,15 @@ Each existing Police and Customs station has two local agents. Their empire matc
 
 The isolated universe test in EconomyServer/tests/enforcement_jobs.py submits synthetic worker receipts. It checks locality, faction, training, hull selection, cooldowns and reward replay across all twelve stations. Flight, target selection and docking require separate in-game verification.
 
-## Future traffic inspection
+## Traffic Stop
 
-A separate inspection objective would need the worker to verify a scan against a specific NPC cargo manifest, identify an offender before authorizing interception and record cleared civilians, escapes and civilian damage independently. Resolve the outcome before issuing a single reward. Do not flag ordinary player freighters or award kills merely for carrying cargo.
+The seventh job belongs to FarcasterCustoms. A commissioned graduate needs a serviceable ZodiacPolice. The variant uses the Zodiac hull and existing sensor suite. It is available to all empires subject to the issuing station's usual faction check. No other Zodiac qualifies.
+
+1. Select an inbound NPC with powered sensors. Stay within 1,500 m for three continuous seconds. Changing targets, switching off the scanner or exceeding range resets the hold.
+2. The assignment seed picks one of three NPC manifests for restricted cipher relays. Avionics and carbon composite are legitimate. The alert only follows a successful scan.
+3. Pursue the runner and stay locked within 500 m for four seconds. At 90 seconds the runner escapes. Weapons remain on hold. Hull damage or loss of any of the three transports fails the job, regardless of source.
+4. Recover at the departure dock or original airborne position for the local job. The server requires a recovered completion report. The base award is 4,800 credits, plus 900 for a timely return and 180 for recovery. Enforcement starts at zero, ranges from -100 to +100 and changes by +2 for a completed stop, -1 for escape and -5 for harm.
+
+The portable policy in EconomyServer/include/TrafficStop.h runs in the local Unreal Freeverse simulation and on the universe mission desk. The desk consumes authenticated worker observations (slot, metres, powered, harmed, seconds). The worker must submit observations at intervals of at most one second. It must report lost lock even if no target is selected. Completed receipts are idempotent. The tests use a simulated worker. The standalone Unreal journal and online worker journal are separate paths. A networked end-to-end flight and reconciliation of pilot standing are outstanding.
+
+Offline checks include tests/traffic_stop.py for mission admission, progress, re-acquisition, non-payment on failures and receipt replay, plus tests/traffic_stop_sim.cpp for fixed-step pursuit and timing boundaries. The latter exercises idealised motion, without Unreal flight physics.

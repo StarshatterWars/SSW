@@ -104,6 +104,14 @@ AZodiacShipActor::AZodiacShipActor()
     CabinFloors.Add(AddFloor(TEXT("PortCabinWall"), HullMesh, FVector(-42., -43., 13.), FVector(2., 150., 24.)));
     CabinFloors.Add(AddFloor(TEXT("StarboardCabinWall"), HullMesh, FVector(42., -43., 13.), FVector(2., 150., 24.)));
 
+    PatrolLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("PoliceBeacon"));
+    PatrolLight->SetupAttachment(HullMesh);
+    PatrolLight->SetRelativeLocation(FVector(0., 0., 360.));
+    PatrolLight->SetCastShadows(false);
+    PatrolLight->SetAttenuationRadius(1100.f);
+    PatrolLight->SetIntensity(2400.f);
+    PatrolLight->SetVisibility(false);
+
     BoardingLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("BoardingLight"));
     BoardingLight->SetupAttachment(HullMesh);
     BoardingLight->SetRelativeLocation(FVector(0., -232., 25.));
@@ -220,6 +228,8 @@ void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
     if (bChangedShip)
     {
         const ShipDesign* Design = InShip ? InShip->Design() : nullptr;
+        bPolicePatrol = Design && FCStringAnsi::Stricmp(Design->name, "ZodiacPolice") == 0;
+        PatrolLight->SetVisibility(bPolicePatrol);
         if (Design)
         {
             Fit = EZodiacCabinFit::LCA;
@@ -462,6 +472,11 @@ void AZodiacShipActor::Destroyed()
 void AZodiacShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    if (bPolicePatrol && GetWorld())
+    {
+        const bool Red = FMath::Fmod(GetWorld()->GetTimeSeconds(), .8f) < .4f;
+        PatrolLight->SetLightColor(Red ? FLinearColor::Red : FLinearColor::Blue);
+    }
     if (bCinematicFlightDeck)
     {
         TimeSinceForwardCapture += DeltaTime;

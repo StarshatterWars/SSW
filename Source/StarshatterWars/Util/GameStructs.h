@@ -1510,6 +1510,7 @@ struct FS_PlayerGameInfo : public FTableRowBase
     UPROPERTY(SaveGame) FEconomyState Economy;
     UPROPERTY(SaveGame) FString AgentJournalJson;
     UPROPERTY(SaveGame) FString DynamicAssignmentsJson;
+    UPROPERTY(SaveGame) int32 EnforcementStanding = 0;
     UPROPERTY(SaveGame) TArray<FName> ViewedFactionBriefings;
     UPROPERTY(SaveGame) int64 LocalStateRevision=0;
     UPROPERTY(SaveGame) TMap<FName, FSkillProgress> Skills;

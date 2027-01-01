@@ -67,6 +67,8 @@ private:
     UPROPERTY() TObjectPtr<UBoxComponent> ExtensionFloor;
     UPROPERTY() TArray<TObjectPtr<UBoxComponent>> CabinFloors;
     UPROPERTY() TObjectPtr<UBoxComponent> RampBarrier;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> PatrolLight;
+    bool bPolicePatrol = false;
     UPROPERTY() TObjectPtr<class UPointLightComponent> BoardingLight;
     UPROPERTY() TObjectPtr<class UPointLightComponent> FlightDeckLight;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> CinematicCopilotSeat;
