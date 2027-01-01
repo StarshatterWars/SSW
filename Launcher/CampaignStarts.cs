@@ -2,7 +2,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
-using System.Windows.Media.Imaging;
+using System.Windows.Controls;
 
 namespace StarshatterWarsLauncher;
 
@@ -11,6 +11,43 @@ public partial class MainWindow
     private sealed record PublicStart(string Id, string Title, DateTimeOffset At, bool Future);
     private readonly List<PublicStart> starts = new();
     private int startIndex;
+
+    private void WatchBriefing(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string film } ||
+            film is not ("Highland" or "Fortress" or "Firestorm" or "Nightfall")) return;
+        var video = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close };
+        var viewer = new Window {
+            Owner = this, Title = "Campaign introduction - " + film, Content = video,
+            Background = System.Windows.Media.Brushes.Black, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Width = Math.Min(1080, ActualWidth), Height = Math.Min(648, ActualHeight)
+        };
+        bool paused = false, resume = musicEnabled;
+        if (resume) StopMusic();
+        video.MediaEnded += (_, _) => viewer.Close();
+        video.MediaFailed += (_, _) => {
+            if (!viewer.IsVisible) return;
+            MessageBox.Show(viewer, "Unable to play the campaign introduction.", viewer.Title);
+            viewer.Close();
+        };
+        viewer.PreviewKeyDown += (_, key) => {
+            if (key.Key == System.Windows.Input.Key.Escape) viewer.Close();
+            if (key.Key == System.Windows.Input.Key.Space) {
+                if (key.IsRepeat) return;
+                paused = !paused;
+                if (paused) video.Pause(); else video.Play();
+            }
+        };
+        viewer.Loaded += (_, _) => {
+            video.Source = new Uri(Path.Combine(AppContext.BaseDirectory,"Briefings",film+".mp4"));
+            video.Play();
+        };
+        try { viewer.ShowDialog(); }
+        finally {
+            video.Close();
+            if (resume && !closing.IsCancellationRequested) StartMusic();
+        }
+    }
 
     private async Task MonitorStartsAsync()
     {

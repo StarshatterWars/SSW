@@ -17,6 +17,10 @@
     <Content Include="launcher.json;feed.json;roadmap.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../ArtSource/Audio/Music/Menu/SS_TGS_Menu-Loop.wav" Link="MenuMusic.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="../ArtSource/Splash/SSW_OrionLaunch_UE_Splash_800x450.png" Link="Orion.png" />
+    <Content Include="../Content/Movies/Campaign02/01-News-Start.mp4" Link="Briefings/Highland.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../Content/Movies/Campaign03/01-Campaign-Start.mp4" Link="Briefings/Fortress.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../Content/Movies/Campaign04/01-Campaign-Start.mp4" Link="Briefings/Firestorm.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../Content/Movies/Campaign05/01-Operation-Nightfall.mp4" Link="Briefings/Nightfall.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="../ArtSource/CAMPAIGNS/02/Card_Manticore.png" Link="Campaign2.png" />
     <Resource Include="../ArtSource/CAMPAIGNS/03/Card_Marauder.png" Link="Campaign3.png" />
     <Resource Include="../ArtSource/CAMPAIGNS/04/Card_MiningOutpost.png" Link="Campaign4.png" />
