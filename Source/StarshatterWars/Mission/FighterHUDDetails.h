@@ -96,6 +96,7 @@ private:
     TStrongObjectPtr<UTexture2D> ILSTexture;
     FSlateBrush ILSBrush;
     TArray<FString> AirfieldReport;
+    int32 AirfieldReply = INDEX_NONE;
     Ship* ReportStation(Ship& Pilot) const;
     int32 RadioPage = -1; // 0 root, 1 categories, 2 target, 3 combat, 4 formation, 5 mission, 6 sensors, 7 control
     enum class ECameraPage { Closed, Views, Look, Follow };

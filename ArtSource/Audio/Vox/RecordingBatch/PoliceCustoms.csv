@@ -1,0 +1,129 @@
+Bank,MetaHuman,Audiate,Line,Say,WAV,UE asset
+1,Zuri,Florence,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/1/customs_on_station.customs_on_station
+1,Zuri,Florence,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/1/customs_scan.customs_scan
+1,Zuri,Florence,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/1/customs_clear.customs_clear
+1,Zuri,Florence,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/1/customs_pursue.customs_pursue
+1,Zuri,Florence,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/1/customs_stop.customs_stop
+1,Zuri,Florence,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/1/customs_detained.customs_detained
+1,Zuri,Florence,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/1/customs_harm.customs_harm
+1,Zuri,Florence,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/1/customs_escape.customs_escape
+2,Aera,Alicia,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/2/customs_on_station.customs_on_station
+2,Aera,Alicia,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/2/customs_scan.customs_scan
+2,Aera,Alicia,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/2/customs_clear.customs_clear
+2,Aera,Alicia,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/2/customs_pursue.customs_pursue
+2,Aera,Alicia,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/2/customs_stop.customs_stop
+2,Aera,Alicia,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/2/customs_detained.customs_detained
+2,Aera,Alicia,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/2/customs_harm.customs_harm
+2,Aera,Alicia,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/2/customs_escape.customs_escape
+3,Isaiah,Brian (Premium),1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/3/customs_on_station.customs_on_station
+3,Isaiah,Brian (Premium),2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/3/customs_scan.customs_scan
+3,Isaiah,Brian (Premium),3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/3/customs_clear.customs_clear
+3,Isaiah,Brian (Premium),4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/3/customs_pursue.customs_pursue
+3,Isaiah,Brian (Premium),5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/3/customs_stop.customs_stop
+3,Isaiah,Brian (Premium),6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/3/customs_detained.customs_detained
+3,Isaiah,Brian (Premium),7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/3/customs_harm.customs_harm
+3,Isaiah,Brian (Premium),8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/3/customs_escape.customs_escape
+4,Omari,Jamahal,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/4/customs_on_station.customs_on_station
+4,Omari,Jamahal,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/4/customs_scan.customs_scan
+4,Omari,Jamahal,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/4/customs_clear.customs_clear
+4,Omari,Jamahal,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/4/customs_pursue.customs_pursue
+4,Omari,Jamahal,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/4/customs_stop.customs_stop
+4,Omari,Jamahal,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/4/customs_detained.customs_detained
+4,Omari,Jamahal,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/4/customs_harm.customs_harm
+4,Omari,Jamahal,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/4/customs_escape.customs_escape
+5,Mateo,Mark,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/5/customs_on_station.customs_on_station
+5,Mateo,Mark,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/5/customs_scan.customs_scan
+5,Mateo,Mark,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/5/customs_clear.customs_clear
+5,Mateo,Mark,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/5/customs_pursue.customs_pursue
+5,Mateo,Mark,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/5/customs_stop.customs_stop
+5,Mateo,Mark,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/5/customs_detained.customs_detained
+5,Mateo,Mark,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/5/customs_harm.customs_harm
+5,Mateo,Mark,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/5/customs_escape.customs_escape
+6,Jelena,Cassidy,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/6/customs_on_station.customs_on_station
+6,Jelena,Cassidy,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/6/customs_scan.customs_scan
+6,Jelena,Cassidy,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/6/customs_clear.customs_clear
+6,Jelena,Cassidy,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/6/customs_pursue.customs_pursue
+6,Jelena,Cassidy,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/6/customs_stop.customs_stop
+6,Jelena,Cassidy,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/6/customs_detained.customs_detained
+6,Jelena,Cassidy,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/6/customs_harm.customs_harm
+6,Jelena,Cassidy,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/6/customs_escape.customs_escape
+7,Lani,Brittney,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/7/customs_on_station.customs_on_station
+7,Lani,Brittney,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/7/customs_scan.customs_scan
+7,Lani,Brittney,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/7/customs_clear.customs_clear
+7,Lani,Brittney,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/7/customs_pursue.customs_pursue
+7,Lani,Brittney,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/7/customs_stop.customs_stop
+7,Lani,Brittney,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/7/customs_detained.customs_detained
+7,Lani,Brittney,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/7/customs_harm.customs_harm
+7,Lani,Brittney,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/7/customs_escape.customs_escape
+8,Asha,Talia,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/8/customs_on_station.customs_on_station
+8,Asha,Talia,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/8/customs_scan.customs_scan
+8,Asha,Talia,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/8/customs_clear.customs_clear
+8,Asha,Talia,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/8/customs_pursue.customs_pursue
+8,Asha,Talia,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/8/customs_stop.customs_stop
+8,Asha,Talia,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/8/customs_detained.customs_detained
+8,Asha,Talia,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/8/customs_harm.customs_harm
+8,Asha,Talia,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/8/customs_escape.customs_escape
+9,Jorge,Jalen,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/9/customs_on_station.customs_on_station
+9,Jorge,Jalen,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/9/customs_scan.customs_scan
+9,Jorge,Jalen,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/9/customs_clear.customs_clear
+9,Jorge,Jalen,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/9/customs_pursue.customs_pursue
+9,Jorge,Jalen,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/9/customs_stop.customs_stop
+9,Jorge,Jalen,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/9/customs_detained.customs_detained
+9,Jorge,Jalen,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/9/customs_harm.customs_harm
+9,Jorge,Jalen,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/9/customs_escape.customs_escape
+10,Pilot,Warren,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/10/customs_on_station.customs_on_station
+10,Pilot,Warren,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/10/customs_scan.customs_scan
+10,Pilot,Warren,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/10/customs_clear.customs_clear
+10,Pilot,Warren,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/10/customs_pursue.customs_pursue
+10,Pilot,Warren,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/10/customs_stop.customs_stop
+10,Pilot,Warren,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/10/customs_detained.customs_detained
+10,Pilot,Warren,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/10/customs_harm.customs_harm
+10,Pilot,Warren,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/10/customs_escape.customs_escape
+11,Kelvin,Caleb,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/11/customs_on_station.customs_on_station
+11,Kelvin,Caleb,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/11/customs_scan.customs_scan
+11,Kelvin,Caleb,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/11/customs_clear.customs_clear
+11,Kelvin,Caleb,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/11/customs_pursue.customs_pursue
+11,Kelvin,Caleb,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/11/customs_stop.customs_stop
+11,Kelvin,Caleb,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/11/customs_detained.customs_detained
+11,Kelvin,Caleb,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/11/customs_harm.customs_harm
+11,Kelvin,Caleb,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/11/customs_escape.customs_escape
+12,Sook-ja,Jade,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/12/customs_on_station.customs_on_station
+12,Sook-ja,Jade,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/12/customs_scan.customs_scan
+12,Sook-ja,Jade,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/12/customs_clear.customs_clear
+12,Sook-ja,Jade,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/12/customs_pursue.customs_pursue
+12,Sook-ja,Jade,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/12/customs_stop.customs_stop
+12,Sook-ja,Jade,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/12/customs_detained.customs_detained
+12,Sook-ja,Jade,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/12/customs_harm.customs_harm
+12,Sook-ja,Jade,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/12/customs_escape.customs_escape
+13,Sunita,Natasha,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/13/customs_on_station.customs_on_station
+13,Sunita,Natasha,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/13/customs_scan.customs_scan
+13,Sunita,Natasha,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/13/customs_clear.customs_clear
+13,Sunita,Natasha,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/13/customs_pursue.customs_pursue
+13,Sunita,Natasha,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/13/customs_stop.customs_stop
+13,Sunita,Natasha,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/13/customs_detained.customs_detained
+13,Sunita,Natasha,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/13/customs_harm.customs_harm
+13,Sunita,Natasha,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/13/customs_escape.customs_escape
+14,Trey,Finley,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/14/customs_on_station.customs_on_station
+14,Trey,Finley,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/14/customs_scan.customs_scan
+14,Trey,Finley,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/14/customs_clear.customs_clear
+14,Trey,Finley,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/14/customs_pursue.customs_pursue
+14,Trey,Finley,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/14/customs_stop.customs_stop
+14,Trey,Finley,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/14/customs_detained.customs_detained
+14,Trey,Finley,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/14/customs_harm.customs_harm
+14,Trey,Finley,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/14/customs_escape.customs_escape
+15,Bruce,Quentin,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/15/customs_on_station.customs_on_station
+15,Bruce,Quentin,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/15/customs_scan.customs_scan
+15,Bruce,Quentin,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/15/customs_clear.customs_clear
+15,Bruce,Quentin,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/15/customs_pursue.customs_pursue
+15,Bruce,Quentin,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/15/customs_stop.customs_stop
+15,Bruce,Quentin,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/15/customs_detained.customs_detained
+15,Bruce,Quentin,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/15/customs_harm.customs_harm
+15,Bruce,Quentin,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/15/customs_escape.customs_escape
+16,Vivian,Elara,1,"Dispatch, on station for customs patrol.",customs_on_station.wav,/Game/Audio/Vox/Pilots/16/customs_on_station.customs_on_station
+16,Vivian,Elara,2,Customs inspection. Hold course for cargo scan.,customs_scan.wav,/Game/Audio/Vox/Pilots/16/customs_scan.customs_scan
+16,Vivian,Elara,3,Cargo checks out. Cleared to proceed.,customs_clear.wav,/Game/Audio/Vox/Pilots/16/customs_clear.customs_clear
+16,Vivian,Elara,4,Contraband confirmed. In pursuit.,customs_pursue.wav,/Game/Audio/Vox/Pilots/16/customs_pursue.customs_pursue
+16,Vivian,Elara,5,Police! Cut your engines and stand by for boarding.,customs_stop.wav,/Game/Audio/Vox/Pilots/16/customs_stop.customs_stop
+16,Vivian,Elara,6,"Dispatch, transport detained. Returning to base.",customs_detained.wav,/Game/Audio/Vox/Pilots/16/customs_detained.customs_detained
+16,Vivian,Elara,7,Cease fire! Civilian transport damaged!,customs_harm.wav,/Game/Audio/Vox/Pilots/16/customs_harm.customs_harm
+16,Vivian,Elara,8,"Dispatch, we lost the runner.",customs_escape.wav,/Game/Audio/Vox/Pilots/16/customs_escape.customs_escape

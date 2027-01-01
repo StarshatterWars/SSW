@@ -1,5 +1,7 @@
 #include "DynamicMissionAI.h"
 #include "../../../EconomyServer/include/TrafficStop.h"
+#include "TrafficStopRadio.h"
+#include "RadioVox.h"
 #include "../Mission/JanekOperations.h"
 #include "Computer.h"
 #include "QuantumDrive.h"
@@ -1072,7 +1074,10 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     }
     const auto Before=Stop.phase;
     const int Cleared=Stop.clearMask;
+    const State PriorStop=Stop;
     ssw::traffic::Advance(Stop,Seed,{Selected,Range,Powered,Harmed,Seconds});
+    const int Call=PilotRadio::TrafficCall(PriorStop,Stop,Stage==0 && !J->HasField(TEXT("inspectionPhase")));
+    if (Call>=0) RadioVox::PilotCall(Craft,Call);
     if(Stop.phase==Phase::Harm || Stop.phase==Phase::Escape)
     {
      P.EnforcementStanding=Standing(P.EnforcementStanding,Stop.phase);

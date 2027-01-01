@@ -41,6 +41,7 @@
 #include "HyperPlanetClimate.h"
 #include "AirfieldATIS.h"
 #include "RadioVox.h"
+#include "PilotRadioCalls.h"
 #include "Terrain.h"
 #include "TerrainRegion.h"
 #include "StarSystem.h"
@@ -1694,7 +1695,13 @@ void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& 
     {
         Title=TEXT("AIRFIELD ATIS");
         Labels=AirfieldReport;
+        if (P && AirfieldReply >= PilotRadio::NavalCount && AirfieldReply < PilotRadio::PoliceStart)
+        {
+            Labels.Insert(FString(ANSI_TO_TCHAR(PilotRadio::Calls[AirfieldReply].Caption)), 0);
+            Commands.Add(AirfieldReply);
+        }
         Enabled.Init(true,Labels.Num());
+        if (Commands.Num()) Enabled[0] = P->GetEMCON() >= 2;
         return;
     }
     Title = TEXT("RADIO");
@@ -1739,6 +1746,24 @@ void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& 
         Page(TEXT("Element"),2,Element != nullptr);
         Page(TEXT("Control / Landing"),3,P->GetController()!=nullptr || P->GetInbound()!=nullptr ||
             GetSelectedRecoveryController(*P)!=nullptr);
+        Page(TEXT("Pilot calls"), 10);
+    }
+    else if (RadioPage == 10)
+    {
+        Title = TEXT("PILOT CALLS");
+        for (int32 G=0; G<int32(UE_ARRAY_COUNT(PilotRadio::Groups)); ++G)
+            Page(ANSI_TO_TCHAR(PilotRadio::Groups[G].Label), 11+G);
+    }
+    else if (RadioPage >= 11 && RadioPage < 11 + int32(UE_ARRAY_COUNT(PilotRadio::Groups)))
+    {
+        const auto& Group = PilotRadio::Groups[RadioPage-11];
+        Title = ANSI_TO_TCHAR(Group.Label);
+        for (int32 Call=Group.First; Call<Group.First+Group.Size; ++Call)
+        {
+            Labels.Add(FString(ANSI_TO_TCHAR(PilotRadio::Calls[Call].Caption)));
+            Commands.Add(Call);
+            Enabled.Add(CanTransmit);
+        }
     }
     else if (RadioPage == 1)
     {
@@ -1809,6 +1834,18 @@ void SFighterHUDDetails::RadioSelect(int32 Number)
     BuildRadioRows(Labels,Commands,Enabled,Title);
     const int32 I=Number-1;
     if (!Commands.IsValidIndex(I) || !Enabled[I]) return;
+    if ((RadioPage==0 && !P->IsStarship() && Commands[I]==-10) || RadioPage==10)
+    {
+        RadioHistory.Add(RadioPage);
+        RadioPage = -Commands[I];
+        return;
+    }
+    if (RadioPage==9 || RadioPage>=11)
+    {
+        RadioVox::PilotCall(P, Commands[I]);
+        CloseRadio();
+        return;
+    }
     if (RadioPage==0 && P->IsStarship())
     {
         if (Commands[I] == -99)
@@ -1840,6 +1877,13 @@ void SFighterHUDDetails::RadioSelect(int32 Number)
         TArray<FString> Clips;
         AirfieldReport=AirfieldATIS::Observe(*Model,Station->GetLocation(),Runway,&Clips,UTF8_TO_TCHAR(Station->GetName()));
         AirfieldReport.Insert(FString(UTF8_TO_TCHAR(Station->GetName())),0);
+        AirfieldReply = INDEX_NONE;
+        if (Clips.Num() >= 2 && Clips[0] == TEXT("airfield_information"))
+        {
+            const FString Key = TEXT("atis_with_information_") + Clips[1];
+            for (int32 Call = PilotRadio::NavalCount; Call < PilotRadio::PoliceStart; ++Call)
+                if (Key == ANSI_TO_TCHAR(PilotRadio::Calls[Call].Key)) { AirfieldReply = Call; break; }
+        }
         // Never transmit a partial pressure or runway instruction during the recording rollout.
         auto Voice=MakeUnique<RadioVox>(0,"ATIS","");
         bool Complete=!Clips.IsEmpty();

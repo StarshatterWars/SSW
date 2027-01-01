@@ -1,0 +1,513 @@
+Bank,MetaHuman,Audiate,Line,Say,Cue,WAV,UE asset
+1,Zuri,Florence,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/1/nav_joker.nav_joker
+1,Zuri,Florence,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/1/nav_bingo.nav_bingo
+1,Zuri,Florence,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/1/nav_bingo_rtb.nav_bingo_rtb
+1,Zuri,Florence,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/1/nav_minimum.nav_minimum
+1,Zuri,Florence,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/1/nav_emergency.nav_emergency
+1,Zuri,Florence,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/1/nav_empty.nav_empty
+1,Zuri,Florence,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/1/nav_vampire_missile_warning.nav_vampire_missile_warning
+1,Zuri,Florence,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/1/nav_multiple_vampires.nav_multiple_vampires
+1,Zuri,Florence,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/1/nav_missile_defensive.nav_missile_defensive
+1,Zuri,Florence,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/1/nav_spike.nav_spike
+1,Zuri,Florence,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/1/nav_mud.nav_mud
+1,Zuri,Florence,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/1/nav_defeat.nav_defeat
+1,Zuri,Florence,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/1/nav_bogey.nav_bogey
+1,Zuri,Florence,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/1/nav_bandit.nav_bandit
+1,Zuri,Florence,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/1/nav_no_joy.nav_no_joy
+1,Zuri,Florence,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/1/nav_visual.nav_visual
+1,Zuri,Florence,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/1/nav_blind.nav_blind
+1,Zuri,Florence,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/1/nav_merged.nav_merged
+1,Zuri,Florence,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/1/nav_pitbull.nav_pitbull
+1,Zuri,Florence,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/1/nav_guns.nav_guns
+1,Zuri,Florence,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/1/nav_rifle.nav_rifle
+1,Zuri,Florence,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/1/nav_pickle.nav_pickle
+1,Zuri,Florence,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/1/nav_winchester.nav_winchester
+1,Zuri,Florence,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/1/nav_dry_guns.nav_dry_guns
+1,Zuri,Florence,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/1/nav_inbound.nav_inbound
+1,Zuri,Florence,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/1/nav_holding.nav_holding
+1,Zuri,Florence,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/1/nav_ball.nav_ball
+1,Zuri,Florence,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/1/nav_clara.nav_clara
+1,Zuri,Florence,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/1/nav_waveoff.nav_waveoff
+1,Zuri,Florence,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/1/nav_bolter.nav_bolter
+1,Zuri,Florence,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/1/nav_foul.nav_foul
+1,Zuri,Florence,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/1/nav_clear.nav_clear
+2,Aera,Alicia,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/2/nav_joker.nav_joker
+2,Aera,Alicia,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/2/nav_bingo.nav_bingo
+2,Aera,Alicia,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/2/nav_bingo_rtb.nav_bingo_rtb
+2,Aera,Alicia,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/2/nav_minimum.nav_minimum
+2,Aera,Alicia,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/2/nav_emergency.nav_emergency
+2,Aera,Alicia,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/2/nav_empty.nav_empty
+2,Aera,Alicia,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/2/nav_vampire_missile_warning.nav_vampire_missile_warning
+2,Aera,Alicia,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/2/nav_multiple_vampires.nav_multiple_vampires
+2,Aera,Alicia,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/2/nav_missile_defensive.nav_missile_defensive
+2,Aera,Alicia,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/2/nav_spike.nav_spike
+2,Aera,Alicia,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/2/nav_mud.nav_mud
+2,Aera,Alicia,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/2/nav_defeat.nav_defeat
+2,Aera,Alicia,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/2/nav_bogey.nav_bogey
+2,Aera,Alicia,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/2/nav_bandit.nav_bandit
+2,Aera,Alicia,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/2/nav_no_joy.nav_no_joy
+2,Aera,Alicia,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/2/nav_visual.nav_visual
+2,Aera,Alicia,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/2/nav_blind.nav_blind
+2,Aera,Alicia,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/2/nav_merged.nav_merged
+2,Aera,Alicia,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/2/nav_pitbull.nav_pitbull
+2,Aera,Alicia,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/2/nav_guns.nav_guns
+2,Aera,Alicia,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/2/nav_rifle.nav_rifle
+2,Aera,Alicia,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/2/nav_pickle.nav_pickle
+2,Aera,Alicia,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/2/nav_winchester.nav_winchester
+2,Aera,Alicia,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/2/nav_dry_guns.nav_dry_guns
+2,Aera,Alicia,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/2/nav_inbound.nav_inbound
+2,Aera,Alicia,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/2/nav_holding.nav_holding
+2,Aera,Alicia,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/2/nav_ball.nav_ball
+2,Aera,Alicia,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/2/nav_clara.nav_clara
+2,Aera,Alicia,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/2/nav_waveoff.nav_waveoff
+2,Aera,Alicia,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/2/nav_bolter.nav_bolter
+2,Aera,Alicia,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/2/nav_foul.nav_foul
+2,Aera,Alicia,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/2/nav_clear.nav_clear
+3,Isaiah,Brian (Premium),1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/3/nav_joker.nav_joker
+3,Isaiah,Brian (Premium),2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/3/nav_bingo.nav_bingo
+3,Isaiah,Brian (Premium),3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/3/nav_bingo_rtb.nav_bingo_rtb
+3,Isaiah,Brian (Premium),4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/3/nav_minimum.nav_minimum
+3,Isaiah,Brian (Premium),5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/3/nav_emergency.nav_emergency
+3,Isaiah,Brian (Premium),6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/3/nav_empty.nav_empty
+3,Isaiah,Brian (Premium),7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/3/nav_vampire_missile_warning.nav_vampire_missile_warning
+3,Isaiah,Brian (Premium),8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/3/nav_multiple_vampires.nav_multiple_vampires
+3,Isaiah,Brian (Premium),9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/3/nav_missile_defensive.nav_missile_defensive
+3,Isaiah,Brian (Premium),10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/3/nav_spike.nav_spike
+3,Isaiah,Brian (Premium),11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/3/nav_mud.nav_mud
+3,Isaiah,Brian (Premium),12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/3/nav_defeat.nav_defeat
+3,Isaiah,Brian (Premium),13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/3/nav_bogey.nav_bogey
+3,Isaiah,Brian (Premium),14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/3/nav_bandit.nav_bandit
+3,Isaiah,Brian (Premium),15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/3/nav_no_joy.nav_no_joy
+3,Isaiah,Brian (Premium),16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/3/nav_visual.nav_visual
+3,Isaiah,Brian (Premium),17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/3/nav_blind.nav_blind
+3,Isaiah,Brian (Premium),18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/3/nav_merged.nav_merged
+3,Isaiah,Brian (Premium),19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/3/nav_pitbull.nav_pitbull
+3,Isaiah,Brian (Premium),20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/3/nav_guns.nav_guns
+3,Isaiah,Brian (Premium),21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/3/nav_rifle.nav_rifle
+3,Isaiah,Brian (Premium),22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/3/nav_pickle.nav_pickle
+3,Isaiah,Brian (Premium),23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/3/nav_winchester.nav_winchester
+3,Isaiah,Brian (Premium),24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/3/nav_dry_guns.nav_dry_guns
+3,Isaiah,Brian (Premium),25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/3/nav_inbound.nav_inbound
+3,Isaiah,Brian (Premium),26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/3/nav_holding.nav_holding
+3,Isaiah,Brian (Premium),27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/3/nav_ball.nav_ball
+3,Isaiah,Brian (Premium),28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/3/nav_clara.nav_clara
+3,Isaiah,Brian (Premium),29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/3/nav_waveoff.nav_waveoff
+3,Isaiah,Brian (Premium),30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/3/nav_bolter.nav_bolter
+3,Isaiah,Brian (Premium),31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/3/nav_foul.nav_foul
+3,Isaiah,Brian (Premium),32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/3/nav_clear.nav_clear
+4,Omari,Jamahal,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/4/nav_joker.nav_joker
+4,Omari,Jamahal,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/4/nav_bingo.nav_bingo
+4,Omari,Jamahal,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/4/nav_bingo_rtb.nav_bingo_rtb
+4,Omari,Jamahal,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/4/nav_minimum.nav_minimum
+4,Omari,Jamahal,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/4/nav_emergency.nav_emergency
+4,Omari,Jamahal,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/4/nav_empty.nav_empty
+4,Omari,Jamahal,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/4/nav_vampire_missile_warning.nav_vampire_missile_warning
+4,Omari,Jamahal,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/4/nav_multiple_vampires.nav_multiple_vampires
+4,Omari,Jamahal,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/4/nav_missile_defensive.nav_missile_defensive
+4,Omari,Jamahal,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/4/nav_spike.nav_spike
+4,Omari,Jamahal,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/4/nav_mud.nav_mud
+4,Omari,Jamahal,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/4/nav_defeat.nav_defeat
+4,Omari,Jamahal,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/4/nav_bogey.nav_bogey
+4,Omari,Jamahal,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/4/nav_bandit.nav_bandit
+4,Omari,Jamahal,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/4/nav_no_joy.nav_no_joy
+4,Omari,Jamahal,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/4/nav_visual.nav_visual
+4,Omari,Jamahal,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/4/nav_blind.nav_blind
+4,Omari,Jamahal,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/4/nav_merged.nav_merged
+4,Omari,Jamahal,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/4/nav_pitbull.nav_pitbull
+4,Omari,Jamahal,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/4/nav_guns.nav_guns
+4,Omari,Jamahal,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/4/nav_rifle.nav_rifle
+4,Omari,Jamahal,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/4/nav_pickle.nav_pickle
+4,Omari,Jamahal,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/4/nav_winchester.nav_winchester
+4,Omari,Jamahal,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/4/nav_dry_guns.nav_dry_guns
+4,Omari,Jamahal,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/4/nav_inbound.nav_inbound
+4,Omari,Jamahal,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/4/nav_holding.nav_holding
+4,Omari,Jamahal,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/4/nav_ball.nav_ball
+4,Omari,Jamahal,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/4/nav_clara.nav_clara
+4,Omari,Jamahal,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/4/nav_waveoff.nav_waveoff
+4,Omari,Jamahal,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/4/nav_bolter.nav_bolter
+4,Omari,Jamahal,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/4/nav_foul.nav_foul
+4,Omari,Jamahal,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/4/nav_clear.nav_clear
+5,Mateo,Mark,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/5/nav_joker.nav_joker
+5,Mateo,Mark,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/5/nav_bingo.nav_bingo
+5,Mateo,Mark,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/5/nav_bingo_rtb.nav_bingo_rtb
+5,Mateo,Mark,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/5/nav_minimum.nav_minimum
+5,Mateo,Mark,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/5/nav_emergency.nav_emergency
+5,Mateo,Mark,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/5/nav_empty.nav_empty
+5,Mateo,Mark,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/5/nav_vampire_missile_warning.nav_vampire_missile_warning
+5,Mateo,Mark,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/5/nav_multiple_vampires.nav_multiple_vampires
+5,Mateo,Mark,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/5/nav_missile_defensive.nav_missile_defensive
+5,Mateo,Mark,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/5/nav_spike.nav_spike
+5,Mateo,Mark,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/5/nav_mud.nav_mud
+5,Mateo,Mark,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/5/nav_defeat.nav_defeat
+5,Mateo,Mark,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/5/nav_bogey.nav_bogey
+5,Mateo,Mark,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/5/nav_bandit.nav_bandit
+5,Mateo,Mark,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/5/nav_no_joy.nav_no_joy
+5,Mateo,Mark,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/5/nav_visual.nav_visual
+5,Mateo,Mark,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/5/nav_blind.nav_blind
+5,Mateo,Mark,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/5/nav_merged.nav_merged
+5,Mateo,Mark,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/5/nav_pitbull.nav_pitbull
+5,Mateo,Mark,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/5/nav_guns.nav_guns
+5,Mateo,Mark,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/5/nav_rifle.nav_rifle
+5,Mateo,Mark,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/5/nav_pickle.nav_pickle
+5,Mateo,Mark,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/5/nav_winchester.nav_winchester
+5,Mateo,Mark,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/5/nav_dry_guns.nav_dry_guns
+5,Mateo,Mark,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/5/nav_inbound.nav_inbound
+5,Mateo,Mark,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/5/nav_holding.nav_holding
+5,Mateo,Mark,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/5/nav_ball.nav_ball
+5,Mateo,Mark,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/5/nav_clara.nav_clara
+5,Mateo,Mark,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/5/nav_waveoff.nav_waveoff
+5,Mateo,Mark,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/5/nav_bolter.nav_bolter
+5,Mateo,Mark,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/5/nav_foul.nav_foul
+5,Mateo,Mark,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/5/nav_clear.nav_clear
+6,Jelena,Cassidy,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/6/nav_joker.nav_joker
+6,Jelena,Cassidy,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/6/nav_bingo.nav_bingo
+6,Jelena,Cassidy,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/6/nav_bingo_rtb.nav_bingo_rtb
+6,Jelena,Cassidy,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/6/nav_minimum.nav_minimum
+6,Jelena,Cassidy,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/6/nav_emergency.nav_emergency
+6,Jelena,Cassidy,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/6/nav_empty.nav_empty
+6,Jelena,Cassidy,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/6/nav_vampire_missile_warning.nav_vampire_missile_warning
+6,Jelena,Cassidy,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/6/nav_multiple_vampires.nav_multiple_vampires
+6,Jelena,Cassidy,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/6/nav_missile_defensive.nav_missile_defensive
+6,Jelena,Cassidy,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/6/nav_spike.nav_spike
+6,Jelena,Cassidy,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/6/nav_mud.nav_mud
+6,Jelena,Cassidy,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/6/nav_defeat.nav_defeat
+6,Jelena,Cassidy,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/6/nav_bogey.nav_bogey
+6,Jelena,Cassidy,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/6/nav_bandit.nav_bandit
+6,Jelena,Cassidy,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/6/nav_no_joy.nav_no_joy
+6,Jelena,Cassidy,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/6/nav_visual.nav_visual
+6,Jelena,Cassidy,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/6/nav_blind.nav_blind
+6,Jelena,Cassidy,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/6/nav_merged.nav_merged
+6,Jelena,Cassidy,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/6/nav_pitbull.nav_pitbull
+6,Jelena,Cassidy,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/6/nav_guns.nav_guns
+6,Jelena,Cassidy,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/6/nav_rifle.nav_rifle
+6,Jelena,Cassidy,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/6/nav_pickle.nav_pickle
+6,Jelena,Cassidy,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/6/nav_winchester.nav_winchester
+6,Jelena,Cassidy,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/6/nav_dry_guns.nav_dry_guns
+6,Jelena,Cassidy,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/6/nav_inbound.nav_inbound
+6,Jelena,Cassidy,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/6/nav_holding.nav_holding
+6,Jelena,Cassidy,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/6/nav_ball.nav_ball
+6,Jelena,Cassidy,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/6/nav_clara.nav_clara
+6,Jelena,Cassidy,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/6/nav_waveoff.nav_waveoff
+6,Jelena,Cassidy,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/6/nav_bolter.nav_bolter
+6,Jelena,Cassidy,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/6/nav_foul.nav_foul
+6,Jelena,Cassidy,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/6/nav_clear.nav_clear
+7,Lani,Brittney,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/7/nav_joker.nav_joker
+7,Lani,Brittney,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/7/nav_bingo.nav_bingo
+7,Lani,Brittney,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/7/nav_bingo_rtb.nav_bingo_rtb
+7,Lani,Brittney,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/7/nav_minimum.nav_minimum
+7,Lani,Brittney,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/7/nav_emergency.nav_emergency
+7,Lani,Brittney,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/7/nav_empty.nav_empty
+7,Lani,Brittney,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/7/nav_vampire_missile_warning.nav_vampire_missile_warning
+7,Lani,Brittney,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/7/nav_multiple_vampires.nav_multiple_vampires
+7,Lani,Brittney,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/7/nav_missile_defensive.nav_missile_defensive
+7,Lani,Brittney,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/7/nav_spike.nav_spike
+7,Lani,Brittney,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/7/nav_mud.nav_mud
+7,Lani,Brittney,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/7/nav_defeat.nav_defeat
+7,Lani,Brittney,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/7/nav_bogey.nav_bogey
+7,Lani,Brittney,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/7/nav_bandit.nav_bandit
+7,Lani,Brittney,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/7/nav_no_joy.nav_no_joy
+7,Lani,Brittney,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/7/nav_visual.nav_visual
+7,Lani,Brittney,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/7/nav_blind.nav_blind
+7,Lani,Brittney,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/7/nav_merged.nav_merged
+7,Lani,Brittney,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/7/nav_pitbull.nav_pitbull
+7,Lani,Brittney,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/7/nav_guns.nav_guns
+7,Lani,Brittney,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/7/nav_rifle.nav_rifle
+7,Lani,Brittney,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/7/nav_pickle.nav_pickle
+7,Lani,Brittney,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/7/nav_winchester.nav_winchester
+7,Lani,Brittney,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/7/nav_dry_guns.nav_dry_guns
+7,Lani,Brittney,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/7/nav_inbound.nav_inbound
+7,Lani,Brittney,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/7/nav_holding.nav_holding
+7,Lani,Brittney,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/7/nav_ball.nav_ball
+7,Lani,Brittney,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/7/nav_clara.nav_clara
+7,Lani,Brittney,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/7/nav_waveoff.nav_waveoff
+7,Lani,Brittney,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/7/nav_bolter.nav_bolter
+7,Lani,Brittney,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/7/nav_foul.nav_foul
+7,Lani,Brittney,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/7/nav_clear.nav_clear
+8,Asha,Talia,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/8/nav_joker.nav_joker
+8,Asha,Talia,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/8/nav_bingo.nav_bingo
+8,Asha,Talia,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/8/nav_bingo_rtb.nav_bingo_rtb
+8,Asha,Talia,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/8/nav_minimum.nav_minimum
+8,Asha,Talia,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/8/nav_emergency.nav_emergency
+8,Asha,Talia,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/8/nav_empty.nav_empty
+8,Asha,Talia,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/8/nav_vampire_missile_warning.nav_vampire_missile_warning
+8,Asha,Talia,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/8/nav_multiple_vampires.nav_multiple_vampires
+8,Asha,Talia,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/8/nav_missile_defensive.nav_missile_defensive
+8,Asha,Talia,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/8/nav_spike.nav_spike
+8,Asha,Talia,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/8/nav_mud.nav_mud
+8,Asha,Talia,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/8/nav_defeat.nav_defeat
+8,Asha,Talia,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/8/nav_bogey.nav_bogey
+8,Asha,Talia,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/8/nav_bandit.nav_bandit
+8,Asha,Talia,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/8/nav_no_joy.nav_no_joy
+8,Asha,Talia,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/8/nav_visual.nav_visual
+8,Asha,Talia,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/8/nav_blind.nav_blind
+8,Asha,Talia,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/8/nav_merged.nav_merged
+8,Asha,Talia,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/8/nav_pitbull.nav_pitbull
+8,Asha,Talia,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/8/nav_guns.nav_guns
+8,Asha,Talia,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/8/nav_rifle.nav_rifle
+8,Asha,Talia,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/8/nav_pickle.nav_pickle
+8,Asha,Talia,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/8/nav_winchester.nav_winchester
+8,Asha,Talia,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/8/nav_dry_guns.nav_dry_guns
+8,Asha,Talia,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/8/nav_inbound.nav_inbound
+8,Asha,Talia,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/8/nav_holding.nav_holding
+8,Asha,Talia,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/8/nav_ball.nav_ball
+8,Asha,Talia,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/8/nav_clara.nav_clara
+8,Asha,Talia,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/8/nav_waveoff.nav_waveoff
+8,Asha,Talia,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/8/nav_bolter.nav_bolter
+8,Asha,Talia,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/8/nav_foul.nav_foul
+8,Asha,Talia,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/8/nav_clear.nav_clear
+9,Jorge,Jalen,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/9/nav_joker.nav_joker
+9,Jorge,Jalen,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/9/nav_bingo.nav_bingo
+9,Jorge,Jalen,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/9/nav_bingo_rtb.nav_bingo_rtb
+9,Jorge,Jalen,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/9/nav_minimum.nav_minimum
+9,Jorge,Jalen,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/9/nav_emergency.nav_emergency
+9,Jorge,Jalen,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/9/nav_empty.nav_empty
+9,Jorge,Jalen,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/9/nav_vampire_missile_warning.nav_vampire_missile_warning
+9,Jorge,Jalen,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/9/nav_multiple_vampires.nav_multiple_vampires
+9,Jorge,Jalen,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/9/nav_missile_defensive.nav_missile_defensive
+9,Jorge,Jalen,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/9/nav_spike.nav_spike
+9,Jorge,Jalen,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/9/nav_mud.nav_mud
+9,Jorge,Jalen,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/9/nav_defeat.nav_defeat
+9,Jorge,Jalen,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/9/nav_bogey.nav_bogey
+9,Jorge,Jalen,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/9/nav_bandit.nav_bandit
+9,Jorge,Jalen,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/9/nav_no_joy.nav_no_joy
+9,Jorge,Jalen,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/9/nav_visual.nav_visual
+9,Jorge,Jalen,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/9/nav_blind.nav_blind
+9,Jorge,Jalen,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/9/nav_merged.nav_merged
+9,Jorge,Jalen,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/9/nav_pitbull.nav_pitbull
+9,Jorge,Jalen,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/9/nav_guns.nav_guns
+9,Jorge,Jalen,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/9/nav_rifle.nav_rifle
+9,Jorge,Jalen,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/9/nav_pickle.nav_pickle
+9,Jorge,Jalen,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/9/nav_winchester.nav_winchester
+9,Jorge,Jalen,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/9/nav_dry_guns.nav_dry_guns
+9,Jorge,Jalen,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/9/nav_inbound.nav_inbound
+9,Jorge,Jalen,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/9/nav_holding.nav_holding
+9,Jorge,Jalen,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/9/nav_ball.nav_ball
+9,Jorge,Jalen,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/9/nav_clara.nav_clara
+9,Jorge,Jalen,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/9/nav_waveoff.nav_waveoff
+9,Jorge,Jalen,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/9/nav_bolter.nav_bolter
+9,Jorge,Jalen,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/9/nav_foul.nav_foul
+9,Jorge,Jalen,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/9/nav_clear.nav_clear
+10,Pilot,Warren,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/10/nav_joker.nav_joker
+10,Pilot,Warren,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/10/nav_bingo.nav_bingo
+10,Pilot,Warren,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/10/nav_bingo_rtb.nav_bingo_rtb
+10,Pilot,Warren,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/10/nav_minimum.nav_minimum
+10,Pilot,Warren,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/10/nav_emergency.nav_emergency
+10,Pilot,Warren,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/10/nav_empty.nav_empty
+10,Pilot,Warren,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/10/nav_vampire_missile_warning.nav_vampire_missile_warning
+10,Pilot,Warren,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/10/nav_multiple_vampires.nav_multiple_vampires
+10,Pilot,Warren,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/10/nav_missile_defensive.nav_missile_defensive
+10,Pilot,Warren,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/10/nav_spike.nav_spike
+10,Pilot,Warren,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/10/nav_mud.nav_mud
+10,Pilot,Warren,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/10/nav_defeat.nav_defeat
+10,Pilot,Warren,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/10/nav_bogey.nav_bogey
+10,Pilot,Warren,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/10/nav_bandit.nav_bandit
+10,Pilot,Warren,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/10/nav_no_joy.nav_no_joy
+10,Pilot,Warren,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/10/nav_visual.nav_visual
+10,Pilot,Warren,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/10/nav_blind.nav_blind
+10,Pilot,Warren,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/10/nav_merged.nav_merged
+10,Pilot,Warren,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/10/nav_pitbull.nav_pitbull
+10,Pilot,Warren,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/10/nav_guns.nav_guns
+10,Pilot,Warren,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/10/nav_rifle.nav_rifle
+10,Pilot,Warren,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/10/nav_pickle.nav_pickle
+10,Pilot,Warren,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/10/nav_winchester.nav_winchester
+10,Pilot,Warren,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/10/nav_dry_guns.nav_dry_guns
+10,Pilot,Warren,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/10/nav_inbound.nav_inbound
+10,Pilot,Warren,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/10/nav_holding.nav_holding
+10,Pilot,Warren,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/10/nav_ball.nav_ball
+10,Pilot,Warren,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/10/nav_clara.nav_clara
+10,Pilot,Warren,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/10/nav_waveoff.nav_waveoff
+10,Pilot,Warren,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/10/nav_bolter.nav_bolter
+10,Pilot,Warren,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/10/nav_foul.nav_foul
+10,Pilot,Warren,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/10/nav_clear.nav_clear
+11,Kelvin,Caleb,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/11/nav_joker.nav_joker
+11,Kelvin,Caleb,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/11/nav_bingo.nav_bingo
+11,Kelvin,Caleb,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/11/nav_bingo_rtb.nav_bingo_rtb
+11,Kelvin,Caleb,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/11/nav_minimum.nav_minimum
+11,Kelvin,Caleb,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/11/nav_emergency.nav_emergency
+11,Kelvin,Caleb,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/11/nav_empty.nav_empty
+11,Kelvin,Caleb,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/11/nav_vampire_missile_warning.nav_vampire_missile_warning
+11,Kelvin,Caleb,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/11/nav_multiple_vampires.nav_multiple_vampires
+11,Kelvin,Caleb,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/11/nav_missile_defensive.nav_missile_defensive
+11,Kelvin,Caleb,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/11/nav_spike.nav_spike
+11,Kelvin,Caleb,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/11/nav_mud.nav_mud
+11,Kelvin,Caleb,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/11/nav_defeat.nav_defeat
+11,Kelvin,Caleb,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/11/nav_bogey.nav_bogey
+11,Kelvin,Caleb,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/11/nav_bandit.nav_bandit
+11,Kelvin,Caleb,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/11/nav_no_joy.nav_no_joy
+11,Kelvin,Caleb,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/11/nav_visual.nav_visual
+11,Kelvin,Caleb,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/11/nav_blind.nav_blind
+11,Kelvin,Caleb,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/11/nav_merged.nav_merged
+11,Kelvin,Caleb,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/11/nav_pitbull.nav_pitbull
+11,Kelvin,Caleb,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/11/nav_guns.nav_guns
+11,Kelvin,Caleb,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/11/nav_rifle.nav_rifle
+11,Kelvin,Caleb,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/11/nav_pickle.nav_pickle
+11,Kelvin,Caleb,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/11/nav_winchester.nav_winchester
+11,Kelvin,Caleb,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/11/nav_dry_guns.nav_dry_guns
+11,Kelvin,Caleb,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/11/nav_inbound.nav_inbound
+11,Kelvin,Caleb,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/11/nav_holding.nav_holding
+11,Kelvin,Caleb,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/11/nav_ball.nav_ball
+11,Kelvin,Caleb,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/11/nav_clara.nav_clara
+11,Kelvin,Caleb,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/11/nav_waveoff.nav_waveoff
+11,Kelvin,Caleb,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/11/nav_bolter.nav_bolter
+11,Kelvin,Caleb,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/11/nav_foul.nav_foul
+11,Kelvin,Caleb,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/11/nav_clear.nav_clear
+12,Sook-ja,Jade,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/12/nav_joker.nav_joker
+12,Sook-ja,Jade,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/12/nav_bingo.nav_bingo
+12,Sook-ja,Jade,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/12/nav_bingo_rtb.nav_bingo_rtb
+12,Sook-ja,Jade,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/12/nav_minimum.nav_minimum
+12,Sook-ja,Jade,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/12/nav_emergency.nav_emergency
+12,Sook-ja,Jade,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/12/nav_empty.nav_empty
+12,Sook-ja,Jade,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/12/nav_vampire_missile_warning.nav_vampire_missile_warning
+12,Sook-ja,Jade,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/12/nav_multiple_vampires.nav_multiple_vampires
+12,Sook-ja,Jade,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/12/nav_missile_defensive.nav_missile_defensive
+12,Sook-ja,Jade,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/12/nav_spike.nav_spike
+12,Sook-ja,Jade,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/12/nav_mud.nav_mud
+12,Sook-ja,Jade,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/12/nav_defeat.nav_defeat
+12,Sook-ja,Jade,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/12/nav_bogey.nav_bogey
+12,Sook-ja,Jade,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/12/nav_bandit.nav_bandit
+12,Sook-ja,Jade,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/12/nav_no_joy.nav_no_joy
+12,Sook-ja,Jade,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/12/nav_visual.nav_visual
+12,Sook-ja,Jade,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/12/nav_blind.nav_blind
+12,Sook-ja,Jade,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/12/nav_merged.nav_merged
+12,Sook-ja,Jade,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/12/nav_pitbull.nav_pitbull
+12,Sook-ja,Jade,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/12/nav_guns.nav_guns
+12,Sook-ja,Jade,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/12/nav_rifle.nav_rifle
+12,Sook-ja,Jade,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/12/nav_pickle.nav_pickle
+12,Sook-ja,Jade,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/12/nav_winchester.nav_winchester
+12,Sook-ja,Jade,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/12/nav_dry_guns.nav_dry_guns
+12,Sook-ja,Jade,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/12/nav_inbound.nav_inbound
+12,Sook-ja,Jade,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/12/nav_holding.nav_holding
+12,Sook-ja,Jade,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/12/nav_ball.nav_ball
+12,Sook-ja,Jade,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/12/nav_clara.nav_clara
+12,Sook-ja,Jade,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/12/nav_waveoff.nav_waveoff
+12,Sook-ja,Jade,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/12/nav_bolter.nav_bolter
+12,Sook-ja,Jade,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/12/nav_foul.nav_foul
+12,Sook-ja,Jade,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/12/nav_clear.nav_clear
+13,Sunita,Natasha,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/13/nav_joker.nav_joker
+13,Sunita,Natasha,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/13/nav_bingo.nav_bingo
+13,Sunita,Natasha,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/13/nav_bingo_rtb.nav_bingo_rtb
+13,Sunita,Natasha,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/13/nav_minimum.nav_minimum
+13,Sunita,Natasha,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/13/nav_emergency.nav_emergency
+13,Sunita,Natasha,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/13/nav_empty.nav_empty
+13,Sunita,Natasha,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/13/nav_vampire_missile_warning.nav_vampire_missile_warning
+13,Sunita,Natasha,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/13/nav_multiple_vampires.nav_multiple_vampires
+13,Sunita,Natasha,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/13/nav_missile_defensive.nav_missile_defensive
+13,Sunita,Natasha,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/13/nav_spike.nav_spike
+13,Sunita,Natasha,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/13/nav_mud.nav_mud
+13,Sunita,Natasha,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/13/nav_defeat.nav_defeat
+13,Sunita,Natasha,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/13/nav_bogey.nav_bogey
+13,Sunita,Natasha,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/13/nav_bandit.nav_bandit
+13,Sunita,Natasha,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/13/nav_no_joy.nav_no_joy
+13,Sunita,Natasha,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/13/nav_visual.nav_visual
+13,Sunita,Natasha,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/13/nav_blind.nav_blind
+13,Sunita,Natasha,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/13/nav_merged.nav_merged
+13,Sunita,Natasha,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/13/nav_pitbull.nav_pitbull
+13,Sunita,Natasha,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/13/nav_guns.nav_guns
+13,Sunita,Natasha,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/13/nav_rifle.nav_rifle
+13,Sunita,Natasha,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/13/nav_pickle.nav_pickle
+13,Sunita,Natasha,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/13/nav_winchester.nav_winchester
+13,Sunita,Natasha,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/13/nav_dry_guns.nav_dry_guns
+13,Sunita,Natasha,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/13/nav_inbound.nav_inbound
+13,Sunita,Natasha,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/13/nav_holding.nav_holding
+13,Sunita,Natasha,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/13/nav_ball.nav_ball
+13,Sunita,Natasha,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/13/nav_clara.nav_clara
+13,Sunita,Natasha,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/13/nav_waveoff.nav_waveoff
+13,Sunita,Natasha,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/13/nav_bolter.nav_bolter
+13,Sunita,Natasha,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/13/nav_foul.nav_foul
+13,Sunita,Natasha,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/13/nav_clear.nav_clear
+14,Trey,Finley,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/14/nav_joker.nav_joker
+14,Trey,Finley,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/14/nav_bingo.nav_bingo
+14,Trey,Finley,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/14/nav_bingo_rtb.nav_bingo_rtb
+14,Trey,Finley,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/14/nav_minimum.nav_minimum
+14,Trey,Finley,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/14/nav_emergency.nav_emergency
+14,Trey,Finley,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/14/nav_empty.nav_empty
+14,Trey,Finley,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/14/nav_vampire_missile_warning.nav_vampire_missile_warning
+14,Trey,Finley,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/14/nav_multiple_vampires.nav_multiple_vampires
+14,Trey,Finley,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/14/nav_missile_defensive.nav_missile_defensive
+14,Trey,Finley,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/14/nav_spike.nav_spike
+14,Trey,Finley,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/14/nav_mud.nav_mud
+14,Trey,Finley,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/14/nav_defeat.nav_defeat
+14,Trey,Finley,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/14/nav_bogey.nav_bogey
+14,Trey,Finley,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/14/nav_bandit.nav_bandit
+14,Trey,Finley,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/14/nav_no_joy.nav_no_joy
+14,Trey,Finley,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/14/nav_visual.nav_visual
+14,Trey,Finley,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/14/nav_blind.nav_blind
+14,Trey,Finley,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/14/nav_merged.nav_merged
+14,Trey,Finley,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/14/nav_pitbull.nav_pitbull
+14,Trey,Finley,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/14/nav_guns.nav_guns
+14,Trey,Finley,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/14/nav_rifle.nav_rifle
+14,Trey,Finley,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/14/nav_pickle.nav_pickle
+14,Trey,Finley,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/14/nav_winchester.nav_winchester
+14,Trey,Finley,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/14/nav_dry_guns.nav_dry_guns
+14,Trey,Finley,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/14/nav_inbound.nav_inbound
+14,Trey,Finley,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/14/nav_holding.nav_holding
+14,Trey,Finley,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/14/nav_ball.nav_ball
+14,Trey,Finley,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/14/nav_clara.nav_clara
+14,Trey,Finley,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/14/nav_waveoff.nav_waveoff
+14,Trey,Finley,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/14/nav_bolter.nav_bolter
+14,Trey,Finley,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/14/nav_foul.nav_foul
+14,Trey,Finley,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/14/nav_clear.nav_clear
+15,Bruce,Quentin,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/15/nav_joker.nav_joker
+15,Bruce,Quentin,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/15/nav_bingo.nav_bingo
+15,Bruce,Quentin,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/15/nav_bingo_rtb.nav_bingo_rtb
+15,Bruce,Quentin,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/15/nav_minimum.nav_minimum
+15,Bruce,Quentin,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/15/nav_emergency.nav_emergency
+15,Bruce,Quentin,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/15/nav_empty.nav_empty
+15,Bruce,Quentin,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/15/nav_vampire_missile_warning.nav_vampire_missile_warning
+15,Bruce,Quentin,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/15/nav_multiple_vampires.nav_multiple_vampires
+15,Bruce,Quentin,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/15/nav_missile_defensive.nav_missile_defensive
+15,Bruce,Quentin,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/15/nav_spike.nav_spike
+15,Bruce,Quentin,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/15/nav_mud.nav_mud
+15,Bruce,Quentin,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/15/nav_defeat.nav_defeat
+15,Bruce,Quentin,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/15/nav_bogey.nav_bogey
+15,Bruce,Quentin,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/15/nav_bandit.nav_bandit
+15,Bruce,Quentin,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/15/nav_no_joy.nav_no_joy
+15,Bruce,Quentin,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/15/nav_visual.nav_visual
+15,Bruce,Quentin,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/15/nav_blind.nav_blind
+15,Bruce,Quentin,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/15/nav_merged.nav_merged
+15,Bruce,Quentin,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/15/nav_pitbull.nav_pitbull
+15,Bruce,Quentin,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/15/nav_guns.nav_guns
+15,Bruce,Quentin,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/15/nav_rifle.nav_rifle
+15,Bruce,Quentin,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/15/nav_pickle.nav_pickle
+15,Bruce,Quentin,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/15/nav_winchester.nav_winchester
+15,Bruce,Quentin,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/15/nav_dry_guns.nav_dry_guns
+15,Bruce,Quentin,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/15/nav_inbound.nav_inbound
+15,Bruce,Quentin,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/15/nav_holding.nav_holding
+15,Bruce,Quentin,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/15/nav_ball.nav_ball
+15,Bruce,Quentin,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/15/nav_clara.nav_clara
+15,Bruce,Quentin,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/15/nav_waveoff.nav_waveoff
+15,Bruce,Quentin,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/15/nav_bolter.nav_bolter
+15,Bruce,Quentin,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/15/nav_foul.nav_foul
+15,Bruce,Quentin,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/15/nav_clear.nav_clear
+16,Vivian,Elara,1,Joker fuel.,"Early fuel threshold, plan separation",nav_joker.wav,/Game/Audio/Vox/Pilots/16/nav_joker.nav_joker
+16,Vivian,Elara,2,Bingo fuel.,"Recovery fuel reached, return now",nav_bingo.wav,/Game/Audio/Vox/Pilots/16/nav_bingo.nav_bingo
+16,Vivian,Elara,3,"Bingo fuel, returning to base.",Leaving station at recovery threshold,nav_bingo_rtb.wav,/Game/Audio/Vox/Pilots/16/nav_bingo_rtb.nav_bingo_rtb
+16,Vivian,Elara,4,Minimum fuel.,Cannot accept further delay,nav_minimum.wav,/Game/Audio/Vox/Pilots/16/nav_minimum.nav_minimum
+16,Vivian,Elara,5,"Mayday, emergency fuel!","Fuel emergency, priority landing",nav_emergency.wav,/Game/Audio/Vox/Pilots/16/nav_emergency.nav_emergency
+16,Vivian,Elara,6,"Mayday, out of fuel!",Fuel exhausted,nav_empty.wav,/Game/Audio/Vox/Pilots/16/nav_empty.nav_empty
+16,Vivian,Elara,7,Vampire! Vampire! Vampire!,"Hostile anti-ship missile, one urgent take per raid",nav_vampire_missile_warning.wav,/Game/Audio/Vox/Pilots/16/nav_vampire_missile_warning.nav_vampire_missile_warning
+16,Vivian,Elara,8,Multiple vampires inbound!,Confirmed anti-ship salvo,nav_multiple_vampires.wav,/Game/Audio/Vox/Pilots/16/nav_multiple_vampires.nav_multiple_vampires
+16,Vivian,Elara,9,"Missile inbound, defending!",Pilot evading a missile,nav_missile_defensive.wav,/Game/Audio/Vox/Pilots/16/nav_missile_defensive.nav_missile_defensive
+16,Vivian,Elara,10,Spiked!,Hostile radar tracking pilot,nav_spike.wav,/Game/Audio/Vox/Pilots/16/nav_spike.nav_spike
+16,Vivian,Elara,11,Mud spike!,Ground radar tracking pilot,nav_mud.wav,/Game/Audio/Vox/Pilots/16/nav_mud.nav_mud
+16,Vivian,Elara,12,Missile defeated.,Confirmed evasion,nav_defeat.wav,/Game/Audio/Vox/Pilots/16/nav_defeat.nav_defeat
+16,Vivian,Elara,13,"Bogey, unknown contact.",Unidentified aircraft,nav_bogey.wav,/Game/Audio/Vox/Pilots/16/nav_bogey.nav_bogey
+16,Vivian,Elara,14,"Bandit, radar contact.","Identified adversary, no automatic fire clearance",nav_bandit.wav,/Game/Audio/Vox/Pilots/16/nav_bandit.nav_bandit
+16,Vivian,Elara,15,No joy.,Cannot see target,nav_no_joy.wav,/Game/Audio/Vox/Pilots/16/nav_no_joy.nav_no_joy
+16,Vivian,Elara,16,"Visual, friendly.",Friendly in sight,nav_visual.wav,/Game/Audio/Vox/Pilots/16/nav_visual.nav_visual
+16,Vivian,Elara,17,"Blind, lost visual.",Lost sight of friendly,nav_blind.wav,/Game/Audio/Vox/Pilots/16/nav_blind.nav_blind
+16,Vivian,Elara,18,Merged!,Close pass with opposing fighter,nav_merged.wav,/Game/Audio/Vox/Pilots/16/nav_merged.nav_merged
+16,Vivian,Elara,19,Pitbull!,Active radar missile autonomous,nav_pitbull.wav,/Game/Audio/Vox/Pilots/16/nav_pitbull.nav_pitbull
+16,Vivian,Elara,20,"Guns, guns, guns!",Cannon burst,nav_guns.wav,/Game/Audio/Vox/Pilots/16/nav_guns.nav_guns
+16,Vivian,Elara,21,Rifle!,Air to surface missile launch,nav_rifle.wav,/Game/Audio/Vox/Pilots/16/nav_rifle.nav_rifle
+16,Vivian,Elara,22,Pickle!,Bomb release,nav_pickle.wav,/Game/Audio/Vox/Pilots/16/nav_pickle.nav_pickle
+16,Vivian,Elara,23,Winchester.,No usable ordnance remaining,nav_winchester.wav,/Game/Audio/Vox/Pilots/16/nav_winchester.nav_winchester
+16,Vivian,Elara,24,Guns dry.,Cannon ammunition depleted,nav_dry_guns.wav,/Game/Audio/Vox/Pilots/16/nav_dry_guns.nav_dry_guns
+16,Vivian,Elara,25,"Marshal, inbound for recovery.",Entering carrier recovery,nav_inbound.wav,/Game/Audio/Vox/Pilots/16/nav_inbound.nav_inbound
+16,Vivian,Elara,26,Established in marshal.,Holding at assigned station,nav_holding.wav,/Game/Audio/Vox/Pilots/16/nav_holding.nav_holding
+16,Vivian,Elara,27,I have the ball.,Glideslope indicator in sight,nav_ball.wav,/Game/Audio/Vox/Pilots/16/nav_ball.nav_ball
+16,Vivian,Elara,28,Clara.,Cannot see glideslope indicator,nav_clara.wav,/Game/Audio/Vox/Pilots/16/nav_clara.nav_clara
+16,Vivian,Elara,29,Waving off!,Pilot aborts approach,nav_waveoff.wav,/Game/Audio/Vox/Pilots/16/nav_waveoff.nav_waveoff
+16,Vivian,Elara,30,"Bolter, going around!",Missed arrestment on equipped decks only,nav_bolter.wav,/Game/Audio/Vox/Pilots/16/nav_bolter.nav_bolter
+16,Vivian,Elara,31,"Foul deck, going around!",Landing area obstructed,nav_foul.wav,/Game/Audio/Vox/Pilots/16/nav_foul.nav_foul
+16,Vivian,Elara,32,Clear of the landing area.,Aircraft off active deck,nav_clear.wav,/Game/Audio/Vox/Pilots/16/nav_clear.nav_clear

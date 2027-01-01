@@ -50,6 +50,7 @@ public:
 	static void       Initialize(UObject* WorldContext = nullptr);
 	static void       Close();
     static void       DiscardMessages();
+    static void       PilotCall(const Ship* Pilot, int Call);
 
 protected:
 	virtual bool      Update();

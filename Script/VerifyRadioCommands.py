@@ -36,7 +36,7 @@ def verify(root, banks, batch="001-Commands"):
         names = [row["WAV"] for row in rows]
         if commands is None:
             commands = names
-        if (len(set(names)) != 32 or names != commands or len(rows) != len(cuts)
+        if (len(set(names)) != len(rows) or len(rows) != (28 if batch == "070-Radio" else 32) or names != commands or len(rows) != len(cuts)
                 or {p.name for p in out.glob("*.wav")} != set(names)):
             raise ValueError(f"Unexpected command list in {out}")
         offset = 0
@@ -65,6 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("banks", type=int, nargs="*")
-    parser.add_argument("--batch", choices=["001-Commands", "002-Commands", "003-Radio", "004-Radio"], default="001-Commands")
+    parser.add_argument("--batch", choices=["001-Commands", "002-Commands"] + [f"{i:03}-Radio" for i in range(3, 71)], default="001-Commands")
     args = parser.parse_args()
     verify(args.root, args.banks or range(1, 17), args.batch)

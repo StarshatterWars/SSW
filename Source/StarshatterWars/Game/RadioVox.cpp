@@ -1,6 +1,7 @@
 
 #include "RadioVox.h"
 #include "RadioBanks.h"
+#include "PilotRadioCalls.h"
 #include "Misc/PackageName.h"
 #include "Sim.h"
 #include "Ship.h"
@@ -25,6 +26,19 @@ namespace
         for (TCHAR C : Phrase.ToLower()) Key.AppendChar(FChar::IsAlnum(C) ? C : TCHAR('_'));
         return Key;
     }
+    // Resolve the speaker first. A Sound Cue can vary readings within that bank.
+    USoundBase* PilotSound(const FString& Package)
+    {
+        const auto Load = [](const FString& Path) -> USoundBase*
+        {
+            if (!FPackageName::DoesPackageExist(Path)) return nullptr;
+            const FString Object = Path + TEXT(".") + FPackageName::GetShortName(Path);
+            return LoadObject<USoundBase>(nullptr, *Object);
+        };
+        if (USoundBase* Cue = Load(Package + TEXT("_Cue"))) return Cue;
+        return Load(Package);
+    }
+
     const TMap<FString,FString>& PhrasePaths()
     {
         // Literal pointers are constant-initialized data, not thousands of
@@ -84,7 +98,7 @@ void RadioVox::Close()
     delete RadioAudioController; RadioAudioController = nullptr; RadioWorldContext.Reset();
 }
 void RadioVox::DiscardMessages() { if (RadioAudioController) RadioAudioController->Queue.destroy(); }
-int SSWRadioBanks::VoiceFor(const Ship* Sender, int Fallback)
+static int ResolvePilotBank(const Ship* Sender, int Fallback, unsigned Ready)
 {
     if (!Sender || !RadioWorldContext.IsValid() || Sender->IsStarship()) return Fallback;
     UWorld* World = RadioWorldContext->GetWorld();
@@ -108,9 +122,37 @@ int SSWRadioBanks::VoiceFor(const Ship* Sender, int Fallback)
     }
     static const TCHAR* const Presets[] = {TEXT("Zuri"),TEXT("Aera"),TEXT("Isaiah"),TEXT("Omari"),TEXT("Mateo"),TEXT("Jelena"),TEXT("Lani"),TEXT("Asha"),TEXT("Jorge"),TEXT("Pilot"),TEXT("Kelvin"),TEXT("Sook-ja"),TEXT("Sunita"),TEXT("Trey"),TEXT("Bruce"),TEXT("Vivian")};
     for (int32 I=0; I<UE_ARRAY_COUNT(Presets); ++I)
-        if ((SSWRadioBanks::Imported & (1u<<(I+1))) && Preset.Equals(Presets[I], ESearchCase::IgnoreCase))
+        if ((Ready & (1u<<(I+1))) && Preset.Equals(Presets[I], ESearchCase::IgnoreCase))
             return I+1;
     return Fallback;
+}
+
+int SSWRadioBanks::VoiceFor(const Ship* Sender, int Fallback)
+{
+    return ResolvePilotBank(Sender, Fallback, Imported);
+}
+
+void RadioVox::PilotCall(const Ship* Pilot, int Call)
+{
+    if (!IsInGameThread() || !Pilot || !Sim::GetSim() || Pilot != Sim::GetSim()->GetPlayerShip()
+        || Pilot->IsDead() || Pilot->IsDying() || Pilot->GetEMCON() < 2
+        || Call < 0 || Call >= PilotRadio::Count) return;
+
+    const auto& Line = PilotRadio::Calls[Call];
+    const int Bank = ResolvePilotBank(Pilot, SSWRadioBanks::Select(Pilot->GetIdentity(), false, Pilot->GetElementIndex()), ~0u);
+    const FString Key(ANSI_TO_TCHAR(Line.Key));
+    const FString Package = FString::Printf(TEXT("/Game/Audio/Vox/Pilots/%d/%s"), Bank, *Key);
+    if (RadioAudioController)
+    {
+        if (auto* Sound = PilotSound(Package))
+        {
+            auto Voice = MakeUnique<RadioVox>(Bank, TCHAR_TO_UTF8(*FString::FromInt(Bank)), Line.Caption);
+            Voice->SetHUDSource(1);
+            Voice->PhraseAssets.Emplace(Sound);
+            if (Voice->Start()) { (void)Voice.Release(); return; }
+        }
+    }
+    RadioView::Message(Line.Caption, 1);
 }
 
 RadioVox::RadioVox(int n, const char* p, const char* m) : path(p), message(m), index(0), channel(n) {}
@@ -130,7 +172,9 @@ bool RadioVox::AddPhrase(const char* Key)
     auto Append = [this](const FString* AssetPath)
     {
         if (!AssetPath) return false;
-        USoundBase* Sound = LoadObject<USoundBase>(nullptr, **AssetPath);
+        USoundBase* Sound = AssetPath->StartsWith(TEXT("/Game/Audio/Vox/Pilots/"))
+            ? PilotSound(FPackageName::ObjectPathToPackageName(*AssetPath))
+            : LoadObject<USoundBase>(nullptr, **AssetPath);
         if (!Sound) return false;
         PhraseAssets.Emplace(Sound);
         return true;
