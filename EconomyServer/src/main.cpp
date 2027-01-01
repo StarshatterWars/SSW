@@ -225,7 +225,7 @@ int run(int argc,char** argv){
                     respond(res,{{"error","Regional result required"}},403);return;
                 }
                 std::unique_lock guard(admission,std::defer_lock);
-                if(req.matches[1].str()=="sortie"){
+                if(req.matches[1].str()=="sortie" || req.matches[1].str()=="patrol"){
                     guard.lock();
                     snapshot_flights(body.at("worldId").get<std::string>());
                 }

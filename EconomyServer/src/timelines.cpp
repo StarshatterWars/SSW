@@ -71,6 +71,8 @@ struct TimelineRegistry::Run {
     World world;
     std::filesystem::path file;
     std::map<std::string,Session> sessions;
+    // Isolated patrols expire with the participant's lease. They never enter the story ledger.
+    std::map<std::string,json> patrols;
     Clock::time_point last=Clock::now();
     bool dirty=false, failed=false;
     json plan; // Immutable catalog snapshot, protected by this run's mutex.
@@ -86,6 +88,7 @@ struct TimelineRegistry::Run {
     // A disconnected pilot is a casualty, never an empty seat. Called while holding
     // the run lock, including after a restart (leases are deliberately not restored).
     void reconcile() {
+        std::erase_if(patrols,[this](const auto& entry){return !online(entry.first);});
         auto& meta=world.state_.at("campaign");
         if (!meta.contains("sortie")) return;
         auto& flight=meta.at("sortie");
@@ -174,6 +177,7 @@ std::vector<std::string> TimelineRegistry::occupied_pilots(const std::string& ex
     for(const auto& run:current){
         std::lock_guard lock(run->mutex);
         const auto& meta=run->world.state().at("campaign");
+        for(const auto& entry:run->patrols)ids.push_back(entry.first);
         if(!meta.contains("sortie")) continue;
         for(const auto& slot:meta.at("sortie").at("slots"))
             if(slot.at("control")=="pilot") ids.push_back(slot.at("pilotId").get<std::string>());
@@ -493,6 +497,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     const auto storyTime=campaign_seconds(meta,utc);
     const auto instant=meta.at("epoch").get<std::int64_t>()+static_cast<std::int64_t>(state.at("clock").get<double>());
     auto frame=universe_.clock(instant);
+    if(op=="regional" && run->patrols.contains(pilot))throw Error{409,"Independent sortie is isolated"};
     if(op=="regional"){
         const double nowUtc=meta.at("epoch").get<double>()+state.at("clock").get<double>();
         const auto action=label(input,"action");
@@ -518,7 +523,14 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         run->save();
         return reply;
     }
-    if (op=="state") {
+    if(op=="endpatrol"){
+        auto job=run->patrols.find(pilot);
+        if(job==run->patrols.end() || label(input,"attemptId")!=job->second.at("attemptId").get<std::string>())
+            throw Error{409,"No matching independent sortie"};
+        run->patrols.erase(job);
+        return {{"worldId",id},{"released",true}};
+    }
+    if (op=="state" || op=="patrol") {
         frame["worldId"]=id;
         frame["campaign"]=meta;
         if(mission_schedule) {
@@ -556,6 +568,21 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                 if(done.at(id)==true && std::find(personal.begin(),personal.end(),id)==personal.end())recap.push_back(title);
             }
         }
+        const auto next=frame.value("nextStory",json::object());
+        const auto campaign=meta.at("campaignId").get<std::string>();
+        const bool eligible=pilot!=meta.at("leader").get<std::string>() && meta.at("mode")=="coop" && campaign.size()==1 && campaign>="2" && campaign<="5" &&
+            frame.contains("catchUp") && !frame.at("catchUp").empty() && !next.empty() &&
+            (!next.value("timeReached",false) || next.value("blocked",false)) && !meta.contains("sortie");
+        const auto jobs=json::array({"IS_Patrol_01","IS_Escort_01"});
+        if(op=="patrol"){
+            if(!eligible || run->patrols.contains(pilot))throw Error{409,"Independent sortie unavailable"};
+            const auto key=label(input,"templateId");
+            if(std::find(jobs.begin(),jobs.end(),key)==jobs.end())throw Error{400,"Invalid independent template"};
+            if(unavailable && unavailable(pilot))throw Error{409,"Pilot already flying"};
+            run->patrols.emplace(pilot,json{{"templateId",key},{"attemptId",token_()},{"campaignId",campaign}});
+        }
+        if(run->patrols.contains(pilot))frame["independentSortie"]=run->patrols.at(pilot);
+        else if(eligible)frame["independentOffers"]=jobs;
         frame["campaignSeconds"]=storyTime;
         frame["campaignPaused"]=!meta.contains("clockAnchorUtc") || (meta.contains("holdAtSeconds") && storyTime>=meta.at("holdAtSeconds").get<Seconds>());
         frame["economySeconds"]=state.at("clock");
@@ -577,6 +604,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         }
         return frame;
     }
+    if(run->patrols.contains(pilot)) throw Error{409,"Finish independent sortie first"};
     if (op=="extract") {
         auto command=input;
         if (command.at("catalogVersion")!=frame.at("catalogVersion") ||
@@ -710,7 +738,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             if (row.at("attemptId")==attempt) throw Error{409,"Attempt closed"};
         json order=json::array(), slots=json::array();
         const auto enqueue=[&](const json& who){
-            if (run->online(who) && std::find(order.begin(),order.end(),who)==order.end()) order.push_back(who);
+            if (run->online(who) && !run->patrols.contains(who.get<std::string>()) && std::find(order.begin(),order.end(),who)==order.end()) order.push_back(who);
         };
         if (meta.contains("waiting")) for (const auto& who:meta.at("waiting")) enqueue(who);
         for (const auto& who:members) enqueue(who);
