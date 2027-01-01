@@ -154,8 +154,14 @@ cast=re.findall(r'TEXT\("([^"]+)"\)',next(l for l in radio_source.splitlines() i
 bodies=root/'Content/OrionWardrobe/BaseBodies/Assembled'
 found={p.name.removeprefix('MH_OrionPilot_').removesuffix('_BaseBody') if p.name!='MH_OrionPilot_BaseBody' else 'Pilot' for p in bodies.glob('MH_OrionPilot*BaseBody') if (p/('BP_'+p.name+'.uasset')).is_file()}
 assert set(cast)==found and len(cast)==16,(found,set(cast))
+# Radio casting is independent of historical briefing recordings.
+radio_presets = {**presets,
+    "Aera": "Alicia", "Asha": "Talia", "Jorge": "Jalen", "Pilot": "Warren",
+    "Kelvin": "Caleb", "Sook-ja": "Jade", "Sunita": "Natasha",
+    "Trey": "Finley", "Bruce": "Quentin", "Vivian": "Elara",
+}
 sheet('Casting',['Bank','MetaHuman','Audiate voice','Character','Callsign'],[
- [i,s,presets.get(s,'Cast new speaker'),*next(([row['character'],row['callsign']] for row in manifest['speakers'] if row['preset']==s),['',''])]
+ [i,s,radio_presets[s],*next(([row['character'],row['callsign']] for row in manifest['speakers'] if row['preset']==s),['',''])]
  for i,s in enumerate(cast,1)])
 narration={Path(m['fileName']).stem.lower():m['narration'] for m in manifest['missions'] if m.get('fileName')}
 train={x[1].lower():x[4] for x in scripts if x[0].endswith('FlightSchool-Retakes.csv')}
@@ -222,7 +228,7 @@ for bank in range(1,17):
         kind=' / '.join(sorted(refs[k])) or 'Existing phrase'
         if k in corrections: kind+=' / Verify legacy alias'
         reference=f'{bank}/acknowledged.wav' if bank<=7 else 'New bank'
-        row=[bank,k,line,kind,state,asset,reference,cast[bank-1],presets.get(cast[bank-1],'Cast new speaker')]
+        row=[bank,k,line,kind,state,asset,reference,cast[bank-1],radio_presets[cast[bank-1]]]
         rows.append(row)
         if state=='New': pending.append(row)
     sheet(f'Radio-{bank:02}',header,rows)
