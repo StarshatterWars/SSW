@@ -14,6 +14,7 @@ public:
     struct Error { int status; const char* message; };
     TimelineRegistry(std::filesystem::path root, Catalog seed, const Universe& universe, Token token);
     json request(const std::string& operation, const json& input, const std::string& session, const std::string& graduate);
+    void mission_roster(json& roster);
     void flush(bool closing);
 private:
     struct Run;

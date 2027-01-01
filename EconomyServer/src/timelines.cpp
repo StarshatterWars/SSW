@@ -117,6 +117,44 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
     return run;
 }
 
+// Only live timelines can have connected crew. Never wake an idle world for Ops.
+void TimelineRegistry::mission_roster(json& roster) {
+    std::vector<std::pair<std::string,std::shared_ptr<Run>>> current;
+    {
+        std::lock_guard guard(registry_);
+        current.assign(runs_.begin(),runs_.end());
+    }
+    auto& missions=roster["Missions"]=json::array();
+    auto& crew=roster["Aircrew"]=json::array();
+    for(const auto& [id,run]:current){
+        std::lock_guard lock(run->mutex);
+        if(run->failed) continue;
+        const auto& meta=run->world.state().at("campaign");
+        if(!meta.contains("sortie")) continue;
+        const auto& flight=meta.at("sortie");
+        const auto now=Clock::now();
+        const auto ref=id.substr(0,16)+"/"+flight.at("attemptId").get<std::string>();
+        size_t active=0,ai=0,lost=0,offline=0;
+        auto add=[&](const json& slot,bool support){
+            const auto pilot=slot.value("pilotId","");
+            const bool online=!pilot.empty() && std::any_of(run->sessions.begin(),run->sessions.end(),
+                [&](const auto& item){return item.second.pilot==pilot && item.second.expires>now;});
+            std::string status;
+            if(slot.at("control")=="ai"){++ai;status=support?"AI reserve":"AI";}
+            else if(slot.at("control")=="lost"){++lost;status="Lost";}
+            else if(online){++active;status="Active";}
+            else{++offline;status="Offline";}
+            // Campaign IDs are empire:callsign. Do not project provider credentials.
+            auto label=pilot.empty()?"":pilot.size()>48 || pilot.find("EOS:")!=std::string::npos ||
+                pilot.find("Steam:")!=std::string::npos || pilot.find('@')!=std::string::npos?"Pilot":pilot;
+            crew.push_back({flight.at("missionId"),label,status,slot.at("aircraft"),ref});
+        };
+        for(const auto& slot:flight.at("slots")) add(slot,false);
+        if(flight.contains("support")) for(const auto& slot:flight.at("support")) add(slot,true);
+        missions.push_back({flight.at("missionId"),meta.at("campaignId"),active,ai,lost,offline,ref});
+    }
+}
+
 json TimelineRegistry::request(const std::string& op,const json& input,const std::string& session,const std::string& graduate) {
     if (!input.is_object()) throw Error{400,"Object required"};
     if ((op=="create" || op=="join") && label(input,"pilotId")!=graduate)

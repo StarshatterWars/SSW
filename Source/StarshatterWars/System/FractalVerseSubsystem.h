@@ -44,6 +44,8 @@ public:
 #if UE_BUILD_DEVELOPMENT
     FName TakeOfflineSeat();
 #endif
+    bool OwnsPilot(FName Key) const;
+    void EndPilot(FName Key);
     void RegisterVerifiedPilot(FName Principal,const FString& Slot,TFunction<void(bool)> Done);
     bool BindVerifiedPilot(FName Principal,const FString& VerifiedLegacySlot,FFractalVersePilotView& View);
     bool ReadPilot(FName Principal, FFractalVersePilotView& View) const;
@@ -60,6 +62,17 @@ public:
 private:
     EFractalVerseRole Role = EFractalVerseRole::Disabled;
     FFractalVerseAuthority Authority;
+    struct FPilotLease
+    {
+        FString Session,Slot,Path,Action,Version;
+        double Sent=0,Next=0,Until=0;
+        bool Closing=false,Active=false,Seeding=false;
+        TFunction<void(bool)> Done;
+    };
+    TMap<FName,FPilotLease> PilotLeases;
+    void PreparePilot(FName Key,const FString& Slot,TFunction<void(bool)> Done);
+    void PilotMail(FName Key,const FString& Action,const FString& Payload);
+    void TickPilotMail();
     TSharedPtr<class FFractalVerseShipObserver> ShipObserver;
     FFractalVerseFlightGate FlightGate;
     TSet<FName> ManualActive;

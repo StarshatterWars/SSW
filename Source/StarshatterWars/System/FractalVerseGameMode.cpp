@@ -38,6 +38,28 @@ void AFractalVerseController::BeginPlay()
 #if UE_BUILD_DEVELOPMENT && UE_SERVER
     if (auto* TestService=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>())
     {
+        // Disposable loopback-only duplicate-login probe. No ID is accepted from the client.
+        FString Host,Folder;
+        const TCHAR* Args=FCommandLine::Get();
+        if(FParse::Param(Args,TEXT("SSWPilotLoginFixture")) && FParse::Param(Args,TEXT("SSWUniversePilots")) &&
+           FParse::Param(Args,TEXT("NoEOS")) && FParse::Param(Args,TEXT("NullRHI")) &&
+           FParse::Value(Args,TEXT("MULTIHOME="),Host) && Host==TEXT("127.0.0.1") &&
+           FParse::Value(Args,TEXT("FractalVerseSaveDir="),Folder) && Folder.Contains(TEXT("SSWPilotFixture-")))
+        {
+            const FName Key(TEXT("EOS:aaaabbbbccccddddeeeeffff00001111"));
+            TestService->RegisterVerifiedPilot(Key,FString(),[Weak=TWeakObjectPtr<AFractalVerseController>(this),
+                Service=TWeakObjectPtr<UFractalVerseSubsystem>(TestService),Key](bool Ok)
+            {
+                if(!Service.IsValid()) return;
+                if(!Weak.IsValid() || Weak->IsActorBeingDestroyed())
+                { if(Ok) Service->EndPilot(Key); return; }
+                FFractalVersePilotView View;
+                if(Ok && Service->ReadPilot(Key,View)) Weak->Session.Bind(Key,FPlatformTime::Seconds());
+                UE_LOG(LogTemp,Display,TEXT("[PilotLoginFixture] accepted=%d"),int32(View.bAuthenticated));
+                Weak->ClientPilot(View);
+            });
+            return;
+        }
         const FName Seat=TestService->TakeOfflineSeat();
         FFractalVersePilotView Pilot;
         if (!Seat.IsNone() && TestService->BindVerifiedPilot(Seat,FString(),Pilot) &&
@@ -123,7 +145,7 @@ void AFractalVerseController::EndPlay(const EEndPlayReason::Type Reason)
         if (auto* Instance=GetGameInstance())
             if (auto* Service=Instance->GetSubsystem<UFractalVerseSubsystem>()) Service->ReceivePilot(FFractalVersePilotView());
     if (auto* Instance=GetGameInstance())
-        if (auto* Service=Instance->GetSubsystem<UFractalVerseSubsystem>()) Service->ReleaseShip(ControlledPrincipal);
+        if (auto* Service=Instance->GetSubsystem<UFractalVerseSubsystem>()) Service->EndPilot(ControlledPrincipal.IsNone()?Session.Principal(FPlatformTime::Seconds()):ControlledPrincipal);
     ControlledPrincipal=NAME_None;
     Session.Clear(); ++AuthenticationEpoch;
     Super::EndPlay(Reason);
@@ -153,14 +175,16 @@ void AFractalVerseController::ServerAuthenticate_Implementation(const FString& P
         auto* Registry=PendingController->GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
         if (!Registry || Identity.Principal.IsNone() || !PendingController->Session.MayBind(Identity.Principal) || FPlatformTime::Seconds()-Now>20)
         { PendingController->bVerificationPending=false; PendingController->ClientPilot(FFractalVersePilotView()); return; }
-        Registry->RegisterVerifiedPilot(Identity.Principal,Identity.LegacySlot,[WeakThis,Now,Epoch,Identity](bool Registered)
+        const bool Refresh=PendingController->Session.Principal(FPlatformTime::Seconds())==Identity.Principal && Registry->OwnsPilot(Identity.Principal);
+        auto Complete=[WeakThis,Now,Epoch,Identity,WeakRegistry=TWeakObjectPtr<UFractalVerseSubsystem>(Registry),Refresh](bool Registered)
         {
             auto* Controller=WeakThis.Get();
-            if (!Controller || Controller->IsActorBeingDestroyed() || !Controller->GetWorld() || !Controller->GetGameInstance() || Controller->AuthenticationEpoch!=Epoch) return;
+            if (!Controller || Controller->IsActorBeingDestroyed() || !Controller->GetWorld() || !Controller->GetGameInstance() || Controller->AuthenticationEpoch!=Epoch)
+            { if(Registered && !Refresh && WeakRegistry.IsValid()) WeakRegistry->EndPilot(Identity.Principal); return; }
             Controller->bVerificationPending=false;
             const FName Principal=Identity.Principal;
             if (!Registered || Principal.IsNone() || FPlatformTime::Seconds()-Now>20 || !Controller->Session.MayBind(Principal))
-            { Controller->Session.Clear(); Controller->ClientPilot(FFractalVersePilotView()); return; }
+            { if(Registered && WeakRegistry.IsValid()) WeakRegistry->EndPilot(Principal); Controller->Session.Clear(); Controller->ClientPilot(FFractalVersePilotView()); return; }
             // One active connection owns a pilot; reconnect cannot create concurrent writers.
             for (auto Iter=Controller->GetWorld()->GetPlayerControllerIterator();Iter;++Iter)
                 if (auto* Other=Cast<AFractalVerseController>(Iter->Get()); Other && Other!=Controller && !Other->IsActorBeingDestroyed() && Other->Session.Principal(FPlatformTime::Seconds())==Principal)
@@ -173,14 +197,17 @@ void AFractalVerseController::ServerAuthenticate_Implementation(const FString& P
                 Controller->bRefreshRequested=false; Controller->AuthenticationAttempts=0;
                 if (Controller->PlayerState) Controller->PlayerState->SetPlayerName(View.Callsign);
             }
+            else if (Service) Service->EndPilot(Principal);
             Controller->ClientPilot(View);
-        });
+        };
+        if(Refresh) Complete(true);
+        else Registry->RegisterVerifiedPilot(Identity.Principal,Identity.LegacySlot,MoveTemp(Complete));
     });
 }
 void AFractalVerseController::ServerLogout_Implementation()
 {
     if (auto* Instance=GetGameInstance())
-        if (auto* Service=Instance->GetSubsystem<UFractalVerseSubsystem>()) Service->ReleaseShip(ControlledPrincipal);
+        if (auto* Service=Instance->GetSubsystem<UFractalVerseSubsystem>()) Service->EndPilot(ControlledPrincipal.IsNone()?Session.Principal(FPlatformTime::Seconds()):ControlledPrincipal);
     ControlledPrincipal=NAME_None;
     Session.Clear(); ++AuthenticationEpoch; bVerificationPending=false; bRefreshRequested=false;
     ClientPilot(FFractalVersePilotView());
@@ -355,8 +382,17 @@ void AFractalVerseController::Tick(float DeltaSeconds)
     auto* Instance=GetGameInstance(); auto* Service=Instance?Instance->GetSubsystem<UFractalVerseSubsystem>():nullptr;
     if (!Service) return;
     const double Now=FPlatformTime::Seconds(); const FName Principal=Session.Principal(Now);
+    if (!Principal.IsNone() && !Service->OwnsPilot(Principal))
+    {
+        ServerLogout_Implementation();
+        UE_LOG(LogTemp,Display,TEXT("[PilotRegistry] Login revoked or expired. Disconnecting."));
+        if (auto* Mode=GetWorld()->GetAuthGameMode())
+            if (Mode->GameSession && Mode->GameSession->KickPlayer(this,INVTEXT("Freeverse session is no longer authorized."))) return;
+        Destroy();
+        return;
+    }
     if (ControlledPrincipal!=Principal)
-    { Service->ReleaseShip(ControlledPrincipal); AssignMissionShip(0); ControlledPrincipal=Principal;
+    { Service->EndPilot(ControlledPrincipal); AssignMissionShip(0); ControlledPrincipal=Principal;
       FSSWPilotFrame Reset;
       Reset.Stamp=GetWorld()->GetTimeSeconds();
       ClientShip(FFractalVerseShipView(),Reset); }
@@ -394,7 +430,12 @@ void AFractalVerseController::ServerShipCommand_Implementation(FName Action)
 }
 
 bool AFractalVerseController::CanSendNetworkCommand() const
-{ return HasAuthority() && !Session.Principal(FPlatformTime::Seconds()).IsNone(); }
+{
+    const auto Principal=Session.Principal(FPlatformTime::Seconds());
+    if(!HasAuthority() || Principal.IsNone() || !GetGameInstance()) return false;
+    const auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>();
+    return Service && Service->OwnsPilot(Principal);
+}
 bool AFractalVerseController::CanUseNetworkFlight() const
 {
     if(HasAuthority()) return CanSendNetworkCommand();

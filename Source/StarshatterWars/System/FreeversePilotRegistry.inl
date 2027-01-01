@@ -1,6 +1,6 @@
 // A login remains pending until both the universe receipt and UE checkpoint exist.
 // The supervisor holds the service secrets, never the connecting client.
-void UFractalVerseSubsystem::RegisterVerifiedPilot(FName Principal,const FString& Slot,TFunction<void(bool)> Done)
+void UFractalVerseSubsystem::PreparePilot(FName Principal,const FString& Slot,TFunction<void(bool)> Done)
 {
     if (!FParse::Param(FCommandLine::Get(),TEXT("SSWUniversePilots"))) { Done(true); return; }
     if (Role!=EFractalVerseRole::Server || !bReady || !bPersistenceReady || Principal.IsNone()) { Done(false); return; }

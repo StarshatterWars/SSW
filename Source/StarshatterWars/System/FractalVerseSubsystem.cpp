@@ -40,7 +40,10 @@
 #include "Misc/FileHelper.h"
 #include "Containers/Ticker.h"
 #include "UObject/UnrealType.h"
+#include "Misc/Base64.h"
+#include "Kismet/GameplayStatics.h"
 #include "FreeversePilotRegistry.inl"
+#include "FreeversePilotSync.inl"
 #if UE_BUILD_DEVELOPMENT && UE_SERVER
 #include "PlayerSaveGame.h"
 #include "Kismet/GameplayStatics.h"
@@ -213,7 +216,7 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         const FString Slot=FFractalVersePilotMigration::EpicAccountSlot(TEXT("11112222333344445555666677778888"),User);
         const FString Folder=Directory/TEXT("LegacyImports");
         const FString File=Folder/(Slot+TEXT(".sav"));
-        if (!IFileManager::Get().FileExists(*File) && !Authority.Read().Pilots.Contains(Key))
+        if (FParse::Param(FCommandLine::Get(),TEXT("FractalVerseImportLegacyPilots")) && !IFileManager::Get().FileExists(*File) && !Authority.Read().Pilots.Contains(Key))
         {
             auto* Sample=NewObject<UPlayerSaveGame>(); Sample->SaveVersion=2;
             Sample->PlayerInfo.Callsign=TEXT("Offline Pilot"); Sample->PlayerInfo.LocalStateRevision=1;
@@ -225,8 +228,19 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         }
         RegisterVerifiedPilot(Key,Slot,[this,Key](bool Registered){
             FFractalVersePilotView View;
-            if (Registered && Authority.PilotView(Key,View) && View.Credits==9007199254740993LL)
+            if (Registered && Authority.PilotView(Key,View))
+            {
+                FFileHelper::SaveStringToFile(LexToString(View.Credits)+TEXT("|")+View.Callsign,*(Directory/TEXT("pilot.view")));
+                if (FParse::Param(FCommandLine::Get(),TEXT("SSWPilotFixtureChange")))
+                {
+                    Authority.World.Economy.Wallets.FindChecked(Key)-=7;
+                    Authority.World.Pilots.FindChecked(Key).Callsign=TEXT("After transfer");
+                    ++Authority.World.Revision;
+                    Save();
+                }
                 FFileHelper::SaveStringToFile(InstanceId,*(Directory/TEXT("pilot.pass")));
+            }
+            else FFileHelper::SaveStringToFile(InstanceId,*(Directory/TEXT("pilot.denied")));
         });
     }
 #endif
@@ -391,7 +405,7 @@ bool UFractalVerseSubsystem::Submit(const FFractalVerseAccess& Access, const FFr
     if (Role != EFractalVerseRole::Server || !bReady || !bPersistenceReady)
     { Reason = TEXT("Universe server is unavailable."); return false; }
     // Reject unauthenticated requests before copying the world.
-    if (Access.Principal.IsNone()) { Reason=TEXT("Verified account required."); return false; }
+    if (Access.Principal.IsNone() || !OwnsPilot(Access.Principal)) { Reason=TEXT("Verified account required."); return false; }
     // Commit receipt and inventory together before acknowledging an operation.
     const FFractalVerseWorld Before = Authority.Read();
     if (!Authority.Transfer(Access, Command, Reason)) return false;
@@ -410,6 +424,7 @@ bool UFractalVerseSubsystem::Submit(const FFractalVerseAccess& Access, const FFr
 void UFractalVerseSubsystem::Tick(float DeltaSeconds)
 {
     if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds<=0) return;
+    if(!PilotLeases.IsEmpty()) TickPilotMail();
 #if UE_SERVER
     if (Role==EFractalVerseRole::Server && bReady && bPersistenceReady &&
         FParse::Param(FCommandLine::Get(),TEXT("SSWManagedFleet")))
@@ -534,7 +549,7 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
         if (FFileHelper::LoadFileToString(StopInstance, *Retire) && StopInstance.TrimStartAndEnd()==InstanceId)
         {
             IFileManager::Get().Delete(*Retire);
-            if (Status().ConnectedClients==0 && GetWorld() && GetWorld()->GetNumPlayerControllers()==0 && Save())
+            if (PilotLeases.IsEmpty() && Status().ConnectedClients==0 && GetWorld() && GetWorld()->GetNumPlayerControllers()==0 && Save())
             {
                 UE_LOG(LogTemp,Display,TEXT("[FractalVerse] Idle region saved and retired %s"),*InstanceId);
                 FPlatformMisc::RequestExit(false);
@@ -543,6 +558,13 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
         }
         if (FFileHelper::LoadFileToString(StopInstance,*(Directory/TEXT("shutdown.request"))) && StopInstance.TrimStartAndEnd()==InstanceId)
         {
+            if(!PilotLeases.IsEmpty())
+            {
+                TArray<FName> Keys;
+                PilotLeases.GetKeys(Keys);
+                for(FName Key:Keys) if(!PilotLeases.FindChecked(Key).Closing) EndPilot(Key);
+                return;
+            }
             IFileManager::Get().Delete(*(Directory/TEXT("shutdown.request")));
             if (Save()) FPlatformMisc::RequestExit(false);
             return;
@@ -772,6 +794,7 @@ bool UFractalVerseSubsystem::ProvisionShip(FName Principal,FFractalVerseShipView
 {
     View=FFractalVerseShipView();
     if(Role!=EFractalVerseRole::Server || !bReady || !bPersistenceReady || Principal.IsNone()) return false;
+    if(!OwnsPilot(Principal)) return false;
     if(ReadShip(Principal,View)) return true;
     if(const auto* Id=ResidentShips.Find(Principal))
         if(BindShip(Principal,*Id)) return ReadShip(Principal,View);

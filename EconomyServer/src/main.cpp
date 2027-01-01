@@ -383,6 +383,24 @@ int run(int argc,char** argv){
                 trainingRows.push_back({++level,seconds});
         }
         ssw::PilotRegistry pilots(state_directory/"pilots");
+        const char* moderation=std::getenv("SSW_MODERATION_KEY");
+        const std::string moderation_key=moderation?moderation:"";
+        http.Post("/v1/ops/moderate",[&](const httplib::Request& req,httplib::Response& res){
+            if(req.remote_addr!="127.0.0.1" || moderation_key.size()<48 ||
+               req.get_header_value("X-SSW-Moderation")!=moderation_key ||
+               req.get_header_value("X-SSW-Ops")!="pilot-status" ||
+               req.get_header_value("Content-Type")!="application/json"){
+                respond(res,{{"error","Private moderation required"}},403);return;
+            }
+            if(req.body.size()>256){respond(res,{{"error","Too large"}},413);return;}
+            try{
+                if(stopping.load()){respond(res,{{"error","Service draining"}},503);return;}
+                auto result=pilots.moderate(ssw::json::parse(req.body),definitions.at("worldId").get<std::string>(),token());
+                respond(res,result);
+            }catch(const ssw::json::exception&){respond(res,{{"error","Invalid status request"}},400);}
+             catch(const std::invalid_argument&){respond(res,{{"error","Unknown pilot or invalid request"}},400);}
+             catch(const std::exception&){respond(res,{{"error","Status change failed"}},503);}
+        });
         http.Post("/v1/universe/pilot",[&](const httplib::Request& req,httplib::Response& res){
             if(!authorized(req,res))return;
             if(req.remote_addr!="127.0.0.1" || req.get_header_value("X-SSW-Regional")!=regional_key){
@@ -436,6 +454,7 @@ int run(int argc,char** argv){
             roster["Blueprints"]=prints;
             roster["Skills"]=skillRows;
             roster["Training"]=trainingRows;
+            campaigns.mission_roster(roster);
             respond(res,roster);
         });
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});

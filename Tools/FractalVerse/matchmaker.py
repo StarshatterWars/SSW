@@ -138,6 +138,7 @@ def pilot_mail(worker, service):
         if not re.fullmatch(r"pilot-[a-f0-9]{32}", path.stem):
             continue
         reply = path.with_suffix(".response")
+        response = "denied"
         try:
             if path.stat().st_size > 16*1024*1024:
                 raise ValueError("Oversized pilot registration")
@@ -159,11 +160,14 @@ def pilot_mail(worker, service):
             ok = result["ok"] and all(result[k]==body[k] for k in ("principal","authorityId","worldId"))
             if body["action"]=="lookup":
                 ok = ok and result["found"] and result["record"].get("sourceDigest","")==expected
+            if ok:
+                response = (json.dumps(result) if body["action"] in ("acquire","sync","release")
+                            else path.stem[6:])
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            ok = False
+            pass
         path.unlink(missing_ok=True)
         tmp = path.with_suffix(".ack")
-        tmp.write_text(path.stem[6:] if ok else "denied")
+        tmp.write_text(response)
         tmp.replace(reply)
 
 
@@ -221,6 +225,25 @@ class MatchPool(Pool):
         self.battles = {}
         self.drain = self.grace
         self.grace = 0  # Battle keeps its lease through the idle grace period.
+
+    def close(self):
+        # Keep processing final releases until workers finish. Calling stop()
+        # synchronously here would strand their outgoing checkpoints.
+        publish(self.routes,{})
+        for worker in self.workers.values():
+            if worker.proc.poll() is None:
+                (worker.world/"shutdown.request").write_text(worker.instance)
+        deadline=time.monotonic()+14
+        try:
+            while time.monotonic()<deadline:
+                active=[w for w in self.workers.values() if w.proc.poll() is None]
+                if not active:
+                    break
+                for worker in active:
+                    pilot_mail(worker,self.service)
+                time.sleep(.1)
+        finally:
+            super().close()
 
     def match(self, names):
         admit, keep, leases = set(), set(), {}

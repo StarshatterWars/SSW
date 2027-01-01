@@ -1,5 +1,6 @@
 #pragma once
 #include <charconv>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -12,6 +13,12 @@ class PilotRegistry {
     std::filesystem::path root;
     std::mutex writer;
     std::map<std::string,json> summaries;
+    // Public logout handles are independent of worker credentials and save versions.
+    std::map<std::string,std::pair<std::string,std::int64_t>> sessions;
+    static std::int64_t monotonic() {
+        return std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
     bool indexed=false;
     static json summary(const json& record) {
         const auto career=record.value("career",json::object());
@@ -45,7 +52,7 @@ class PilotRegistry {
             if(!out) throw std::runtime_error("Pilot write failed");
         }
 #ifdef _WIN32
-        if(!MoveFileExW(tmp.c_str(),path.c_str(),MOVEFILE_WRITE_THROUGH))
+        if(!MoveFileExW(tmp.c_str(),path.c_str(),MOVEFILE_WRITE_THROUGH|MOVEFILE_REPLACE_EXISTING))
             throw std::runtime_error("Pilot commit failed");
 #else
         auto sync=[](const auto& p){
@@ -70,14 +77,66 @@ public:
                 for(const auto& entry:std::filesystem::directory_iterator(root)){
                     if(entry.path().extension()!=".json")continue;
                     const auto record=read(entry.path());
-                    if(record.at("worldId")==world) summaries.emplace(record.at("principal").get<std::string>(),summary(record));
+                    if(record.at("worldId")!=world) continue;
+                    const auto principal=record.at("principal").get<std::string>();
+                    summaries.emplace(principal,summary(record));
+                    auto save=entry.path();
+                    save.replace_extension(".current");
+                    if(std::filesystem::exists(save)){
+                        auto live=read(save);
+                        if(live.value("generation","")==record.value("generation","") && live.at("principal")==principal)
+                            sessions[principal]={live.value("logoutHandle",""),live.value("expires",std::int64_t{})};
+                    }
                 }
             }
             indexed=true;
         }
         json result=json::array();
-        for(const auto& pair:summaries) result.push_back(pair.second);
+        const auto now=monotonic();
+        for(const auto& [principal,row]:summaries){
+            result.push_back(row);
+            auto it=sessions.find(principal);
+            const bool active=it!=sessions.end() && it->second.second>now && it->second.second-now<=25;
+            result.back().push_back(active?it->second.first:"");
+        }
         return result;
+    }
+    json moderate(const json& request,const std::string& world,const std::string& generation) {
+        const auto ref=request.at("reference").get<std::string>();
+        const bool logout=request.contains("logout");
+        const bool target=!logout && request.at("banned").get<bool>();
+        check(hex(ref,16) && request.size()==2);
+        std::lock_guard lock(writer);
+        // A browser can address only an already projected, unambiguous reference.
+        std::string account;
+        for(const auto& [principal,row]:summaries) if(row.at(1)==ref) {
+            check(account.empty());
+            account=principal;
+        }
+        check(indexed && account.starts_with("EOS:") && hex(account.substr(4),32));
+        auto path=root/(account.substr(4)+".json");
+        auto record=read(path);
+        check(record.at("worldId")==world && record.at("reference")==ref && record.at("principal")==account);
+        if(logout){
+            const auto handle=request.at("logout").get<std::string>();
+            const auto it=sessions.find(account);
+            check(hex(handle,16) && it!=sessions.end() && it->second.first==handle &&
+                  it->second.second>monotonic() && !record.value("banned",false));
+            record["generation"]=generation;
+            publish(path,record);
+            sessions.erase(account);
+            return {{"ok",true},{"reference",ref},{"logout",handle}};
+        }
+        if(record.value("banned",false)!=target){
+            record["banned"]=target;
+            // Rotate the ownership generation even on an immediate unban. An
+            // old worker must never be able to resume writing that career.
+            record["generation"]=generation;
+            publish(path,record);
+            sessions.erase(account);
+            summaries[account]=summary(record);
+        }
+        return {{"ok",true},{"reference",ref},{"banned",target}};
     }
     json run(const json& request,const std::string& world,const std::string& reference) {
         const std::string principal=request.at("principal"), owner=request.at("authorityId");
@@ -93,8 +152,60 @@ public:
             prior=read(path);
             check(prior.at("schema")==1 && prior.at("worldId")==world && prior.at("principal")==principal);
             if(!prior.contains("banned")) prior["banned"]=false;
-            if(prior.at("authorityId")!=owner) return {{"ok",false},{"error","Pilot already bound to another checkpoint"}};
         }
+        if(exists && prior.at("banned").get<bool>()) return {{"ok",false},{"error","Pilot suspended"}};
+        if(action=="acquire" || action=="sync" || action=="release"){
+            const auto session=request.at("sessionId").get<std::string>();
+            check(hex(session,32));
+            const auto now=std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count();
+            const auto conflict=[](){return json{{"ok",false},{"error","Pilot lease or checkpoint conflict"}};};
+            if(!exists){
+                check(action=="acquire");
+                result["missing"]=true;
+                return result;
+            }
+            const auto save=root/(principal.substr(4)+".current");
+            const bool saved=std::filesystem::exists(save);
+            json live=saved?read(save):json{{"schema",1},{"principal",principal},{"worldId",world},
+                {"reference",prior.at("reference")},{"version","0"}};
+            check(live.at("worldId")==world && live.at("principal")==principal && live.at("schema")==1 &&
+                  live.at("reference")==prior.at("reference"));
+            // A service restart does not revoke a still-connected worker. Use the
+            // kernel monotonic clock on the same boot, UTC after a host reboot.
+            const auto wall=std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::system_clock::now().time_since_epoch()).count();
+            const auto expires=live.value("expires",std::int64_t{});
+            const auto generation=prior.value("generation","");
+            const bool held=live.value("generation","")==generation && expires>now && (expires-now<=25 || live.value("wallExpires",std::int64_t{})>wall);
+            const bool mine=live.value("writer","")==owner && live.value("session","")==session;
+            if(action=="acquire"){
+                if((held && !mine) || (mine && live.value("generation","")!=generation)) return conflict();
+                if(!held || !mine) live["logoutHandle"]=reference;
+                // Only the original checkpoint may seed an old, registration-only record.
+                if(!live.contains("payload") && prior.at("authorityId")!=owner) return conflict();
+                live["generation"]=generation;
+                live["writer"]=owner;
+                live["session"]=session;
+                if(live.contains("payload")) result["payload"]=live.at("payload");
+            }else{
+                if(!held || !mine || live.at("version")!=request.at("version")) return conflict();
+                const auto& data=request.at("payload").get_ref<const std::string&>();
+                check(data.starts_with("R1ZBU") && data.size()>=24 && data.size()%4==0 &&
+                      data.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")==std::string::npos);
+                live["payload"]=data;
+                live["version"]=reference;
+            }
+            live["wallExpires"]=action=="release"?0:wall+25;
+            live["expires"]=action=="release"?0:now+25;
+            result["version"]=live.at("version");
+            publish(save,live);
+            if(action=="release") sessions.erase(principal);
+            else sessions[principal]={live.value("logoutHandle",""),now+25};
+            return result;
+        }
+        if(exists && prior.at("authorityId")!=owner)
+            return {{"ok",false},{"error","Pilot already bound to another checkpoint"}};
         if(action=="lookup"){
             result["found"]=exists;
             if(exists) result["record"]=prior;
@@ -103,8 +214,9 @@ public:
         check(action=="register" || action=="migrate");
         auto record=result;
         record["schema"]=1;
+        if(exists && prior.contains("generation")) record["generation"]=prior.at("generation");
         record["reference"]=exists?prior.at("reference").get<std::string>():reference;
-        // Reserved for future multiplayer moderation. Imports cannot set or clear it.
+        // Only the separate operations endpoint can change moderation state.
         record["banned"]=exists && prior.at("banned").get<bool>();
         record["origin"]=action;
         record["credits"]="50000";

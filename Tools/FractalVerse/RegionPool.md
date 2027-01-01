@@ -132,14 +132,30 @@ world directory, service keys, PilotImports backups and service pilots
 directory inaccessible to clients. Back up these directories together.
 The supervisor submits only the validated career and pilot ledger to
 /v1/universe/pilot on loopback. The service requires both authority headers.
-The banned field defaults to false and is informational only. Registration
-and migration cannot set it. The registration receipt is immutable and scoped to the Freeverse world.
+The banned field defaults to false. Only the private moderation endpoint can change it.
+A ban invalidates the current writer, blocks login and disconnects the pilot on sync. The registration receipt is immutable and scoped to the Freeverse world.
 It records the opening balance once. It is not a second spendable wallet.
-Current progress still lives in the dedicated checkpoint. A different
-checkpoint must fail closed until a separate ownership transfer is implemented.
+The current tagged UE pilot checkpoint lives separately in pilots/*.current.
+Keep these private files with the registration receipts. Transfers require
+matching UE save formats. Legacy registrations without a current snapshot
+must first reopen on the originating checkpoint to seed the portable save.
+
+Only one verified session per PUID may acquire the write lease. New sign-ins
+are refused while occupied, including another connection on the same worker.
+The worker sends a pilot-only save every five seconds and a final save when
+logging out. The service checks the session, owning checkpoint and version,
+then writes the save and release together. Regions never import another
+region's simulation clock or NPC world. In an unclean shutdown, only the last
+acknowledged save is available. The worker stops accepting input before the
+25-second server expiry. A different worker can then acquire the record.
+The same release and version rules apply during graceful supervisor shutdown.
+
+Run the two-worker offline transfer and crash test with
+
+    python3 -B EconomyServer/tests/pilot_transfer.py /path/to/FractalEconomy
 
 The matchmaker config accepts pilotPolicy. Default existing only opens
-pilots already in both stores. Use migrate for an import window with
+registered pilots. A new regional checkpoint can load a portable save. Use migrate for an import window with
 operator-staged copies in the worker world's LegacyImports directory.
 Use register only for confirmed new accounts. These policies are mutually
 exclusive. An invalid or unavailable save never falls back to a fresh grant
@@ -154,5 +170,39 @@ matching staged content. Both processes use disposable directories.
 
     python3 -B EconomyServer/tests/pilot_registry.py /path/to/FractalEconomy
 
-The development fixture uses a synthetic identity after the identity boundary.
-It cannot authenticate a client. No external sign-in or production save is used.
+The transfer fixture uses a synthetic identity after the identity boundary.
+The separate duplicate-login check starts two isolated NullRHI game clients
+through the QA launcher on Windows. The Development server only accepts the
+fixed synthetic account in an explicitly flagged loopback test directory,
+with EOS and rendering disabled. Use an absolute WSL service path and the
+local QA launcher and client stage paths.
+
+    python -B EconomyServer/tests/pilot_logins.py /path/to/FractalEconomy Saved/PilotQALauncher/StarshatterWarsLauncher.exe Saved/PilotClientStage
+
+No external sign-in or production save is used.
+
+### Private operations
+
+The private dashboard polls a filtered snapshot every 15 seconds. Campaigns
+shows one row per live campaign run. Select the campaign and then its mission
+to inspect active seats, lost pilots, AI and reserves. The waiting list
+does not count as active crew. Idle campaigns and local agent jobs are
+excluded. The campaign adapter identifies pilots by empire and callsign.
+It does not establish ownership of a Freeverse login.
+
+Pilots shows registration details plus the current managed session. Force
+logout revokes only that session. Ban also rejects subsequent registry access
+until Unban. Both actions fence off stale writes and disconnect managed
+clients on their next sync. Unacknowledged changes may be lost. Unban requires
+a fresh session. The dashboard uses a separate random handle per login.
+This handle cannot acquire a pilot or write a checkpoint.
+
+Only the authenticated Ops proxy may post moderation commands to loopback.
+Configure SSW_MODERATION_KEY on the service and the same secret as the
+X-SSW-Moderation header in the root-only nginx include. Keep these files
+outside source control. Set the template host and expected Origin together.
+The public game bridge must never expose the private route.
+
+Run pilot_moderation.py with the service binary for restart and stale request
+checks. Repeat the two-client command above with --logout to check a forced
+disconnect without a ban.

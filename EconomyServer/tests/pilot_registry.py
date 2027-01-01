@@ -25,7 +25,9 @@ def fixture(binary, state, root):
         until=time.monotonic()+70
         while time.monotonic()<until and worker.proc.poll() is None:
             for path in worker.world.glob("pilot-*.request"):
-                receipt=json.loads(path.read_text(encoding="utf-8-sig"))
+                body=json.loads(path.read_text(encoding="utf-8-sig"))
+                if receipt is None or body["action"]=="migrate":
+                    receipt=body
                 pilot_mail(worker,service)
             marker=worker.world/"pilot.pass"
             if marker.exists() and marker.read_text(encoding="utf-8-sig")==worker.instance:
@@ -39,7 +41,13 @@ def fixture(binary, state, root):
                         if any(key in s for key in ("PilotRegistry","Error:","Fatal","ready:"))][-8:],sep="\n")
         raise AssertionError("Pilot registration fixture failed")
     finally:
-        worker.stop()
+        (worker.world/"shutdown.request").write_text(worker.instance)
+        until=time.monotonic()+12
+        while worker.proc.poll() is None and time.monotonic()<until:
+            pilot_mail(worker,service)
+            time.sleep(.1)
+        if worker.proc.poll() is None:
+            worker.stop()
 
 
 def check(exe, with_worker):
@@ -70,6 +78,11 @@ def check(exe, with_worker):
             assert call(route,lookup,regional=True)["record"]["banned"] is False
             assert call(route,lookup,regional=True)["record"]["credits"]=="50000"
             assert not call(route,dict(lookup,principal="EOS:"+"d"*32),regional=True)["found"]
+            first=dict(req,action="acquire",sessionId="1"*32)
+            second=dict(first,sessionId="2"*32)
+            call(route,first,regional=True)
+            call(route,second,409,regional=True)
+            call(route,dict(second,authorityId="a"*32),409,regional=True)
             print("PASS authority, world isolation, repeated PUID, starter credits and conflicting owner",flush=True)
             if with_worker:
                 receipt=fixture(binary,state,root)
@@ -105,13 +118,14 @@ def check(exe, with_worker):
                 call(route,dict(args,action="register"),409,regional=True)
                 print("PASS UE migration, exact balance, no overwrite, duplicate save rejected",flush=True)
         with running(exe,pkg.DATA,state) as call:
+            call(route,second,409,regional=True)
             settings=json.loads((state/"services.json").read_bytes())
             settings["economy"]["endpoint"]=call.endpoint
             (state/"services.json").write_text(json.dumps(settings))
             assert call(route,lookup,regional=True)["record"]["banned"] is False
             assert call(route,lookup,regional=True)["record"]["credits"]=="50000"
             if with_worker:
-                assert fixture(binary,state,root)["action"]=="lookup"
+                assert fixture(binary,state,root)["action"]=="acquire"
                 assert call(route,args,regional=True)["record"]==record
                 assert hashlib.sha256(saved.read_bytes()).digest()==original
             print("PASS restart and record equality",flush=True)

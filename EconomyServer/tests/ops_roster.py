@@ -37,6 +37,15 @@ with tempfile.TemporaryDirectory() as tmp:
         for uid in ["a"*32,"b"*32]:
             call("/v1/universe/pilot",dict(action="register",authorityId="c"*32,worldId=world,
                  principal="EOS:"+uid),regional=True)
+        def sortie(leader,wing):
+            route="/v2/campaigns/"
+            run=call(route+"create",dict(campaignId="3",pilotId=leader,mode="coop",public=True),graduate=leader)["worldId"]
+            sessions=[call(route+"join",dict(worldId=run,pilotId=name),graduate=name)["session"] for name in (leader,wing)]
+            call(route+"sortie",dict(worldId=run,missionId="Patrol",attemptId="1",expectedStep=0,aircraft=["A","B","C"]),session=sessions[0])
+            return run,sessions
+        run,keys=sortie("1:Aria","1:Ben")
+        sortie("1:Carl","1:Dana")
+        call("/v2/campaigns/leave",dict(worldId=run),session=keys[1])
         packet = collect(state,urlsplit(call.endpoint).port)
         target = state/"status.json"
         publish(target,packet)
@@ -48,6 +57,10 @@ with tempfile.TemporaryDirectory() as tmp:
         counts = {k:len(v) for k,v in tables.items()}
         assert "EOS:" not in raw and "c"*32 not in raw
         assert counts["Pilots"]==2 and len({r[1] for r in tables["Pilots"]})==2
+        assert counts["Missions"]==2 and counts["Aircrew"]==6
+        assert sorted(r[2:6] for r in tables["Missions"])==[[1,1,1,0],[2,1,0,0]]
+        assert all(token not in raw for token in keys)
+        assert [r[2] for r in tables["Aircrew"] if r[1]=="1:Ben"]==["Lost"]
         print(counts)
         production=definitions["production"]
         assert counts["Items"]==len(production["Cargo/cargo"])

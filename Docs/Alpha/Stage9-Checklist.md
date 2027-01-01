@@ -204,3 +204,10 @@ Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add -
 - [x] Wire the managed WSL Join Flight path to the regional pool. Linux 6791f092047d, match-1H98ju. Two reservations shared Orison's worker, 100 agents and 745 OOB definitions came from the universe service. Checkpoint 4 survived worker loss, recovery rejected the stale owner and return 8 survived a service restart.
 - [ ] Verify signed-in client flights with actual weapons fire and loss recovery through managed admission. Public matchmaking and rollout remain separate.
 - [ ] Bound temporary freight inventory growth. Validate compaction on an isolated checkpoint, including stranded cargo, reservations, replay and balance conservation before live cleanup.
+
+## Agent mission authority
+
+- [ ] Move independent offer generation from UAgentCatalogSubsystem to the universe service. Resolve eligibility from the authenticated pilot, agent, training, ship, location and cooldowns. Return expiring offer IDs with display information.
+- [ ] Reserve one active mission per pilot across campaign and Freeverse admissions. Bind campaign seats to verified pilot identities first. Keep campaign membership separate from occupying a seat.
+- [ ] Persist acceptance, mission seed, objectives, deadline, progress and settlement. Only accept events from the owning worker. Recover the existing assignment after a transfer. Preserve campaign loss rules on disconnect.
+- [ ] Make completion and rewards idempotent. Test simultaneous accepts, reconnect, worker crash, timeout, abandonment and repeated debrief requests. Include active independent missions in private Ops once the server owns them.
