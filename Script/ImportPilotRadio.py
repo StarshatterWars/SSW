@@ -20,9 +20,19 @@ def catalog():
         raise ValueError('Incorrect pilot menu coverage')
     if len(calls) != 66 or len(set(k for k,_ in calls)) != 66:
         raise ValueError('Incorrect pilot radio catalog')
+    sets = dict(SETS)
+    audit = VOX/'RecordingBatch/ShipNamesExtraAudit.csv'
+    if audit.exists():
+        with audit.open(encoding='utf-8-sig', newline='') as f:
+            names = [r['Name'] for r in csv.DictReader(f) if r['Decision']=='Add']
+        sets['ShipNamesExtra'] = len(names)
+        for name in names:
+            if not re.fullmatch(r'[a-zA-Z]+(?: [a-zA-Z]+)*', name):
+                raise ValueError(name)
+            calls.append((name.lower().replace(' ','_'), name+'.'))
     entries = {}
     offset = 0
-    for name,count in SETS.items():
+    for name,count in sets.items():
         with (VOX / 'RecordingBatch' / (name+'.csv')).open(encoding='utf-8-sig', newline='') as f:
             rows = list(csv.DictReader(f))
         if len(rows) != count*16:
@@ -35,6 +45,8 @@ def catalog():
             if (row['Bank'],row['Line'],row['Say'],row['WAV'],row['UE asset']) != (
                     bank,str(line+1),caption,key+'.wav',package+'.'+key):
                 raise ValueError(f'Mismatch in {name} row {n+2}')
+            if APPROVED/bank/row['WAV'] in entries:
+                raise ValueError(f'Duplicate destination {key}')
             entries[APPROVED/bank/(key+'.wav')] = package
         offset += count
     return entries

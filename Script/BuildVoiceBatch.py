@@ -254,5 +254,19 @@ if '--index-imports' in sys.argv:
         if available==len(allkeys):
             mask|=1<<bank
         print('Voice',bank,available,'of',len(allkeys))
+    # Optional names never change the numbered take sheets or block a bank.
+    addon=out/'ShipNamesExtra.csv'
+    if addon.exists():
+        with addon.open(encoding='utf-8-sig',newline='') as source:
+            for row in csv.DictReader(source):
+                bank=int(row['Bank'])
+                k=key(row['Say'].removesuffix('.'))
+                if k in allkeys: continue
+                asset=f'{base}/{bank}/{k}.{k}'
+                if not 1<=bank<=16 or asset!=row['UE asset'] or not re.fullmatch(r'[a-z0-9_]+',k):
+                    raise ValueError(row)
+                file=root/'Content/Audio/Vox/Pilots'/str(bank)/(k+'.uasset')
+                if file.is_file() and file.stat().st_size>0:
+                    extras.append(f'    {{ TEXT("{bank}|{k}"), TEXT("{asset}") }},')
     (game/'RadioAdditionalAssets.inl').write_text('// Generated only for imported and verified radio clips.\n'+''.join(x+'\n' for x in extras),encoding='utf-8')
     (game/'RadioBankAvailability.inl').write_text(f'inline constexpr unsigned Imported = {mask}u;\n',encoding='utf-8')
