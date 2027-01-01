@@ -1,5 +1,6 @@
 """Read-only operational snapshot for SSH and the private dashboard."""
 import json
+import re
 from pathlib import Path
 import sqlite3
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
@@ -20,6 +21,21 @@ def collect(root, port=17881):
         "X-SSW-Regional": (root/"regional.key").read_text().strip()})
     with http.open(request, timeout=4) as response:
         roster = json.load(response)
+    # Private display names only. Never expose save paths, external IDs or balances.
+    names = {}
+    for path in (root / "pilots").glob("*.json"):
+        if path.is_symlink() or len(path.stem) != 32:
+            continue
+        try:
+            pilot = json.loads(path.read_bytes())
+            name = pilot.get("career", {}).get("name", "")
+            if isinstance(name, str) and not re.search(r"[a-fA-F0-9]{32}|@", name):
+                names[pilot["reference"]] = " ".join(name.split())[:64]
+        except (OSError, ValueError, KeyError, AttributeError):
+            continue
+    for row in roster["Pilots"]:
+        if len(row) == 12:
+            row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
         ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Missions","Aircrew")}
     return packet
