@@ -62,9 +62,12 @@ def check(exe, outcome):
                 assert sample(runner)["activeMission"]["inspection"]["phase"] == 0
             assert sample(runner)["activeMission"]["inspection"]["phase"] == 1
             call(route, dict(session, action="release", version=version, payload="R1ZBUwAA"*4), regional=True)
-            session["sessionId"] = "e"*32
+            previous = session.copy()
+            session.update(authorityId="f"*32, sessionId="e"*32)
             resume = call(route, dict(session, action="acquire"), regional=True)
             version = resume["version"]
+            assert resume["enforcement"] == 0
+            call(route, dict(previous, action="acquire"), expected=409, regional=True)
             assert resume["activeMission"]["inspection"]["phase"] == 1
             assert resume["activeMission"]["inspection"]["clearMask"] == 1 << clean
             if outcome == "harm":
@@ -87,7 +90,19 @@ def check(exe, outcome):
             assert "activeMission" not in result
             assert finish()["enforcement"] == result["enforcement"]
             assert sync("status")["enforcement"] == result["enforcement"]
-            print("PASS", outcome, receipt["outcome"], result["enforcement"])
+            call(route, dict(session, action="release", version=version, payload="R1ZBUwAA"*4), regional=True)
+        with running(exe, pkg.DATA, state) as call:
+            session = dict(previous, sessionId="1"*32)
+            restored = call(route, dict(session, action="acquire"), regional=True)
+            version = restored["version"]
+            assert restored["enforcement"] == result["enforcement"]
+            assert "activeMission" not in restored
+            replay = finish()
+            assert replay["mission"]["receipt"] == receipt
+            assert replay["enforcement"] == restored["enforcement"]
+            assert replay.get("unpaid", {}) == result.get("unpaid", {})
+            print("PASS", outcome, receipt["outcome"], restored["enforcement"],
+                  "worker transfer, writer exclusion, service restart and reward replay")
 
 
 if __name__ == "__main__":
