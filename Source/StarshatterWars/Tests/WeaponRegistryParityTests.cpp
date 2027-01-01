@@ -206,7 +206,7 @@ bool FWeaponRegistryParityTest::RunTest(const FString&)
  const auto* Decoy=WeaponDesignRegistry::FindLegacy("Fighter Decoy");if(TestNotNull(TEXT("Decoy definition"),Decoy))TestEqual(TEXT("Decoy signature resolves fighter class"),Decoy->decoy_type,ShipDesign::ClassForName("Fighter"));
  TArray<FNativeWeaponMountDef> GridMounts;
  ShipWeaponMountCatalog::Get(TEXT("GOD"), GridMounts);
- int32 Torpedoes = 0, PulseCount = 0, BeamCount = 0;
+ int32 Banks = 0, PulseCount = 0, BeamCount = 0;
  for (auto& Mount : GridMounts)
  {
     auto* Design = WeaponDesignRegistry::FindLegacy(Mount.Types[0]);
@@ -214,13 +214,13 @@ bool FWeaponRegistryParityTest::RunTest(const FString&)
     if (Mount.Types[0] == TEXT("Fusion Torpedo"))
     {
         Weapon Bank(Design, Mount.Muzzles.Num(), Mount.Muzzles.GetData());
-        TestEqual(TEXT("Sealed fusion bank"), Bank.Ammo(), 20);
-        Torpedoes += Bank.Ammo();
+        TestEqual(TEXT("Generic Fusion Torpedo default remains unchanged"), Bank.Ammo(), 20);
+        ++Banks;
     }
     if (Mount.Types[0] == TEXT("GOD Pulse Cannon")) ++PulseCount;
     if (Mount.Types[0] == TEXT("GOD Heavy Beam")) ++BeamCount;
  }
- TestEqual(TEXT("Full platform missile complement"), Torpedoes, 80);
+ TestEqual(TEXT("Platform launcher count"), Banks, 4);
  TestEqual(TEXT("Radial pulse mounts"), PulseCount, 3);
  TestEqual(TEXT("Heavy beam mount"), BeamCount, 1);
  TestTrue(TEXT("Full definition catalog audited"),Seen.Num()>40);return true;

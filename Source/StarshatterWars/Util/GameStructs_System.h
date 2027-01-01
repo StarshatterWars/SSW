@@ -1293,6 +1293,9 @@ struct FShipWeapon
 {
 	GENERATED_BODY()
 
+	// Total rounds for a sealed internal mount. Zero inherits the weapon default.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) int32 BankRounds = 0;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString WeaponType;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Name;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Abbrev;

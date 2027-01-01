@@ -1144,6 +1144,7 @@
     "Weapon": [
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -1190,6 +1191,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -1236,6 +1238,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -1282,6 +1285,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -1328,6 +1332,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -1374,6 +1379,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-6",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -3292,6 +3298,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -3338,6 +3345,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -3384,6 +3392,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -3430,6 +3439,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Starboard Torpedo",
         "Abbrev": "Torp-1",
         "DesignName": "Missile Weapon",
@@ -3476,6 +3486,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Port Torpedo",
         "Abbrev": "Torp-2",
         "DesignName": "Missile Weapon",
@@ -3522,6 +3533,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx",
         "Abbrev": "PDB-1",
         "DesignName": "Bolt Weapon",
@@ -3562,6 +3574,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Phalanx",
         "Abbrev": "PDB-2",
         "DesignName": "Bolt Weapon",
@@ -3602,6 +3615,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Aft Phalanx",
         "Abbrev": "PDB-3",
         "DesignName": "Bolt Weapon",
@@ -4995,6 +5009,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -6705,6 +6720,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Plasma 1",
         "DesignName": "Plasma Weapon",
@@ -6751,6 +6767,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7",
         "DesignName": "Missile Weapon",
@@ -6802,6 +6819,7 @@
       },
       {
         "WeaponType": "Ursa Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -6848,6 +6866,7 @@
       },
       {
         "WeaponType": "Ursa Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -8716,6 +8735,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Plasma Cannon",
         "Abbrev": "Plasma",
         "DesignName": "Bolt Weapon",
@@ -8762,6 +8782,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -8808,6 +8829,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -8854,6 +8876,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -8894,6 +8917,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -8934,6 +8958,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Aft Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -12255,6 +12280,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -12301,6 +12327,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -12347,6 +12374,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -12393,6 +12421,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -12439,6 +12468,7 @@
       },
       {
         "WeaponType": "Nike",
+        "BankRounds": 0,
         "Name": "Missile Array",
         "Abbrev": "Nike",
         "DesignName": "Missile Weapon",
@@ -12495,6 +12525,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-1",
         "Abbrev": "Rail-1",
         "DesignName": "Bolt Weapon",
@@ -12535,6 +12566,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-2",
         "Abbrev": "Rail-2",
         "DesignName": "Bolt Weapon",
@@ -12575,6 +12607,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -12615,6 +12648,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -12655,6 +12689,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -12695,6 +12730,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -12735,6 +12771,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -18404,6 +18441,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -21005,6 +21043,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -21051,6 +21090,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -21097,6 +21137,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -21143,6 +21184,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -21189,6 +21231,7 @@
       },
       {
         "WeaponType": "Nike",
+        "BankRounds": 0,
         "Name": "Starboard Missile",
         "Abbrev": "Nike-1",
         "DesignName": "Missile Weapon",
@@ -21240,6 +21283,7 @@
       },
       {
         "WeaponType": "Nike",
+        "BankRounds": 0,
         "Name": "Port Missile",
         "Abbrev": "Nike-2",
         "DesignName": "Missile Weapon",
@@ -21291,6 +21335,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -21352,6 +21397,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -21392,6 +21438,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -21432,6 +21479,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx 1",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -21472,6 +21520,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Phalanx 1",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -21512,6 +21561,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx 2",
         "Abbrev": "PDB 5",
         "DesignName": "Bolt Weapon",
@@ -21552,6 +21602,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Phalanx 2",
         "Abbrev": "PDB 6",
         "DesignName": "Bolt Weapon",
@@ -24074,6 +24125,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -26371,6 +26423,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -26417,6 +26470,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -26463,6 +26517,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 33",
         "Abbrev": "Graser-3",
         "DesignName": "Beam Weapon",
@@ -26509,6 +26564,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 4",
         "Abbrev": "Graser-4",
         "DesignName": "Beam Weapon",
@@ -26555,6 +26611,7 @@
       },
       {
         "WeaponType": "Athena1",
+        "BankRounds": 0,
         "Name": "Starboard Missile",
         "Abbrev": "Athena-1",
         "DesignName": "Missile Weapon",
@@ -26606,6 +26663,7 @@
       },
       {
         "WeaponType": "Athena2",
+        "BankRounds": 0,
         "Name": "Port Missile",
         "Abbrev": "Athena-2",
         "DesignName": "Missile Weapon",
@@ -26657,6 +26715,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -26697,6 +26756,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -26737,6 +26797,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -26777,6 +26838,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-4",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -28191,6 +28253,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -28237,6 +28300,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -28283,6 +28347,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28323,6 +28388,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28363,6 +28429,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28403,6 +28470,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28443,6 +28511,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28483,6 +28552,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-6",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28523,6 +28593,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-7",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28563,6 +28634,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-8",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28603,6 +28675,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-9",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -28643,6 +28716,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-10",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -31113,6 +31187,7 @@
     "Weapon": [
       {
         "WeaponType": "Delta Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -33877,6 +33952,7 @@
     "Weapon": [
       {
         "WeaponType": "Delta Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -37794,6 +37870,7 @@
     "Weapon": [
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 1A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -37834,6 +37911,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 1B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -37874,6 +37952,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 2A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -37914,6 +37993,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 2B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -37954,6 +38034,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 3A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -37994,6 +38075,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 3B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -39034,6 +39116,7 @@
     "Weapon": [
       {
         "WeaponType": "AAA Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -39312,6 +39395,7 @@
     "Weapon": [
       {
         "WeaponType": "Quad AAA",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -39579,6 +39663,7 @@
     "Weapon": [
       {
         "WeaponType": "SAM-1",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "SAM",
         "DesignName": "",
@@ -40564,6 +40649,7 @@
     "Weapon": [
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -40615,6 +40701,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -40666,6 +40753,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -40717,6 +40805,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "PDB 4",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -42235,6 +42324,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -42281,6 +42371,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -42327,6 +42418,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -42373,6 +42465,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -42419,6 +42512,7 @@
       },
       {
         "WeaponType": "Nike",
+        "BankRounds": 0,
         "Name": "Missile Array",
         "Abbrev": "Nike",
         "DesignName": "Missile Weapon",
@@ -42475,6 +42569,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-1",
         "Abbrev": "Rail-1",
         "DesignName": "Bolt Weapon",
@@ -42515,6 +42610,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-2",
         "Abbrev": "Rail-2",
         "DesignName": "Bolt Weapon",
@@ -42555,6 +42651,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -42595,6 +42692,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -42635,6 +42733,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -42675,6 +42774,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -42715,6 +42815,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43616,6 +43717,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -43662,6 +43764,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -43708,6 +43811,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43748,6 +43852,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43788,6 +43893,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43828,6 +43934,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43868,6 +43975,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43908,6 +44016,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB-6",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43948,6 +44057,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-7",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -43988,6 +44098,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-8",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -44028,6 +44139,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-9",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -44068,6 +44180,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "PDB-10",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -44736,6 +44849,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -44782,6 +44896,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -44828,6 +44943,7 @@
       },
       {
         "WeaponType": "Rostov",
+        "BankRounds": 0,
         "Name": "Missile 1",
         "Abbrev": "MISL-1",
         "DesignName": "Missile Weapon",
@@ -44874,6 +44990,7 @@
       },
       {
         "WeaponType": "Rostov-Starboard",
+        "BankRounds": 0,
         "Name": "Missile 2",
         "Abbrev": "MISL-2",
         "DesignName": "Missile Weapon",
@@ -44920,6 +45037,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -44960,6 +45078,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -45000,6 +45119,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -45040,6 +45160,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -45080,6 +45201,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -45120,6 +45242,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -45160,6 +45283,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -45200,6 +45324,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -45886,6 +46011,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -45932,6 +46058,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -45978,6 +46105,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7",
         "DesignName": "Missile Weapon",
@@ -46029,6 +46157,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -46075,6 +46204,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -46803,6 +46933,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -46849,6 +46980,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -46895,6 +47027,7 @@
       },
       {
         "WeaponType": "Rostov",
+        "BankRounds": 0,
         "Name": "Missile 1",
         "Abbrev": "MISL-1",
         "DesignName": "Missile Weapon",
@@ -46941,6 +47074,7 @@
       },
       {
         "WeaponType": "Rostov-Starboard",
+        "BankRounds": 0,
         "Name": "Missile 2",
         "Abbrev": "MISL-2",
         "DesignName": "Missile Weapon",
@@ -46987,6 +47121,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -47033,6 +47168,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -47079,6 +47215,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -47130,6 +47267,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -47181,6 +47319,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -47232,6 +47371,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 4",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -47283,6 +47423,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 5",
         "Abbrev": "PDB 5",
         "DesignName": "Bolt Weapon",
@@ -47973,6 +48114,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -48019,6 +48161,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -48065,6 +48208,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Torpedo Banks",
         "Abbrev": "Torps",
         "DesignName": "Missile Weapon",
@@ -48116,6 +48260,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -48167,6 +48312,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -48218,6 +48364,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -49216,6 +49363,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -49262,6 +49410,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -49308,6 +49457,7 @@
       },
       {
         "WeaponType": "Rostov",
+        "BankRounds": 0,
         "Name": "Missile 1",
         "Abbrev": "MISL-1",
         "DesignName": "Missile Weapon",
@@ -49354,6 +49504,7 @@
       },
       {
         "WeaponType": "Rostov-Starboard",
+        "BankRounds": 0,
         "Name": "Missile 2",
         "Abbrev": "MISL-2",
         "DesignName": "Missile Weapon",
@@ -49400,6 +49551,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -49440,6 +49592,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -49480,6 +49633,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -49520,6 +49674,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -49560,6 +49715,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -49600,6 +49756,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -49640,6 +49797,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -49680,6 +49838,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -51070,6 +51229,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -52418,6 +52578,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "Gun-1",
         "DesignName": "Bolt Weapon",
@@ -52464,6 +52625,7 @@
       },
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "Gun-2",
         "DesignName": "Bolt Weapon",
@@ -54153,6 +54315,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "Plasma 2",
         "DesignName": "Plasma Weapon",
@@ -54199,6 +54362,7 @@
       },
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "Plasma 3",
         "DesignName": "Plasma Weapon",
@@ -54245,6 +54409,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -54291,6 +54456,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -54822,6 +54988,7 @@
     "Weapon": [
       {
         "WeaponType": "Blockade Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Gun",
         "DesignName": "Bolt Weapon",
@@ -61019,6 +61186,7 @@
     "Weapon": [
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 1",
         "Abbrev": "GUN 1",
         "DesignName": "Bolt Weapon",
@@ -61059,6 +61227,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 2",
         "Abbrev": "GUN 2",
         "DesignName": "Bolt Weapon",
@@ -61099,6 +61268,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 3",
         "Abbrev": "GUN 3",
         "DesignName": "Bolt Weapon",
@@ -61139,6 +61309,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 4",
         "Abbrev": "GUN 4",
         "DesignName": "Bolt Weapon",
@@ -61179,6 +61350,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 5",
         "Abbrev": "GUN 5",
         "DesignName": "Bolt Weapon",
@@ -61219,6 +61391,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Vanguard 6",
         "Abbrev": "GUN 6",
         "DesignName": "Bolt Weapon",
@@ -61259,6 +61432,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -61299,6 +61473,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -61339,6 +61514,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -61379,6 +61555,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -62668,6 +62845,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "Plasma 2",
         "DesignName": "Plasma Weapon",
@@ -62714,6 +62892,7 @@
       },
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "Plasma 3",
         "DesignName": "Plasma Weapon",
@@ -62760,6 +62939,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -62806,6 +62986,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -62852,6 +63033,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -62898,6 +63080,7 @@
       },
       {
         "WeaponType": "Light-PDB",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Plasma Weapon",
@@ -64269,6 +64452,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -66089,6 +66273,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -67771,6 +67956,7 @@
     "Weapon": [
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 1A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -67811,6 +67997,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 1B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -67851,6 +68038,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 2A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -67891,6 +68079,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 2B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -67931,6 +68120,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 3A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -67971,6 +68161,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 3B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68011,6 +68202,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 4A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68051,6 +68243,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 4B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68772,6 +68965,7 @@
     "Weapon": [
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68812,6 +69006,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68852,6 +69047,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -68892,6 +69088,7 @@
       },
       {
         "WeaponType": "Viking Cannon",
+        "BankRounds": 0,
         "Name": "Turret 4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69191,6 +69388,7 @@
     "Weapon": [
       {
         "WeaponType": "Graser Turret",
+        "BankRounds": 0,
         "Name": "Graser 1",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -69231,6 +69429,7 @@
       },
       {
         "WeaponType": "Graser Turret",
+        "BankRounds": 0,
         "Name": "Graser 2",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -69271,6 +69470,7 @@
       },
       {
         "WeaponType": "Graser Turret",
+        "BankRounds": 0,
         "Name": "Graser 3",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -69311,6 +69511,7 @@
       },
       {
         "WeaponType": "Graser Turret",
+        "BankRounds": 0,
         "Name": "Graser 4",
         "Abbrev": "",
         "DesignName": "Beam Weapon",
@@ -69351,6 +69552,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 1A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69391,6 +69593,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 2A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69431,6 +69634,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 3A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69471,6 +69675,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 4A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69511,6 +69716,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 1B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69551,6 +69757,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 2B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69591,6 +69798,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 3B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -69631,6 +69839,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 4B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -70467,6 +70676,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -72637,6 +72847,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -72683,6 +72894,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -72729,6 +72941,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -72775,6 +72988,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -72821,6 +73035,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Starboard Torpedo",
         "Abbrev": "Torp-1",
         "DesignName": "Missile Weapon",
@@ -72867,6 +73082,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Port Torpedo",
         "Abbrev": "Torp-2",
         "DesignName": "Missile Weapon",
@@ -72913,6 +73129,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Fwd Phalanx",
         "Abbrev": "Fwd PDB 1",
         "DesignName": "Bolt Weapon",
@@ -72953,6 +73170,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Fwd Phalanx",
         "Abbrev": "Fwd PDB 2",
         "DesignName": "Bolt Weapon",
@@ -72993,6 +73211,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Aft Phalanx",
         "Abbrev": "Aft PDB 1",
         "DesignName": "Bolt Weapon",
@@ -73033,6 +73252,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Aft Phalanx",
         "Abbrev": "Aft PDB 2",
         "DesignName": "Bolt Weapon",
@@ -74717,6 +74937,7 @@
     "Weapon": [
       {
         "WeaponType": "Delta Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -80609,6 +80830,7 @@
     "Weapon": [
       {
         "WeaponType": "Heavy Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -80660,6 +80882,7 @@
       },
       {
         "WeaponType": "Fighter Turret",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Turret",
         "DesignName": "",
@@ -82672,6 +82895,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -82718,6 +82942,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -82764,6 +82989,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7",
         "DesignName": "Missile Weapon",
@@ -82815,6 +83041,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -82861,6 +83088,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -85114,6 +85342,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -85160,6 +85389,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -85206,6 +85436,7 @@
       },
       {
         "WeaponType": "Rostov",
+        "BankRounds": 0,
         "Name": "Missile 1",
         "Abbrev": "MISL-1",
         "DesignName": "Missile Weapon",
@@ -85252,6 +85483,7 @@
       },
       {
         "WeaponType": "Rostov-Starboard",
+        "BankRounds": 0,
         "Name": "Missile 2",
         "Abbrev": "MISL-2",
         "DesignName": "Missile Weapon",
@@ -85298,6 +85530,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -85344,6 +85577,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -85390,6 +85624,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -85441,6 +85676,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -85492,6 +85728,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -85543,6 +85780,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 4",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -85594,6 +85832,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 5",
         "Abbrev": "PDB 5",
         "DesignName": "Bolt Weapon",
@@ -86909,6 +87148,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -89036,6 +89276,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -89082,6 +89323,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -89128,6 +89370,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Torpedo Banks",
         "Abbrev": "Torps",
         "DesignName": "Missile Weapon",
@@ -89179,6 +89422,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -89230,6 +89474,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -89281,6 +89526,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -90830,6 +91076,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -90876,6 +91123,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -90922,6 +91170,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -90973,6 +91222,7 @@
       },
       {
         "WeaponType": "Orca Inverted",
+        "BankRounds": 0,
         "Name": "Chin Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -91024,6 +91274,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -91075,6 +91326,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -91126,6 +91378,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Aft Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -92328,6 +92581,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Main Cannon",
         "Abbrev": "Guns",
         "DesignName": "Bolt Weapon",
@@ -92389,6 +92643,7 @@
       },
       {
         "WeaponType": "LCA Turret",
+        "BankRounds": 0,
         "Name": "Turret",
         "Abbrev": "Turret",
         "DesignName": "Bolt Weapon",
@@ -93567,6 +93822,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -94402,6 +94658,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -94448,6 +94705,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -94494,6 +94752,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -94540,6 +94799,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -95550,6 +95810,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -95596,6 +95857,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -95642,6 +95904,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -95688,6 +95951,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -96698,6 +96962,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -96744,6 +97009,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -97631,6 +97897,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -98466,6 +98733,7 @@
     "Weapon": [
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -98512,6 +98780,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -98558,6 +98827,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -98604,6 +98874,7 @@
       },
       {
         "WeaponType": "Zolon Laser",
+        "BankRounds": 0,
         "Name": "Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -99107,6 +99378,7 @@
     "Weapon": [
       {
         "WeaponType": "Blockade Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Gun",
         "DesignName": "Bolt Weapon",
@@ -99798,6 +100070,7 @@
     "Weapon": [
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 1A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -99838,6 +100111,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 1B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -99878,6 +100152,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 2A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -99918,6 +100193,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 2B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -99958,6 +100234,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 3A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -99998,6 +100275,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 3B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -100038,6 +100316,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Turret 4A",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -100078,6 +100357,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Turret 4B",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -102642,6 +102922,7 @@
     "Weapon": [
       {
         "WeaponType": "Mining Laser",
+        "BankRounds": 0,
         "Name": "Mining Laser",
         "Abbrev": "Mine",
         "DesignName": "Bolt Weapon",
@@ -103888,6 +104169,7 @@
     "Weapon": [
       {
         "WeaponType": "Mining Laser",
+        "BankRounds": 0,
         "Name": "Mining Laser",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -103934,6 +104216,7 @@
       },
       {
         "WeaponType": "Mining Laser",
+        "BankRounds": 0,
         "Name": "Mining Laser",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -103980,6 +104263,7 @@
       },
       {
         "WeaponType": "Mining Laser",
+        "BankRounds": 0,
         "Name": "Mining Laser",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -108159,6 +108443,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -109805,6 +110090,7 @@
     "Weapon": [
       {
         "WeaponType": "Alpha Cannon",
+        "BankRounds": 0,
         "Name": "",
         "Abbrev": "Cannon",
         "DesignName": "",
@@ -113094,6 +113380,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Plasma Cannon",
         "Abbrev": "Plasma",
         "DesignName": "Bolt Weapon",
@@ -113140,6 +113427,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -113186,6 +113474,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -113232,6 +113521,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -113272,6 +113562,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -113312,6 +113603,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Aft Cannon",
         "Abbrev": "Phalanx",
         "DesignName": "Bolt Weapon",
@@ -114644,6 +114936,7 @@
     "Weapon": [
       {
         "WeaponType": "Plasma Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "Plasma 1",
         "DesignName": "Plasma Weapon",
@@ -114690,6 +114983,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7",
         "DesignName": "Missile Weapon",
@@ -114741,6 +115035,7 @@
       },
       {
         "WeaponType": "Ursa Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -114787,6 +115082,7 @@
       },
       {
         "WeaponType": "Ursa Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -116614,6 +116910,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -116660,6 +116957,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -116706,6 +117004,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -116752,6 +117051,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -116798,6 +117098,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Starboard Torpedo",
         "Abbrev": "Torp-1",
         "DesignName": "Missile Weapon",
@@ -116844,6 +117145,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Port Torpedo",
         "Abbrev": "Torp-2",
         "DesignName": "Missile Weapon",
@@ -116890,6 +117192,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Fwd Phalanx",
         "Abbrev": "Fwd PDB 1",
         "DesignName": "Bolt Weapon",
@@ -116930,6 +117233,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Fwd Phalanx",
         "Abbrev": "Fwd PDB 2",
         "DesignName": "Bolt Weapon",
@@ -116970,6 +117274,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Aft Phalanx",
         "Abbrev": "Aft PDB 1",
         "DesignName": "Bolt Weapon",
@@ -117010,6 +117315,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Aft Phalanx",
         "Abbrev": "Aft PDB 2",
         "DesignName": "Bolt Weapon",
@@ -118970,6 +119276,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -119016,6 +119323,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -119062,6 +119370,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 0,
         "Name": "Torpedo Banks",
         "Abbrev": "Torps",
         "DesignName": "Missile Weapon",
@@ -119113,6 +119422,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -119164,6 +119474,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -119215,6 +119526,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -120362,6 +120674,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Main Cannon",
         "Abbrev": "Guns",
         "DesignName": "Bolt Weapon",
@@ -120423,6 +120736,7 @@
       },
       {
         "WeaponType": "LCA Turret",
+        "BankRounds": 0,
         "Name": "Turret",
         "Abbrev": "Turret",
         "DesignName": "Bolt Weapon",
@@ -121863,6 +122177,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "Gun-1",
         "DesignName": "Bolt Weapon",
@@ -121909,6 +122224,7 @@
       },
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "Gun-2",
         "DesignName": "Bolt Weapon",
@@ -122890,6 +123206,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Main Cannon",
         "Abbrev": "Guns",
         "DesignName": "Bolt Weapon",
@@ -122951,6 +123268,7 @@
       },
       {
         "WeaponType": "LCA Turret",
+        "BankRounds": 0,
         "Name": "Turret",
         "Abbrev": "Turret",
         "DesignName": "Bolt Weapon",
@@ -124391,6 +124709,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "Gun-1",
         "DesignName": "Bolt Weapon",
@@ -124437,6 +124756,7 @@
       },
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Starboard Cannon",
         "Abbrev": "Gun-2",
         "DesignName": "Bolt Weapon",
@@ -127446,6 +127766,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -127492,6 +127813,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -127538,6 +127860,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -127584,6 +127907,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -127630,6 +127954,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -127676,6 +128001,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -127722,6 +128048,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Fwd Phalanx",
         "Abbrev": "Fwd PDB 1",
         "DesignName": "Bolt Weapon",
@@ -127762,6 +128089,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Fwd Phalanx",
         "Abbrev": "Fwd PDB 2",
         "DesignName": "Bolt Weapon",
@@ -127802,6 +128130,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port/Aft Phalanx",
         "Abbrev": "Aft PDB 1",
         "DesignName": "Bolt Weapon",
@@ -127842,6 +128171,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd/Aft Phalanx",
         "Abbrev": "Aft PDB 2",
         "DesignName": "Bolt Weapon",
@@ -129775,6 +130105,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -129821,6 +130152,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -129867,6 +130199,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -129913,6 +130246,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -129959,6 +130293,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -130015,6 +130350,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-1",
         "Abbrev": "Rail-1",
         "DesignName": "Bolt Weapon",
@@ -130055,6 +130391,7 @@
       },
       {
         "WeaponType": "Rail-5",
+        "BankRounds": 0,
         "Name": "Rail-2",
         "Abbrev": "Rail-2",
         "DesignName": "Bolt Weapon",
@@ -130095,6 +130432,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-1",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -130135,6 +130473,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-2",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -130175,6 +130514,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-3",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -130215,6 +130555,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-4",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -130255,6 +130596,7 @@
       },
       {
         "WeaponType": "Helicon",
+        "BankRounds": 0,
         "Name": "PDB-5",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -131788,6 +132130,7 @@
     "Weapon": [
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -131834,6 +132177,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -131880,6 +132224,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Fwd Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -131931,6 +132276,7 @@
       },
       {
         "WeaponType": "Orca Inverted",
+        "BankRounds": 0,
         "Name": "Chin Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -131982,6 +132328,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -132033,6 +132380,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Port Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -132084,6 +132432,7 @@
       },
       {
         "WeaponType": "Orca Cannon",
+        "BankRounds": 0,
         "Name": "Aft Cannon",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -133972,6 +134321,7 @@
     "Weapon": [
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 1",
         "Abbrev": "Laser-1",
         "DesignName": "Beam Weapon",
@@ -134018,6 +134368,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 2",
         "Abbrev": "Laser-2",
         "DesignName": "Beam Weapon",
@@ -134064,6 +134415,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 3",
         "Abbrev": "Laser-3",
         "DesignName": "Beam Weapon",
@@ -134110,6 +134462,7 @@
       },
       {
         "WeaponType": "XRay Laser",
+        "BankRounds": 0,
         "Name": "XRay Laser 4",
         "Abbrev": "Laser-4",
         "DesignName": "Beam Weapon",
@@ -134156,6 +134509,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -134207,6 +134561,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -134258,6 +134613,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 3",
         "Abbrev": "MK7-3",
         "DesignName": "Missile Weapon",
@@ -134319,6 +134675,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -134359,6 +134716,7 @@
       },
       {
         "WeaponType": "Vanguard",
+        "BankRounds": 0,
         "Name": "Gun-2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -134399,6 +134757,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx 1",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -134439,6 +134798,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Phalanx 1",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -134479,6 +134839,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Port Phalanx 2",
         "Abbrev": "PDB 5",
         "DesignName": "Bolt Weapon",
@@ -134519,6 +134880,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Stbd Phalanx 2",
         "Abbrev": "PDB 6",
         "DesignName": "Bolt Weapon",
@@ -135590,6 +135952,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -135636,6 +135999,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -135682,6 +136046,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -135728,6 +136093,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -135774,6 +136140,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -135814,6 +136181,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -135854,6 +136222,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -135894,6 +136263,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -135934,6 +136304,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -135974,6 +136345,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -136014,6 +136386,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -136054,6 +136427,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "RAIL12",
         "Abbrev": "",
         "DesignName": "Bolt Weapon",
@@ -137186,6 +137560,7 @@
     "Weapon": [
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 1",
         "Abbrev": "Graser-1",
         "DesignName": "Beam Weapon",
@@ -137232,6 +137607,7 @@
       },
       {
         "WeaponType": "Gamma Laser",
+        "BankRounds": 0,
         "Name": "Gamma Laser 2",
         "Abbrev": "Graser-2",
         "DesignName": "Beam Weapon",
@@ -137278,6 +137654,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 1",
         "Abbrev": "MK7-1",
         "DesignName": "Missile Weapon",
@@ -137324,6 +137701,7 @@
       },
       {
         "WeaponType": "Mk7 Interceptor",
+        "BankRounds": 0,
         "Name": "Interceptor 2",
         "Abbrev": "MK7-2",
         "DesignName": "Missile Weapon",
@@ -137370,6 +137748,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -137416,6 +137795,7 @@
       },
       {
         "WeaponType": "Mag-18",
+        "BankRounds": 0,
         "Name": "18INMAG",
         "Abbrev": "MG12",
         "DesignName": "Bolt Weapon",
@@ -137462,6 +137842,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 1",
         "Abbrev": "PDB 1",
         "DesignName": "Bolt Weapon",
@@ -137513,6 +137894,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 2",
         "Abbrev": "PDB 2",
         "DesignName": "Bolt Weapon",
@@ -137564,6 +137946,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 3",
         "Abbrev": "PDB 3",
         "DesignName": "Bolt Weapon",
@@ -137615,6 +137998,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 4",
         "Abbrev": "PDB 4",
         "DesignName": "Bolt Weapon",
@@ -137666,6 +138050,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "PDB 5",
         "Abbrev": "PDB 5",
         "DesignName": "Bolt Weapon",
@@ -138083,7 +138468,7 @@
     "ShipName": "GOD",
     "DisplayName": "Global Orbital Defence Platform",
     "Abrv": "GOD",
-    "Description": "Uncrewed homeworld defence satellite. Twin fusion reactors power a heavy Graser, three Ursa cannon and close-in Phalanx defence. Four sealed launcher banks carry 20 Fusion Torpedoes each, with no reserve magazine.",
+    "Description": "Uncrewed homeworld defence satellite. Twin fusion reactors power a heavy Graser, three Ursa cannon and close-in Phalanx defence. Four sealed launcher banks carry 24 Fusion Torpedoes each, with no reserve magazine.",
     "Model": "GOD",
     "ShipClass": "DEFSAT",
     "ShipEmpire": "All",
@@ -138248,6 +138633,7 @@
     "Weapon": [
       {
         "WeaponType": "GOD Heavy Beam",
+        "BankRounds": 0,
         "Name": "Heavy Beam",
         "Abbrev": "GRS",
         "DesignName": "Beam Weapon",
@@ -138288,6 +138674,7 @@
       },
       {
         "WeaponType": "GOD Pulse Cannon",
+        "BankRounds": 0,
         "Name": "Pulse Cannon 1",
         "Abbrev": "URS1",
         "DesignName": "Bolt Weapon",
@@ -138328,6 +138715,7 @@
       },
       {
         "WeaponType": "GOD Pulse Cannon",
+        "BankRounds": 0,
         "Name": "Pulse Cannon 2",
         "Abbrev": "URS2",
         "DesignName": "Bolt Weapon",
@@ -138368,6 +138756,7 @@
       },
       {
         "WeaponType": "GOD Pulse Cannon",
+        "BankRounds": 0,
         "Name": "Pulse Cannon 3",
         "Abbrev": "URS3",
         "DesignName": "Bolt Weapon",
@@ -138408,6 +138797,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Close Defence",
         "Abbrev": "PD",
         "DesignName": "Bolt Weapon",
@@ -138448,6 +138838,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 24,
         "Name": "Fusion Bank 1",
         "Abbrev": "FT1",
         "DesignName": "Missile Weapon",
@@ -138494,6 +138885,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 24,
         "Name": "Fusion Bank 2",
         "Abbrev": "FT2",
         "DesignName": "Missile Weapon",
@@ -138540,6 +138932,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 24,
         "Name": "Fusion Bank 3",
         "Abbrev": "FT3",
         "DesignName": "Missile Weapon",
@@ -138586,6 +138979,7 @@
       },
       {
         "WeaponType": "Fusion Torpedo",
+        "BankRounds": 24,
         "Name": "Fusion Bank 4",
         "Abbrev": "FT4",
         "DesignName": "Missile Weapon",
@@ -140371,6 +140765,7 @@
     "Weapon": [
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Phalanx Cannon 1",
         "Abbrev": "PD 1",
         "DesignName": "Bolt Weapon",
@@ -140411,6 +140806,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Phalanx Cannon 2",
         "Abbrev": "PD 2",
         "DesignName": "Bolt Weapon",
@@ -140451,6 +140847,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Phalanx Cannon 3",
         "Abbrev": "PD 3",
         "DesignName": "Bolt Weapon",
@@ -140491,6 +140888,7 @@
       },
       {
         "WeaponType": "Phalanx Cannon",
+        "BankRounds": 0,
         "Name": "Phalanx Cannon 4",
         "Abbrev": "PD 4",
         "DesignName": "Bolt Weapon",
@@ -142540,6 +142938,7 @@
     "Weapon": [
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Rail-12 1",
         "Abbrev": "PD 1",
         "DesignName": "Bolt Weapon",
@@ -142580,6 +142979,7 @@
       },
       {
         "WeaponType": "Rail-12",
+        "BankRounds": 0,
         "Name": "Rail-12 2",
         "Abbrev": "PD 2",
         "DesignName": "Bolt Weapon",
@@ -142620,6 +143020,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Rail-12 Inverted 3",
         "Abbrev": "PD 3",
         "DesignName": "Bolt Weapon",
@@ -142660,6 +143061,7 @@
       },
       {
         "WeaponType": "Rail-12 Inverted",
+        "BankRounds": 0,
         "Name": "Rail-12 Inverted 4",
         "Abbrev": "PD 4",
         "DesignName": "Bolt Weapon",
@@ -143806,6 +144208,7 @@
     "Weapon": [
       {
         "WeaponType": "Vulcan Cannon",
+        "BankRounds": 0,
         "Name": "Main Cannon",
         "Abbrev": "Guns",
         "DesignName": "Bolt Weapon",
@@ -143867,6 +144270,7 @@
       },
       {
         "WeaponType": "LCA Turret",
+        "BankRounds": 0,
         "Name": "Turret",
         "Abbrev": "Turret",
         "DesignName": "Bolt Weapon",

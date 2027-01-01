@@ -72,7 +72,7 @@ The first milestone is two independent pilots seeing the same fleet at the same 
 
 - [x] Import the orbital defence platform at unit actor scale into /Game/Models/GOD/SM_GOD.
 - [x] Place 24 GOD platforms per homeworld in the orbital region. Eighteen cover the perimeter. The remaining six guard the three Jarnell approaches and the single Marak approach. The count is an SSW design choice.
-- [x] Fit each platform with two fusion reactors, sensors, tactical and communications computers, one heavy beam, three pulse cannons, Phalanx and four internal banks of 20 Fusion Torpedoes. No spare missiles are assigned.
+- [x] Fit each platform with two fusion reactors, sensors, tactical and communications computers, one heavy beam, three pulse cannons, Phalanx and four internal banks of 24 Fusion Torpedoes. No spare missiles are assigned.
 - [ ] Confirm beam, bolt and tube placement in a rendered encounter. Verify exhaustion, reloading policy, persistent damage and ammunition after reconnect.
 - [ ] Add Jarnell and Marak defence variants with faction markings and correct orbits. Check material paths on Linux and report surviving and disabled platforms in debrief.
 - [ ] Add positional gear sounds for Orion and ground hangar shutters. Verify both directions, reversals, repeated requests, end stops and silence when parked.
@@ -224,8 +224,8 @@ Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add -
 
 ### Campaign 6 opening arcs (private development, no public schedule)
 
-- [x] One GOD against twelve scripted Falcons. Eight pulse shots, six impacts and no torpedoes in 25 seconds.
-- [ ] Investigate reduced anti-fighter fire versus the earlier scripted baseline of 37 shots. The squadron harness assigns initial targets and does not sample lock counts.
+- [x] GOD-0101. Verify four sealed 24-round banks on a spawned platform and the generic 20-round Fusion default.
+- [x] Two 25-second offline runs against twelve scripted Falcons with autonomous target selection, the original forward scan cone and a 30 Hz simulation clock. Both logged 38 pulse releases, 32 impacts, two concurrent locks and zero torpedo launches. Pulse traverse is +/-75 degrees. The 0.2 s refire delay is unchanged.
 - [x] Validate both Endgame agent chains, the 94-scenario import, faction isolation and heading conversion.
 - [x] Verify 250 km scan setting, independent mount assignments, and rate-limited pitch and yaw toward an elevated broadside track without translation.
 - [x] Run 32 seconds against each 24-platform grid and two attacking carriers. Marak logged 14 releases and 10 impacts, Jarnell 6 and 4. Each had two simultaneous weapon locks on one platform.

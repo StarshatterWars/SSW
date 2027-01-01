@@ -188,7 +188,8 @@ Weapon::Weapon(const Weapon& w)
     for (int i = 0; i < nbarrels; i++)
         muzzle_pts[i] = rel_pts[i] = w.muzzle_pts[i];
 
-    ammo = design->ammo * nbarrels;
+    // Internal banks inherit the fitted template. External stores use barrel count.
+    ammo = design->visible_stores || design->nstores > 0 ? design->ammo * nbarrels : w.ammo;
 
     if (design->syncro)
         active_barrel = -1;

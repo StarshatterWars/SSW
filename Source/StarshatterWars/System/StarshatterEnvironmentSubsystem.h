@@ -83,6 +83,7 @@ class STARSHATTERWARS_API UStarshatterEnvironmentSubsystem
 {
     GENERATED_BODY()
     friend class FRemainingCollisionPassTest;
+    friend class FEndgameRange;
 
 public:
 

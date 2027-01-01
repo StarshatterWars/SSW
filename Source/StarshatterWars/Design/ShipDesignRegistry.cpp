@@ -905,6 +905,8 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
             Src.ElevationRadians
         );
 
+        if (Src.BankRounds > 0 && WpnDesign->ammo > 0 && !WpnDesign->visible_stores)
+            NewWeapon->SetAmmo(Src.BankRounds);
         ApplyComponentDesign(*NewWeapon, Src.DesignName);
 
         if (!Src.GroupName.IsEmpty())

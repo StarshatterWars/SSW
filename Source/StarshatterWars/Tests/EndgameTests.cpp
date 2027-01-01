@@ -13,6 +13,7 @@
 #include "SimContact.h"
 #include "GroundAI.h"
 #include "Sensor.h"
+#include "StarshatterEnvironmentSubsystem.h"
 #include "StarshatterShipDesignSubsystem.h"
 #include "StarshatterWeaponDesignSubsystem.h"
 #include "ShipDesignRegistry.h"
@@ -31,6 +32,11 @@ void FEndgameRange::GetTests(TArray<FString>& Names,TArray<FString>& Commands) c
 bool FEndgameRange::RunTest(const FString& Case)
 {
     if (Sim::GetSim()) { AddError(TEXT("Range requires an idle editor")); return false; }
+    if (UStarshatterEnvironmentSubsystem::Get()) { AddError(TEXT("Range requires an idle clock")); return false; }
+    auto* Clock=NewObject<UStarshatterEnvironmentSubsystem>(NewObject<UGameInstance>());
+    UStarshatterEnvironmentSubsystem::ActiveInstance=Clock;
+    ON_SCOPE_EXIT { UStarshatterEnvironmentSubsystem::ActiveInstance=nullptr; };
+    Clock->SetGameTime(60000);
     const bool Ships=ShipDesignRegistry::GetAll().IsEmpty(),Weapons=WeaponDesignRegistry::GetAll().IsEmpty();
     ON_SCOPE_EXIT { if(Ships)ShipDesignRegistry::Clear(); if(Weapons)WeaponDesignRegistry::Clear(); };
     if(Weapons)NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>())->LoadWeaponDesigns();
@@ -125,7 +131,15 @@ bool FEndgameRange::RunTest(const FString& Case)
         Area->Activate();
         auto* Grid=Session->CreateShip("Vigil","",ShipDesignRegistry::FindLegacy(FName(TEXT("GOD"))),Home,FVector::ZeroVector,2);
         if(!TestNotNull(TEXT("Platform"),Grid))return false;
-        Grid->SetNetworkPilot(true); // Directed range only. Missions use the live director.
+        int32 Rounds=0;
+        for(ListIter<WeaponGroup> Group=Grid->GetWeapons();++Group;)
+            for(ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
+                if(Gun->Design()->name=="Fusion Torpedo")
+                {
+                    TestEqual(TEXT("Fitted bank"),Gun->Ammo(),24);
+                    Rounds+=Gun->Ammo();
+                }
+        TestEqual(TEXT("Live platform complement"),Rounds,96);
         Grid->SetFlightPhase(EOPSMode::ACTIVE);
         Grid->SetEMCON(3);
         for(int32 I=0;I<12;++I)
@@ -153,22 +167,15 @@ bool FEndgameRange::RunTest(const FString& Case)
                         Gun->SetFiringOrders(WeaponsOrders::AUTO);
                         Gun->SetTarget(Grid,nullptr);
                     }
-            // Exercise normal target filters with three separate attackers.
-            if(I==0)Grid->LockTarget(Raider);
-            int32 Mount=0;
-            for(ListIter<WeaponGroup> Group=Grid->GetWeapons();++Group;)
-                for(ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
-                {
-                    const bool Pulse=FCStringAnsi::Strcmp(Gun->Design()->name.data(),"GOD Pulse Cannon")==0;
-                    const bool Close=FCStringAnsi::Strcmp(Gun->Design()->name.data(),"Phalanx Cannon")==0;
-                    if(I==0)TestEqual(TEXT("Pulse and close defence accept fighters"),Gun->CanTarget(uint32(Raider->GetClassification())),Pulse || Close);
-                    if(Pulse && I==Mount++*4)
+            // Only the attackers are scripted. The platform must acquire its own tracks.
+            if(I==0)
+                for(ListIter<WeaponGroup> Group=Grid->GetWeapons();++Group;)
+                    for(ListIter<Weapon> Gun=Group->GetWeapons();++Gun;)
                     {
-                        Gun->SetPowerOn();
-                        Gun->SetFiringOrders(WeaponsOrders::AUTO);
-                        Gun->SetTarget(Raider,nullptr);
+                        const bool Allowed=Gun->Design()->name=="GOD Pulse Cannon" ||
+                            Gun->Design()->name=="Phalanx Cannon";
+                        TestEqual(TEXT("Fighter eligibility"),Gun->CanTarget(uint32(Raider->GetClassification())),Allowed);
                     }
-                }
         }
     }
     TSet<int32> Platforms;
@@ -189,14 +196,15 @@ bool FEndgameRange::RunTest(const FString& Case)
     const double Start=FPlatformTime::Seconds();
     for(int32 Frame=0;Frame<30*(Range?25:32);++Frame)
     {
+        Clock->SetGameTime(60000+(Frame+1)*1000/30);
         Area->ExecFrame(1./30.);
-        if(!Range && (Frame%30)==29)
+        if((Frame%30)==29)
         {
             for(ListIter<Ship> Hull=Area->GetShips();++Hull;)
             {
                 if(!Platforms.Contains(Hull->GetIdentity()))continue;
                 Tracks=FMath::Max(Tracks,int32(Hull->GetContactList().size()));
-                if(Frame==119 && FString(UTF8_TO_TCHAR(Hull->GetName())).EndsWith(TEXT("23")))
+                if(!Range && Frame==119 && FString(UTF8_TO_TCHAR(Hull->GetName())).EndsWith(TEXT("23")))
                 {
                     const auto* Carrier=Area->FindShip(Id==64?"Orion":"Dragon");
                     int32 Fixes=0,Hostiles=0,Automatic=0;
@@ -263,7 +271,10 @@ bool FEndgameRange::RunTest(const FString& Case)
     }
     if(Range)
     {
-        TestTrue(TEXT("Platform actually fires"),Out>0);
+        TestTrue(TEXT("Platform autonomously locks fighters"),Locks>0);
+        TestTrue(TEXT("Pulse battery sustains fire across the pass"),Releases.FindRef(TEXT("GOD Pulse Cannon"))>=37);
+        TestEqual(TEXT("No anti-ship torpedoes wasted"),Releases.FindRef(TEXT("Fusion Torpedo")),0);
+        TestTrue(TEXT("Platform scores hits"),GridHits>0);
         TestTrue(TEXT("Fighters return fire"),Incoming>0);
     }
     return true;
