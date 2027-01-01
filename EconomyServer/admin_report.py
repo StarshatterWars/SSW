@@ -11,6 +11,33 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def active_freight(http, base, headers, world):
+    query = {"action": "freight_lookup", "window": "active"}
+    rows = {}
+    while True:
+        req = Request(base+"/v1/commands", json.dumps(query).encode(),
+                      {**headers, "Content-Type": "application/json"})
+        with http.open(req, timeout=2) as response:
+            page = json.load(response)
+        if world and page["worldId"] != world:
+            raise ValueError("Different universe")
+        for raw in page["journeys"]:
+            t = {k.lower(): v for k, v in raw.items()}
+            if t["phase"] not in ("Loading", "Traveling", "Blocked"):
+                continue
+            rows[t["nativeid"]] = [t["nativeid"], t["phase"], t.get("shipname", ""),
+                t["sourceinventory"], t["destinationinventory"], t["item"], t["quantity"],
+                round(t["quantity"] * t["unittonnes"], 2),
+                round(t["remaining"]) if t["phase"] != "Blocked" else "-",
+                " > ".join(t["serverroute"])]
+        cursor = page["cursor"]
+        if not cursor:
+            return list(rows.values())
+        if cursor < 0 or ("cursor" in query and cursor >= query["cursor"]):
+            raise ValueError("Freight cursor did not advance")
+        query["cursor"] = cursor
+
+
 def collect(root, port=17881):
     http = build_opener(ProxyHandler({}), NoRedirect())
     base = f"http://127.0.0.1:{port}"
@@ -38,6 +65,10 @@ def collect(root, port=17881):
             row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
         ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Campaigns","Missions","Aircrew")}
+    try:
+        packet["snapshot"]["roster"]["Freight"] = active_freight(http, base, request.headers, roster.get("worldId"))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        pass  # The dashboard distinguishes a failed lookup from an empty list.
     # Public announcements have no run identifier. Keep them separate from private roster rows.
     try:
         with http.open(base+"/campaign-starts", timeout=1) as response:
