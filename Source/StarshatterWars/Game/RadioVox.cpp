@@ -1,5 +1,12 @@
-﻿
+
 #include "RadioVox.h"
+#include "RadioBanks.h"
+#include "Misc/PackageName.h"
+#include "Sim.h"
+#include "Ship.h"
+#include "Engine/GameInstance.h"
+#include "StarshatterPlayerSubsystem.h"
+#include "OrionSortieBoard.h"
 #include "AudioRouting.h"
 #include "RadioView.h"
 #include "Components/AudioComponent.h"
@@ -29,6 +36,7 @@ namespace
         };
         static const FPhrasePathEntry Entries[] = {
 #include "RadioAudioAssets.inl"
+#include "RadioAdditionalAssets.inl"
         };
         static const TMap<FString, FString> Paths = []()
         {
@@ -76,6 +84,35 @@ void RadioVox::Close()
     delete RadioAudioController; RadioAudioController = nullptr; RadioWorldContext.Reset();
 }
 void RadioVox::DiscardMessages() { if (RadioAudioController) RadioAudioController->Queue.destroy(); }
+int SSWRadioBanks::VoiceFor(const Ship* Sender, int Fallback)
+{
+    if (!Sender || !RadioWorldContext.IsValid() || Sender->IsStarship()) return Fallback;
+    UWorld* World = RadioWorldContext->GetWorld();
+    UGameInstance* Instance = World ? World->GetGameInstance() : nullptr;
+    if (!Instance || !IsInGameThread()) return Fallback;
+    const auto* Players = Instance->GetSubsystem<UStarshatterPlayerSubsystem>();
+    FString Preset;
+    if (Sim::GetSim() && Sender == Sim::GetSim()->GetPlayerShip())
+    {
+        if (!Players || !Players->HasLoaded()) return Fallback;
+        const FName Body = Players->GetPlayerInfo().PilotBodyPreset;
+        Preset = Body.IsNone() ? FString(TEXT("Pilot")) : Body.ToString();
+    }
+    else
+    {
+        const FName Callsign = ResolveOrionNpcPilotCallsign(*Sender,Instance);
+        if (Callsign.IsNone()) return Fallback;
+        Preset=ResolveOrionNpcPilotCharacter(Callsign).ToSoftObjectPath().GetAssetName();
+        if (!Preset.RemoveFromStart(TEXT("BP_MH_OrionPilot_"))) return Fallback;
+        Preset.RemoveFromEnd(TEXT("_C"));
+    }
+    static const TCHAR* const Presets[] = {TEXT("Zuri"),TEXT("Aera"),TEXT("Isaiah"),TEXT("Omari"),TEXT("Mateo"),TEXT("Jelena"),TEXT("Lani"),TEXT("Asha"),TEXT("Jorge"),TEXT("Pilot"),TEXT("Kelvin"),TEXT("Sook-ja"),TEXT("Sunita"),TEXT("Trey"),TEXT("Bruce"),TEXT("Vivian")};
+    for (int32 I=0; I<UE_ARRAY_COUNT(Presets); ++I)
+        if ((SSWRadioBanks::Imported & (1u<<(I+1))) && Preset.Equals(Presets[I], ESearchCase::IgnoreCase))
+            return I+1;
+    return Fallback;
+}
+
 RadioVox::RadioVox(int n, const char* p, const char* m) : path(p), message(m), index(0), channel(n) {}
 RadioVox::~RadioVox()
 {
@@ -88,13 +125,62 @@ bool RadioVox::AddPhrase(const char* Key)
     FString Name = PhraseKey(ANSI_TO_TCHAR(Key));
     // Legacy command text and the imported recording occasionally differ.
     if (Name == TEXT("bracket")) Name = TEXT("bracket_target");
+    if (Name == TEXT("wave_off___runway_is_closed")) Name = TEXT("wave_off_-_runway_is_closed");
     const FString Lookup = FString(ANSI_TO_TCHAR(path.data())) + TEXT("|") + Name;
-    const FString* AssetPath = PhrasePaths().Find(Lookup);
-    if (!AssetPath) return false; // Never substitute an unrelated acknowledgement.
-    USoundBase* Sound = LoadObject<USoundBase>(nullptr, **AssetPath);
-    if (!Sound) return false;
-    PhraseAssets.Emplace(Sound);
-    return true;
+    auto Append = [this](const FString* AssetPath)
+    {
+        if (!AssetPath) return false;
+        USoundBase* Sound = LoadObject<USoundBase>(nullptr, **AssetPath);
+        if (!Sound) return false;
+        PhraseAssets.Emplace(Sound);
+        return true;
+    };
+    if (FCStringAnsi::Strcmp(path.data(),"ATIS")==0)
+    {
+        const FString Package=TEXT("/Game/Audio/ATIS/")+Name;
+        if(!FPackageName::DoesPackageExist(Package)) return false;
+        const FString Asset=Package+TEXT(".")+Name;
+        return Append(&Asset);
+    }
+    // Prefer a complete take. Assemble new calls from one speaker only.
+    if (const FString* Whole = PhrasePaths().Find(Lookup)) return Append(Whole);
+    const FString Bank = FString(ANSI_TO_TCHAR(path.data())) + TEXT("|");
+    const bool Intro = Name.RemoveFromStart(TEXT("this_is_"));
+    FString Suffix;
+    if (!PhrasePaths().Contains(Bank + Name))
+    {
+        int32 Split;
+        if (Name.FindLastChar(TEXT('_'),Split))
+        {
+            const FString Tail = Name.Mid(Split+1);
+            if (Tail == TEXT("leader") || Tail == TEXT("flight") || Tail.IsNumeric())
+            {
+                Suffix=Tail;
+                Name.LeftInline(Split);
+            }
+        }
+    }
+    const FString* First = PhrasePaths().Find(Bank + Name);
+    const FString* Second = nullptr;
+    if (!First)
+    {
+        // Generated merchant names pair a prefix with a suffix, either may be multiword.
+        for (int32 I=1; I+1<Name.Len(); ++I)
+        {
+            if (Name[I]!=TEXT('_')) continue;
+            First=PhrasePaths().Find(Bank+Name.Left(I));
+            Second=PhrasePaths().Find(Bank+Name.Mid(I+1));
+            if (First && Second) break;
+            First=nullptr;
+        }
+        if (!First || !Second) return false;
+    }
+    const int32 Before = PhraseAssets.Num();
+    if ((!Intro || Append(PhrasePaths().Find(Bank + TEXT("this_is")))) &&
+        Append(First) && (!Second || Append(Second)) &&
+        (Suffix.IsEmpty() || Append(PhrasePaths().Find(Bank + Suffix)))) return true;
+    PhraseAssets.SetNum(Before,EAllowShrinking::No);
+    return false;
 }
 bool RadioVox::Start() { return RadioAudioController && RadioWorldContext.IsValid() && RadioAudioController->Add(this); }
 bool RadioVox::Update()

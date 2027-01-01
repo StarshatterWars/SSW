@@ -1,0 +1,188 @@
+﻿Voice,Clip,Script,Setting,Destination
+10,School_01,"Cadets, report to your assigned briefing room. Bring your flight cards.",Trainer,/Game/Audio/Announcements/Carrier/School_01
+10,School_02,"Deck crews, inspect both turnouts before the next recovery cycle.",Trainer,/Game/Audio/Announcements/Carrier/School_02
+10,School_03,"Instructors, please return your assessment sheets to the duty officer.",Trainer,/Game/Audio/Announcements/Carrier/School_03
+10,School_04,"All hands, keep the through deck clear. Touch and go practice is scheduled for this watch.",Trainer,/Game/Audio/Announcements/Carrier/School_04
+10,School_05,"Flight crews, check your helmet seals and oxygen connections before boarding.",Trainer,/Game/Audio/Announcements/Carrier/School_05
+10,School_06,"Cadets awaiting a simulator slot, check the duty roster in your briefing room.",Trainer,/Game/Audio/Announcements/Carrier/School_06
+10,School_07,A reminder to all cadets. A wave off is an order. Go around and rejoin the pattern.,Trainer,/Game/Audio/Announcements/Carrier/School_07
+10,School_08,"Maintenance crews, account for all tools before releasing an aircraft to the line.",Trainer,/Game/Audio/Announcements/Carrier/School_08
+10,School_09,"Flight instructors, the starboard briefing room is available for debriefing.",Trainer,/Game/Audio/Announcements/Carrier/School_09
+10,Routine_01,"First watch has the ship. All sections, report your readiness to the duty officer.",Carrier,/Game/Audio/Announcements/Carrier/Routine_01
+10,Routine_02,"Flight deck crews, check all tie downs before the next launch cycle.",Carrier,/Game/Audio/Announcements/Carrier/Routine_02
+10,Routine_03,"All hands, keep emergency access routes clear.",Carrier,/Game/Audio/Announcements/Carrier/Routine_03
+10,Routine_04,"Maintenance teams, return issued tools to the duty technician.",Carrier,/Game/Audio/Announcements/Carrier/Routine_04
+10,Routine_05,"Flight crews, please check the revised duty roster before reporting for watch.",Carrier,/Game/Audio/Announcements/Carrier/Routine_05
+10,Routine_06,"Medical staff, the relief team is ready for handover.",Carrier,/Game/Audio/Announcements/Carrier/Routine_06
+10,Routine_07,"Security, report to flight operations for the next watch briefing.",Carrier,/Game/Audio/Announcements/Carrier/Routine_07
+10,Routine_08,"All departments, submit your supply requests before the end of this watch.",Carrier,/Game/Audio/Announcements/Carrier/Routine_08
+10,Routine_09,"Pilots, please return all borrowed flight equipment after debriefing.",Carrier,/Game/Audio/Announcements/Carrier/Routine_09
+Alice,Routine_01,"Good morning, Orion. First watch has the ship. The forward mess is now serving breakfast.",Orion,/Game/Audio/Announcements/Orion/Routine_01
+Alice,Routine_02,"Flight deck personnel, the port ready room is open. Collect your duty roster from the watch supervisor.",Orion,/Game/Audio/Announcements/Orion/Routine_02
+Alice,Routine_03,Engineering to deck eleven. The aft machine shop has finished its shift inspection. Normal service has resumed.,Orion,/Game/Audio/Announcements/Orion/Routine_03
+Alice,Routine_04,Attention all hands. Personal messages from home are available at the communications desk.,Orion,/Game/Audio/Announcements/Orion/Routine_04
+Alice,Routine_05,"Deck twelve, your supply delivery is ready for collection. Please bring your section manifest.",Orion,/Game/Audio/Announcements/Orion/Routine_05
+Alice,Routine_06,Alliance recreation reminds you that tonight's screening starts at nineteen hundred. Both theaters will be open.,Orion,/Game/Audio/Announcements/Orion/Routine_06
+Alice,Routine_07,"Orion medical, please call the duty office. A member of the relief crew has left a bag at reception.",Orion,/Game/Audio/Announcements/Orion/Routine_07
+Alice,Routine_08,The starboard observation gallery is open. The next planetary sunrise is in twelve minutes.,Orion,/Game/Audio/Announcements/Orion/Routine_08
+Alice,Routine_09,"All hands, a reminder from the captain. Leave the passageways clear for the night shift. Thank you, Orion.",Orion,/Game/Audio/Announcements/Orion/Routine_09
+Alice,BreakingOrbit,Breaking orbit.,Orion,/Game/Audio/Announcements/Orion/BreakingOrbit
+Alice,EnteringOrbit,Entering orbit.,Orion,/Game/Audio/Announcements/Orion/EnteringOrbit
+Alice,Departing_Athenar,Departing the Athenar system.,Orion,/Game/Audio/Announcements/Orion/Departing_Athenar
+Alice,Arriving_Athenar,Arriving in the Athenar system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Athenar
+Alice,Jumping_Athenar,Jumping to the Athenar system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Athenar
+Alice,Departing_Black,Departing the Black system.,Orion,/Game/Audio/Announcements/Orion/Departing_Black
+Alice,Arriving_Black,Arriving in the Black system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Black
+Alice,Jumping_Black,Jumping to the Black system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Black
+Alice,Departing_Borova,Departing the Borova system.,Orion,/Game/Audio/Announcements/Orion/Departing_Borova
+Alice,Arriving_Borova,Arriving in the Borova system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Borova
+Alice,Jumping_Borova,Jumping to the Borova system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Borova
+Alice,Departing_Garrison,Departing the Garrison system.,Orion,/Game/Audio/Announcements/Orion/Departing_Garrison
+Alice,Arriving_Garrison,Arriving in the Garrison system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Garrison
+Alice,Jumping_Garrison,Jumping to the Garrison system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Garrison
+Alice,Departing_Haiche,Departing the Haiche system.,Orion,/Game/Audio/Announcements/Orion/Departing_Haiche
+Alice,Arriving_Haiche,Arriving in the Haiche system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Haiche
+Alice,Jumping_Haiche,Jumping to the Haiche system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Haiche
+Alice,Departing_Isham,Departing the Isham system.,Orion,/Game/Audio/Announcements/Orion/Departing_Isham
+Alice,Arriving_Isham,Arriving in the Isham system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Isham
+Alice,Jumping_Isham,Jumping to the Isham system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Isham
+Alice,Departing_Janus,Departing the Janus system.,Orion,/Game/Audio/Announcements/Orion/Departing_Janus
+Alice,Arriving_Janus,Arriving in the Janus system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Janus
+Alice,Jumping_Janus,Jumping to the Janus system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Janus
+Alice,Departing_Jarnell,Departing the Jarnell system.,Orion,/Game/Audio/Announcements/Orion/Departing_Jarnell
+Alice,Arriving_Jarnell,Arriving in the Jarnell system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Jarnell
+Alice,Jumping_Jarnell,Jumping to the Jarnell system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Jarnell
+Alice,Departing_Kolchev,Departing the Kolchev system.,Orion,/Game/Audio/Announcements/Orion/Departing_Kolchev
+Alice,Arriving_Kolchev,Arriving in the Kolchev system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Kolchev
+Alice,Jumping_Kolchev,Jumping to the Kolchev system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Kolchev
+Alice,Departing_Korius,Departing the Korius system.,Orion,/Game/Audio/Announcements/Orion/Departing_Korius
+Alice,Arriving_Korius,Arriving in the Korius system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Korius
+Alice,Jumping_Korius,Jumping to the Korius system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Korius
+Alice,Departing_Loris,Departing the Loris system.,Orion,/Game/Audio/Announcements/Orion/Departing_Loris
+Alice,Arriving_Loris,Arriving in the Loris system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Loris
+Alice,Jumping_Loris,Jumping to the Loris system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Loris
+Alice,Departing_Marak,Departing the Marak system.,Orion,/Game/Audio/Announcements/Orion/Departing_Marak
+Alice,Arriving_Marak,Arriving in the Marak system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Marak
+Alice,Jumping_Marak,Jumping to the Marak system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Marak
+Alice,Departing_Museum,Departing the Museum system.,Orion,/Game/Audio/Announcements/Orion/Departing_Museum
+Alice,Arriving_Museum,Arriving in the Museum system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Museum
+Alice,Jumping_Museum,Jumping to the Museum system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Museum
+Alice,Departing_Nephrys,Departing the Nephrys system.,Orion,/Game/Audio/Announcements/Orion/Departing_Nephrys
+Alice,Arriving_Nephrys,Arriving in the Nephrys system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Nephrys
+Alice,Jumping_Nephrys,Jumping to the Nephrys system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Nephrys
+Alice,Departing_Ostara,Departing the Ostara system.,Orion,/Game/Audio/Announcements/Orion/Departing_Ostara
+Alice,Arriving_Ostara,Arriving in the Ostara system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Ostara
+Alice,Jumping_Ostara,Jumping to the Ostara system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Ostara
+Alice,Departing_Paragon,Departing the Paragon system.,Orion,/Game/Audio/Announcements/Orion/Departing_Paragon
+Alice,Arriving_Paragon,Arriving in the Paragon system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Paragon
+Alice,Jumping_Paragon,Jumping to the Paragon system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Paragon
+Alice,Departing_Radix,Departing the Radix system.,Orion,/Game/Audio/Announcements/Orion/Departing_Radix
+Alice,Arriving_Radix,Arriving in the Radix system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Radix
+Alice,Jumping_Radix,Jumping to the Radix system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Radix
+Alice,Departing_Renser,Departing the Renser system.,Orion,/Game/Audio/Announcements/Orion/Departing_Renser
+Alice,Arriving_Renser,Arriving in the Renser system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Renser
+Alice,Jumping_Renser,Jumping to the Renser system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Renser
+Alice,Departing_Silessia,Departing the Silessia system.,Orion,/Game/Audio/Announcements/Orion/Departing_Silessia
+Alice,Arriving_Silessia,Arriving in the Silessia system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Silessia
+Alice,Jumping_Silessia,Jumping to the Silessia system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Silessia
+Alice,Departing_Solus,Departing the Solus system.,Orion,/Game/Audio/Announcements/Orion/Departing_Solus
+Alice,Arriving_Solus,Arriving in the Solus system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Solus
+Alice,Jumping_Solus,Jumping to the Solus system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Solus
+Alice,Departing_Tarsus,Departing the Tarsus system.,Orion,/Game/Audio/Announcements/Orion/Departing_Tarsus
+Alice,Arriving_Tarsus,Arriving in the Tarsus system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Tarsus
+Alice,Jumping_Tarsus,Jumping to the Tarsus system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Tarsus
+Alice,Departing_Thralis,Departing the Thralis system.,Orion,/Game/Audio/Announcements/Orion/Departing_Thralis
+Alice,Arriving_Thralis,Arriving in the Thralis system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Thralis
+Alice,Jumping_Thralis,Jumping to the Thralis system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Thralis
+Alice,Departing_Trocanther,Departing the Trocanther system.,Orion,/Game/Audio/Announcements/Orion/Departing_Trocanther
+Alice,Arriving_Trocanther,Arriving in the Trocanther system.,Orion,/Game/Audio/Announcements/Orion/Arriving_Trocanther
+Alice,Jumping_Trocanther,Jumping to the Trocanther system.,Orion,/Game/Audio/Announcements/Orion/Jumping_Trocanther
+Mark,Routine_01,"Attention aboard Manticore. The watch has changed. Section chiefs, acknowledge the new duty roster.",Manticore,/Game/Audio/Announcements/Manticore/Routine_01
+Mark,Routine_02,"By order of the ship's master, the central gallery is reserved for the returning crews.",Manticore,/Game/Audio/Announcements/Manticore/Routine_02
+Mark,Routine_03,"Stewards of the lower decks, the quartermaster is ready to receive your stores reports.",Manticore,/Game/Audio/Announcements/Manticore/Routine_03
+Mark,Routine_04,To the crew of Manticore. The last courier has brought letters from the home systems. Collect yours at the purser's desk.,Manticore,/Game/Audio/Announcements/Manticore/Routine_04
+Mark,Routine_05,The port lift has returned to service. The aft passage is open to all ranks.,Manticore,/Game/Audio/Announcements/Manticore/Routine_05
+Mark,Routine_06,"Honor guard, report to the reception gallery in dress uniform. The delegation arrives at the next bell.",Manticore,/Game/Audio/Announcements/Manticore/Routine_06
+Mark,Routine_07,The ship's archivist requests the return of all borrowed star charts before the end of this watch.,Manticore,/Game/Audio/Announcements/Manticore/Routine_07
+Mark,Routine_08,Engineering reports a change in the pitch of the drive. The sound is expected during the scheduled power transfer.,Manticore,/Game/Audio/Announcements/Manticore/Routine_08
+Mark,Routine_09,"Night watch, take your stations. May the stars guide Manticore, and may our people find us worthy.",Manticore,/Game/Audio/Announcements/Manticore/Routine_09
+Mark,BreakingOrbit,Breaking orbit.,Manticore,/Game/Audio/Announcements/Manticore/BreakingOrbit
+Mark,EnteringOrbit,Entering orbit.,Manticore,/Game/Audio/Announcements/Manticore/EnteringOrbit
+Mark,Departing_Athenar,Departing the Athenar system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Athenar
+Mark,Arriving_Athenar,Arriving in the Athenar system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Athenar
+Mark,Jumping_Athenar,Jumping to the Athenar system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Athenar
+Mark,Departing_Black,Departing the Black system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Black
+Mark,Arriving_Black,Arriving in the Black system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Black
+Mark,Jumping_Black,Jumping to the Black system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Black
+Mark,Departing_Borova,Departing the Borova system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Borova
+Mark,Arriving_Borova,Arriving in the Borova system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Borova
+Mark,Jumping_Borova,Jumping to the Borova system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Borova
+Mark,Departing_Garrison,Departing the Garrison system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Garrison
+Mark,Arriving_Garrison,Arriving in the Garrison system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Garrison
+Mark,Jumping_Garrison,Jumping to the Garrison system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Garrison
+Mark,Departing_Haiche,Departing the Haiche system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Haiche
+Mark,Arriving_Haiche,Arriving in the Haiche system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Haiche
+Mark,Jumping_Haiche,Jumping to the Haiche system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Haiche
+Mark,Departing_Isham,Departing the Isham system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Isham
+Mark,Arriving_Isham,Arriving in the Isham system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Isham
+Mark,Jumping_Isham,Jumping to the Isham system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Isham
+Mark,Departing_Janus,Departing the Janus system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Janus
+Mark,Arriving_Janus,Arriving in the Janus system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Janus
+Mark,Jumping_Janus,Jumping to the Janus system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Janus
+Mark,Departing_Jarnell,Departing the Jarnell system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Jarnell
+Mark,Arriving_Jarnell,Arriving in the Jarnell system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Jarnell
+Mark,Jumping_Jarnell,Jumping to the Jarnell system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Jarnell
+Mark,Departing_Kolchev,Departing the Kolchev system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Kolchev
+Mark,Arriving_Kolchev,Arriving in the Kolchev system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Kolchev
+Mark,Jumping_Kolchev,Jumping to the Kolchev system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Kolchev
+Mark,Departing_Korius,Departing the Korius system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Korius
+Mark,Arriving_Korius,Arriving in the Korius system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Korius
+Mark,Jumping_Korius,Jumping to the Korius system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Korius
+Mark,Departing_Loris,Departing the Loris system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Loris
+Mark,Arriving_Loris,Arriving in the Loris system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Loris
+Mark,Jumping_Loris,Jumping to the Loris system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Loris
+Mark,Departing_Marak,Departing the Marak system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Marak
+Mark,Arriving_Marak,Arriving in the Marak system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Marak
+Mark,Jumping_Marak,Jumping to the Marak system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Marak
+Mark,Departing_Museum,Departing the Museum system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Museum
+Mark,Arriving_Museum,Arriving in the Museum system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Museum
+Mark,Jumping_Museum,Jumping to the Museum system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Museum
+Mark,Departing_Nephrys,Departing the Nephrys system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Nephrys
+Mark,Arriving_Nephrys,Arriving in the Nephrys system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Nephrys
+Mark,Jumping_Nephrys,Jumping to the Nephrys system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Nephrys
+Mark,Departing_Ostara,Departing the Ostara system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Ostara
+Mark,Arriving_Ostara,Arriving in the Ostara system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Ostara
+Mark,Jumping_Ostara,Jumping to the Ostara system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Ostara
+Mark,Departing_Paragon,Departing the Paragon system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Paragon
+Mark,Arriving_Paragon,Arriving in the Paragon system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Paragon
+Mark,Jumping_Paragon,Jumping to the Paragon system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Paragon
+Mark,Departing_Radix,Departing the Radix system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Radix
+Mark,Arriving_Radix,Arriving in the Radix system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Radix
+Mark,Jumping_Radix,Jumping to the Radix system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Radix
+Mark,Departing_Renser,Departing the Renser system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Renser
+Mark,Arriving_Renser,Arriving in the Renser system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Renser
+Mark,Jumping_Renser,Jumping to the Renser system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Renser
+Mark,Departing_Silessia,Departing the Silessia system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Silessia
+Mark,Arriving_Silessia,Arriving in the Silessia system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Silessia
+Mark,Jumping_Silessia,Jumping to the Silessia system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Silessia
+Mark,Departing_Solus,Departing the Solus system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Solus
+Mark,Arriving_Solus,Arriving in the Solus system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Solus
+Mark,Jumping_Solus,Jumping to the Solus system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Solus
+Mark,Departing_Tarsus,Departing the Tarsus system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Tarsus
+Mark,Arriving_Tarsus,Arriving in the Tarsus system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Tarsus
+Mark,Jumping_Tarsus,Jumping to the Tarsus system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Tarsus
+Mark,Departing_Thralis,Departing the Thralis system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Thralis
+Mark,Arriving_Thralis,Arriving in the Thralis system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Thralis
+Mark,Jumping_Thralis,Jumping to the Thralis system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Thralis
+Mark,Departing_Trocanther,Departing the Trocanther system.,Manticore,/Game/Audio/Announcements/Manticore/Departing_Trocanther
+Mark,Arriving_Trocanther,Arriving in the Trocanther system.,Manticore,/Game/Audio/Announcements/Manticore/Arriving_Trocanther
+Mark,Jumping_Trocanther,Jumping to the Trocanther system.,Manticore,/Game/Audio/Announcements/Manticore/Jumping_Trocanther
+Florence,Routine_01,"Welcome to the station. Arriving passengers, please follow the blue floor lights to the reception hall.",GroundBase,/Game/Audio/Announcements/GroundBase/Routine_01
+Florence,Routine_02,The next shuttle to the outer settlement departs from platform two in five minutes.,GroundBase,/Game/Audio/Announcements/GroundBase/Routine_02
+Florence,Routine_03,Weather service update. Crosswinds are easing. The observation terrace is open again.,GroundBase,/Game/Audio/Announcements/GroundBase/Routine_03
+Florence,Routine_04,"Cargo services, a delivery from orbit is waiting at the covered loading bay. Please bring a manifest.",GroundBase,/Game/Audio/Announcements/GroundBase/Routine_04
+Florence,Routine_05,"Visitors for the science annex, your guide is waiting under the clock in the main concourse.",GroundBase,/Game/Audio/Announcements/GroundBase/Routine_05
+Florence,Routine_06,Attention station personnel. The west cafeteria is closed for cleaning. Hot meals are available in the east hall.,GroundBase,/Game/Audio/Announcements/GroundBase/Routine_06
+Florence,Routine_07,Would the owner of a silver flight case please contact the information desk near arrivals.,GroundBase,/Game/Audio/Announcements/GroundBase/Routine_07
+Florence,Routine_08,Ground transport to the residential district is boarding now. Please have your travel pass ready.,GroundBase,/Game/Audio/Announcements/GroundBase/Routine_08
+Florence,Routine_09,"Evening shift, the last orbital shuttle has arrived. Welcome home, and thank you for traveling through the station.",GroundBase,/Game/Audio/Announcements/GroundBase/Routine_09

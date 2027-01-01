@@ -1,0 +1,607 @@
+﻿Key,Display,Recording key
+misc.a01-01,Glad to see you guys! Thanks for escorting us.,a01-01
+misc.a01-02,"OK, we're ready to make the jump.",a01-02
+misc.a01-03,Form up and we'll go through together.,a01-03
+misc.a01-04,"All right, we're half way there.",a01-04
+misc.a01-05,Next stop: Harmony Station.,a01-05
+misc.a01-06,Thanks for the lift.  I think we are clear now.,a01-06
+misc.a01-07,Looks like our pick-up is late...,a01-07
+misc.a01-08,Can you stick with us in case there's any trouble?,a01-08
+misc.a01-09,Looks like our escort is here.  Let's get going.,a01-09
+misc.a01-10,We were expecting some Zodiacs to pick up our cargo.,a01-10
+misc.a01-11,Still can't see them.  I hope everything is all right.,a01-11
+misc.a02-01,Mayday! Mayday! We are under attack!,a02-01
+misc.a02-02,"Be advised, we show several high-speed contacts inbound.",a02-02
+misc.a02-03,Contacts are unknown configuration and presumed hostile.,a02-03
+misc.a02-04,We have new orders: Defend the Zolon Consular Starship.,a02-04
+misc.a02-05,"Well, that didn't go exactly as planned...",a02-05
+misc.a02-06,All units: return to base.,a02-06
+misc.a02-07,"So much for the peace conference, I guess...",a02-07
+misc.a02-08,All units: Stand down.,a02-08
+misc.a02-09,All units alert: We show several high-speed contacts inbound.,a02-09
+misc.a02-10,All units: Defend the Zolon Consular Starship.,a02-10
+abort! abort!,Abort! Abort!,abort__abort_
+acknowledged,Acknowledged,acknowledged
+affirmative,Affirmative,affirmative
+alpha 1,Alpha 1,alpha_1
+alpha 2,Alpha 2,alpha_2
+alpha 3,Alpha 3,alpha_3
+alpha 4,Alpha 4,alpha_4
+alpha flight,Alpha Flight,alpha_flight
+alpha leader,Alpha Leader,alpha_leader
+ares 1,Ares 1,ares_1
+ares 2,Ares 2,ares_2
+ares 3,Ares 3,ares_3
+ares 4,Ares 4,ares_4
+ares flight,Ares Flight,ares_flight
+ares leader,Ares Leader,ares_leader
+blade 1,Blade 1,blade_1
+blade 2,Blade 2,blade_2
+blade 3,Blade 3,blade_3
+blade 4,Blade 4,blade_4
+blade flight,Blade Flight,blade_flight
+blade leader,Blade Leader,blade_leader
+bracket target,Bracket Target,bracket_target
+bravo 1,Bravo 1,bravo_1
+bravo 2,Bravo 2,bravo_2
+bravo 3,Bravo 3,bravo_3
+bravo 4,Bravo 4,bravo_4
+bravo flight,Bravo Flight,bravo_flight
+bravo leader,Bravo Leader,bravo_leader
+break and attack,Break and attack,break_and_attack
+break off immediately!,Break off immediately!,break_off_immediately_
+breaking orbit,Breaking orbit,breaking_orbit
+buddy spike!,Buddy spike!,buddy_spike_
+calling inbound,Calling inbound,calling_inbound
+captain on the bridge,Captain on the bridge,captain_on_the_bridge
+check your fire!,Check your fire!,check_your_fire_
+checking out!,Checking out!,checking_out_
+commence docking,Commence docking,commence_docking
+condor 1,Condor 1,condor_1
+condor 2,Condor 2,condor_2
+condor 3,Condor 3,condor_3
+condor 4,Condor 4,condor_4
+condor flight,Condor Flight,condor_flight
+condor leader,Condor Leader,condor_leader
+confirm your targets!,Confirm your targets!,confirm_your_targets_
+confirmed kill!,Confirmed kill!,confirmed_kill_
+copy that,Copy that,copy_that
+cover me,Cover me,cover_me
+delta 1,Delta 1,delta_1
+delta 2,Delta 2,delta_2
+delta 3,Delta 3,delta_3
+delta 4,Delta 4,delta_4
+delta flight,Delta Flight,delta_flight
+delta leader,Delta Leader,delta_leader
+dragon 1,Dragon 1,dragon_1
+dragon 2,Dragon 2,dragon_2
+dragon 3,Dragon 3,dragon_3
+dragon 4,Dragon 4,dragon_4
+dragon flight,Dragon Flight,dragon_flight
+dragon leader,Dragon Leader,dragon_leader
+eagle 1,Eagle 1,eagle_1
+eagle 2,Eagle 2,eagle_2
+eagle 3,Eagle 3,eagle_3
+eagle 4,Eagle 4,eagle_4
+eagle flight,Eagle Flight,eagle_flight
+eagle leader,Eagle Leader,eagle_leader
+echo 1,Echo 1,echo_1
+echo 2,Echo 2,echo_2
+echo 3,Echo 3,echo_3
+echo 4,Echo 4,echo_4
+echo flight,Echo Flight,echo_flight
+echo leader,Echo Leader,echo_leader
+enemy destroyed!,Enemy destroyed!,enemy_destroyed_
+engage quantum drive,Engage quantum drive,engage_quantum_drive
+engage,Engage,engage
+engaging,Engaging,engaging
+escort,Escort,escort
+"exec, you have the conn","Exec, you have the conn",exec__you_have_the_conn
+falcon 1,Falcon 1,falcon_1
+falcon 2,Falcon 2,falcon_2
+falcon 3,Falcon 3,falcon_3
+falcon 4,Falcon 4,falcon_4
+falcon flight,Falcon Flight,falcon_flight
+falcon leader,Falcon Leader,falcon_leader
+farcast to,Farcast to,farcast_to
+fox four!,Fox four!,fox_four_
+fox one!,Fox one,fox_one_
+fox three!,Fox three!,fox_three_
+fox two!,Fox two!,fox_two_
+going quantum,Going quantum,going_quantum
+gold 1,Gold 1,gold_1
+gold 2,Gold 2,gold_2
+gold 3,Gold 3,gold_3
+gold 4,Gold 4,gold_4
+gold flight,Gold Flight,gold_flight
+gold leader,Gold Leader,gold_leader
+goto box formation,Goto box formation,goto_box_formation
+goto diamond formation,Goto diamond formation,goto_diamond_formation
+goto emcon 1,Goto EMCON 1,goto_emcon_1
+goto emcon 2,Goto EMCON 2,goto_emcon_2
+goto emcon 3,Goto EMCON 3,goto_emcon_3
+goto spread formation,Goto spread formation,goto_spread_formation
+goto trail formation,Goto trail formation,goto_trail_formation
+hammer 1,Hammer 1,hammer_1
+hammer 2,Hammer 2,hammer_2
+hammer 3,Hammer 3,hammer_3
+hammer 4,Hammer 4,hammer_4
+hammer flight,Hammer Flight,hammer_flight
+hammer leader,Hammer Leader,hammer_leader
+heading for orbit,Heading for orbit,heading_for_orbit
+hey! we're on your side!,"Hey, We're on your side!",hey__we_re_on_your_side_
+hold all weapons,Hold all weapons,hold_all_weapons
+hornet 1,Hornet 1,hornet_1
+hornet 2,Hornet 2,hornet_2
+hornet 3,Hornet 3,hornet_3
+hornet 4,Hornet 4,hornet_4
+hornet flight,Hornet Flight,hornet_flight
+hornet leader,Hornet Leader,hornet_leader
+identify target,Identify target,identify_target
+jackal 1,Jackal 1,jackal_1
+jackal 2,Jackal 2,jackal_2
+jackal 3,Jackal 3,jackal_3
+jackal 4,Jackal 4,jackal_4
+jackal flight,Jackal Flight,jackal_flight
+jackal leader,Jackal Leader,jackal_leader
+jump to,Jump to,jump_to
+launch probe,Launch probe,launch_probe
+magic 1,Magic 1,magic_1
+magic 2,Magic 2,magic_2
+magic 3,Magic 3,magic_3
+magic 4,Magic 4,magic_4
+magic flight,Magic Flight,magic_flight
+magic leader,Magic Leader,magic_leader
+mayday! mayday!,Mayday! Mayday!,mayday__mayday_
+merlin 1,Merlin 1,merlin_1
+merlin 2,Merlin 2,merlin_2
+merlin 3,Merlin 3,merlin_3
+merlin 4,Merlin 4,merlin_4
+merlin flight,Merlin Flight,merlin_flight
+merlin leader,Merlin Leader,merlin_leader
+move patrol,Move patrol,move_patrol
+mustang 1,Mustang 1,mustang_1
+mustang 2,Mustang 2,mustang_2
+mustang 3,Mustang 3,mustang_3
+mustang 4,Mustang 4,mustang_4
+mustang flight,Mustang Flight,mustang_flight
+mustang leader,Mustang Leader,mustang_leader
+"negative, unable","Negative, unable",negative__unable
+nomad 1,Nomad 1,nomad_1
+nomad 2,Nomad 2,nomad_2
+nomad 3,Nomad 3,nomad_3
+nomad 4,Nomad 4,nomad_4
+nomad flight,Nomad Flight,nomad_flight
+nomad leader,Nomad Leader,nomad_leader
+omega 1,Omega 1,omega_1
+omega 2,Omega 2,omega_2
+omega 3,Omega 3,omega_3
+omega 4,Omega 4,omega_4
+omega flight,Omega Flight,omega_flight
+omega leader,Omega Leader,omega_leader
+on final approach,On final apprach,on_final_approach
+picture is clear,Picture is clear,picture_is_clear
+prepare to be destroyed!,Prepare to be destroyed!,prepare_to_be_destroyed_
+ranger 1,Ranger 1,ranger_1
+ranger 2,Ranger 2,ranger_2
+ranger 3,Ranger 3,ranger_3
+ranger 4,Ranger 4,ranger_4
+ranger flight,Ranger Flight,ranger_flight
+ranger leader,Ranger Leader,ranger_leader
+raptor 1,Raptor 1,raptor_1
+raptor 2,Raptor 2,raptor_2
+raptor 3,Raptor 3,raptor_3
+raptor 4,Raptor 4,raptor_4
+raptor flight,Raptor Flight,raptor_flight
+raptor leader,Raptor Leader,raptor_leader
+request picture,Request picture,request_picture
+request support,Request support,request_support
+resume mission,Request mission,resume_mission
+return to base,Return to base,return_to_base
+return to formation,Return to formation,return_to_formation
+roger that,Roger that,roger_that
+roger your approach,Roger your approach,roger_your_approach
+rogue 1,Rogue 1,rogue_1
+rogue 2,Rogue 2,rogue_2
+rogue 3,Rogue 3,rogue_3
+rogue 4,Rogue 4,rogue_4
+rogue flight,Rogue Flight,rogue_flight
+rogue leader,Rogue Leader,rogue_leader
+say your position,Say your position,say_your_position
+sentry 1,Sentry 1,sentry_1
+sentry 2,Sentry 2,sentry_2
+sentry 3,Sentry 3,sentry_3
+sentry 4,Sentry 4,sentry_4
+sentry flight,Sentry Flight,sentry_flight
+sentry leader,Sentry Leader,sentry_leader
+she's breaking up!,She's breaking up!,she_s_breaking_up_
+sierra 1,Sierra 1,sierra_1
+sierra 2,Sierra 2,sierra_2
+sierra 3,Sierra 3,sierra_3
+sierra 4,Sierra 4,sierra_4
+sierra flight,Sierra Flight,sierra_flight
+sierra leader,Sierra Leader,sierra_leader
+skip navpoint,Skip navpoint,skip_navpoint
+splash four!,Splash four!,splash_four_
+splash one!,Splash one!,splash_one_
+splash three!,Splash three!,splash_three_
+splash two!,Splash two!,splash_two_
+tango 1,Tango 1,tango_1
+tango 2,Tango 2,tango_2
+tango 3,Tango 3,tango_3
+tango 4,Tango 4,tango_4
+tango flight,Tango Flight,tango_flight
+tango leader,Tango Leader,tango_leader
+target destroyed!,Target destroyed!,target_destroyed_
+this is,this is,this_is
+this is alpha 1,this is Alpha 1,this_is_alpha_1
+this is alpha 2,this is Alpha 2,this_is_alpha_2
+this is alpha 3,this is Alpha 3,this_is_alpha_3
+this is alpha 4,this is Alpha 4,this_is_alpha_4
+this is alpha leader,this is Alpha Leader,this_is_alpha_leader
+this is ares 1,this is Ares 1,this_is_ares_1
+this is ares 2,this is Ares 2,this_is_ares_2
+this is ares 3,this is Ares 3,this_is_ares_3
+this is ares 4,this is Ares 4,this_is_ares_4
+this is ares leader,this is Ares Leader,this_is_ares_leader
+this is blade 1,this is Blade 1,this_is_blade_1
+this is blade 2,this is Blade 2,this_is_blade_2
+this is blade 3,this is Blade 3,this_is_blade_3
+this is blade 4,this is Blade 4,this_is_blade_4
+this is blade leader,this is Blade Leader,this_is_blade_leader
+this is bravo 1,this is Bravo 1,this_is_bravo_1
+this is bravo 2,this is Bravo 2,this_is_bravo_2
+this is bravo 3,this is Bravo 3,this_is_bravo_3
+this is bravo 4,this is Bravo 4,this_is_bravo_4
+this is bravo leader,this is Bravo Leader,this_is_bravo_leader
+this is condor 1,this is Condor 1,this_is_condor_1
+this is condor 2,this is Condor 2,this_is_condor_2
+this is condor 3,this is Condor 3,this_is_condor_3
+this is condor 4,this is Condor 4,this_is_condor_4
+this is condor leader,this is Condor Leader,this_is_condor_leader
+this is delta 1,this is Delta 1,this_is_delta_1
+this is delta 2,this is Delta 2,this_is_delta_2
+this is delta 3,this is Delta 3,this_is_delta_3
+this is delta 4,this is Delta 4,this_is_delta_4
+this is delta leader,this is Delta Leader,this_is_delta_leader
+this is dragon 1,this is Dragon 1,this_is_dragon_1
+this is dragon 2,this is Dragon 2,this_is_dragon_2
+this is dragon 3,this is Dragon 3,this_is_dragon_3
+this is dragon 4,this is Dragon 4,this_is_dragon_4
+this is dragon leader,this is Dragon Leader,this_is_dragon_leader
+this is eagle 1,this is Eagle 1,this_is_eagle_1
+this is eagle 2,this is Eagle 2,this_is_eagle_2
+this is eagle 3,this is Eagle 3,this_is_eagle_3
+this is eagle 4,this is Eagle 4,this_is_eagle_4
+this is eagle leader,this is Eagle Leader,this_is_eagle_leader
+this is echo 1,this is Echo 1,this_is_echo_1
+this is echo 2,this is Echo 2,this_is_echo_2
+this is echo 3,this is Echo 3,this_is_echo_3
+this is echo 4,this is Echo 4,this_is_echo_4
+this is echo leader,this is Echo Leader,this_is_echo_leader
+this is falcon 1,this is Falcon 1,this_is_falcon_1
+this is falcon 2,this is Falcon 2,this_is_falcon_2
+this is falcon 3,this is Falcon 3,this_is_falcon_3
+this is falcon 4,this is Falcon 4,this_is_falcon_4
+this is falcon leader,this is Falcon Leader,this_is_falcon_leader
+this is gold 1,this is Gold 1,this_is_gold_1
+this is gold 2,this is Gold 2,this_is_gold_2
+this is gold 3,this is Gold 3,this_is_gold_3
+this is gold 4,this is Gold 4,this_is_gold_4
+this is gold leader,this is Gold Leader,this_is_gold_leader
+this is hammer 1,this is Hammer 1,this_is_hammer_1
+this is hammer 2,this is Hammer 2,this_is_hammer_2
+this is hammer 3,this is Hammer 3,this_is_hammer_3
+this is hammer 4,this is Hammer 4,this_is_hammer_4
+this is hammer leader,this is Hammer Leader,this_is_hammer_leader
+this is hornet 1,this is Hornet 1,this_is_hornet_1
+this is hornet 2,this is Hornet 2,this_is_hornet_2
+this is hornet 3,this is Hornet 3,this_is_hornet_3
+this is hornet 4,this is Hornet 4,this_is_hornet_4
+this is hornet leader,this is Hornet Leader,this_is_hornet_leader
+this is jackal 1,this is Jackal 1,this_is_jackal_1
+this is jackal 2,this is Jackal 2,this_is_jackal_2
+this is jackal 3,this is Jackal 3,this_is_jackal_3
+this is jackal 4,this is Jackal 4,this_is_jackal_4
+this is jackal leader,this is Jackal Leader,this_is_jackal_leader
+this is magic 1,this is Magic 1,this_is_magic_1
+this is magic 2,this is Magic 2,this_is_magic_2
+this is magic 3,this is Magic 3,this_is_magic_3
+this is magic 4,this is Magic 4,this_is_magic_4
+this is magic leader,this is Magic Leader,this_is_magic_leader
+this is merlin 1,this is Merlin 1,this_is_merlin_1
+this is merlin 2,this is Merlin 2,this_is_merlin_2
+this is merlin 3,this is Merlin 3,this_is_merlin_3
+this is merlin 4,this is Merlin 4,this_is_merlin_4
+this is merlin leader,this is Merlin Leader,this_is_merlin_leader
+this is mustang 1,this is Mustang 1,this_is_mustang_1
+this is mustang 2,this is Mustang 2,this_is_mustang_2
+this is mustang 3,this is Mustang 3,this_is_mustang_3
+this is mustang 4,this is Mustang 4,this_is_mustang_4
+this is mustang leader,this is Mustang Leader,this_is_mustang_leader
+this is nomad 1,this is Nomad 1,this_is_nomad_1
+this is nomad 2,this is Nomad 2,this_is_nomad_2
+this is nomad 3,this is Nomad 3,this_is_nomad_3
+this is nomad 4,this is Nomad 4,this_is_nomad_4
+this is nomad leader,this is Nomad Leader,this_is_nomad_leader
+this is omega 1,this is Omega 1,this_is_omega_1
+this is omega 2,this is Omega 2,this_is_omega_2
+this is omega 3,this is Omega 3,this_is_omega_3
+this is omega 4,this is Omega 4,this_is_omega_4
+this is omega leader,this is Omega Leader,this_is_omega_leader
+this is ranger 1,this is Ranger 1,this_is_ranger_1
+this is ranger 2,this is Ranger 2,this_is_ranger_2
+this is ranger 3,this is Ranger 3,this_is_ranger_3
+this is ranger 4,this is Ranger 4,this_is_ranger_4
+this is ranger leader,this is Ranger Leader,this_is_ranger_leader
+this is raptor 1,this is Raptor 1,this_is_raptor_1
+this is raptor 2,this is Raptor 2,this_is_raptor_2
+this is raptor 3,this is Raptor 3,this_is_raptor_3
+this is raptor 4,this is Raptor 4,this_is_raptor_4
+this is raptor leader,this is Raptor Leader,this_is_raptor_leader
+this is rogue 1,this is Rogue 1,this_is_rogue_1
+this is rogue 2,this is Rogue 2,this_is_rogue_2
+this is rogue 3,this is Rogue 3,this_is_rogue_3
+this is rogue 4,this is Rogue 4,this_is_rogue_4
+this is rogue leader,this is Rogue Leader,this_is_rogue_leader
+this is sentry 1,this is Sentry 1,this_is_sentry_1
+this is sentry 2,this is Sentry 2,this_is_sentry_2
+this is sentry 3,this is Sentry 3,this_is_sentry_3
+this is sentry 4,this is Sentry 4,this_is_sentry_4
+this is sentry leader,this is Sentry Leader,this_is_sentry_leader
+this is sierra 1,this is Sierra 1,this_is_sierra_1
+this is sierra 2,this is Sierra 2,this_is_sierra_2
+this is sierra 3,this is Sierra 3,this_is_sierra_3
+this is sierra 4,this is Sierra 4,this_is_sierra_4
+this is sierra leader,this is Sierra Leader,this_is_sierra_leader
+this is tango 1,this is Tango 1,this_is_tango_1
+this is tango 2,this is Tango 2,this_is_tango_2
+this is tango 3,this is Tango 3,this_is_tango_3
+this is tango 4,this is Tango 4,this_is_tango_4
+this is tango leader,this is Tango Leader,this_is_tango_leader
+this is tiger 1,this is Tiger 1,this_is_tiger_1
+this is tiger 2,this is Tiger 2,this_is_tiger_2
+this is tiger 3,this is Tiger 3,this_is_tiger_3
+this is tiger 4,this is Tiger 4,this_is_tiger_4
+this is tiger leader,this is Tiger Leader,this_is_tiger_leader
+this is victor 1,this is Victor 1,this_is_victor_1
+this is victor 2,this is Victor 2,this_is_victor_2
+this is victor 3,this is Victor 3,this_is_victor_3
+this is victor 4,this is Victor 4,this_is_victor_4
+this is victor leader,this is Victor Leader,this_is_victor_leader
+this is voodoo 1,this is Voodoo 1,this_is_voodoo_1
+this is voodoo 2,this is Voodoo 2,this_is_voodoo_2
+this is voodoo 3,this is Voodoo 3,this_is_voodoo_3
+this is voodoo 4,this is Voodoo 4,this_is_voodoo_4
+this is voodoo leader,this is Voodoo Leader,this_is_voodoo_leader
+this is vulcan 1,this is Vulcan 1,this_is_vulcan_1
+this is vulcan 2,this is Vulcan 2,this_is_vulcan_2
+this is vulcan 3,this is Vulcan 3,this_is_vulcan_3
+this is vulcan 4,this is Vulcan 4,this_is_vulcan_4
+this is vulcan leader,this is Vulcan Leader,this_is_vulcan_leader
+this is wolf 1,this is Wolf 1,this_is_wolf_1
+this is wolf 2,this is Wolf 2,this_is_wolf_2
+this is wolf 3,this is Wolf 3,this_is_wolf_3
+this is wolf 4,this is Wolf 4,this_is_wolf_4
+this is wolf leader,this is Wolf Leader,this_is_wolf_leader
+this is zeta 1,this is Zeta 1,this_is_zeta_1
+this is zeta 2,this is Zeta 2,this_is_zeta_2
+this is zeta 3,this is Zeta 3,this_is_zeta_3
+this is zeta 4,this is Zeta 4,this_is_zeta_4
+this is zeta leader,this is Zeta Leader,this_is_zeta_leader
+this is zulu 1,this is Zulu 1,this_is_zulu_1
+this is zulu 2,this is Zulu 2,this_is_zulu_2
+this is zulu 3,this is Zulu 3,this_is_zulu_3
+this is zulu 4,this is Zulu 4,this_is_zulu_4
+this is zulu leader,this is Zulu Leader,this_is_zulu_leader
+this is aegis,this is Aegis,this_is_aegis
+this is annihilator,this is Annihilator,this_is_annihilator
+this is antares,this is Antares,this_is_antares
+this is archon,this is Archon,this_is_archon
+this is argiles,this is Argiles,this_is_argiles
+this is arthur,this is Arthur,this_is_arthur
+this is asher,this is Asher,this_is_asher
+this is assurance,this is Assurance,this_is_assurance
+this is atlas,this is Atlas,this_is_atlas
+this is audacious,this is Audacious,this_is_audacious
+this is avalon,this is Avalon,this_is_avalon
+this is banshee,this is Banshee,this_is_banshee
+this is bear,this is Bear,this_is_bear
+this is belfast,this is Belfast,this_is_belfast
+this is berents,this is Berents,this_is_berents
+this is bering,this is Bering,this_is_bering
+this is bold,this is Bold,this_is_bold
+this is bosporus,this is Bosporus,this_is_bosporus
+this is braveheart,this is Braveheart,this_is_braveheart
+this is bristol,this is Bristol,this_is_bristol
+this is brunner,this is Brunner,this_is_brunner
+this is canton,this is Canton,this_is_canton
+this is capable,this is Capable,this_is_capable
+this is card,this is Card,this_is_card
+this is carlisle,this is Carlisle,this_is_carlisle
+this is cavanaugh,this is Cavanaugh,this_is_cavanaugh
+this is chance,this is Chance,this_is_chance
+this is chaos,this is Chaos,this_is_chaos
+this is charon,this is Charon,this_is_charon
+this is chimaera,this is Chimaera,this_is_chimaera
+this is chronos,this is Chronos,this_is_chronos
+this is clark,this is Clark,this_is_clark
+this is clarkeston,this is Clarkeston,this_is_clarkeston
+this is columbia,this is Columbia,this_is_columbia
+this is courageous,this is Courageous,this_is_courageous
+this is dalton,this is Dalton,this_is_dalton
+this is daring,this is Daring,this_is_daring
+this is darvon,this is Darvon,this_is_darvon
+this is dauntless,this is Dauntless,this_is_dauntless
+this is davis,this is Davis,this_is_davis
+this is defender,this is Defender,this_is_defender
+this is defiant,this is Defiant,this_is_defiant
+this is deforest,this is Deforest,this_is_deforest
+this is delmar,this is Delmar,this_is_delmar
+this is demolisher,this is Demolisher,this_is_demolisher
+this is demon,this is Demon,this_is_demon
+this is devastator,this is Devastator,this_is_devastator
+this is douglas,this is Douglas,this_is_douglas
+this is drayton,this is Drayton,this_is_drayton
+this is durham,this is Durham,this_is_durham
+this is enigma,this is Enigma,this_is_enigma
+this is essex,this is Essex,this_is_essex
+this is fearless,this is Fearless,this_is_fearless
+this is forthright,this is Forthright,this_is_forthright
+this is fortitude,this is Fortitude,this_is_fortitude
+this is furious,this is Furious,this_is_furious
+this is galland,this is Galland,this_is_galland
+this is gallantry,this is Gallantry,this_is_gallantry
+this is gamma,this is Gamma,this_is_gamma
+this is gerrond,this is Gerrond,this_is_gerrond
+this is gerson,this is Gerson,this_is_gerson
+this is ghola,this is Ghola,this_is_ghola
+this is gibson,this is Gibson,this_is_gibson
+this is gorgon,this is Gorgon,this_is_gorgon
+this is guardian,this is Guardian,this_is_guardian
+this is hale,this is Hale,this_is_hale
+this is halston,this is Halston,this_is_halston
+this is havoc,this is Havoc,this_is_havoc
+this is hawker,this is Hawker,this_is_hawker
+this is hemmet,this is Hemmet,this_is_hemmet
+this is heracles,this is Heracles,this_is_heracles
+this is heroic,this is Heroic,this_is_heroic
+this is hoffman,this is Hoffman,this_is_hoffman
+this is honesty,this is Honesty,this_is_honesty
+this is honorable,this is Honorable,this_is_honorable
+this is hughes,this is Hughes,this_is_hughes
+this is huntress,this is Huntress,this_is_huntress
+this is hydra,this is Hydra,this_is_hydra
+this is hyperion,this is Hyperion,this_is_hyperion
+this is impervious,this is Impervious,this_is_impervious
+this is integrity,this is Integrity,this_is_integrity
+this is intrepid,this is Intrepid,this_is_intrepid
+this is jackson,this is Jackson,this_is_jackson
+this is justice,this is Justice,this_is_justice
+this is keller,this is Keller,this_is_keller
+this is kelvin,this is Kelvin,this_is_kelvin
+this is kent,this is Kent,this_is_kent
+this is kingston,this is Kingston,this_is_kingston
+this is lawrence,this is Lawrence,this_is_lawrence
+this is leyte,this is Leyte,this_is_leyte
+this is loyalty,this is Loyalty,this_is_loyalty
+this is mahan,this is Mahan,this_is_mahan
+this is malory,this is Malory,this_is_malory
+this is merlin,this is Merlin,this_is_merlin
+this is messina,this is Messina,this_is_messina
+this is morgan,this is Morgan,this_is_morgan
+this is morlock,this is Morlock,this_is_morlock
+this is mysterious,this is Mysterious,this_is_mysterious
+this is nalu,this is Nalu,this_is_nalu
+this is necromancer,this is Necromancer,this_is_necromancer
+this is nemesis,this is Nemesis,this_is_nemesis
+this is nichols,this is Nichols,this_is_nichols
+this is nightmare,this is Nightmare,this_is_nightmare
+this is nightshade,this is Nightshade,this_is_nightshade
+this is nordic,this is Nordic,this_is_nordic
+this is normandy,this is Normandy,this_is_normandy
+this is ogre,this is Ogre,this_is_ogre
+this is onslaught,this is Onslaught,this_is_onslaught
+this is orion,this is Orion,this_is_orion
+this is orknies,this is Orknies,this_is_orknies
+this is orleans,this is Orleans,this_is_orleans
+this is oxford,this is Oxford,this_is_oxford
+this is parker,this is Parker,this_is_parker
+this is parks,this is Parks,this_is_parks
+this is pascal,this is Pascal,this_is_pascal
+this is phantasm,this is Phantasm,this_is_phantasm
+this is phantom,this is Phantom,this_is_phantom
+this is portsmouth,this is Portsmouth,this_is_portsmouth
+this is predator,this is Predator,this_is_predator
+this is protector,this is Protector,this_is_protector
+this is radix,this is Radix,this_is_radix
+this is rainier,this is Rainier,this_is_rainier
+this is raven,this is Raven,this_is_raven
+this is redstone,this is Redstone,this_is_redstone
+this is relentless,this is Relentless,this_is_relentless
+this is resolve,this is Resolve,this_is_resolve
+this is response,this is Response,this_is_response
+this is revenant,this is Revenant,this_is_revenant
+this is reynolds,this is Reynolds,this_is_reynolds
+this is robinson,this is Robinson,this_is_robinson
+this is ryan,this is Ryan,this_is_ryan
+this is salas,this is Salas,this_is_salas
+this is secret fire,this is Secret fire,this_is_secret_fire
+this is shadow,this is Shadow,this_is_shadow
+this is shaw,this is Shaw,this_is_shaw
+this is shrike,this is Shrike,this_is_shrike
+this is simmons,this is Simmons,this_is_simmons
+this is smith,this is Smith,this_is_smith
+this is sorrel,this is Sorrel,this_is_sorrel
+this is spectre,this is Spectre,this_is_spectre
+this is stalwart,this is Stalwart,this_is_stalwart
+this is standish,this is Standish,this_is_standish
+this is steadfast,this is Steadfast,this_is_steadfast
+this is stormwind,this is Stormwind,this_is_stormwind
+this is suffolk,this is Suffolk,this_is_suffolk
+this is surrey,this is Surrey,this_is_surrey
+this is tanner,this is Tanner,this_is_tanner
+this is titan,this is Titan,this_is_titan
+this is trieste,this is Trieste,this_is_trieste
+this is truth,this is Truth,this_is_truth
+this is typhon,this is Typhon,this_is_typhon
+this is typhoon,this is Typhoon,this_is_typhoon
+this is valiant,this is Valiant,this_is_valiant
+this is valorous,this is Valorous,this_is_valorous
+this is vance,this is Vance,this_is_vance
+this is vanguard,this is Vanguard,this_is_vanguard
+this is vernor,this is Vernor,this_is_vernor
+this is victorious,this is Victorious,this_is_victorious
+this is vortex,this is Vortex,this_is_vortex
+this is warlock,this is Warlock,this_is_warlock
+this is weber,this is Weber,this_is_weber
+this is wraith,this is Wraith,this_is_wraith
+tiger 1,Tiger 1,tiger_1
+tiger 2,Tiger 2,tiger_2
+tiger 3,Tiger 3,tiger_3
+tiger 4,Tiger 4,tiger_4
+tiger flight,Tiger Flight,tiger_flight
+tiger leader,Tiger Leader,tiger_leader
+unable,unable,unable
+understood,Understood,understood
+unknown contact,unknown contact,unknown_contact
+victor 1,Victor 1,victor_1
+victor 2,Victor 2,victor_2
+victor 3,Victor 3,victor_3
+victor 4,Victor 4,victor_4
+victor flight,Victor Flight,victor_flight
+victor leader,Victor Leader,victor_leader
+voodoo 1,Voodoo 1,voodoo_1
+voodoo 2,Voodoo 2,voodoo_2
+voodoo 3,Voodoo 3,voodoo_3
+voodoo 4,Voodoo 4,voodoo_4
+voodoo flight,Voodoo Flight,voodoo_flight
+voodoo leader,Voodoo Leader,voodoo_leader
+vulcan 1,Vulcan 1,vulcan_1
+vulcan 2,Vulcan 2,vulcan_2
+vulcan 3,Vulcan 3,vulcan_3
+vulcan 4,Vulcan 4,vulcan_4
+vulcan flight,Vulcan Flight,vulcan_flight
+vulcan leader,Vulcan Leader,vulcan_leader
+watch it!,Watch it!,watch_it_
+wave off - runway is closed,Wave Off - runway is closed,wave_off_-_runway_is_closed
+we're going down!,We're going down!,we_re_going_down_
+wolf 1,Wolf 1,wolf_1
+wolf 2,Wolf 2,wolf_2
+wolf 3,Wolf 3,wolf_3
+wolf 4,Wolf 4,wolf_4
+wolf flight,Wolf Flight,wolf_flight
+wolf leader,Wolf Leader,wolf_leader
+you have clearance,You have clearance,you_have_clearance
+zeta 1,Zeta 1,zeta_1
+zeta 2,Zeta 2,zeta_2
+zeta 3,Zeta 3,zeta_3
+zeta 4,Zeta 4,zeta_4
+zeta flight,Zeta Flight,zeta_flight
+zeta leader,Zeta Leader,zeta_leader
+zulu 1,Zulu 1,zulu_1
+zulu 2,Zulu 2,zulu_2
+zulu 3,Zulu 3,zulu_3
+zulu 4,Zulu 4,zulu_4
+zulu flight,Zulu Flight,zulu_flight
+zulu leader,Zulu Leader,zulu_leader

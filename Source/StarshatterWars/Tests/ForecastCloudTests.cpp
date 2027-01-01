@@ -4,6 +4,7 @@
 #include "PlanetFront.h"
 #include "SurfaceIce.h"
 #include "AirfieldATIS.h"
+#include "SolarHeating.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForecastColumnTest,"Starshatter.Terrain.CloudColumn",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FForecastColumnTest::RunTest(const FString&)
@@ -63,6 +64,35 @@ bool FForecastColumnTest::RunTest(const FString&)
     W.ApplyForecast(Sample,false);
     S.WeatherState=Weather::STORM;
     const auto Report=AirfieldATIS::Bulletin(W,S);
+    TestEqual(TEXT("First issue"),AirfieldATIS::Information(0),FString(TEXT("Alpha")));
+    TestEqual(TEXT("Twenty sixth issue"),AirfieldATIS::Information(25),FString(TEXT("Zulu")));
+    TestEqual(TEXT("Continuous cycle"),AirfieldATIS::Information(26),FString(TEXT("Alpha")));
+    const double June=FMath::DegreesToRadians(23.44);
+    TestTrue(TEXT("North and south seasons are reversed"),SolarHeating::Daily(.8,June)>SolarHeating::Daily(-.8,June)
+        && SolarHeating::Daily(.8,June)==SolarHeating::Daily(-.8,-June));
+    TestTrue(TEXT("Polar winter"),SolarHeating::Daily(-1.5,June)==0.);
+    TestTrue(TEXT("Equinox baseline"),FMath::Abs(SolarHeating::Seasonal(.8,0.,.18,255.))<1.e-8);
+    Weather::FForcing Vacuum{12,3000000.,8900.,.00002,.7,18.,.2,FVector::ForwardVector,false};
+    Vacuum.DatumHpa=0.;
+    const auto NoAir=Weather::ForecastAt(Vacuum,FVector::ForwardVector);
+    TestTrue(TEXT("Airless body has no wind or clouds"),NoAir.WindMps.IsZero() && NoAir.Cloud==0. && NoAir.State==Weather::CLEAR);
+    const auto Warm=FieldPressure::Lift(.6,20.,1013.,30.,1013.);
+    const auto Cold=FieldPressure::Lift(.6,20.,1013.,5.,900.);
+    TestTrue(TEXT("Warming reduces RH"),Warm.Relative>0. && Warm.Relative<.6);
+    TestTrue(TEXT("Lifting and cooling makes condensate"),Cold.Relative==1. && Cold.CondensedKgPerKg>0.);
+    TestTrue(TEXT("Water conserved"),FMath::IsNearlyEqual(Warm.VapourKgPerKg,Cold.VapourKgPerKg+Cold.CondensedKgPerKg,1.e-9));
+    const auto Standard=FieldPressure::Calculate(9.80665,6371000.,1000.,8.5,1013.25,287.05,0.);
+    TestTrue(TEXT("Station pressure at 1000 m"),FMath::Abs(Standard.StationHpa-898.8)<.2);
+    TestTrue(TEXT("Pressure reduced to datum"),FMath::Abs(Standard.InchesHg()-29.92)<.01);
+    TArray<FString> Takes;
+    const auto ATISLines=AirfieldATIS::Transmission(W,S,Standard,3600,1,TEXT("Runway 31"),Takes);
+    TestTrue(TEXT("Request issues altimeter and runway"),Takes.Contains(TEXT("altimeter")) && Takes.Contains(TEXT("runway")) && ATISLines.Contains(TEXT("ALT 29.92 INHG")));
+    AirfieldATIS::Transmission(W,S,{},0,0,TEXT(""),Takes);
+    TestTrue(TEXT("No fictitious airless altimeter"),Takes.Contains(TEXT("altimeter_unavailable")) && !Takes.Contains(TEXT("wind")));
+    const auto JanekSurvey=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Janus"),TEXT("Janek"));
+    TestTrue(TEXT("Baked Janek atmosphere"),JanekSurvey.AtmosphereType==EAtmosphereType::Standard && JanekSurvey.SolarHourSeconds>0.);
+    const auto VolanteSurvey=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Trocanther"),TEXT("Volante"));
+    TestTrue(TEXT("Volante exterior and pressure domes"),VolanteSurvey.bRequiresSealedHabitat && VolanteSurvey.DatumHpa>0.);
     TestTrue(TEXT("Report includes storm base AGL"),Report.Num()>=4 && Report[3].StartsWith(TEXT("CB ")) && Report[3].EndsWith(TEXT(" M AGL")));
     return true;
 }

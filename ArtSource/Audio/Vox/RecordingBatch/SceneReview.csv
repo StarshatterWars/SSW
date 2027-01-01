@@ -1,0 +1,723 @@
+﻿Scene,Event index,Sound,Check wording before recording
+Campaigns/01/Scenes/AT1.json,Briefing,,"Third Fleet is running fleet exercises in the Janus system. You'll take command of the frigate Carlisle in Alystra sector. Destroy the target drones, then rendezvous with Archon in Janek orbit."
+Campaigns/01/Scenes/AT1.json,4,,Alpha Drones Destroyed - Proceed to Janek Orbit
+Campaigns/01/Scenes/AT1.json,5,,(Press Q then 3)
+Campaigns/01/Scenes/AT1.json,6,,Training Mission Complete
+Campaigns/01/Scenes/AT1.json,7,,Press ESC 1 to End the Mission
+Campaigns/01/Scenes/AT1.json,8,,Press ESC 1 to End the Mission
+Campaigns/01/Scenes/AT2.json,Briefing,,"You're in command of the destroyer Mahan in the Dante sector. Find and destroy the opposing ship, Tarkis. You have one hour to complete the exercise. Confirm your target before you fire."
+Campaigns/01/Scenes/AT2.json,14,,Tarkis Detected
+Campaigns/01/Scenes/AT2.json,15,,Tarkis Locked
+Campaigns/01/Scenes/AT3.json,Briefing,,Archon is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.
+Campaigns/01/Scenes/FreeFlight.json,Briefing,,Open Agents to request training assignments.
+Campaigns/01/Scenes/FreeFlightStation.json,Briefing,,Contact an agent to choose an assignment.
+Campaigns/01/Scenes/FreeFlightSurface.json,Briefing,,Contact your training agent for the next surface lesson.
+Campaigns/01/Scenes/Intro.json,Briefing,,Training Introduction.
+Campaigns/01/Scenes/Intro.json,0,,Training Introduction
+Campaigns/01/Scenes/Intro.json,4,,Janek Orbit  /  CVL-9 Mentor
+Campaigns/01/Scenes/Intro.json,6,,Training Shuttle 'Proteus'
+Campaigns/01/Scenes/Intro.json,7,,"Mentor Control, Proteus. Cadets aboard. Requesting approach."
+Campaigns/01/Scenes/Intro.json,8,,"Proteus, Mentor. Welcome to Janek. Call the ball on final."
+Campaigns/01/Scenes/Intro.json,9,,"Proteus, you're on centerline. Deck is clear. Cleared to land."
+Campaigns/01/Scenes/Intro.json,10,,"Welcome aboard Mentor, cadets. Report to the Kestrels briefing room."
+Campaigns/01/Scenes/Intro.json,15,,CVL-9 Mentor  /  Flight School
+Campaigns/01/Scenes/Intro.json,16,,Training Introduction End
+Campaigns/01/Scenes/T1.json,Briefing,,"Delta Two, you are on my wing. Launch your Falcon from Mentor after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Campaigns/01/Scenes/T1.json,0,Train-01-Mentor-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Mentor."
+Campaigns/01/Scenes/T1.json,1,Train-01-Mentor-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
+Campaigns/01/Scenes/T1.json,2,Train-01-Mentor-03,Roll to bank the fighter. You can swap roll and yaw in the steering settings.
+Campaigns/01/Scenes/T1.json,3,Train-01-Mentor-04,Mouse steering captures the pointer. Release steering to use the cockpit controls.
+Campaigns/01/Scenes/T1.json,4,Train-01-Mentor-05,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.
+Campaigns/01/Scenes/T1.json,5,Train-01-Mentor-06,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.
+Campaigns/01/Scenes/T1.json,6,Train-01-Mentor-07,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.
+Campaigns/01/Scenes/T1.json,7,Train-01-Mentor-08,Use lateral thrust to move sideways without turning your nose.
+Campaigns/01/Scenes/T1.json,8,Train-01-Mentor-09,Waypoint five. Request clearance from Mentor. Gear down. Follow the hoops into your assigned lane.
+Campaigns/01/Scenes/T1.json,9,Train-01-Mentor-10,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.
+Campaigns/01/Scenes/T2.json,Briefing,,"Launch from Mentor and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Campaigns/01/Scenes/T3.json,Briefing,,"Echo Two, launch your Falcon from Mentor on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Campaigns/01/Scenes/T3.json,10,Train-03-Mentor-151,"Echo Two, wait for Echo One to clear the catapult on Mentor."
+Campaigns/01/Scenes/T3.json,11,Train-03-Mentor-152,Gear up. Check your speed and close on my wing.
+Campaigns/01/Scenes/T3.json,12,Train-03-Mentor-153,Hold formation until we reach the range.
+Campaigns/01/Scenes/T3.json,13,Train-03-Mentor-154,Check the contact markers. Confirm the target before you fire.
+Campaigns/01/Scenes/T3.json,14,Train-03-Mentor-155,"Select a missile, hold the drone in your sights and wait for a lock."
+Campaigns/01/Scenes/T3.json,15,Train-03-Mentor-193,Alpha flight ahead. Cycle your targets and destroy all four drones.
+Campaigns/01/Scenes/T3.json,19,Train-03-Mentor-197,Bravo in range. Track and destroy all four drones.
+Campaigns/01/Scenes/T3.json,22,Train-03-Mentor-200,Good hit. Check for another target.
+Campaigns/01/Scenes/T3.json,23,Train-03-Mentor-201,Switch to guns. Lead the target and fire short bursts.
+Campaigns/01/Scenes/T3.json,24,Train-03-Mentor-205,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.
+Campaigns/01/Scenes/T3.json,25,Train-03-Mentor-210,Bravo clear. Proceed to waypoint four for the Vampire pair.
+Campaigns/01/Scenes/T3.json,26,Train-03-Mentor-211,Engage both Vampires. Cover your wingman.
+Campaigns/01/Scenes/T3.json,28,Train-03-Mentor-213,Watch your warning display. Break away and use countermeasures if a missile tracks you.
+Campaigns/01/Scenes/T3.json,29,Train-03-Mentor-215,Vampires down. Engage Auto Nav and return to Mentor.
+Campaigns/01/Scenes/T3.json,30,Train-03-Mentor-300,Request inbound clearance from Mentor. Follow the hoops once cleared.
+Campaigns/01/Scenes/T3.json,31,Train-03-Mentor-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
+Campaigns/01/Scenes/T4.json,Briefing,,Take the shuttle from Mentor to Janek Station. Your Falcon is waiting on the surface. Follow your instructor through the atmospheric circuit and land at the airfield.
+Campaigns/01/Scenes/T4.json,4,Train-03-01,Please wait
+Campaigns/01/Scenes/T4.json,5,Train-03-02,Taking off
+Campaigns/01/Scenes/T4.json,6,Train-03-03,Raise your langing gear
+Campaigns/01/Scenes/T4.json,7,Train-03-04,Engage autonav
+Campaigns/01/Scenes/T4.json,8,Train-03-05,Disengage autonav
+Campaigns/01/Scenes/T4.json,9,Train-03-06,Airborne combat skills
+Campaigns/01/Scenes/T4.json,10,Train-03-07,Well done!
+Campaigns/01/Scenes/T4.json,11,Train-03-08,Order your wingman to head for home
+Campaigns/01/Scenes/T4.json,12,Train-03-09,Return to base
+Campaigns/01/Scenes/T4.json,13,Train-03-10,Landing procedure
+Campaigns/01/Scenes/T4.json,14,Train-03-11,Final approach
+Campaigns/01/Scenes/T5.json,Briefing,,Fly the simulated strike from Janek Station. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Archon.
+Campaigns/01/Scenes/T5.json,4,Train-04-01,Please wait
+Campaigns/01/Scenes/T5.json,5,Train-04-02,Taking off
+Campaigns/01/Scenes/T5.json,6,Train-04-03,Raise your langing gear
+Campaigns/01/Scenes/T5.json,7,Train-04-04,Set sensor display to HSD mode
+Campaigns/01/Scenes/T5.json,8,Train-04-06,Air-to-ground combat skills
+Campaigns/01/Scenes/T5.json,9,Train-04-07,Sort targets with your wingman
+Campaigns/01/Scenes/T5.json,10,Train-04-08,Engage your target
+Campaigns/01/Scenes/T5.json,11,Train-04-09,Engage a second target
+Campaigns/01/Scenes/T5.json,12,Train-04-10,Resume nav route
+Campaigns/01/Scenes/T5.json,13,Train-04-11,Return to base
+Campaigns/02/Scenes/01-News-Start.json,Briefing,,Operation Highland Briefing.
+Campaigns/02/Scenes/01-News-Start.json,0,,Operation Highland Briefing
+Campaigns/02/Scenes/01-News-Start.json,6,,Solus System
+Campaigns/02/Scenes/01-News-Start.json,7,,Capitol
+Campaigns/02/Scenes/01-News-Start.json,8,News_01_Campaign_Start,SOLUS - The Provisional Security Directorate\nof the Independent System of Solus
+Campaigns/02/Scenes/01-News-Start.json,9,,Trellis Sector
+Campaigns/02/Scenes/01-News-Start.json,10,,Blockade Runner
+Campaigns/02/Scenes/01-News-Start.json,14,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,15,,formally requested military assistance\nfrom Terellian Alliance Force Command this morning.
+Campaigns/02/Scenes/01-News-Start.json,17,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,21,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,22,,Special couriers ran the Trellis blockade\nto deliver the message
+Campaigns/02/Scenes/01-News-Start.json,24,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,26,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,29,,to the Force outpost\nin the nearby Janek system.
+Campaigns/02/Scenes/01-News-Start.json,31,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,33,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,36,,The official government of this system\nhas been cut off by the illegal blockade
+Campaigns/02/Scenes/01-News-Start.json,38,,Hull Impact
+Campaigns/02/Scenes/01-News-Start.json,40,,"of the Trellis Farcaster,\"" said\nAdministrator Lars of the Directorate."
+Campaigns/02/Scenes/01-News-Start.json,47,,"\""We have suffered a great deal of damage\nin the fighting,"
+Campaigns/02/Scenes/01-News-Start.json,48,,"and we need help to reestablish\nbasic services here.\"""
+Campaigns/02/Scenes/01-News-Start.json,51,,Dantari Separatists
+Campaigns/02/Scenes/01-News-Start.json,52,,Destroyer Squadron 'Kitts'
+Campaigns/02/Scenes/01-News-Start.json,55,,Trellis Docks
+Campaigns/02/Scenes/01-News-Start.json,56,,Solus has been ripped nearly in two\nby the bloody civil war
+Campaigns/02/Scenes/01-News-Start.json,57,,that erupted between the Loyalist\nand Separatist factions of the system government.
+Campaigns/02/Scenes/01-News-Start.json,62,,Jalah-Trellis Farcaster
+Campaigns/02/Scenes/01-News-Start.json,63,,"Dantari Separatists, under the leadership\nof Senator Masil Gannet,"
+Campaigns/02/Scenes/01-News-Start.json,64,,"after months of pressing for an official alliance\nwith the Hegemony Prefecture of Renser,"
+Campaigns/02/Scenes/01-News-Start.json,67,,have seized much of the Solus star fleet\nand taken control
+Campaigns/02/Scenes/01-News-Start.json,70,,of the outer worlds\nof Trellis and Jalah.
+Campaigns/02/Scenes/01-News-Start.json,73,,Meridian Sector
+Campaigns/02/Scenes/01-News-Start.json,74,,Tal Vesta Stellar Observatory
+Campaigns/02/Scenes/01-News-Start.json,75,,"The Loyalist faction, although still\ntechnically in control of the official government,"
+Campaigns/02/Scenes/01-News-Start.json,76,,has been trapped on the inner planets\nSolus and Meridian.
+Campaigns/02/Scenes/01-News-Start.json,79,,Trellis Sector
+Campaigns/02/Scenes/01-News-Start.json,80,,Trellis-Solus Farcaster
+Campaigns/02/Scenes/01-News-Start.json,81,,The Separatist blockade of the Trellis Farcaster\nhas also taken a toll
+Campaigns/02/Scenes/01-News-Start.json,82,,on the many Alliance citizens\nin the Solus system.
+Campaigns/02/Scenes/01-News-Start.json,85,,"Evacuation Convoy, Edmonton"
+Campaigns/02/Scenes/01-News-Start.json,86,,"Several Terellian companies maintain\nmajor offices on the capital world itself,"
+Campaigns/02/Scenes/01-News-Start.json,89,,Meridian Sector
+Campaigns/02/Scenes/01-News-Start.json,90,,Tal Vesta Stellar Observatory
+Campaigns/02/Scenes/01-News-Start.json,91,,and Tal Vesta University runs a stellar observatory\nnear the planet Meridian.
+Campaigns/02/Scenes/01-News-Start.json,92,,"An estimated 375,000 Terellians\nare trapped by the blockade."
+Campaigns/02/Scenes/01-News-Start.json,95,,So far they have been unable to convince\nthe Dantari Separatists
+Campaigns/02/Scenes/01-News-Start.json,98,,Janek System
+Campaigns/02/Scenes/01-News-Start.json,99,,Blockade Runner
+Campaigns/02/Scenes/01-News-Start.json,100,,to grant them safe passage\nback to the main Alliance systems.
+Campaigns/02/Scenes/01-News-Start.json,103,,Briefing End
+Campaigns/02/Scenes/02-Coup-Failure.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/02-Coup-Failure.json,0,,Scene 1
+Campaigns/02/Scenes/02-Coup-Failure.json,5,,Solus System
+Campaigns/02/Scenes/02-Coup-Failure.json,6,,Capitol
+Campaigns/02/Scenes/02-Coup-Failure.json,11,,Telmera Sector
+Campaigns/02/Scenes/02-Coup-Failure.json,12,,Presidential Palace
+Campaigns/02/Scenes/02-Coup-Failure.json,13,,Scene 1
+Campaigns/02/Scenes/03-Blockade-Broken.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/03-Blockade-Broken.json,0,,Scene 1
+Campaigns/02/Scenes/03-Blockade-Broken.json,5,,Trellis-Solus Farcaster
+Campaigns/02/Scenes/03-Blockade-Broken.json,9,,Task Force 3.7
+Campaigns/02/Scenes/03-Blockade-Broken.json,10,,CV-71 'Archon'
+Campaigns/02/Scenes/03-Blockade-Broken.json,13,,First Relief Convoy
+Campaigns/02/Scenes/03-Blockade-Broken.json,16,,Scene 1
+Campaigns/02/Scenes/04-Harmony-Risk.json,0,,Scene 1
+Campaigns/02/Scenes/04-Harmony-Risk.json,4,,Force:Intel Briefing
+Campaigns/02/Scenes/04-Harmony-Risk.json,5,,*************************************\n*** FLASH CODED +$TIME \n*** HARMONY STATION \n*** KALON SECTOR \n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/02/Scenes/04-Harmony-Risk.json,9,,Solus-Kalon Farcaster
+Campaigns/02/Scenes/04-Harmony-Risk.json,12,,Kalon-Solus Farcaster
+Campaigns/02/Scenes/04-Harmony-Risk.json,15,,Harmony Station
+Campaigns/02/Scenes/04-Harmony-Risk.json,16,,Scene 1
+Campaigns/02/Scenes/05-Foothill-Ridge.json,0,,Scene 1
+Campaigns/02/Scenes/05-Foothill-Ridge.json,4,,Force:Intel Briefing
+Campaigns/02/Scenes/05-Foothill-Ridge.json,5,,*************************************\n*** FLASH CODED +$TIME \n*** FOOTHILL RIDGE \n*** TELMERA SECTOR \n*** CLASSIFIED: SECRET R5 NTK\n*************************************
+Campaigns/02/Scenes/05-Foothill-Ridge.json,9,,AAA Battery
+Campaigns/02/Scenes/05-Foothill-Ridge.json,12,,SAM Launcher
+Campaigns/02/Scenes/05-Foothill-Ridge.json,15,,Reactor Complex
+Campaigns/02/Scenes/05-Foothill-Ridge.json,16,,Scene 1
+Campaigns/02/Scenes/06-Renser-Buildup.json,0,,Scene 1
+Campaigns/02/Scenes/06-Renser-Buildup.json,4,,STRATPLAN BRIEFING
+Campaigns/02/Scenes/06-Renser-Buildup.json,5,,Timestamp: $TIME\nSubject: Renser Fleet Mobilization\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/02/Scenes/06-Renser-Buildup.json,9,,Lornas Fleet Yards
+Campaigns/02/Scenes/06-Renser-Buildup.json,12,,DESRON 26 'IRONHELM'
+Campaigns/02/Scenes/06-Renser-Buildup.json,15,,Khaital Sector
+Campaigns/02/Scenes/06-Renser-Buildup.json,16,,Scene 1
+Campaigns/02/Scenes/07-Research-Lab.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/07-Research-Lab.json,0,,Scene 1
+Campaigns/02/Scenes/07-Research-Lab.json,6,,Meridian Sector
+Campaigns/02/Scenes/07-Research-Lab.json,7,,Tal Vesta Stellar Observatory
+Campaigns/02/Scenes/07-Research-Lab.json,9,,Dantari Separatists
+Campaigns/02/Scenes/07-Research-Lab.json,10,,Destroyer Squadron 'Kendra'
+Campaigns/02/Scenes/07-Research-Lab.json,13,,Scene 1
+Campaigns/02/Scenes/08-Renser-Accusation.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/08-Renser-Accusation.json,0,,Scene 1
+Campaigns/02/Scenes/08-Renser-Accusation.json,6,,Renser System
+Campaigns/02/Scenes/08-Renser-Accusation.json,7,,Marakan Hegemony
+Campaigns/02/Scenes/08-Renser-Accusation.json,11,,Archon Carrier Group
+Campaigns/02/Scenes/08-Renser-Accusation.json,12,,Solus Orbit
+Campaigns/02/Scenes/08-Renser-Accusation.json,13,,Scene 1
+Campaigns/02/Scenes/09-Senate-Resolution.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/09-Senate-Resolution.json,0,,Scene 1
+Campaigns/02/Scenes/09-Senate-Resolution.json,5,,Jarnell
+Campaigns/02/Scenes/09-Senate-Resolution.json,6,,Alliance Capitol
+Campaigns/02/Scenes/09-Senate-Resolution.json,11,,Archon Carrier Group
+Campaigns/02/Scenes/09-Senate-Resolution.json,12,,Solus Orbit
+Campaigns/02/Scenes/09-Senate-Resolution.json,15,,Khaital Sector Staging Area
+Campaigns/02/Scenes/09-Senate-Resolution.json,16,,Scene 1
+Campaigns/02/Scenes/10-Renser-Arrival.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/10-Renser-Arrival.json,0,,Scene 1
+Campaigns/02/Scenes/10-Renser-Arrival.json,4,,STRATPLAN BRIEFING
+Campaigns/02/Scenes/10-Renser-Arrival.json,5,,Timestamp: $TIME\nSubject: Hegemony Task Force TF4.3\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/02/Scenes/10-Renser-Arrival.json,9,,Hegemony Carrier Group 'Manticore'
+Campaigns/02/Scenes/10-Renser-Arrival.json,10,,Jalah Orbit
+Campaigns/02/Scenes/10-Renser-Arrival.json,16,,Fort Talas Station
+Campaigns/02/Scenes/10-Renser-Arrival.json,17,,Jalah Orbit
+Campaigns/02/Scenes/10-Renser-Arrival.json,18,,Scene 1
+Campaigns/02/Scenes/11-Dantari-Pullback.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/11-Dantari-Pullback.json,0,,Scene 1
+Campaigns/02/Scenes/11-Dantari-Pullback.json,4,,STRATPLAN BRIEFING
+Campaigns/02/Scenes/11-Dantari-Pullback.json,5,,Timestamp: $TIME\nSubject: Separatist Withdrawal to Jalah\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/02/Scenes/11-Dantari-Pullback.json,9,,Dantari Carrier Group 'Goliath'
+Campaigns/02/Scenes/11-Dantari-Pullback.json,10,,Jalah Orbit
+Campaigns/02/Scenes/11-Dantari-Pullback.json,14,,Hegemony Carrier Group 'Manticore'
+Campaigns/02/Scenes/11-Dantari-Pullback.json,15,,Completing UNREP
+Campaigns/02/Scenes/11-Dantari-Pullback.json,18,,Fort Talas Station
+Campaigns/02/Scenes/11-Dantari-Pullback.json,19,,Scene 1
+Campaigns/02/Scenes/12-Cease-Fire.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/12-Cease-Fire.json,0,,Scene 1
+Campaigns/02/Scenes/12-Cease-Fire.json,5,,Jalah Sector
+Campaigns/02/Scenes/12-Cease-Fire.json,9,,Telmera Sector
+Campaigns/02/Scenes/12-Cease-Fire.json,10,,Presidential Palace
+Campaigns/02/Scenes/12-Cease-Fire.json,13,,Scene 1
+Campaigns/02/Scenes/13-Renser-Invasion.json,Briefing,,Unspecified.
+Campaigns/02/Scenes/13-Renser-Invasion.json,0,,Scene 1
+Campaigns/02/Scenes/13-Renser-Invasion.json,4,,The PRESIDENT of the TERELLIAN ALLIANCE
+Campaigns/02/Scenes/13-Renser-Invasion.json,8,,Archon Carrier Group
+Campaigns/02/Scenes/13-Renser-Invasion.json,14,,Scene 1
+Campaigns/02/Scenes/Defeat1.json,0,,Scene 1
+Campaigns/02/Scenes/Defeat1.json,3,,Operation Highland
+Campaigns/02/Scenes/Defeat1.json,4,,Defeat
+Campaigns/02/Scenes/Defeat1.json,9,,Scene 1
+Campaigns/02/Scenes/Defeat2.json,0,,Scene 1
+Campaigns/02/Scenes/Defeat2.json,3,,Operation Highland
+Campaigns/02/Scenes/Defeat2.json,4,,Defeat
+Campaigns/02/Scenes/Defeat2.json,8,,Scene 1
+Campaigns/02/Scenes/M1-Catching-Up.json,0,,Scene 1
+Campaigns/02/Scenes/M1-Catching-Up.json,1,,MAIL
+Campaigns/02/Scenes/M1-Catching-Up.json,2,Bleep6,Decoding Path...
+Campaigns/02/Scenes/M1-Catching-Up.json,3,Bleep12,Decoding Content...
+Campaigns/02/Scenes/M1-Catching-Up.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Capt. Jonas Devlin - Magellan IV\nRE: CATCHING UP\n-----\nPATH: Magellan IV Shipboard | Loris Station | Northeast Transceiver 4 | Silessian Outer Relay | Silessian Inner Relay | Janek Station Courier Drop | 3RD FLEET HQ | Trellis Relay | $GROUP\n-----
+Campaigns/02/Scenes/M1-Catching-Up.json,5,,"Hey Mate!\n\nI just heard about your promotion and wanted to say congratulations!  Sorry I didn't get to give you a proper send-off before you shipped out.\n\nSo, the Force brass is starting to recognize your 'unique talents,' eh?  You should have followed in my footsteps and joined the Independent Trade fleet.  Too bad you had to get all respectable, you could have been a rich man by now.  I'm not a rich man, but I'm sure you would have been.  Next time I see you I'll have to remember to salute.\n\nCan't tell you too much from this end.  The 'Maggie' just put in for a forty-hour stopover in Loris on the way through to 'parts unknown'.  Don't ask me no questions, and I'll tell you no lies.  But just between you and me, watch your tail out there, all right?\n\nHey, are you going to the Academy Reunion this year?  We should be back in the core systems by then, and I've been meaning to ask the skipper of this here tub for some time off.  If you complete your tour by then, I'll catch you at the bar.  You can buy me a drink in exchange for that salute.\n\n--Jonas\n\nPS Have you heard from Sara lately?  I haven't been able to track her down from way out here.  If you talk to her, tell her 'I am the Doorway' for me. -J"
+Campaigns/02/Scenes/M1-Catching-Up.json,9,,Scene 1
+Campaigns/02/Scenes/M2-New-Digs.json,0,,Scene 1
+Campaigns/02/Scenes/M2-New-Digs.json,1,,MAIL
+Campaigns/02/Scenes/M2-New-Digs.json,2,Bleep6,Decoding Path...
+Campaigns/02/Scenes/M2-New-Digs.json,3,Bleep12,Decoding Content...
+Campaigns/02/Scenes/M2-New-Digs.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Sara Hunter - Ele'aan Consulate Jarnell\nRE: NEW DIGS\n-----\nPATH: Ele'aan Consular Net Center | Jarnell Main Traffic Relay | Athenar Terminus | Janek Station Courier Drop | 3RD FLEET HQ | Trellis Relay | $GROUP\n-----\n
+Campaigns/02/Scenes/M2-New-Digs.json,5,,"Hello,\n\nWell, we're finally just about moved in to the new Ele'aan Consular Center.  My new position as the Junior Consular Liason to the Ele'aan Fusion rates a new office with a lovely view of the Endless Falls.  At twilight, when the mist shroud catches the light of the setting sun, it's just breathtaking.  Ever so much better than that sub-basement hovel I was lurking in on Borova.  Yay me!\n\nThanks for relaying that message from Jonas.  'I am the Doorway'  Honestly, he's such a character. [giggle]  I don't even know where he could have heard that expression - it's part of an old Ele'aan greeting and farewell ritual.  The Ele'aans are an advanced race, but they can be pretty inscrutable at times, even for me.\n\nIn fact, right now they are all agitated about the Zolon Empire for some reason.  They won't tell anybody what's going on, but I get little bits of messages here and there, and they are definitely worried about something, if you can believe that.\n\nSay, if you talk to Jonas again, see if he knows anything about Zolon activity.  I know his trade routes take him through the northern Hegemony systems.  I don't know if he's ever been out as far as Nephrys in all his wanderings.  That's right on the border of Zolon space.  Maybe he's seen or heard something out there...\n\nAnyway, congratulations on your promotion!  I knew you'd hit the big time eventually. [grin]\n\nLove from\nSara"
+Campaigns/02/Scenes/M2-New-Digs.json,7,,Scene 1
+Campaigns/02/Scenes/M3-Why-Renser.json,0,,Scene 1
+Campaigns/02/Scenes/M3-Why-Renser.json,1,,MAIL
+Campaigns/02/Scenes/M3-Why-Renser.json,2,Bleep6,Decoding Path...
+Campaigns/02/Scenes/M3-Why-Renser.json,3,Bleep12,Decoding Content...
+Campaigns/02/Scenes/M3-Why-Renser.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Sara Hunter - Ele'aan Consulate Jarnell\nRE: WHY RENSER?\n-----\nPATH: PATH: Ele'aan Consular Net Center | Jarnell Main Traffic Relay | Athenar Terminus | Janek Station Courier Drop | 3RD FLEET HQ | Trellis Relay | Renser Temporary Transceiver | $GROUP\n-----\n
+Campaigns/02/Scenes/M3-Why-Renser.json,5,,"Why are we attacking Renser now? The Separatists started this fight, not the Hegemony. How is this going to help stabilize the crisis in Solus, or improve the safety of the Alliance?\n\nThe Ele'aan Ambassador, Councilor Auris was most... well, I don't think 'upset' is the right word. But he seemed very disconcerted about the potential consequences of this invasion during the Council meeting this morning. I think the Ele'aan delegation tried to talk President Valmar out of this action - I think they wanted him to leave well enough alone and stay out of Hegemony internal affairs.\n\nI hope you're all right out there... I'm worried that we are throwing away lives on a foolish errand, and risking far more in the long run... Just tell me you'll stay safe, OK?\n\nLove from\nSara"
+Campaigns/02/Scenes/M3-Why-Renser.json,7,,Scene 1
+Campaigns/02/Scenes/Victory.json,0,,Scene 1
+Campaigns/02/Scenes/Victory.json,3,,Operation Highland
+Campaigns/02/Scenes/Victory.json,4,,Victory
+Campaigns/02/Scenes/Victory.json,8,,Scene 1
+Campaigns/03/Scenes/01-Campaign-Start.json,0,,Scene 1
+Campaigns/03/Scenes/01-Campaign-Start.json,5,,Jarnell System
+Campaigns/03/Scenes/01-Campaign-Start.json,6,,Alliance Capitol
+Campaigns/03/Scenes/01-Campaign-Start.json,10,,Hegemony 24th DESRON
+Campaigns/03/Scenes/01-Campaign-Start.json,11,,Entering Janek Orbit
+Campaigns/03/Scenes/01-Campaign-Start.json,14,,JANEK ORBIT / INTERCEPT FOOTAGE
+Campaigns/03/Scenes/01-Campaign-Start.json,16,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,19,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,21,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,25,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,27,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,30,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,34,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,36,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,41,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,43,,Hull Impact
+Campaigns/03/Scenes/01-Campaign-Start.json,45,,Borovan Republic
+Campaigns/03/Scenes/01-Campaign-Start.json,47,,Force:Space Fourth Fleet
+Campaigns/03/Scenes/01-Campaign-Start.json,48,,7th Carrier Group 'Titan'
+Campaigns/03/Scenes/01-Campaign-Start.json,49,,Scene 1
+Campaigns/03/Scenes/02-President-Speech.json,0,,Scene 1
+Campaigns/03/Scenes/02-President-Speech.json,3,,The PRESIDENT of the TERELLIAN ALLIANCE
+Campaigns/03/Scenes/02-President-Speech.json,7,,Hegemony 24th DESRON
+Campaigns/03/Scenes/02-President-Speech.json,8,,Entering Janek Orbit
+Campaigns/03/Scenes/02-President-Speech.json,10,,Borovan Republic
+Campaigns/03/Scenes/02-President-Speech.json,12,,Force:Space Fourth Fleet
+Campaigns/03/Scenes/02-President-Speech.json,13,,7th Carrier Group 'Titan'
+Campaigns/03/Scenes/02-President-Speech.json,14,,Scene 1
+Campaigns/03/Scenes/03-Titan-Destroyed.json,0,,Scene 1
+Campaigns/03/Scenes/03-Titan-Destroyed.json,2,,Force:Space Fourth Fleet
+Campaigns/03/Scenes/03-Titan-Destroyed.json,3,,7th Carrier Group 'Titan'
+Campaigns/03/Scenes/03-Titan-Destroyed.json,19,,Scene 1
+Campaigns/03/Scenes/04-Fort-Talden.json,0,,Scene 1
+Campaigns/03/Scenes/04-Fort-Talden.json,9,,Force:Intel Briefing
+Campaigns/03/Scenes/04-Fort-Talden.json,10,,*************************************\n*** FLASH CODED +$TIME \n*** FORT TALDEN ADVANCED PROJECTS\n*** BOROVA SECTOR \n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/03/Scenes/04-Fort-Talden.json,12,,Scene 1
+Campaigns/03/Scenes/05-Grand-Concourse.json,0,,Scene 1
+Campaigns/03/Scenes/05-Grand-Concourse.json,5,,Borovan Republic
+Campaigns/03/Scenes/05-Grand-Concourse.json,6,,Capitol
+Campaigns/03/Scenes/05-Grand-Concourse.json,10,,Vestapol
+Campaigns/03/Scenes/05-Grand-Concourse.json,11,,Museum District
+Campaigns/03/Scenes/05-Grand-Concourse.json,16,,Scene 1
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,0,,Scene 1
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,5,,Borovan Republic
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,6,,Capitol
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,9,,Ele'aan Consular Starship
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,10,,Leaving Borova Orbit
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,13,,Force:Space HQ
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,14,,Jarnell Orbit
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,17,,Nephrys System
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,18,,On the Hegemony Border
+Campaigns/03/Scenes/06-Eleaan-Diplomats.json,20,,Scene 1
+Campaigns/03/Scenes/07-Athenar.json,0,,Scene 1
+Campaigns/03/Scenes/07-Athenar.json,4,,STRATPLAN BRIEFING
+Campaigns/03/Scenes/07-Athenar.json,5,,Timestamp: $TIME\nSubject: Hegemony Forces Invade Athenar\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/03/Scenes/07-Athenar.json,9,,Force:Space 17th Battle Group 'Furious'
+Campaigns/03/Scenes/07-Athenar.json,13,,Force:Space 48TH DESTROYER SQUADRON 'ENIGMA'
+Campaigns/03/Scenes/07-Athenar.json,14,,Scene 1
+Campaigns/03/Scenes/08-Liberation.json,0,,Scene 1
+Campaigns/03/Scenes/08-Liberation.json,3,,The PRESIDENT of the TERELLIAN ALLIANCE
+Campaigns/03/Scenes/08-Liberation.json,9,,Haiche Protectorate
+Campaigns/03/Scenes/08-Liberation.json,10,,Independent
+Campaigns/03/Scenes/08-Liberation.json,13,,Silessian Confederacy
+Campaigns/03/Scenes/08-Liberation.json,14,,Independent
+Campaigns/03/Scenes/08-Liberation.json,17,,Scene 1
+Campaigns/03/Scenes/09-Silessia.json,0,,Scene 1
+Campaigns/03/Scenes/09-Silessia.json,4,,STRATPLAN BRIEFING
+Campaigns/03/Scenes/09-Silessia.json,5,,Timestamp: $TIME\nSubject: Silessian Confederacy\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/03/Scenes/09-Silessia.json,11,,Colony Ship 'Far Horizon'
+Campaigns/03/Scenes/09-Silessia.json,14,,Prosenar Sector
+Campaigns/03/Scenes/09-Silessia.json,17,,DataComm Relay 105/AX
+Campaigns/03/Scenes/09-Silessia.json,18,,Scene 1
+Campaigns/03/Scenes/10-Haiche.json,0,,Scene 1
+Campaigns/03/Scenes/10-Haiche.json,4,,STRATPLAN BRIEFING
+Campaigns/03/Scenes/10-Haiche.json,5,,Timestamp: $TIME\nSubject: Haiche Protectorate\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/03/Scenes/10-Haiche.json,9,,Cygnus Sector
+Campaigns/03/Scenes/10-Haiche.json,12,,Tal Amin Sector
+Campaigns/03/Scenes/10-Haiche.json,13,,Scene 1
+Campaigns/03/Scenes/11-Tantalus.json,0,,Scene 1
+Campaigns/03/Scenes/11-Tantalus.json,4,,STRATPLAN BRIEFING
+Campaigns/03/Scenes/11-Tantalus.json,5,,Timestamp: $TIME\nSubject: Tantalus Sector\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/03/Scenes/11-Tantalus.json,13,,Scene 1
+Campaigns/03/Scenes/12-Colony-Ship.json,0,,Scene 1
+Campaigns/03/Scenes/12-Colony-Ship.json,4,,Silessian Confederacy
+Campaigns/03/Scenes/12-Colony-Ship.json,5,,Capitol
+Campaigns/03/Scenes/12-Colony-Ship.json,9,,Colony Ship 'Far Horizon'
+Campaigns/03/Scenes/12-Colony-Ship.json,13,,Scene 1
+Campaigns/03/Scenes/13-Marauder.json,0,,Scene 1
+Campaigns/03/Scenes/13-Marauder.json,4,,STRATPLAN BRIEFING
+Campaigns/03/Scenes/13-Marauder.json,5,,Timestamp: $TIME\nSubject: Brotherhood of Iron\nClassified: CONFIDENTIAL DND/CRYPTO
+Campaigns/03/Scenes/13-Marauder.json,9,,Vesta Sector
+Campaigns/03/Scenes/13-Marauder.json,14,,Scene 1
+Campaigns/03/Scenes/Defeat1.json,0,,Scene 1
+Campaigns/03/Scenes/Defeat1.json,3,,Operation Shining Fortress
+Campaigns/03/Scenes/Defeat1.json,4,,Defeat
+Campaigns/03/Scenes/Defeat1.json,9,,Scene 1
+Campaigns/03/Scenes/Defeat2.json,0,,Scene 1
+Campaigns/03/Scenes/Defeat2.json,3,,Operation Shining Fortress
+Campaigns/03/Scenes/Defeat2.json,4,,Stalemate
+Campaigns/03/Scenes/Defeat2.json,8,,Scene 1
+Campaigns/03/Scenes/M1-Almost-Home.json,0,,Scene 1
+Campaigns/03/Scenes/M1-Almost-Home.json,1,,MAIL
+Campaigns/03/Scenes/M1-Almost-Home.json,2,Bleep6,Decoding Path...
+Campaigns/03/Scenes/M1-Almost-Home.json,3,Bleep12,Decoding Content...
+Campaigns/03/Scenes/M1-Almost-Home.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Capt. Jonas Devlin - Magellan IV\nRE: ALMOST HOME\n-----\nPATH: Magellan IV Shipboard | Janek Station Courier Drop | 3RD FLEET HQ | Force Command Transceiver | Lost and Found | $GROUP\n-----
+Campaigns/03/Scenes/M1-Almost-Home.json,5,,"Hey Mate\n\nI don't know if you made the Academy Reunion or not, sorry I missed catching you there.  This has been a bloody awful year.  The trade scouting mission did not go as well as I had hoped.\n\nWe were delayed in Nephrys System for two months when the Loris Trade Executive cancelled our return visas.  Nephrys is really out on the rim, I thought we'd never get back.  As it was, it took weeks to find the right sort of contact to forge a new registration for the Maggie and get us cleared through Korius to try the southern route back home.  We had to sneak the long way around - four hops - to avoid the military build-up in Kolchev.\n\nWe jumped out of Haiche only a couple of days ahead of the invasion force.  (In case you haven't heard yet, you're under attack mate.)  Right lovely dump you got here in Janus.  Not a decent bar in sight, and I could really use a drink or ten.  We're pretty banged up, but I think we can make Jarnell and maybe sit down at Thralis for repairs.\n\nGood luck, mate.  It's getting nasty out there.\n\n--Jonas"
+Campaigns/03/Scenes/M1-Almost-Home.json,7,,Scene 1
+Campaigns/03/Scenes/M2-Back-to-Borova.json,0,,Scene 1
+Campaigns/03/Scenes/M2-Back-to-Borova.json,1,,MAIL
+Campaigns/03/Scenes/M2-Back-to-Borova.json,2,Bleep6,Decoding Path...
+Campaigns/03/Scenes/M2-Back-to-Borova.json,3,Bleep12,Decoding Content...
+Campaigns/03/Scenes/M2-Back-to-Borova.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Sara Hunter - Ele'aan Consulate Jarnell\nRE: BACK TO BOROVA\n-----\nPATH: Ele'aan Consular Net Center | Jarnell Main Traffic Relay | Athenar Terminus | Janek Station Courier Drop | 4TH FLEET HQ | $GROUP\n-----\n
+Campaigns/03/Scenes/M2-Back-to-Borova.json,5,,"Hello,\n\nI still can't quite bring myself to believe that we are at war with the Hegemony.  The Consulate is leaving on a 'Fact Finding' mission to Borova, and I'll be going along to support the diplomatic corps.  We should be in system within thirty hours or less, although it doesn't really feel like 'going home.'\n\nIsn't your unit patrolling the outer sectors?  I think this may be the first time we've been in the same system at the same time since university.  Strange that it should be under such circumstances.\n\nThe Ele'aan Ambassador still thinks the Zolon Empire is behind the Marakan invasion.  Although, I still don't see how that is even possible.  Zolons can barely communicate with humans.  I know the Ele'aans have access to information way beyond our capabilities, but Zolon involvement just seems so... unlikely.\n\nAnyway, I don't know if I'll get any free time while we are in-system.  If I do, I'll try to make it over to Vestapol and see your parents.  I'd love to see the museums on the Grand Concourse.  Come to think of it, I haven't been shopping in Vestapol in ages.  But that would be too much to hope for, I suppose.\n\nLove from\nSara"
+Campaigns/03/Scenes/M2-Back-to-Borova.json,7,,Scene 1
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,0,,Scene 1
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,3,,MAIL
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,4,Bleep6,Decoding Path...
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,5,Bleep12,Decoding Content...
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,6,,TO: $RANK $NAME\nCO: $GROUP\nFM: Capt. Jonas Devlin - Magellan IV\nRE: DOWN FOR REPAIRS\n-----\nPATH: Magellan IV Shipboard | Organon Motives | Thralis Relay | Force Command Transceiver | 4TH FLEET HQ | $GROUP\n-----
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,7,,"Hey Mate\n\nWell, Maggie is in the shop.  We made it into Thralis just in time to lose the quantum drive.  We're sitting in the Organon Motives repair yard waiting on parts for a drive overhaul while I try to call in every favor I have left in the system.  I'm just about ready to steal the whole drive system from the next Force Cruiser that passes by just so that we can get back underway.\n\nAt least I've had a chance to get caught up on the local nets.  This war of yours is big news out here mate, and Thralis isn't exactly on the front lines.  The Thracian Titans even canceled their season ending match against Sparta in honour of the crews who fought at Borova.  Really though, I think Thrace just needed an excuse to avoid the match.  Hollis is the worst manager they've had in a decade.  Anyway, I was glad to see your name wasn't on the missing in action list.\n\nHey, did you see the news interview with Sara the first night of the fighting in Vestapol?  Strange coincidence that she would happen to be on the ground just when a squad of Hegemony goons shows up to knock over the museum.  Glad she's all right.  Good thing that guardian angel of hers was working over time.\n\nStay sharp out there.  I don't think anyone is looking out for your welfare except you!\n\n--Jonas"
+Campaigns/03/Scenes/M3-Down-for-Repairs.json,9,,Scene 1
+Campaigns/03/Scenes/Victory.json,0,,Scene 1
+Campaigns/03/Scenes/Victory.json,3,,Operation Shining Fortress
+Campaigns/03/Scenes/Victory.json,4,,Victory
+Campaigns/03/Scenes/Victory.json,8,,Scene 1
+Campaigns/04/Scenes/01-Campaign-Start.json,0,,Scene 1
+Campaigns/04/Scenes/01-Campaign-Start.json,5,,Jarnell System
+Campaigns/04/Scenes/01-Campaign-Start.json,6,,Alliance Capitol
+Campaigns/04/Scenes/01-Campaign-Start.json,12,,Force:Space Sixth Fleet
+Campaigns/04/Scenes/01-Campaign-Start.json,13,,9th Carrier Group 'Atlas'
+Campaigns/04/Scenes/01-Campaign-Start.json,15,,Force:Space Seventh Fleet
+Campaigns/04/Scenes/01-Campaign-Start.json,16,,11th Carrier Group 'Heracles'
+Campaigns/04/Scenes/01-Campaign-Start.json,19,,PARAGON / FLEET COMBAT FOOTAGE
+Campaigns/04/Scenes/01-Campaign-Start.json,21,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,24,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,26,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,30,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,32,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,35,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,39,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,41,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,46,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,48,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,49,,Hull Impact
+Campaigns/04/Scenes/01-Campaign-Start.json,50,,Scene 1
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,0,,Scene 1
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,5,,Borovan Republic
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,6,,Capitol
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,10,,Borovan Archaelith
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,11,,File Footage
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,14,,Vestapol
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,15,,Museum District
+Campaigns/04/Scenes/02-Borovan-Archaelith.json,18,,Scene 1
+Campaigns/04/Scenes/03-Technite-Found.json,0,,Scene 1
+Campaigns/04/Scenes/03-Technite-Found.json,4,,FORCE:INTEL BRIEFING
+Campaigns/04/Scenes/03-Technite-Found.json,5,,*************************************\n*** FLASH CODED +$TIME \n*** TECHNITE FOUND ON HAICHE\n*** TANTALUS SECTOR \n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/04/Scenes/03-Technite-Found.json,11,,Scene 1
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,0,,Scene 1
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,4,,STRATPLAN BRIEFING
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,5,,Timestamp: $TIME\nSubject: Zolon Ambassador\nClassified: SECRET R2 NTK
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,8,,Zolon Consular Starship
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,9,,Tarsus Orbit
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,11,,Alliance Diplomatic Corps
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,12,,En Route to Sixth Fleet
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,15,,Force:Space Sixth Fleet
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,16,,Ostara System
+Campaigns/04/Scenes/04-Zolon-Ambassador.json,17,,Scene 1
+Campaigns/04/Scenes/05-Operation-Firestorm.json,0,,Scene 1
+Campaigns/04/Scenes/05-Operation-Firestorm.json,3,,The PRESIDENT of the TERELLIAN ALLIANCE
+Campaigns/04/Scenes/05-Operation-Firestorm.json,6,,Hegemony Forces
+Campaigns/04/Scenes/05-Operation-Firestorm.json,7,,Tarsus System
+Campaigns/04/Scenes/05-Operation-Firestorm.json,11,,Force:Space Sixth Fleet
+Campaigns/04/Scenes/05-Operation-Firestorm.json,12,,9th Carrier Group 'Atlas'
+Campaigns/04/Scenes/05-Operation-Firestorm.json,15,,Borovan Archaelith
+Campaigns/04/Scenes/05-Operation-Firestorm.json,16,,File Footage
+Campaigns/04/Scenes/05-Operation-Firestorm.json,23,,Scene 1
+Campaigns/04/Scenes/06-Strategy.json,0,,Scene 1
+Campaigns/04/Scenes/06-Strategy.json,3,,STRATPLAN BRIEFING
+Campaigns/04/Scenes/06-Strategy.json,4,,Timestamp: $TIME\nSubject: Operation Firestorm\nClassified: SECRET R3 NTK
+Campaigns/04/Scenes/06-Strategy.json,9,,Loris System
+Campaigns/04/Scenes/06-Strategy.json,10,,Marakan Hegemony
+Campaigns/04/Scenes/06-Strategy.json,12,,Force:Space Sixth Fleet
+Campaigns/04/Scenes/06-Strategy.json,13,,9th Carrier Group 'Atlas'
+Campaigns/04/Scenes/06-Strategy.json,18,,Scene 1
+Campaigns/04/Scenes/07-Loris-Collapse.json,0,,Scene 1
+Campaigns/04/Scenes/07-Loris-Collapse.json,4,,FORCE:INTEL BRIEFING
+Campaigns/04/Scenes/07-Loris-Collapse.json,5,,*************************************\n*** FLASH CODED +$TIME\n*** LORIS GOVERNMENT COLLAPSE\n*** LORIS SECTOR\n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/04/Scenes/07-Loris-Collapse.json,9,,Casalle Sector
+Campaigns/04/Scenes/07-Loris-Collapse.json,11,,Civilian Freight Traffic
+Campaigns/04/Scenes/07-Loris-Collapse.json,13,,Brotherhood of Iron Fighters
+Campaigns/04/Scenes/07-Loris-Collapse.json,16,,Scene 1
+Campaigns/04/Scenes/08-Masil-Gannet.json,0,,Scene 1
+Campaigns/04/Scenes/08-Masil-Gannet.json,5,,Adantar Sector
+Campaigns/04/Scenes/08-Masil-Gannet.json,6,,Korius System
+Campaigns/04/Scenes/08-Masil-Gannet.json,18,,Scene 1
+Campaigns/04/Scenes/09-Kolchev.json,0,,Scene 1
+Campaigns/04/Scenes/09-Kolchev.json,3,,STRATPLAN BRIEFING
+Campaigns/04/Scenes/09-Kolchev.json,4,,Timestamp: $TIME\nSubject: Kolchev System\nClassified: SECRET R3 NTK
+Campaigns/04/Scenes/09-Kolchev.json,7,,Kolchev Sector
+Campaigns/04/Scenes/09-Kolchev.json,10,,Ilya Sector
+Campaigns/04/Scenes/09-Kolchev.json,11,,Kolchev System
+Campaigns/04/Scenes/09-Kolchev.json,13,,Volova Sector
+Campaigns/04/Scenes/09-Kolchev.json,15,,Anatoly Sector
+Campaigns/04/Scenes/09-Kolchev.json,16,,Scene 1
+Campaigns/04/Scenes/10-Korius.json,0,,Scene 1
+Campaigns/04/Scenes/10-Korius.json,3,,STRATPLAN BRIEFING
+Campaigns/04/Scenes/10-Korius.json,4,,Timestamp: $TIME\nSubject: Kolchev System\nClassified: SECRET R3 NTK
+Campaigns/04/Scenes/10-Korius.json,8,,Korius Sector
+Campaigns/04/Scenes/10-Korius.json,11,,Adantar Sector
+Campaigns/04/Scenes/10-Korius.json,12,,Korius System
+Campaigns/04/Scenes/10-Korius.json,20,,Scene 1
+Campaigns/04/Scenes/Defeat1.json,0,,Scene 1
+Campaigns/04/Scenes/Defeat1.json,3,,Operation Firestorm
+Campaigns/04/Scenes/Defeat1.json,4,,Defeat
+Campaigns/04/Scenes/Defeat1.json,10,,Scene 1
+Campaigns/04/Scenes/Defeat2.json,0,,Scene 1
+Campaigns/04/Scenes/Defeat2.json,3,,Operation Firestorm
+Campaigns/04/Scenes/Defeat2.json,4,,Defeat
+Campaigns/04/Scenes/Defeat2.json,16,,Scene 1
+Campaigns/04/Scenes/M1-New-Job.json,0,,Scene 1
+Campaigns/04/Scenes/M1-New-Job.json,1,,MAIL
+Campaigns/04/Scenes/M1-New-Job.json,2,Bleep6,Decoding Path...
+Campaigns/04/Scenes/M1-New-Job.json,3,Bleep12,Decoding Content...
+Campaigns/04/Scenes/M1-New-Job.json,4,,"TO- $RANK $NAME\nCO: $GROUP\nFROM- Jonas Devlin, Force:Intel Third Directorate\nRE- NEW JOB\n-----\nPATH- FI3D HQ | Thralis Relay | Force Command Transceiver | 6TH FLEET HQ | $GROUP\n-----"
+Campaigns/04/Scenes/M1-New-Job.json,5,,"Hey Mate\n\nWell, it looks like my trade scouting days are officially over.  This may come as some surprise, but I've been working as a Force:Intel field agent for the past two years.  I got recruited at a traders conference here in Thralis.  Anyway, after that series of scrapes I went through trying to get out of the Nephrys system, my boss decided he wanted to keep me where he could see that I was in one piece.  So he kicked me upstairs and made me an Analyst in Third Directorate.  Now I just get to read the kinds of reports I used to submit.\n\nI guess I'm not that surprised to hear the Zolons have gotten actively involved in the fight.  The Nephrys system was crawling with them when I was out there.  It seems to be their main hangout in Hegemony space.  Still, something seems really off about the \""phony peace treaty\"" ruse.  I can't put my finger on it, but something doesn't add up.\n\nGood luck, mate.  Watch your back out there.\n\n--Jonas"
+Campaigns/04/Scenes/M1-New-Job.json,7,,Scene 1
+Campaigns/04/Scenes/M2-Need-to-Know.json,0,,Scene 1
+Campaigns/04/Scenes/M2-Need-to-Know.json,1,,MAIL
+Campaigns/04/Scenes/M2-Need-to-Know.json,2,Bleep6,Decoding Path...
+Campaigns/04/Scenes/M2-Need-to-Know.json,3,Bleep12,Decoding Content...
+Campaigns/04/Scenes/M2-Need-to-Know.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Sara Hunter - Ele'aan Consulate Jarnell\nRE: SOMETHING YOU NEED TO KNOW\n-----\nPATH: Ele'aan Consular Net Center | Jarnell Main Traffic Relay | Athenar Terminus | Janek Station Courier Drop | 6TH FLEET HQ |$GROUP\n-----\n
+Campaigns/04/Scenes/M2-Need-to-Know.json,5,,"Hello,\n\nCouncilor Auris just left here to return home to Ele'aan space.  The Consulate Center feels really strange with no ambassador here.  He said it was just a routine trip, but I have a feeling he isn't planning on coming back.  Now that he has convinced the President that the Zolons are behind this whole war, I think he feels like his job is done here.\n\nBut there's more - something else you need to know.  I'm afraid to discuss it on an open channel like this; I don't know who else might have access to the fleet mail feed.  I think it might be really important, I don't know.  I wish I could see you face to face.  I'm afraid to just sit on this information, and I don't know who else I can trust.\n\nI just need someone to tell me that we are all doing the right thing...\n\nLove from\nSara"
+Campaigns/04/Scenes/M2-Need-to-Know.json,7,,Scene 1
+Campaigns/04/Scenes/Victory.json,0,,Scene 1
+Campaigns/04/Scenes/Victory.json,3,,Operation Firestorm
+Campaigns/04/Scenes/Victory.json,4,,Victory
+Campaigns/04/Scenes/Victory.json,8,,Scene 1
+Campaigns/05/Scenes/01-Operation-Nightfall.json,0,,Scene 1
+Campaigns/05/Scenes/01-Operation-Nightfall.json,3,,STRATPLAN BRIEFING
+Campaigns/05/Scenes/01-Operation-Nightfall.json,4,,Timestamp: 01/00:00:00\nSubject: Operation Nightfall\nClassified: TOP SECRET R7 NTK/EO
+Campaigns/05/Scenes/01-Operation-Nightfall.json,8,,Force:Space First Fleet
+Campaigns/05/Scenes/01-Operation-Nightfall.json,9,,Volova Sector
+Campaigns/05/Scenes/01-Operation-Nightfall.json,12,,VOLOVA / PROJECTED ENGAGEMENT
+Campaigns/05/Scenes/01-Operation-Nightfall.json,14,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,17,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,19,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,23,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,25,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,28,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,32,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,34,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,39,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,41,,Hull Impact
+Campaigns/05/Scenes/01-Operation-Nightfall.json,44,,Hegemony Customs Depot
+Campaigns/05/Scenes/01-Operation-Nightfall.json,45,,Volova Sector
+Campaigns/05/Scenes/01-Operation-Nightfall.json,48,,Garrison System
+Campaigns/05/Scenes/01-Operation-Nightfall.json,49,,Hegemony Starbase
+Campaigns/05/Scenes/01-Operation-Nightfall.json,53,,Isham System
+Campaigns/05/Scenes/01-Operation-Nightfall.json,54,,Garden
+Campaigns/05/Scenes/01-Operation-Nightfall.json,57,,Radix System
+Campaigns/05/Scenes/01-Operation-Nightfall.json,58,,Capitol Planet
+Campaigns/05/Scenes/01-Operation-Nightfall.json,59,,Scene 1
+Campaigns/05/Scenes/02-Garden.json,0,,Scene 1
+Campaigns/05/Scenes/02-Garden.json,6,,Isham System
+Campaigns/05/Scenes/02-Garden.json,7,,Garden Colony
+Campaigns/05/Scenes/02-Garden.json,10,,Tiger Bay
+Campaigns/05/Scenes/02-Garden.json,11,,Shoreline City
+Campaigns/05/Scenes/02-Garden.json,14,,Offshore Power Rig
+Campaigns/05/Scenes/02-Garden.json,15,,Scene 1
+Campaigns/05/Scenes/03-Radix.json,0,,Scene 1
+Campaigns/05/Scenes/03-Radix.json,6,,Radix System
+Campaigns/05/Scenes/03-Radix.json,7,,Capitol Planet
+Campaigns/05/Scenes/03-Radix.json,11,,Senna Sector
+Campaigns/05/Scenes/03-Radix.json,14,,Cavenda Sector
+Campaigns/05/Scenes/03-Radix.json,15,,Scene 1
+Campaigns/05/Scenes/04-Politics.json,0,,Scene 1
+Campaigns/05/Scenes/04-Politics.json,6,,Jarnell System
+Campaigns/05/Scenes/04-Politics.json,7,,Alliance Capitol
+Campaigns/05/Scenes/04-Politics.json,10,,Scene 1
+Campaigns/05/Scenes/06-Geothermal-Platforms.json,0,,Scene 1
+Campaigns/05/Scenes/06-Geothermal-Platforms.json,3,,STRATPLAN BRIEFING
+Campaigns/05/Scenes/06-Geothermal-Platforms.json,4,,Timestamp: 03/21:00:00\nSubject: Tiger Bay Geothermal Platforms\nClassified: SECRET R2 NTK
+Campaigns/05/Scenes/06-Geothermal-Platforms.json,8,,Offshore Power Rig
+Campaigns/05/Scenes/06-Geothermal-Platforms.json,11,,Scene 1
+Campaigns/05/Scenes/07-Deadmans-Alley.json,0,,Scene 1
+Campaigns/05/Scenes/07-Deadmans-Alley.json,3,,FORCE:INTEL BRIEFING
+Campaigns/05/Scenes/07-Deadmans-Alley.json,4,,*************************************\n*** FLASH CODED +$TIME \n*** DEADMAN'S ALLEY MILITARY BASE\n*** SHADOW CANYON SECTOR \n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/05/Scenes/07-Deadmans-Alley.json,12,,Scene 1
+Campaigns/05/Scenes/08-Ramek-Station.json,0,,Scene 1
+Campaigns/05/Scenes/08-Ramek-Station.json,3,,STRATPLAN BRIEFING
+Campaigns/05/Scenes/08-Ramek-Station.json,4,,Timestamp: $TIME\nSubject: Ramek Station\nClassified: SECRET R2 NTK
+Campaigns/05/Scenes/08-Ramek-Station.json,8,,Isham System
+Campaigns/05/Scenes/08-Ramek-Station.json,9,,Ramek Sector
+Campaigns/05/Scenes/08-Ramek-Station.json,12,,Ramek Station
+Campaigns/05/Scenes/08-Ramek-Station.json,13,,Scene 1
+Campaigns/05/Scenes/09-Garrison-Station.json,0,,Scene 1
+Campaigns/05/Scenes/09-Garrison-Station.json,3,,FORCE:INTEL BRIEFING
+Campaigns/05/Scenes/09-Garrison-Station.json,4,,*************************************\n*** FLASH CODED +$TIME \n*** GARRISON MILITARY LABORATORY\n*** GARRISON SECTOR\n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/05/Scenes/09-Garrison-Station.json,9,,Scene 1
+Campaigns/05/Scenes/10-Trocanther-Biodomes.json,0,,Scene 1
+Campaigns/05/Scenes/10-Trocanther-Biodomes.json,3,,FORCE:INTEL BRIEFING
+Campaigns/05/Scenes/10-Trocanther-Biodomes.json,4,,*************************************\n*** FLASH CODED +$TIME \n*** TROCANTHER BIODOMES\n*** HELL'S KITCHEN SECTOR\n*** CLASSIFIED: SECRET R3 NTK\n*************************************
+Campaigns/05/Scenes/10-Trocanther-Biodomes.json,14,,Scene 1
+Campaigns/05/Scenes/12-Endgame.json,0,,Scene 1
+Campaigns/05/Scenes/12-Endgame.json,3,,STRATPLAN BRIEFING
+Campaigns/05/Scenes/12-Endgame.json,4,,Timestamp: $TIME\nSubject: Operation Nightfall - Endgame\nClassified: TOP SECRET R7 NTK/EO
+Campaigns/05/Scenes/12-Endgame.json,14,,Marak Prime
+Campaigns/05/Scenes/12-Endgame.json,15,,Scene 1
+Campaigns/05/Scenes/15-Disappearance.json,0,,Scene 1
+Campaigns/05/Scenes/15-Disappearance.json,3,,STRATPLAN BRIEFING
+Campaigns/05/Scenes/15-Disappearance.json,4,,Timestamp: $TIME\nSubject: Status of Marak Prime\nClassified: TOP SECRET R7 NTK/EO
+Campaigns/05/Scenes/15-Disappearance.json,16,,Scene 1
+Campaigns/05/Scenes/Defeat1.json,0,,Scene 1
+Campaigns/05/Scenes/Defeat1.json,3,,Operation Nightfall
+Campaigns/05/Scenes/Defeat1.json,4,,Defeat
+Campaigns/05/Scenes/Defeat1.json,10,,Scene 1
+Campaigns/05/Scenes/Defeat2.json,0,,Scene 1
+Campaigns/05/Scenes/Defeat2.json,3,,Operation Nightfall
+Campaigns/05/Scenes/Defeat2.json,4,,Defeat
+Campaigns/05/Scenes/Defeat2.json,17,,Scene 1
+Campaigns/05/Scenes/Defeat3.json,0,,Scene 1
+Campaigns/05/Scenes/Defeat3.json,3,,Operation Nightfall
+Campaigns/05/Scenes/Defeat3.json,4,,Defeat
+Campaigns/05/Scenes/Defeat3.json,13,,Scene 1
+Campaigns/05/Scenes/M1-Incommunicado.json,0,,Scene 1
+Campaigns/05/Scenes/M1-Incommunicado.json,1,,MAIL
+Campaigns/05/Scenes/M1-Incommunicado.json,2,Bleep6,Decoding Path...
+Campaigns/05/Scenes/M1-Incommunicado.json,3,Bleep12,Decoding Content...
+Campaigns/05/Scenes/M1-Incommunicado.json,4,,TO: $RANK $NAME\nCO: $GROUP\nFM: Sara Hunter - Ele'aan Consulate Jarnell\nRE: BROKEN COMMUNICATIONS\n-----\nPATH: Ele'aan Consular Net Center | Jarnell Main Traffic Relay | Athenar Terminus | Janek Station Courier Drop | 1ST FLEET HQ | Trellis Relay | Ostara Relay | $GROUP\n-----\n
+Campaigns/05/Scenes/M1-Incommunicado.json,5,,"Hello,\n\nI'm sorry I haven't written you in so long.  I hope you'll accept my lame apology, as I don't even have a lame excuse!  The Ele'aan Consulate is an absolute mad-house.  Councilor Auris hasn't returned from the Ele'aan homeworld, and no replacement has been sent.  We've been requesting an update from the Ele'aan leadership for weeks, but we can't get a straight answer from them (not that there's anything unusual about that).\n\nFinally this morning, everything just went to hell.  Our communications line to the Ele'aan homeworld has gone completely silent.  Half the computer systems in the consulate have gone dead and all kinds of critical files and databases have been deleted somehow. At least my personal system seems to be unaffected so far.\n\nWish you were here right now, I really need to talk to someone I can trust.  Sometimes I think you are the only one left who I can rely on.  I'm worried something has gone wrong... very wrong.\n\nSara"
+Campaigns/05/Scenes/M1-Incommunicado.json,7,,Scene 1
+Campaigns/05/Scenes/M2-Final-Message.json,0,,Scene 1
+Campaigns/05/Scenes/M2-Final-Message.json,1,Bleep6,--------------------------------------------------------\nNO MAIL HEADER RECORDS AVAILABLE\n--------------------------------------------------------
+Campaigns/05/Scenes/M2-Final-Message.json,2,,CONTENTS ENCRYPTED
+Campaigns/05/Scenes/M2-Final-Message.json,3,,Decrypting...
+Campaigns/05/Scenes/M2-Final-Message.json,4,,Decrypting.........
+Campaigns/05/Scenes/M2-Final-Message.json,5,Bleep12,Decrypting..............Complete.
+Campaigns/05/Scenes/M2-Final-Message.json,6,,================\nMESSAGE FOLLOWS:\n================
+Campaigns/05/Scenes/M2-Final-Message.json,7,,"I don't have very much time.  I had to leave Jarnell in a hurry, can't say where I am or where I'm going.  People started disappearing from the Ele'aan Consulate a week ago.  One at a time, they just... weren't there anymore.  I figured I'd better disappear myself, while I still had the chance to decide how and when.  I don't know what is going to happen, or when I'll see you again.  Or even if I'll see you again.\n\nI don't think I can trust Jonas anymore, or I'd go find him.  But I had to tell someone, and I figured you might at least understand.  Might at least try to do something without letting them trace the information back to me...\n\nThis whole war has been a sham from the beginning.  The Zolons and Hegemony don't have the Borovan Archaelith - they never did.  I took it from the museum myself the night the museum was destroyed.  That was the real reason the Ele'aan Fusion went to the Borovan System - to get to the Archaelith first, before it could fall into Zolon hands.\n\nThe next day, I gave it to Councilor Auris and he took it with him back to Ele'aas.  I can't understand why President Valmar would claim that the Fusion backed up his reasons for pursuing this conflict.  We can't need the Marakan border worlds that badly, and I can't see a reason why he would want to stir up trouble with the Zolon Empire.\n\n
+I don't have very much time.  I could be discovered at any moment.  I need to keep moving.  Promise me you'll stay safe, OK?\n\nLove from\nSara"
+Campaigns/05/Scenes/M2-Final-Message.json,9,,Scene 1
+Campaigns/05/Scenes/Victory.json,0,,Scene 1
+Campaigns/05/Scenes/Victory.json,3,,Operation Nightfall
+Campaigns/05/Scenes/Victory.json,4,,Victory
+Campaigns/05/Scenes/Victory.json,10,,Borova
+Campaigns/05/Scenes/Victory.json,13,,Thralis
+Campaigns/05/Scenes/Victory.json,16,,Paragon
+Campaigns/05/Scenes/Victory.json,19,,Athenar
+Campaigns/05/Scenes/Victory.json,22,,Jarnell
+Campaigns/05/Scenes/Victory.json,25,,Scene 1
+Campaigns/Training/Dantari/Scenes/AT1.json,Briefing,,"You'll command the frigate Carlisle in Solus orbit. Use the target drones to practice bringing the ship and its weapons into an engagement. Once the range is clear, rendezvous with Goliath."
+Campaigns/Training/Dantari/Scenes/AT1.json,4,,Alpha Drones Destroyed - Proceed to Solus Orbit
+Campaigns/Training/Dantari/Scenes/AT1.json,5,,(Press Q then 3)
+Campaigns/Training/Dantari/Scenes/AT1.json,6,,Training Mission Complete
+Campaigns/Training/Dantari/Scenes/AT1.json,7,,Press ESC 1 to End the Mission
+Campaigns/Training/Dantari/Scenes/AT1.json,8,,Press ESC 1 to End the Mission
+Campaigns/Training/Dantari/Scenes/AT2.json,Briefing,,"Take command of Mahan for the destroyer qualification. Locate and engage the opposing ship, Tarkis, during the exercise. Keep track of nearby traffic and positively identify the target before opening fire."
+Campaigns/Training/Dantari/Scenes/AT2.json,14,,Tarkis Detected
+Campaigns/Training/Dantari/Scenes/AT2.json,15,,Tarkis Locked
+Campaigns/Training/Dantari/Scenes/AT3.json,Briefing,,"The carrier Goliath is yours for this qualification. Take the bridge in Solus orbit, coordinate the fighter wings and direct the engagement against the training drones. Keep flight operations running throughout the exercise."
+Campaigns/Training/Dantari/Scenes/T1.json,Briefing,,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Campaigns/Training/Dantari/Scenes/T1.json,0,Train-01-Varkesh-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Varkesh."
+Campaigns/Training/Dantari/Scenes/T1.json,1,Train-01-Varkesh-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
+Campaigns/Training/Dantari/Scenes/T1.json,2,Train-01-Varkesh-03,Roll to bank the fighter. You can swap roll and yaw in the steering settings.
+Campaigns/Training/Dantari/Scenes/T1.json,3,Train-01-Varkesh-04,Mouse steering captures the pointer. Release steering to use the cockpit controls.
+Campaigns/Training/Dantari/Scenes/T1.json,4,Train-01-Varkesh-05,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.
+Campaigns/Training/Dantari/Scenes/T1.json,5,Train-01-Varkesh-06,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.
+Campaigns/Training/Dantari/Scenes/T1.json,6,Train-01-Varkesh-07,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.
+Campaigns/Training/Dantari/Scenes/T1.json,7,Train-01-Varkesh-08,Use lateral thrust to move sideways without turning your nose.
+Campaigns/Training/Dantari/Scenes/T1.json,8,Train-01-Varkesh-09,Waypoint five. Request clearance from Varkesh. Gear down. Follow the hoops into your assigned lane.
+Campaigns/Training/Dantari/Scenes/T1.json,9,Train-01-Varkesh-10,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.
+Campaigns/Training/Dantari/Scenes/T2.json,Briefing,,"Report to the Dantari detachment aboard Varkesh in Garden. Remain aboard for target practice.
+
+Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Campaigns/Training/Dantari/Scenes/T3.json,Briefing,,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Campaigns/Training/Dantari/Scenes/T3.json,10,Train-03-Varkesh-151,"Echo Two, wait for Echo One to clear the catapult on Varkesh."
+Campaigns/Training/Dantari/Scenes/T3.json,11,Train-03-Varkesh-152,Gear up. Check your speed and close on my wing.
+Campaigns/Training/Dantari/Scenes/T3.json,12,Train-03-Varkesh-153,Hold formation until we reach the range.
+Campaigns/Training/Dantari/Scenes/T3.json,13,Train-03-Varkesh-154,Check the contact markers. Confirm the target before you fire.
+Campaigns/Training/Dantari/Scenes/T3.json,14,Train-03-Varkesh-155,"Select a missile, hold the drone in your sights and wait for a lock."
+Campaigns/Training/Dantari/Scenes/T3.json,15,Train-03-Varkesh-193,Alpha flight ahead. Cycle your targets and destroy all four drones.
+Campaigns/Training/Dantari/Scenes/T3.json,19,Train-03-Varkesh-197,Bravo in range. Track and destroy all four drones.
+Campaigns/Training/Dantari/Scenes/T3.json,22,Train-03-Varkesh-200,Good hit. Check for another target.
+Campaigns/Training/Dantari/Scenes/T3.json,23,Train-03-Varkesh-201,Switch to guns. Lead the target and fire short bursts.
+Campaigns/Training/Dantari/Scenes/T3.json,24,Train-03-Varkesh-205,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.
+Campaigns/Training/Dantari/Scenes/T3.json,25,Train-03-Varkesh-210,Bravo clear. Proceed to waypoint four for the Vampire pair.
+Campaigns/Training/Dantari/Scenes/T3.json,26,Train-03-Varkesh-211,Engage both Vampires. Cover your wingman.
+Campaigns/Training/Dantari/Scenes/T3.json,28,Train-03-Varkesh-213,Watch your warning display. Break away and use countermeasures if a missile tracks you.
+Campaigns/Training/Dantari/Scenes/T3.json,29,Train-03-Varkesh-215,Vampires down. Engage Auto Nav and return to Varkesh.
+Campaigns/Training/Dantari/Scenes/T3.json,30,Train-03-Varkesh-300,Request inbound clearance from Varkesh. Follow the hoops once cleared.
+Campaigns/Training/Dantari/Scenes/T3.json,31,Train-03-Varkesh-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
+Campaigns/Training/Dantari/Scenes/T4.json,Briefing,,Today's atmospheric flight school starts at Telmera Starport. Take up a Raptor and fly the assigned training route. Follow the instructor's calls and return to base when the exercise is complete.
+Campaigns/Training/Dantari/Scenes/T4.json,4,Train-03-01,Please wait
+Campaigns/Training/Dantari/Scenes/T4.json,5,Train-03-02,Taking off
+Campaigns/Training/Dantari/Scenes/T4.json,6,Train-03-03,Raise your langing gear
+Campaigns/Training/Dantari/Scenes/T4.json,7,Train-03-04,Engage autonav
+Campaigns/Training/Dantari/Scenes/T4.json,8,Train-03-05,Disengage autonav
+Campaigns/Training/Dantari/Scenes/T4.json,9,Train-03-06,Airborne combat skills
+Campaigns/Training/Dantari/Scenes/T4.json,10,Train-03-07,Well done!
+Campaigns/Training/Dantari/Scenes/T4.json,11,Train-03-08,Order your wingman to head for home
+Campaigns/Training/Dantari/Scenes/T4.json,12,Train-03-09,Return to base
+Campaigns/Training/Dantari/Scenes/T4.json,13,Train-03-10,Landing procedure
+Campaigns/Training/Dantari/Scenes/T4.json,14,Train-03-11,Final approach
+Campaigns/Training/Dantari/Scenes/T5.json,Briefing,,"The training range at Telmera Starport is running a simulated strike on a mining operation. Take your Viper to the objective area, identify the marked ground targets and destroy them. Then recover at base."
+Campaigns/Training/Dantari/Scenes/T5.json,4,Train-04-01,Please wait
+Campaigns/Training/Dantari/Scenes/T5.json,5,Train-04-02,Taking off
+Campaigns/Training/Dantari/Scenes/T5.json,6,Train-04-03,Raise your langing gear
+Campaigns/Training/Dantari/Scenes/T5.json,7,Train-04-04,Set sensor display to HSD mode
+Campaigns/Training/Dantari/Scenes/T5.json,8,Train-04-06,Air-to-ground combat skills
+Campaigns/Training/Dantari/Scenes/T5.json,9,Train-04-07,Sort targets with your wingman
+Campaigns/Training/Dantari/Scenes/T5.json,10,Train-04-08,Engage your target
+Campaigns/Training/Dantari/Scenes/T5.json,11,Train-04-09,Engage a second target
+Campaigns/Training/Dantari/Scenes/T5.json,12,Train-04-10,Resume nav route
+Campaigns/Training/Dantari/Scenes/T5.json,13,Train-04-11,Return to base
+Campaigns/Training/Marakan/Scenes/AT1.json,Briefing,,"Fleet Command entrusts you with Carlisle. Use the Isham drones to qualify on frigate weapons, then rendezvous with Manticore."
+Campaigns/Training/Marakan/Scenes/AT1.json,4,,Alpha Drones Destroyed - Proceed to Garden Orbit
+Campaigns/Training/Marakan/Scenes/AT1.json,5,,(Press Q then 3)
+Campaigns/Training/Marakan/Scenes/AT1.json,6,,Training Mission Complete
+Campaigns/Training/Marakan/Scenes/AT1.json,7,,Press ESC 1 to End the Mission
+Campaigns/Training/Marakan/Scenes/AT1.json,8,,Press ESC 1 to End the Mission
+Campaigns/Training/Marakan/Scenes/AT2.json,Briefing,,Take command of Mahan. Locate Tarkis and confirm its identity before you engage. Keep the surrounding traffic clear of the exercise.
+Campaigns/Training/Marakan/Scenes/AT2.json,14,,Tarkis Detected
+Campaigns/Training/Marakan/Scenes/AT2.json,15,,Tarkis Locked
+Campaigns/Training/Marakan/Scenes/AT3.json,Briefing,,The bridge of Manticore is yours for this trial. Direct the fighter wings against Isham’s training drones and keep the deck operating.
+Campaigns/Training/Marakan/Scenes/T1.json,Briefing,,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane."
+Campaigns/Training/Marakan/Scenes/T1.json,0,Train-01-Varkesh-01,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Varkesh."
+Campaigns/Training/Marakan/Scenes/T1.json,1,Train-01-Varkesh-02,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.
+Campaigns/Training/Marakan/Scenes/T1.json,2,Train-01-Varkesh-03,Roll to bank the fighter. You can swap roll and yaw in the steering settings.
+Campaigns/Training/Marakan/Scenes/T1.json,3,Train-01-Varkesh-04,Mouse steering captures the pointer. Release steering to use the cockpit controls.
+Campaigns/Training/Marakan/Scenes/T1.json,4,Train-01-Varkesh-05,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.
+Campaigns/Training/Marakan/Scenes/T1.json,5,Train-01-Varkesh-06,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.
+Campaigns/Training/Marakan/Scenes/T1.json,6,Train-01-Varkesh-07,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.
+Campaigns/Training/Marakan/Scenes/T1.json,7,Train-01-Varkesh-08,Use lateral thrust to move sideways without turning your nose.
+Campaigns/Training/Marakan/Scenes/T1.json,8,Train-01-Varkesh-09,Waypoint five. Request clearance from Varkesh. Gear down. Follow the hoops into your assigned lane.
+Campaigns/Training/Marakan/Scenes/T1.json,9,Train-01-Varkesh-10,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.
+Campaigns/Training/Marakan/Scenes/T2.json,Briefing,,"Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking."
+Campaigns/Training/Marakan/Scenes/T3.json,Briefing,,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg."
+Campaigns/Training/Marakan/Scenes/T3.json,10,Train-03-Varkesh-151,"Echo Two, wait for Echo One to clear the catapult on Varkesh."
+Campaigns/Training/Marakan/Scenes/T3.json,11,Train-03-Varkesh-152,Gear up. Check your speed and close on my wing.
+Campaigns/Training/Marakan/Scenes/T3.json,12,Train-03-Varkesh-153,Hold formation until we reach the range.
+Campaigns/Training/Marakan/Scenes/T3.json,13,Train-03-Varkesh-154,Check the contact markers. Confirm the target before you fire.
+Campaigns/Training/Marakan/Scenes/T3.json,14,Train-03-Varkesh-155,"Select a missile, hold the drone in your sights and wait for a lock."
+Campaigns/Training/Marakan/Scenes/T3.json,15,Train-03-Varkesh-193,Alpha flight ahead. Cycle your targets and destroy all four drones.
+Campaigns/Training/Marakan/Scenes/T3.json,19,Train-03-Varkesh-197,Bravo in range. Track and destroy all four drones.
+Campaigns/Training/Marakan/Scenes/T3.json,22,Train-03-Varkesh-200,Good hit. Check for another target.
+Campaigns/Training/Marakan/Scenes/T3.json,23,Train-03-Varkesh-201,Switch to guns. Lead the target and fire short bursts.
+Campaigns/Training/Marakan/Scenes/T3.json,24,Train-03-Varkesh-205,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.
+Campaigns/Training/Marakan/Scenes/T3.json,25,Train-03-Varkesh-210,Bravo clear. Proceed to waypoint four for the Vampire pair.
+Campaigns/Training/Marakan/Scenes/T3.json,26,Train-03-Varkesh-211,Engage both Vampires. Cover your wingman.
+Campaigns/Training/Marakan/Scenes/T3.json,28,Train-03-Varkesh-213,Watch your warning display. Break away and use countermeasures if a missile tracks you.
+Campaigns/Training/Marakan/Scenes/T3.json,29,Train-03-Varkesh-215,Vampires down. Engage Auto Nav and return to Varkesh.
+Campaigns/Training/Marakan/Scenes/T3.json,30,Train-03-Varkesh-300,Request inbound clearance from Varkesh. Follow the hoops once cleared.
+Campaigns/Training/Marakan/Scenes/T3.json,31,Train-03-Varkesh-301,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.
+Campaigns/Training/Marakan/Scenes/T4.json,Briefing,,Tiger Base has cleared your Raptor for atmospheric training. Follow the prescribed route and your instructor’s calls. Return to base on completion.
+Campaigns/Training/Marakan/Scenes/T4.json,4,Train-03-01,Please wait
+Campaigns/Training/Marakan/Scenes/T4.json,5,Train-03-02,Taking off
+Campaigns/Training/Marakan/Scenes/T4.json,6,Train-03-03,Raise your langing gear
+Campaigns/Training/Marakan/Scenes/T4.json,7,Train-03-04,Engage autonav
+Campaigns/Training/Marakan/Scenes/T4.json,8,Train-03-05,Disengage autonav
+Campaigns/Training/Marakan/Scenes/T4.json,9,Train-03-06,Airborne combat skills
+Campaigns/Training/Marakan/Scenes/T4.json,10,Train-03-07,Well done!
+Campaigns/Training/Marakan/Scenes/T4.json,11,Train-03-08,Order your wingman to head for home
+Campaigns/Training/Marakan/Scenes/T4.json,12,Train-03-09,Return to base
+Campaigns/Training/Marakan/Scenes/T4.json,13,Train-03-10,Landing procedure
+Campaigns/Training/Marakan/Scenes/T4.json,14,Train-03-11,Final approach
+Campaigns/Training/Marakan/Scenes/T5.json,Briefing,,Fly the simulated strike from Tiger Base. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Manticore.
+Campaigns/Training/Marakan/Scenes/T5.json,4,Train-04-01,Please wait
+Campaigns/Training/Marakan/Scenes/T5.json,5,Train-04-02,Taking off
+Campaigns/Training/Marakan/Scenes/T5.json,6,Train-04-03,Raise your langing gear
+Campaigns/Training/Marakan/Scenes/T5.json,7,Train-04-04,Set sensor display to HSD mode
+Campaigns/Training/Marakan/Scenes/T5.json,8,Train-04-06,Air-to-ground combat skills
+Campaigns/Training/Marakan/Scenes/T5.json,9,Train-04-07,Sort targets with your wingman
+Campaigns/Training/Marakan/Scenes/T5.json,10,Train-04-08,Engage your target
+Campaigns/Training/Marakan/Scenes/T5.json,11,Train-04-09,Engage a second target
+Campaigns/Training/Marakan/Scenes/T5.json,12,Train-04-10,Resume nav route
+Campaigns/Training/Marakan/Scenes/T5.json,13,Train-04-11,Return to base

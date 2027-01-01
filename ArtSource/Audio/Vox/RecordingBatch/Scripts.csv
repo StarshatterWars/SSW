@@ -1,0 +1,387 @@
+﻿Source,Take,Voice or faction,Scene,Script,Direction
+Docs/Alpha/FlightSchool-Retakes.csv,Intro-1,Alliance,Introduction,"Mentor Control, Proteus. Cadets aboard. Requesting approach.",
+Docs/Alpha/FlightSchool-Retakes.csv,Intro-2,Alliance,Introduction,"Proteus, Mentor. Welcome to Janek. Call the ball on final.",
+Docs/Alpha/FlightSchool-Retakes.csv,Intro-3,Alliance,Introduction,"Proteus, you're on centerline. Deck is clear. Cleared to land.",
+Docs/Alpha/FlightSchool-Retakes.csv,Intro-4,Alliance,Introduction,"Welcome aboard Mentor, cadets. Report to the Kestrels briefing room.",
+Docs/Alpha/FlightSchool-Retakes.csv,Varkesh-Induction,Marakan,Introduction,Welcome aboard Varkesh. Report to the Ash Talons for three carrier exercises. Your final two lessons take place at Tiger Base. Complete all five and report to Manticore.,
+Docs/Alpha/FlightSchool-Retakes.csv,Ember-Induction,Dantari,Introduction,"Ember Drakes, welcome to Garden. You will qualify aboard Varkesh alongside the Ash Talons, then transfer to Telmera Starport. On graduation you will join Goliath.",
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-T1,Alliance,T1,"Delta Two, you are on my wing. Launch your Falcon from Mentor after me. Fly the four marked legs, then request clearance and land in our assigned lane.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-01,Alliance,T1,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Mentor.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-02,Alliance,T1,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-03,Alliance,T1,Roll to bank the fighter. You can swap roll and yaw in the steering settings.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-04,Alliance,T1,Mouse steering captures the pointer. Release steering to use the cockpit controls.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-05,Alliance,T1,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-06,Alliance,T1,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-07,Alliance,T1,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-08,Alliance,T1,Use lateral thrust to move sideways without turning your nose.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-09,Alliance,T1,Waypoint five. Request clearance from Mentor. Gear down. Follow the hoops into your assigned lane.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Mentor-10,Alliance,T1,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-T2,Alliance,T2,"Launch from Mentor and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.",
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-T3,Alliance,T3,"Echo Two, launch your Falcon from Mentor on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-151,Alliance,T3,"Echo Two, wait for Echo One to clear the catapult on Mentor.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-152,Alliance,T3,Gear up. Check your speed and close on my wing.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-153,Alliance,T3,Hold formation until we reach the range.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-154,Alliance,T3,Check the contact markers. Confirm the target before you fire.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-155,Alliance,T3,"Select a missile, hold the drone in your sights and wait for a lock.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-193,Alliance,T3,Alpha flight ahead. Cycle your targets and destroy all four drones.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-197,Alliance,T3,Bravo in range. Track and destroy all four drones.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-200,Alliance,T3,Good hit. Check for another target.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-201,Alliance,T3,Switch to guns. Lead the target and fire short bursts.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-205,Alliance,T3,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-210,Alliance,T3,Bravo clear. Proceed to waypoint four for the Vampire pair.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-211,Alliance,T3,Engage both Vampires. Cover your wingman.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-213,Alliance,T3,Watch your warning display. Break away and use countermeasures if a missile tracks you.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-215,Alliance,T3,Vampires down. Engage Auto Nav and return to Mentor.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-300,Alliance,T3,Request inbound clearance from Mentor. Follow the hoops once cleared.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Mentor-301,Alliance,T3,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-T4,Alliance,T4,Take the shuttle from Mentor to Janek Station. Your Falcon is waiting on the surface. Follow your instructor through the atmospheric circuit and land at the airfield.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-T5,Alliance,T5,Fly the simulated strike from Janek Station. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Archon.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Alliance-AT3,Alliance,AT3,Archon is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Marakan-T1,Marakan,T1,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-01,Marakan / Dantari,T1,"Delta Two, hold for my launch. The magnetic catapult will send you clear of Varkesh.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-02,Marakan / Dantari,T1,Gear up. Use the augmenter to reach five hundred meters per second. Follow me to the first cross.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-03,Marakan / Dantari,T1,Roll to bank the fighter. You can swap roll and yaw in the steering settings.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-04,Marakan / Dantari,T1,Mouse steering captures the pointer. Release steering to use the cockpit controls.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-05,Marakan / Dantari,T1,Select the six-point cross for waypoint details. Auto Nav will turn you toward the next point.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-06,Marakan / Dantari,T1,Disengage Auto Nav. Fly this leg manually and match the speed on your HUD.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-07,Marakan / Dantari,T1,Ease off the augmenter to conserve fuel. Use retro thrust if you overshoot your speed.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-08,Marakan / Dantari,T1,Use lateral thrust to move sideways without turning your nose.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-09,Marakan / Dantari,T1,Waypoint five. Request clearance from Varkesh. Gear down. Follow the hoops into your assigned lane.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-01-Varkesh-10,Marakan / Dantari,T1,Call the ball. Keep the amber light level with the green lights. Red means too low. Land straight ahead for a full stop.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Marakan-T2,Marakan,T2,"Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.",
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Marakan-T3,Marakan,T3,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-151,Marakan / Dantari,T3,"Echo Two, wait for Echo One to clear the catapult on Varkesh.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-152,Marakan / Dantari,T3,Gear up. Check your speed and close on my wing.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-153,Marakan / Dantari,T3,Hold formation until we reach the range.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-154,Marakan / Dantari,T3,Check the contact markers. Confirm the target before you fire.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-155,Marakan / Dantari,T3,"Select a missile, hold the drone in your sights and wait for a lock.",
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-193,Marakan / Dantari,T3,Alpha flight ahead. Cycle your targets and destroy all four drones.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-197,Marakan / Dantari,T3,Bravo in range. Track and destroy all four drones.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-200,Marakan / Dantari,T3,Good hit. Check for another target.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-201,Marakan / Dantari,T3,Switch to guns. Lead the target and fire short bursts.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-205,Marakan / Dantari,T3,Alpha clear. Engage Auto Nav for waypoint three and the Bravo group.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-210,Marakan / Dantari,T3,Bravo clear. Proceed to waypoint four for the Vampire pair.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-211,Marakan / Dantari,T3,Engage both Vampires. Cover your wingman.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-213,Marakan / Dantari,T3,Watch your warning display. Break away and use countermeasures if a missile tracks you.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-215,Marakan / Dantari,T3,Vampires down. Engage Auto Nav and return to Varkesh.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-300,Marakan / Dantari,T3,Request inbound clearance from Varkesh. Follow the hoops once cleared.,
+Docs/Alpha/FlightSchool-Retakes.csv,Train-03-Varkesh-301,Marakan / Dantari,T3,Lower your gear. Center the amber ball between the green lights. Hold the centerline until you stop.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Marakan-T5,Marakan,T5,Fly the simulated strike from Tiger Base. Identify the assigned targets and return to base. Complete all five lessons to earn your posting aboard Manticore.,
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Dantari-T1,Dantari,T1,"Delta Two, you are on my wing. Launch your Raptor from Varkesh after me. Fly the four marked legs, then request clearance and land in our assigned lane.",
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Dantari-T2,Dantari,T2,"Report to the Dantari detachment aboard Varkesh in Garden. Remain aboard for target practice.
+
+Launch from Varkesh and fly the marked pattern. Request recovery on each return. Round 1 ends with a normal landing, a brief stop and automatic relaunch. In round 2 the deck crew will wave you off. Go around via the outer marker and land again. Round 3 is a rolling touch-and-go. Return once more for a full stop and taxi to parking.",
+Docs/Alpha/FlightSchool-Retakes.csv,Brief-Dantari-T3,Dantari,T3,"Echo Two, launch your Raptor from Varkesh on my signal. Identify your targets before firing. Clear Alpha, then Bravo. Watch for the two Vampires on the last leg.",
+Docs/Alpha/FlightSchool-Retakes.csv,BorrowedWingsReserve,Dantari,Marak / Borrowed Wings,Our squadrons are falling back to Jalah. Marakan command has granted us a carrier and escort if we can get them out of storage. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships.,
+Docs/Alpha/FlightSchool-Retakes.csv,SecondWatchReserve,Terellian,Jarnell / Second Watch,"Titan is gone. While Fourth Fleet regroups, the yard has orders to bring an older light carrier and its escort back into service. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships.",
+Docs/Alpha/FlightSchool-Retakes.csv,LastStandardReserve,Marakan,Marak / Last Standard,Our line at Trocanther has broken. The Imperial reserve is our last chance to reinforce the home defence. A strike flight is closing on the yard. Intercept it before the dry docks are hit. Keep the yard intact until the crews finish commissioning both ships.,
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage,Zuri,Open Passage,"Lantern has a surgical team aboard. Their patients are still waiting on Telmera. Escort Lantern to within twelve kilometres of Orion. Vigil has stood down. Breakwater has yet to answer. Hold fire on both frigates. Engage hostile fighters only. Keep Vigil intact and hull damage below five percent, or we lose the corridor.",Quiet urgency. Pause after Vigil.
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_01,Orion,Open Passage,Stay with Lantern. Vigil has stood down. Hold fire on both frigates.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_02,Vigil,Open Passage,Our gunners are off station. Give the surgeons a clear run.,"Wary, deliberate."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_03,Lantern,Open Passage,Raiders inbound. We have patients on the comm net listening to this. Keep it short.,"Civilian. Strained, steady."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_05,Breakwater,Open Passage,We just heard the hospital channel. Switching codes. We will cover your flank.,Decision made. Firm.
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_06,Orion,Open Passage,Second flight coming across the far end of the lane. Stay close.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_10,Orion,Open Passage,Lantern is gone. Call off the crossing.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_11,Orion,Open Passage,Vigil reports hull breaches. The ceasefire is off. Disengage.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_12,Orion,Open Passage,Vigil destroyed. The corridor is closed.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_13,Lantern,Open Passage,We lost Orion. There is no cover for the descent.,"Civilian. Strained, steady."
+Docs/Alpha/Phase8-Audiate.csv,P08_OpenPassage_20,Orion,Open Passage,Lantern is crossing into our screen. Hold fire on the frigates until handoff.,"Control. Calm, clipped."
+Docs/Alpha/Phase8-Audiate.csv,P08_BrokenCircuit2206,Zuri,Broken Circuit / campaign,"Avenger, Meridian relief traffic just lost its communications relay. Close to within one kilometre of the satellite hull and hold for five seconds to reset the radio. Keep your link open for three more seconds to confirm the signal. Return to your departure fix with the report.",Instructor. Separate the two holds.
+Docs/Alpha/Phase8-Audiate.csv,P08_ConvoyScreen,Convoy control,Convoy Screen,"Three transports are waiting for clearance. Stay airborne and screen them for three minutes. If one goes down, stay with the others. Each ship you bring through earns a third of the contract.",Traffic control. Brisk.
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch2RelayCalibration,Zuri,Solus / Relay calibration,"Meridian relief flights need a reliable approach. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch2RelayRepair,Zuri,Solus / Broken Circuit,Meridian relief flights have lost their traffic picture. We need that satellite back on the net. Keep communications on. Hold within one kilometre of the hull for five seconds to reset the relay. Stay there three more seconds to verify the signal. Bring the report back.,"Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch2SupplyEscort,Zuri,Solus / Last Mile,"Meridian is running short of field supplies. Escort the courier to Meridian Relief. You have ten minutes to start the transfer. Once unloading begins, the ship will wait. Stay within five kilometres of the courier. Each crate takes five seconds. Keep them covered until the last one is aboard.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch2SignalTrace,Zuri,Solus / Signal triangulation,"Meridian approach has picked up a transmission on the relief channel. Find its source. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch3RelayCalibration,Zuri,Borova / Relay calibration,"Convoys crossing Borova have lost their navigation fixes. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch3SignalTrace,Zuri,Borova / Signal triangulation,"A convoy over Borova lost its fix just as this signal appeared. Find out where it came from. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch4RelayCalibration,Zuri,Jarnell / Relay calibration,"Fleet Command at Adonis is moving reinforcements under radio silence. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch4SignalTrace,Zuri,Jarnell / Signal triangulation,"Our reinforcements are running silent. Listen for the signal near Adonis and bring us a position. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch5RelayCalibration,Zuri,Jarnell / Relay calibration,"The fleet at Adonis needs a clear route through the Zolon interference. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_AllianceWatch5SignalTrace,Zuri,Jarnell / Signal triangulation,"The interference near Adonis is getting stronger. Fleet needs a fix on the source. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign3RelayCalibration,Mateo,Chapter 3 / Relay calibration,"Hegemony patrols need an independent warning line. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign3SignalTrace,Mateo,Chapter 3 / Signal triangulation,"The patrol screen has intercepted an unknown transmission. Establish its point of origin. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign4RelayCalibration,Mateo,Chapter 4 / Relay calibration,"Our detachments have lost contact with the forward pickets. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign4SignalTrace,Mateo,Chapter 4 / Signal triangulation,"Our forward pickets have fallen silent. One signal remains. Locate it. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign5RelayCalibration,Mateo,Chapter 5 / Relay calibration,"Zolon interference has cut the Hegemony recovery corridor. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCampaign5SignalTrace,Mateo,Chapter 5 / Signal triangulation,"Zolon interference is masking the recovery lane. Command requires the position of the transmitter. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_DantariWatch2RelayCalibration,Zuri / Dantari,Solus / Relay calibration,"Relief crews in Solus are flying without dependable beacon coverage. Visit the three relays in order. At each one, hold within one kilometre for five uninterrupted seconds. Bring the calibration log back to your starting point.","Low, conversational."
+Docs/Alpha/Phase8-Audiate.csv,P08_DantariWatch2SignalTrace,Zuri / Dantari,Solus / Signal triangulation,"The relief crews in Solus can hear a beacon, but nobody can place it. Get us a fix. Take a bearing within one kilometre of each of the two marked fixes. Close to five hundred metres of the transmitter, then return with its coordinates.","Low, conversational."
+Docs/Alpha/Phase8-Audiate.csv,P08_Salvage,Zuri,Black box recovery,"We have a faint beacon from a wreck. The flight recorder may tell us what happened. Take a shuttle with fifty kilograms of free cargo space. Hold within five hundred metres of the wreck for five seconds, then return with the recorder.","Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_Bounty,Zuri,Outstanding warrant,An armed raider is working the outbound lane. Check the warrant and identify your target. Your ship must make the kill with guns or missiles. Return for confirmation.,"Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanSalvage,Mateo,Black box recovery,"Command requires the flight recorder from the marked wreck. Recover it intact. Take a shuttle with fifty kilograms of free cargo space. Hold within five hundred metres of the wreck for five seconds, then return with the recorder.","Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanBounty,Mateo,Outstanding warrant,A warrant has been issued for the marked raider. Confirm its identity before you fire. Your ship must make the kill with guns or missiles. Return for confirmation.,"Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_DantariSalvage,Zuri / Dantari,Black box recovery,"One of our crews never checked in. Bring back their recorder. Take a shuttle with fifty kilograms of free cargo space. Hold within five hundred metres of the wreck for five seconds, then return with the recorder.","Low, conversational."
+Docs/Alpha/Phase8-Audiate.csv,P08_DantariBounty,Zuri / Dantari,Outstanding warrant,That raider has been picking off ships on the way out. Check the mark before you engage. Your ship must make the kill with guns or missiles. Return for confirmation.,"Low, conversational."
+Docs/Alpha/Phase8-Audiate.csv,P08_CommsSatelliteRepair,Zuri,Communications Satellite Repair,A local relay has gone silent. Inbound traffic is flying blind. Keep communications on. Hold within one kilometre of the hull for five seconds to reset the relay. Stay there three more seconds to verify the signal. Bring the report back.,"Direct, reassuring."
+Docs/Alpha/Phase8-Audiate.csv,P08_MarakanCommsSatelliteRepair,Mateo,Communications Satellite Repair,Our patrols have lost their communications link. Restore the designated satellite. Keep communications on. Hold within one kilometre of the hull for five seconds to reset the relay. Stay there three more seconds to verify the signal. Bring the report back.,"Formal, restrained."
+Docs/Alpha/Phase8-Audiate.csv,P08_DantariCommsSatelliteRepair,Zuri / Dantari,Communications Satellite Repair,"We lost the relay. Until it comes back, nobody out here can hear a distress call. Keep communications on. Hold within one kilometre of the hull for five seconds to reset the relay. Stay there three more seconds to verify the signal. Bring the report back.","Low, conversational."
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Captured,Tower,Airfield capture and repair,Airfield captured. Check runway and service availability.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Opposing,Tower,Airfield capture and repair,Airfield controlled by opposing forces.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Runway,Tower,Airfield capture and repair,Runway closed for repairs.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Power,Tower,Airfield capture and repair,Ground power offline.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Fuel,Tower,Airfield capture and repair,Fuel supply unavailable.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Magazine,Tower,Airfield capture and repair,Magazine unavailable.,Short status call.
+Docs/Alpha/Phase8-Audiate.csv,P08_Airfield_Restored,Tower,Airfield capture and repair,All flight services restored.,Short status call.
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_callsign,Athenar Transfer Station,Athenar,Athenar Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_approach,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_hold,Athenar Transfer Station,Athenar,"Athenar Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_land_1,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_land_2,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_launch_1,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_launch_2,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_freighter_hold,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_freighter_berth_1,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_athenar_freighter_berth_2,Athenar Transfer Station,Athenar,Athenar Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_callsign,Borova Transfer Station,Borova,Borova Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_approach,Borova Transfer Station,Borova,Borova Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_hold,Borova Transfer Station,Borova,"Borova Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_land_1,Borova Transfer Station,Borova,Borova Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_land_2,Borova Transfer Station,Borova,Borova Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_launch_1,Borova Transfer Station,Borova,Borova Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_launch_2,Borova Transfer Station,Borova,Borova Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_freighter_hold,Borova Transfer Station,Borova,Borova Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_freighter_berth_1,Borova Transfer Station,Borova,Borova Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_borova_freighter_berth_2,Borova Transfer Station,Borova,Borova Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_callsign,Garrison Transfer Station,Garrison,Garrison Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_approach,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_hold,Garrison Transfer Station,Garrison,"Garrison Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_land_1,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_land_2,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_launch_1,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_launch_2,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_freighter_hold,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_freighter_berth_1,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_garrison_freighter_berth_2,Garrison Transfer Station,Garrison,Garrison Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_callsign,Haiche Transfer Station,Haiche,Haiche Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_approach,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_hold,Haiche Transfer Station,Haiche,"Haiche Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_land_1,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_land_2,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_launch_1,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_launch_2,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_freighter_hold,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_freighter_berth_1,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_haiche_freighter_berth_2,Haiche Transfer Station,Haiche,Haiche Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_callsign,Isham Transfer Station,Ramek,Isham Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_approach,Isham Transfer Station,Ramek,Isham Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_hold,Isham Transfer Station,Ramek,"Isham Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_land_1,Isham Transfer Station,Ramek,Isham Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_land_2,Isham Transfer Station,Ramek,Isham Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_launch_1,Isham Transfer Station,Ramek,Isham Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_launch_2,Isham Transfer Station,Ramek,Isham Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_freighter_hold,Isham Transfer Station,Ramek,Isham Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_freighter_berth_1,Isham Transfer Station,Ramek,Isham Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_isham_freighter_berth_2,Isham Transfer Station,Ramek,Isham Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_callsign,Janus Transfer Station,Janek,Janus Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_approach,Janus Transfer Station,Janek,Janus Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_hold,Janus Transfer Station,Janek,"Janus Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_land_1,Janus Transfer Station,Janek,Janus Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_land_2,Janus Transfer Station,Janek,Janus Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_launch_1,Janus Transfer Station,Janek,Janus Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_launch_2,Janus Transfer Station,Janek,Janus Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_freighter_hold,Janus Transfer Station,Janek,Janus Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_freighter_berth_1,Janus Transfer Station,Janek,Janus Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_janus_freighter_berth_2,Janus Transfer Station,Janek,Janus Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_callsign,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_approach,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_hold,Jarnell Transfer Station,Jarnell,"Jarnell Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_land_1,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_land_2,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_launch_1,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_launch_2,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_freighter_hold,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_freighter_berth_1,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_jarnell_freighter_berth_2,Jarnell Transfer Station,Jarnell,Jarnell Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_callsign,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_approach,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_hold,Kolchev Transfer Station,Kolchev,"Kolchev Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_land_1,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_land_2,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_launch_1,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_launch_2,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_freighter_hold,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_freighter_berth_1,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_kolchev_freighter_berth_2,Kolchev Transfer Station,Kolchev,Kolchev Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_callsign,Korius Transfer Station,Adantar,Korius Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_approach,Korius Transfer Station,Adantar,Korius Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_hold,Korius Transfer Station,Adantar,"Korius Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_land_1,Korius Transfer Station,Adantar,Korius Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_land_2,Korius Transfer Station,Adantar,Korius Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_launch_1,Korius Transfer Station,Adantar,Korius Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_launch_2,Korius Transfer Station,Adantar,Korius Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_freighter_hold,Korius Transfer Station,Adantar,Korius Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_freighter_berth_1,Korius Transfer Station,Adantar,Korius Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_korius_freighter_berth_2,Korius Transfer Station,Adantar,Korius Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_callsign,Loris Transfer Station,Loris,Loris Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_approach,Loris Transfer Station,Loris,Loris Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_hold,Loris Transfer Station,Loris,"Loris Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_land_1,Loris Transfer Station,Loris,Loris Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_land_2,Loris Transfer Station,Loris,Loris Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_launch_1,Loris Transfer Station,Loris,Loris Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_launch_2,Loris Transfer Station,Loris,Loris Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_freighter_hold,Loris Transfer Station,Loris,Loris Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_freighter_berth_1,Loris Transfer Station,Loris,Loris Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_loris_freighter_berth_2,Loris Transfer Station,Loris,Loris Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_callsign,Marak Transfer Station,Marak,Marak Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_approach,Marak Transfer Station,Marak,Marak Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_hold,Marak Transfer Station,Marak,"Marak Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_land_1,Marak Transfer Station,Marak,Marak Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_land_2,Marak Transfer Station,Marak,Marak Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_launch_1,Marak Transfer Station,Marak,Marak Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_launch_2,Marak Transfer Station,Marak,Marak Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_freighter_hold,Marak Transfer Station,Marak,Marak Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_freighter_berth_1,Marak Transfer Station,Marak,Marak Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_marak_freighter_berth_2,Marak Transfer Station,Marak,Marak Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_callsign,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_approach,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_hold,Nephrys Transfer Station,Nergal,"Nephrys Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_land_1,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_land_2,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_launch_1,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_launch_2,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_freighter_hold,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_freighter_berth_1,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_nephrys_freighter_berth_2,Nephrys Transfer Station,Nergal,Nephrys Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_callsign,Ostara Transfer Station,Aram,Ostara Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_approach,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_hold,Ostara Transfer Station,Aram,"Ostara Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_land_1,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_land_2,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_launch_1,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_launch_2,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_freighter_hold,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_freighter_berth_1,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_ostara_freighter_berth_2,Ostara Transfer Station,Aram,Ostara Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_callsign,Paragon Transfer Station,Paragon,Paragon Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_approach,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_hold,Paragon Transfer Station,Paragon,"Paragon Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_land_1,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_land_2,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_launch_1,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_launch_2,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_freighter_hold,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_freighter_berth_1,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_paragon_freighter_berth_2,Paragon Transfer Station,Paragon,Paragon Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_callsign,Radix Transfer Station,Radix,Radix Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_approach,Radix Transfer Station,Radix,Radix Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_hold,Radix Transfer Station,Radix,"Radix Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_land_1,Radix Transfer Station,Radix,Radix Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_land_2,Radix Transfer Station,Radix,Radix Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_launch_1,Radix Transfer Station,Radix,Radix Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_launch_2,Radix Transfer Station,Radix,Radix Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_freighter_hold,Radix Transfer Station,Radix,Radix Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_freighter_berth_1,Radix Transfer Station,Radix,Radix Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_radix_freighter_berth_2,Radix Transfer Station,Radix,Radix Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_callsign,Renser Transfer Station,Renser,Renser Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_approach,Renser Transfer Station,Renser,Renser Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_hold,Renser Transfer Station,Renser,"Renser Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_land_1,Renser Transfer Station,Renser,Renser Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_land_2,Renser Transfer Station,Renser,Renser Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_launch_1,Renser Transfer Station,Renser,Renser Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_launch_2,Renser Transfer Station,Renser,Renser Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_freighter_hold,Renser Transfer Station,Renser,Renser Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_freighter_berth_1,Renser Transfer Station,Renser,Renser Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_renser_freighter_berth_2,Renser Transfer Station,Renser,Renser Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_callsign,Silessia Transfer Station,Silessia,Silessia Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_approach,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_hold,Silessia Transfer Station,Silessia,"Silessia Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_land_1,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_land_2,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_launch_1,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_launch_2,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_freighter_hold,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_freighter_berth_1,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_silessia_freighter_berth_2,Silessia Transfer Station,Silessia,Silessia Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_callsign,Trellis Docks,Trellis,Trellis Docks Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_approach,Trellis Docks,Trellis,Trellis Docks Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_hold,Trellis Docks,Trellis,"Trellis Docks Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_land_1,Trellis Docks,Trellis,Trellis Docks Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_land_2,Trellis Docks,Trellis,Trellis Docks Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_launch_1,Trellis Docks,Trellis,Trellis Docks Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_launch_2,Trellis Docks,Trellis,Trellis Docks Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_freighter_hold,Trellis Docks,Trellis,Trellis Docks Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_freighter_berth_1,Trellis Docks,Trellis,Trellis Docks Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_solus_freighter_berth_2,Trellis Docks,Trellis,Trellis Docks Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_callsign,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_approach,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_hold,Tarsus Transfer Station,Tarsus,"Tarsus Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_land_1,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_land_2,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_launch_1,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_launch_2,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_freighter_hold,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_freighter_berth_1,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_tarsus_freighter_berth_2,Tarsus Transfer Station,Tarsus,Tarsus Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_callsign,Thralis Transfer Station,Thrale,Thralis Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_approach,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_hold,Thralis Transfer Station,Thrale,"Thralis Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_land_1,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_land_2,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_launch_1,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_launch_2,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_freighter_hold,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_freighter_berth_1,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_thralis_freighter_berth_2,Thralis Transfer Station,Thrale,Thralis Transfer Station Control. Proceed to exterior berth two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_callsign,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_approach,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Roger your approach.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_hold,Trocanther Transfer Station,Volante,"Trocanther Transfer Station Control. Hold position, awaiting recovery clearance.",
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_land_1,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Cleared to land on Docking Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_land_2,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Cleared to land on Docking Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_launch_1,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Cleared for launch from Launch Bay One.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_launch_2,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Cleared for launch from Launch Bay Two.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_freighter_hold,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Hold outside the flight deck approaches. Stand by for exterior berth assignment.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_freighter_berth_1,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Proceed to exterior berth one.,
+ArtSource/Audio/TransferStationRadio.csv,transfer_trocanther_freighter_berth_2,Trocanther Transfer Station,Volante,Trocanther Transfer Station Control. Proceed to exterior berth two.,
+dynamic_jobs.json,ConvoyScreen,Agent,Convoy Screen,Three transports are waiting for a departure slot. Stay airborne and keep them alive until clearance.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Patrol,Agent,Chapter 3 Patrol,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Intercept,Agent,Chapter 3 Intercept,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Defend,Agent,Chapter 3 Defend,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Escort,Agent,Chapter 3 Escort,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Sweep,Agent,Chapter 3 Sweep,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter3Recon,Agent,Chapter 3 Recon,Repeatable Hegemony support duty for chapter 3. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Patrol,Agent,Chapter 4 Patrol,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Intercept,Agent,Chapter 4 Intercept,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Defend,Agent,Chapter 4 Defend,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Escort,Agent,Chapter 4 Escort,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Sweep,Agent,Chapter 4 Sweep,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter4Recon,Agent,Chapter 4 Recon,Repeatable Hegemony support duty for chapter 4. Support the local front without replacing the authored story assignment.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Patrol,Agent,Chapter 5 Patrol,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Intercept,Agent,Chapter 5 Intercept,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Defend,Agent,Chapter 5 Defend,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Escort,Agent,Chapter 5 Escort,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Sweep,Agent,Chapter 5 Sweep,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,MarakanChapter5Recon,Agent,Chapter 5 Recon,Repeatable Hegemony support duty for chapter 5. Counter the Zolon threat and preserve recovery lanes.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch2RelayCalibration,Agent,Solus / Relay calibration,Meridian relief flights need a reliable approach. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch2RelayRepair,Agent,Solus / Broken Circuit,"A communications satellite has gone dark. Relief flights are crossing Meridian without a traffic picture. Reset the relay remotely, confirm the return signal and bring the link report home.",Review against existing briefings
+dynamic_jobs.json,AllianceWatch2SupplyEscort,Agent,Solus / Last Mile,The Meridian relief depot is running short of field supplies. Keep the courier alive and stay close during transfer. Every crate delivered before the relief window closes counts.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch2SignalTrace,Agent,Solus / Signal triangulation,Meridian relief flights need a reliable approach. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch3RelayCalibration,Agent,Borova / Relay calibration,Convoys crossing Borova have lost their navigation fixes. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch3SignalTrace,Agent,Borova / Signal triangulation,Convoys crossing Borova have lost their navigation fixes. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch4RelayCalibration,Agent,Jarnell / Relay calibration,Fleet Command at Adonis is moving reinforcements under radio silence. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch4SignalTrace,Agent,Jarnell / Signal triangulation,Fleet Command at Adonis is moving reinforcements under radio silence. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch5RelayCalibration,Agent,Jarnell / Relay calibration,The fleet at Adonis needs a clear route through the Zolon interference. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,AllianceWatch5SignalTrace,Agent,Jarnell / Signal triangulation,The fleet at Adonis needs a clear route through the Zolon interference. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign3RelayCalibration,Agent,Chapter 3 / Relay calibration,Hegemony patrols need an independent warning line. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign3SignalTrace,Agent,Chapter 3 / Signal triangulation,Hegemony patrols need an independent warning line. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign4RelayCalibration,Agent,Chapter 4 / Relay calibration,Our detachments have lost contact with the forward pickets. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign4SignalTrace,Agent,Chapter 4 / Signal triangulation,Our detachments have lost contact with the forward pickets. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign5RelayCalibration,Agent,Chapter 5 / Relay calibration,Zolon interference has cut the Hegemony recovery corridor. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,MarakanCampaign5SignalTrace,Agent,Chapter 5 / Signal triangulation,Zolon interference has cut the Hegemony recovery corridor. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,DantariWatch2RelayCalibration,Agent,Solus / Relay calibration,Relief crews in Solus are flying without dependable beacon coverage. Hold within 1 km of each of three relays for five continuous seconds. Bring the calibration log home.,Review against existing briefings
+dynamic_jobs.json,DantariWatch2SignalTrace,Agent,Solus / Signal triangulation,Relief crews in Solus are flying without dependable beacon coverage. Take two bearings within 1 km of the fixes. Close to 500 m of the transmitter and return with its coordinates.,Review against existing briefings
+dynamic_jobs.json,Salvage,Agent,Black box recovery,A wreck is transmitting a weak locator signal. Salvage its flight recorder and bring it back for analysis.,Review against existing briefings
+dynamic_jobs.json,Bounty,Agent,Outstanding warrant,An armed raider has been traced to the outbound lane. The warrant pays only for a confirmed kill by your ship.,Review against existing briefings
+dynamic_jobs.json,MarakanSalvage,Agent,Black box recovery,A wreck is transmitting a weak locator signal. Salvage its flight recorder and bring it back for analysis.,Review against existing briefings
+dynamic_jobs.json,MarakanBounty,Agent,Outstanding warrant,An armed raider has been traced to the outbound lane. The warrant pays only for a confirmed kill by your ship.,Review against existing briefings
+dynamic_jobs.json,DantariSalvage,Agent,Black box recovery,A wreck is transmitting a weak locator signal. Salvage its flight recorder and bring it back for analysis.,Review against existing briefings
+dynamic_jobs.json,DantariBounty,Agent,Outstanding warrant,An armed raider has been traced to the outbound lane. The warrant pays only for a confirmed kill by your ship.,Review against existing briefings
+dynamic_jobs.json,CommsSatelliteRepair,Agent,Communications Satellite Repair,Local traffic has lost its communications relay. Ships are entering the sector without clearance. Restore contact before the next arrivals.,Review against existing briefings
+dynamic_jobs.json,MarakanCommsSatelliteRepair,Agent,Communications Satellite Repair,Local traffic has lost its communications relay. Ships are entering the sector without clearance. Restore contact before the next arrivals.,Review against existing briefings
+dynamic_jobs.json,DantariCommsSatelliteRepair,Agent,Communications Satellite Repair,Local traffic has lost its communications relay. Ships are entering the sector without clearance. Restore contact before the next arrivals.,Review against existing briefings
+dynamic_jobs.json,PolicePatrol,Agent,Four Corners,Merchant crews report raiders shadowing inbound traffic. Sweep all four patrol points and clear the approach before returning to dispatch.,Review against existing briefings
+dynamic_jobs.json,PoliceIntercept,Agent,Distress on the Approach,Traffic control confirms an armed raid on the Farcaster lane. Intercept the hostile flight. Civilian traffic is not a target.,Review against existing briefings
+dynamic_jobs.json,PoliceWarrant,Agent,The Gate Collector,An outlaw is extorting passage fees at gunpoint. The warrant covers the marked ship alone. Dispatch requires a confirmed kill by your ship.,Review against existing briefings
+dynamic_jobs.json,CustomsTrace,Agent,False Manifest,Smugglers are broadcasting forged clearances. Take two bearings within 1 km of the fixes and approach within 500 m of the transmitter. Bring the coordinates back to customs.,Review against existing briefings
+dynamic_jobs.json,CustomsEscort,Agent,Chain of Custody,A customs transport is moving seized cargo to the rendezvous. Keep the transport alive and defeat the raiders trying to reclaim the shipment.,Review against existing briefings
+dynamic_jobs.json,CustomsRecovery,Agent,Silent Witness,A transport carrying undeclared cargo broke up near the gate. Recover its flight recorder in a shuttle and return it to investigators.,Review against existing briefings
+dynamic_jobs.json,CustomsTrafficStop,Agent,Traffic Stop,Fly a Police Zodiac. Target inbound transports within 1.5 km for a three-second cargo scan. Pursue the cipher relay smuggler and hold a powered lock within 500 m for four seconds before it escapes. Protect all three crews. Weapons hold. Return for debrief.,Review against existing briefings

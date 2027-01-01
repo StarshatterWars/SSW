@@ -12,6 +12,8 @@ namespace PlanetFront
         double Humidity = 0.;
         double Cloud = 0.;
         double Spiral = 0.;
+        double PressureDelta=0.; // hPa equivalent at Earth reference pressure
+        double Condensate=0.;
         FVector Parcel = FVector::ZeroVector;
         FVector WesterlyParcel = FVector::ZeroVector;
         double WesterlyWeight = 0.;
@@ -133,6 +135,7 @@ namespace PlanetFront
             const double Eye=FMath::SmoothStep(.028,.085,R);
             const double Core=1.-FMath::SmoothStep(.12,.29,R);
             const double Rain=Force*Eye*FMath::Clamp(.10+.91*Core+.60*Bands+1.35*Noise,0.,1.);
+            Out.PressureDelta-=18.*Force*Core;
             Out.Spiral=FMath::Max(Out.Spiral,Rain);
             Out.Cloud=FMath::Lerp(Out.Cloud,Out.Cloud*Eye,Force);
             Out.Strength=FMath::Max(Out.Strength, Rain);
@@ -190,6 +193,13 @@ namespace PlanetFront
             FMath::Lerp(Waves(Out.Parcel),Waves(Out.WesterlyParcel),Air.Westerlies);
         const double Bend=Field.X,Lift=Field.Y,Ridge=Field.Z;
         Out.Humidity = FMath::Clamp(Moisture + .10*(1.-Daylight) + .12*Ridge + .08*Bend, 0., 1.);
+        // The moving pressure wave and its tangential gradient use the same phase.
+        // A local minimum gives convergence. Project to avoid any radial wind.
+        const double Theta=4.*High.X+3.*High.Y+Drift;
+        const FVector Gradient=FVector::VectorPlaneProject(
+            Backtrack(66.).UnrotateVector(FVector(4.,3.,0.)),Point);
+        Out.PressureDelta=7.*Wave-10.*Ridge;
+        Wind-=Gradient*(FMath::Cos(Theta)*FMath::Min(2.,4000000./Radius));
         const double Fuel = bDust ? 1.-Out.Humidity : Out.Humidity;
         Out.Strength = Ridge * (.38 + .62*Lift) * FMath::Clamp(.24 + Fuel, 0., 1.);
         Out.Cloud = FMath::Clamp(.36*Out.Humidity + .22*Lift + .64*Out.Strength, 0., 1.);

@@ -52,12 +52,15 @@ public:
         double Radius, Time, Rate, Humidity, Celsius, Declination;
         FVector Sun;
         bool bDust;
+        double DatumHpa=1013.25, Gravity=9.80665, GasConstant=287.05;
+        double SourceCelsius=15.;
     };
     static PlanetFront::FSample ForecastAt(const FForcing& Input, FVector Point,
         double Elevation = 0., const PlanetFront::FSystems* Prepared = nullptr);
     // Wind components are local north, up, east in metres per second.
     void ApplyForecast(const PlanetFront::FSample& Sample, bool bDust);
     double FrontStrength() const { return Strength; }
+    double PressureOffset() const { return PressureDelta; }
     double CloudCover() const { return Cover; }
     double CirrusCover() const { return Cirrus; }
     double RelativeHumidity() const { return Moisture; }
@@ -76,6 +79,7 @@ public:
 	void              SetChance(int n, double c);
 
 private:
+    double PressureDelta=0.;
     double Strength = -1., Cover = 0., Cirrus = 0., Moisture = 0.;
     FVector GroundWind = FVector::ZeroVector;
     FVector UpperWind = FVector::ZeroVector;

@@ -64,7 +64,7 @@ def collect(root, port=17881):
         if len(row) == 12:
             row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
-        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Campaigns","Missions","Aircrew")}
+        ("Systems","Planets","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Campaigns","Missions","Aircrew")}
     try:
         packet["snapshot"]["roster"]["Freight"] = active_freight(http, base, request.headers, roster.get("worldId"))
     except (OSError, ValueError, TypeError, KeyError, AttributeError):

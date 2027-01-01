@@ -144,7 +144,8 @@
     "JackalSWACS": "JackalSWACS",
     "ZodiacAmbulance": "ZodiacAmbulance",
     "JackalAmbulance": "JackalAmbulance",
-    "ZodiacCargo": "ZodiacCargo"
+    "ZodiacCargo": "ZodiacCargo",
+    "ZodiacPolice": "ZodiacPolice"
   },
   "facilityProfiles": {
     "Adonis_Orbital_Concentrator": "Refinery",

@@ -550,14 +550,14 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             }
             auto& recap=frame["catchUp"]=json::array();
             for(const auto& leg:order){
-                const auto id=leg.get<std::string>();
-                const auto title=titles.value(id,id);
-                if(!done.contains(id)){
-                    const Seconds start=plan.at("times").at(id).get<Seconds>();
-                    frame["nextStory"]={{"missionId",id},{"title",title},{"startSeconds",start},
+                const auto legId=leg.get<std::string>();
+                const auto title=titles.value(legId,legId);
+                if(!done.contains(legId)){
+                    const Seconds start=plan.at("times").at(legId).get<Seconds>();
+                    frame["nextStory"]={{"missionId",legId},{"title",title},{"startSeconds",start},
                         {"timeReached",storyTime>=start},{"inFlight",meta.contains("sortie")}};
-                    frame["nextStory"].update(sets::gate(id,meta));
-                    if(highland && id=="2204"){
+                    frame["nextStory"].update(sets::gate(legId,meta));
+                    if(highland && legId=="2204"){
                         frame["nextStory"]["operation"]="Break the Blockade";
                         frame["nextStory"]["objectives"]=objectiveNames;
                         frame["nextStory"]["completedObjectives"]=cleared;
@@ -565,7 +565,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                     }
                     break;
                 }
-                if(done.at(id)==true && std::find(personal.begin(),personal.end(),id)==personal.end())recap.push_back(title);
+                if(done.at(legId)==true && std::find(personal.begin(),personal.end(),legId)==personal.end())recap.push_back(title);
             }
         }
         const auto next=frame.value("nextStory",json::object());
@@ -615,7 +615,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         command["actor"]=pilot;
         command["id"]=json::array({pilot,label(command,"id")}).dump();
         json result;
-        try { result=run->world.execute(command,&universe_,instant); }
+        try { result=run->world.execute(command,&universe_,static_cast<double>(instant)); }
         catch (const std::exception&) { throw Error{409,"Campaign claim conflict"}; }
         run->dirty=true;
         run->save();
@@ -686,18 +686,18 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if(input.contains("outcome") && (op!="complete" || !branches.contains(canonical)))
             throw Error{400,"Unexpected campaign result"};
         for(auto leg=order.begin();leg!=order.end();++leg){
-            const auto id=leg->get<std::string>();
-            if(done.contains(id))continue;
-            if(id!=canonical && !done.contains(canonical) &&
+            const auto legId=leg->get<std::string>();
+            if(done.contains(legId))continue;
+            if(legId!=canonical && !done.contains(canonical) &&
                std::find(order.begin(),order.end(),canonical)!=order.end())
                 throw Error{409,"Complete the preceding story mission first"};
-            if(id==canonical){
+            if(legId==canonical){
                 auto next=leg+1;
-                if(op=="complete" && branches.contains(id)){
+                if(op=="complete" && branches.contains(legId)){
                     if(!meta.contains("sortie"))throw Error{409,"A branch requires a live sortie"};
                     if(!input.contains("outcome"))throw Error{400,"Campaign result required"};
                     outcome=label(input,"outcome");
-                    const auto& routes=branches.at(id);
+                    const auto& routes=branches.at(legId);
                     if(!routes.contains(outcome))throw Error{400,"Unknown campaign result"};
                     const auto target=std::find(next,order.end(),routes.at(outcome));
                     if(target==order.end())throw Error{409,"Invalid forward story branch"};

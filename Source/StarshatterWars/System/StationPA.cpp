@@ -1,4 +1,5 @@
 #include "StationPA.h"
+#include "Misc/PackageName.h"
 #include "AudioRouting.h"
 #include "Components/AudioComponent.h"
 #include "DragonShipActor.h"
@@ -12,6 +13,18 @@
 #include "TimerManager.h"
 #include "UObject/SoftObjectPath.h"
 
+bool FStationPA::HasSharedCalls()
+{
+    static const bool Complete = []()
+    {
+        for (int32 I=1;I<=9;++I)
+            if (!FPackageName::DoesPackageExist(FString::Printf(TEXT("/Game/Audio/Announcements/Carrier/Routine_%02d"),I)))
+                return false;
+        return true;
+    }();
+    return Complete;
+}
+
 void FStationPA::Update(TSharedPtr<FStationPA>& Current, UWorld& World, Ship* Host,
     bool bGround, bool bWalking, bool bBriefing)
 {
@@ -19,14 +32,16 @@ void FStationPA::Update(TSharedPtr<FStationPA>& Current, UWorld& World, Ship* Ho
     if (Host && !World.IsNetMode(NM_DedicatedServer) && World.bAllowAudioPlayback)
     {
         if (bGround && bWalking) Setting = TEXT("GroundBase");
-        else if (!bGround && FCStringAnsi::Stricmp(Host->GetObserverName(),"Archon") != 0)
+        else if (!bGround && bWalking && Host->GetClassification()==CLASSIFICATION::CARRIER &&
+            (FCStringAnsi::Stricmp(Host->GetObserverName(),"Archon") != 0 || HasSharedCalls()))
         {
-            if (Cast<ADragonShipActor>(Host->GetNativePresentation()) ||
-                FCStringAnsi::Stricmp(Host->GetObserverName(),"Manticore") == 0)
-                Setting = TEXT("Manticore");
-            else if (bWalking && Cast<AOrionShipActor>(Host->GetNativePresentation()))
-                Setting = TEXT("Orion");
+            const FString Hull = UTF8_TO_TCHAR(Host->GetObserverName());
+            if (Hull.Equals(TEXT("Orion"),ESearchCase::IgnoreCase)) Setting = TEXT("Orion");
+            else if (Hull.Equals(TEXT("Manticore"),ESearchCase::IgnoreCase)) Setting = TEXT("Manticore");
+            else Setting = TEXT("Carrier");
         }
+        else if (!bGround && FCStringAnsi::Stricmp(Host->GetObserverName(),"Manticore")==0)
+            Setting = TEXT("Manticore");
     }
     Sim* Simulation = Sim::GetSim();
     if (Setting.IsNone() || !Simulation) { Current.Reset(); return; }
@@ -54,6 +69,18 @@ void FStationPA::Start(UWorld& World, Sim& Simulation, Ship& Carrier, FName Sett
     HostIdentity = &Carrier;
     SettingId = Setting;
     Bank = Setting.ToString();
+    if (Bank != TEXT("GroundBase"))
+    {
+        const FString HostName=FString(UTF8_TO_TCHAR(Carrier.GetObserverName())).ToLower();
+        for (TCHAR Letter : HostName)
+            CarrierKey.AppendChar(FChar::IsAlnum(Letter) ? Letter : TEXT('_'));
+    }
+    if (Bank == TEXT("Carrier"))
+    {
+        Load(TEXT("OrionBed"),true);
+        Schedule(14.f);
+        return;
+    }
     if (Bank != TEXT("GroundBase"))
         TransferHandle = Simulation.OnShipTransferred.AddSP(AsShared(), &FStationPA::Transfer);
     Load(Bank+TEXT("Bed"),true);
@@ -117,15 +144,37 @@ void FStationPA::Speak()
         if (Order.Last()==Last) Order.Swap(0,8);
     }
     Last=Order.Pop(EAllowShrinking::No);
+    if (Bank == TEXT("Carrier") || (Bank != TEXT("GroundBase") && HasSharedCalls()))
+    {
+        const bool School = CarrierKey==TEXT("mentor") || CarrierKey==TEXT("varkesh");
+        const FString Body = FString::Printf(TEXT("%s_%02d"), School ? TEXT("School") : TEXT("Routine"), Last);
+        if (FPackageName::DoesPackageExist(TEXT("/Game/Audio/Announcements/Carrier/")+Body))
+        {
+            if (!CarrierKey.IsEmpty() && FPackageName::DoesPackageExist(TEXT("/Game/Audio/Vox/Pilots/10/")+CarrierKey))
+            {
+                Pending.Add(Body);
+                Load(TEXT("Name"),false);
+            }
+            else Load(Body,false);
+        }
+        else Load(Last%2 ? TEXT("Shared02") : TEXT("Shared04"),false);
+        return;
+    }
     Load(FString::Printf(TEXT("Routine_%02d"),Last),false);
 }
 
 void FStationPA::Load(const FString& Cue, bool bBed)
 {
-    const FSoftObjectPath Asset(FString::Printf(TEXT("/Game/Audio/Announcements/%s/%s.%s"),*Bank,*Cue,*Cue));
+    const bool Shared = Bank == TEXT("Carrier") && (bBed || Cue.StartsWith(TEXT("Shared")));
+    const FString Clip = Shared && !bBed ? TEXT("Routine_")+Cue.Right(2) : Cue;
+    const bool Common = !bBed && !Shared && Bank != TEXT("GroundBase") &&
+        (Cue.StartsWith(TEXT("School_")) || (Cue.StartsWith(TEXT("Routine_")) && HasSharedCalls()));
+    const FSoftObjectPath Asset(Cue==TEXT("Name")
+        ? FString::Printf(TEXT("/Game/Audio/Vox/Pilots/10/%s.%s"),*CarrierKey,*CarrierKey)
+        : FString::Printf(TEXT("/Game/Audio/Announcements/%s/%s.%s"),Shared ? TEXT("Orion") : Common ? TEXT("Carrier") : *Bank,*Clip,*Clip));
     const uint32 Ticket = VoiceGeneration;
     Asset.LoadAsync(FLoadSoftObjectPathAsyncDelegate::CreateSPLambda(AsShared(),
-        [this,Ticket,bBed](const FSoftObjectPath& Path, UObject* Object)
+        [this,Ticket,bBed,bName=Cue==TEXT("Name")](const FSoftObjectPath& Path, UObject* Object)
         {
             if (!Context.IsValid() || (!bBed && Ticket!=VoiceGeneration)) return;
             USoundBase* Sound = Cast<USoundBase>(Object);
@@ -136,6 +185,7 @@ void FStationPA::Load(const FString& Cue, bool bBed)
             else
             {
                 Voice = Audio;
+                if (!Audio && bName) Pending.Reset();
                 Schedule(Pending.IsEmpty() ? FMath::FRandRange(54.f,80.f) : (Sound ? Sound->GetDuration()+.25f : .25f));
             }
             UE_LOG(LogTemp,Display,TEXT("[StationPA] %s %s"),Audio ? TEXT("Playing") : TEXT("Unavailable"),*Path.ToString());

@@ -60,6 +60,18 @@ struct LocalAuthority {
 #endif
 #endif
 namespace {
+std::string service_environment(const char* name) {
+#ifdef _WIN32
+    char* data=nullptr;
+    std::size_t size=0;
+    if(_dupenv_s(&data,&size,name)!=0) throw std::runtime_error("Environment read failed");
+    const std::unique_ptr<char,decltype(&std::free)> holder(data,&std::free);
+    return holder ? holder.get() : "";
+#else
+    const char* value=std::getenv(name);
+    return value ? value : "";
+#endif
+}
 using clock_type=std::chrono::steady_clock;
 ssw::json projection_patch(const ssw::json& before,const ssw::json& after)
 {
@@ -116,7 +128,7 @@ int run(int argc,char** argv){
 #endif
         const auto checkpoint=state_directory/"economy.json";
         ssw::World world(ssw::Catalog::load(data));
-        if(std::getenv("SSW_NPC_REPORTING")) world.enable_reporting();
+        if(!service_environment("SSW_NPC_REPORTING").empty()) world.enable_reporting();
         const ssw::Universe universe(data/"Galaxy/galaxy.json",world.catalog());
         // Capture clean seed data before restoring any Freeverse inventories or traffic.
         ssw::TimelineRegistry campaigns(state_directory/"campaigns",world.catalog(),universe,token);
@@ -375,8 +387,8 @@ int run(int argc,char** argv){
                 for(const auto& site:definitions.at("production").at(group)){
                     std::set<std::string> available;
                     available.insert(site.at("Recipe").get<std::string>());
-                    for(const auto& key:{"AdditionalRecipes","AutomatedRecipes"})
-                        for(const auto& id:site.at(key))available.insert(id.get<std::string>());
+                    for(const auto& recipeField:{"AdditionalRecipes","AutomatedRecipes"})
+                        for(const auto& id:site.at(recipeField))available.insert(id.get<std::string>());
                     available.erase("");
                     available.erase("None");
                     productionRows.push_back({site.at("Facility"),site.contains("System")?"Facility":"Profile",
@@ -454,8 +466,8 @@ int run(int argc,char** argv){
                 trainingRows.push_back({++level,seconds});
         }
 
-        const char* moderation=std::getenv("SSW_MODERATION_KEY");
-        const std::string moderation_key=moderation?moderation:"";
+        const auto moderation_key=service_environment("SSW_MODERATION_KEY");
+
         http.Post("/v1/ops/moderate",[&](const httplib::Request& req,httplib::Response& res){
             if(req.remote_addr!="127.0.0.1" || moderation_key.size()<48 ||
                req.get_header_value("X-SSW-Moderation")!=moderation_key ||

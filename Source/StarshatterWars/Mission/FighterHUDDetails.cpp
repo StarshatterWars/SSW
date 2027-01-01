@@ -40,6 +40,7 @@
 #include "SSWRuntimeSubsystem.h"
 #include "HyperPlanetClimate.h"
 #include "AirfieldATIS.h"
+#include "RadioVox.h"
 #include "Terrain.h"
 #include "TerrainRegion.h"
 #include "StarSystem.h"
@@ -1787,7 +1788,7 @@ void SFighterHUDDetails::BuildRadioRows(TArray<FString>& Labels, TArray<int32>& 
         Enabled.Add(P->IsDropship());
         if (P->GetRegion() && P->GetRegion()->GetTerrain())
         {
-            Labels.Add(TEXT("Airfield ATIS"));
+            Labels.Add(TEXT("Request ATIS"));
             Commands.Add(10003);
             Enabled.Add(ReportStation(*P)!=nullptr);
         }
@@ -1826,10 +1827,25 @@ void SFighterHUDDetails::RadioSelect(int32 Number)
         auto* Station=ReportStation(*P);
         if (!Station) return;
         auto* Model=P->GetRegion()->GetTerrain();
-        AirfieldReport=AirfieldATIS::Observe(*Model,Station->GetLocation());
+        FString Runway;
+        for(int32 D=0;D<Station->NumFlightDecks();++D)
+        {
+            auto* Deck=Station->GetFlightDeck(D);
+            if(Deck && Deck->IsRecoveryDeck())
+            {
+                Runway=UTF8_TO_TCHAR(Deck->GetName());
+                break;
+            }
+        }
+        TArray<FString> Clips;
+        AirfieldReport=AirfieldATIS::Observe(*Model,Station->GetLocation(),Runway,&Clips,UTF8_TO_TCHAR(Station->GetName()));
         AirfieldReport.Insert(FString(UTF8_TO_TCHAR(Station->GetName())),0);
-        if (auto* Deck=Station->GetFlightDeck())
-            AirfieldReport.Insert(FString(UTF8_TO_TCHAR(Deck->GetName())),1);
+        // Never transmit a partial pressure or runway instruction during the recording rollout.
+        auto Voice=MakeUnique<RadioVox>(0,"ATIS","");
+        bool Complete=!Clips.IsEmpty();
+        for(const FString& Clip:Clips)
+            if(!Voice->AddPhrase(TCHAR_TO_UTF8(*Clip))) { Complete=false; break; }
+        if(Complete && Voice->Start()) (void)Voice.Release();
         RadioHistory.Add(RadioPage);
         RadioPage=9;
         return;

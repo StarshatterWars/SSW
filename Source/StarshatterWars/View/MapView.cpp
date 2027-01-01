@@ -13,6 +13,8 @@
 
 #include "MapView.h"
 #include "ContactImages.h"
+#include "../Actors/ContactRoleBadge.h"
+#include "Engine/Texture2D.h"
 #include "ShipDesignRegistry.h"
 #include "Engine/Texture2D.h"
 
@@ -3535,6 +3537,7 @@ bool MapView::DrawMapContact(const FShipDesign& Design, int32 Facing, const FVec
         {
             // The authored sprite already includes this heading.
             DrawTextureRect(Point.X-16,Point.Y-16,Point.X+16,Point.Y+16,Original,Tint,0.f);
+            ContactRoleBadge::Draw(Design.ShipName,Point.X+16,Point.Y+16,2,[this](int32 L,int32 T,int32 R,int32 B,FColor C){ FillRect(L,T,R,B,C); });
             return true;
         }
     }
@@ -3543,5 +3546,6 @@ bool MapView::DrawMapContact(const FShipDesign& Design, int32 Facing, const FVec
     if (!Texture.IsValid()) Texture = ContactImages::Load(Path);
     if (!Texture.IsValid()) return false;
     DrawTextureRect(Point.X-16,Point.Y-16,Point.X+16,Point.Y+16,Texture.Get(),Tint, (Facing-2) * (PI/4.f));
+    ContactRoleBadge::Draw(Design.ShipName,Point.X+16,Point.Y+16,2,[this](int32 L,int32 T,int32 R,int32 B,FColor C){ FillRect(L,T,R,B,C); });
     return true;
 }

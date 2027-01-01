@@ -19,7 +19,7 @@ struct FOrbitalWeatherView
     TWeakObjectPtr<UTexture2D> Texture;
     TFuture<TArray<uint8>> Pending;
     FString Requested, Displayed, SeasonBody;
-    double SeasonTime = 0., Declination = 0.;
+    double SeasonTime = 0., Declination = 0., OrbitalDelta=0.;
     double RequestedAt = 0., DisplayedAt = 0.;
 };
 
@@ -67,7 +67,7 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
         const auto Data = UHyperClimateLibrary::GetPlanetSurvey(SystemName,Name);
         using E = EPlanetSurveyClass;
         const bool bMoon=Body->GetType()==Orbital::MOON;
-        const bool bWeather=!bMoon && (Data.Classification==E::M || Data.Classification==E::L ||
+        const bool bWeather=Data.DatumHpa>0. && !bMoon && (Data.Classification==E::M || Data.Classification==E::L ||
             Data.Classification==E::H || Data.Classification==E::K || (Data.Classification==E::P && Data.MeanHumidity>.1));
         FString Mask;
         if (Env && bMoon)
@@ -132,7 +132,9 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     {
         State.SeasonBody=Key;
         State.SeasonTime=Now;
-        State.Declination=HyperPlanetClimate::SolarYear(Target,Now).Declination;
+        const auto Year=HyperPlanetClimate::SolarYear(Target,Now);
+        State.Declination=Year.Declination;
+        State.OrbitalDelta=Survey.Response*Survey.EquilibriumK*(FMath::Sqrt(FMath::Sqrt(Year.FluxRatio))-1.);
     }
     const double Declination=State.Declination;
     const double Longitude=FMath::Atan2(Equatorial.Y,Equatorial.X)-Spin;
@@ -174,11 +176,12 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
         State.Requested=Key;
         State.RequestedAt=Now;
         const OrbitalWeather::FInput Input{FCrc::StrCrc32(*Key),Target->Radius(),Now,
-            Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius,
-            Declination,BodySun,Survey.Classification==EPlanetSurveyClass::H};
-        State.Pending=Async(EAsyncExecution::ThreadPool,[Input,bClouds]()
+            Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius+State.OrbitalDelta,
+            Declination,BodySun,Survey.Classification==EPlanetSurveyClass::H,
+            Survey.DatumHpa,Survey.GravityMps2,Survey.SpecificGasConstant,Survey.MeanCelsius};
+        State.Pending=Async(EAsyncExecution::ThreadPool,[Input,bClouds,Response=Survey.Response,EquilibriumK=Survey.EquilibriumK]()
         {
-            if (bClouds) return OrbitalWeather::Raster(Input);
+            if (bClouds) return OrbitalWeather::Raster(Input,Response,EquilibriumK);
             TArray<uint8> Clear;
             Clear.SetNumZeroed(OrbitalWeather::Width*OrbitalWeather::Height*4);
             return Clear;

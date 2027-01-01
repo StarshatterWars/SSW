@@ -51,7 +51,7 @@ bool TerrainRegion::ForecastAtSite(FVector2D NorthEast,double Elevation,Weather&
         return false;
     }
     const auto Climate = HyperPlanetClimate::Sample(*this, NorthEast, Elevation, 0.);
-    if (!HyperBiomes::Match(Climate.Biome).HasSurfaceWeather() ||
+    if (Survey.AtmosphereType==EAtmosphereType::Airless || !HyperBiomes::Match(Climate.Biome).HasSurfaceWeather() ||
         Survey.Classification == EPlanetSurveyClass::D || Survey.Classification == EPlanetSurveyClass::J)
     {
         Out.ApplyState(Weather::CLEAR);
@@ -78,7 +78,7 @@ bool TerrainRegion::ForecastAtSite(FVector2D NorthEast,double Elevation,Weather&
     const double CosDec=FMath::Cos(Climate.SolarDeclination);
     const FVector Sun(FMath::Cos(Longitude)*CosDec,FMath::Sin(Longitude)*CosDec,FMath::Sin(Climate.SolarDeclination));
     const Weather::FForcing Input{Seed,RadiusMetres,Now,Rate,Climate.Humidity,Climate.TemperatureCelsius,
-        Climate.SolarDeclination,Sun,Dust};
+        Climate.SolarDeclination,Sun,Dust,Survey.DatumHpa,Survey.GravityMps2,Survey.SpecificGasConstant,Survey.MeanCelsius};
     auto Front=Weather::ForecastAt(Input,Point,Elevation);
     const auto ToSurface=[&](FVector V)
     {

@@ -1,4 +1,5 @@
 #include "OrionCasino.h"
+#include "../Display/FleetRegister.h"
 #include "TimerManager.h"
 #include "Components/Border.h"
 #include "../Mission/MissionUIStyle.h"
@@ -298,7 +299,7 @@ bool AOrionCasino::Open(APlayerController& Controller)
         +SHorizontalBox::Slot().VAlign(VAlign_Center)
         [SNew(STextBlock).Font(MissionUIStyle::GetSerpentineFont(18)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .ColorAndOpacity(FLinearColor(.69f,.88f,1))
-            .Text(FText::FromString(FString::Printf(TEXT("ALLIANCE MWR     /     TCS ORION CV-6     /     %s"),Title())))]
+            .Text(FText::FromString(FString::Printf(TEXT("MWR     /     %s     /     %s"),*FleetRegister::CarrierPanel().Label,Title())))]
         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8,0)
         [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(Status);})]
         +SHorizontalBox::Slot().AutoWidth()

@@ -87,6 +87,14 @@ with tempfile.TemporaryDirectory() as tmp:
         assert tables["Training"]==[[i,t] for i,t in enumerate(books["training"]["LevelSeconds"],1)]
         for k in ("Sites","Systems","Regions","Farcasters","Fields"):
             assert counts[k]==snapshot["catalog"]["asteroidFields" if k=="Fields" else k.lower()]
+        profiles = {(p["system"],p["body"]):p for p in json.loads((pkg.DATA/"Galaxy/planet_biomes.json").read_bytes())["bodies"]}
+        worlds = tables["Planets"]
+        assert len(worlds)==len({(r[1],r[0]) for r in worlds})==144
+        assert sum(r[2]=="Moon" for r in worlds)==77
+        for row in worlds:
+            source=profiles[row[1],row[0]]
+            assert row[8]==source["atmosphere"] and row[9]["weatherSeed"]==source["weatherSeed"]
+            assert row[6]==row[8]["datumHpa"] and row[7]==source["temperatureCelsius"]
         rocks = {r[0]:r for r in tables["Rocks"] if r[1]==field}
         assert len(rocks)==len(belt["rocks"])
         assert counts["Rocks"]==sum(f[3] for f in tables["Fields"])

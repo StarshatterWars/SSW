@@ -123,6 +123,7 @@
   "JackalSWACS": "/Game/Models/Jackal/Jackal",
   "ZodiacAmbulance": "/Game/Models/Zodiac/Interior/SM_ZodiacBoardingHull",
   "JackalAmbulance": "/Game/Models/Jackal/Jackal",
+  "ZodiacPolice": "/Game/Models/Zodiac/Interior/SM_ZodiacBoardingHull",
   "ZodiacCargo": "/Game/Models/Zodiac/Interior/SM_ZodiacBoardingHull",
   "Asteroid": "/Game/Models/AsteroidBase/SM_Spaceport_Asteroid_Main",
   "City": "/Game/Assets/Ground/Proxima/SM_SM_City03",

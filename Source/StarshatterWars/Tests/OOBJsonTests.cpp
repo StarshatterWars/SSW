@@ -220,7 +220,17 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus two yards, 44 escorts, 48 orbital platforms and two trainers with squadrons, six school escorts and two light carrier groups"),Units,1012+2+44+48+6+6+12+32);
+ TSet<FString> Posts;
+ for (const auto& Pair:Native)
+ {
+  const auto& Group=Pair.Value;
+  if (!Group.Name.EndsWith(TEXT(" Police and Customs"))) continue;
+  TestTrue(*Group.Name, Group.Unit.Num()==1 && Group.Unit[0].UnitName==Group.Name &&
+      !Group.Region.IsEmpty() && !Posts.Contains(Group.Region));
+  Posts.Add(Group.Region);
+ }
+ TestEqual(TEXT("Distinct Farcaster customs stations"),Posts.Num(),12);
+ TestEqual(TEXT("Historical roster plus support, trainers, light carrier groups and twelve customs posts"),Units,1012+2+44+48+6+6+12+32+12);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {

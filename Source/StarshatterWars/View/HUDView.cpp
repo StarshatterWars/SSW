@@ -19,6 +19,8 @@
 
 #include "HUDView.h"
 #include "ContactImages.h"
+#include "../Actors/ContactRoleBadge.h"
+#include "Engine/Texture2D.h"
 #include "ShipDesignRegistry.h"
 
 // Unreal (minimal):
@@ -2457,6 +2459,8 @@ HUDView::Refresh()
             const FColor Tint = Image == &icon_ship ? ShipIconTint : Image == &icon_target ? TargetIconTint :
                 Image == &lead ? TextColor : HudColor;
             DrawTextureRect(Center.X-HalfW,Center.Y-HalfH,Center.X+HalfW,Center.Y+HalfH,Image->GetTexture(),Tint);
+            if ((Image==&icon_ship || Image==&icon_target) && Image->GetTexture())
+                ContactRoleBadge::Draw(Image->GetTexture()->GetName(),Center.X+HalfW,Center.Y+HalfH,FMath::Clamp(FMath::Min(HalfW,HalfH)/8,1,4),[this](int32 L,int32 T,int32 R,int32 B,FColor C){ FillRect(L,T,R,B,C); });
         };
         for (int I=0; I<32; ++I) PaintSprite(hud_sprite[I]);
         for (int I=0; I<31; ++I) PaintSprite(pitch_ladder[I]);

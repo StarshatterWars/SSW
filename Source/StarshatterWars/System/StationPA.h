@@ -11,6 +11,7 @@ class USoundBase;
 class FStationPA : public TSharedFromThis<FStationPA>
 {
 public:
+    static bool HasSharedCalls();
     static void Update(TSharedPtr<FStationPA>& Current, UWorld& World, Ship* Host,
         bool bGround, bool bWalking, bool bBriefing);
     static TArray<FString> Transit(const FString& Origin, const FString& Destination,
@@ -30,7 +31,7 @@ private:
     FDelegateHandle TransferHandle;
     FTimerHandle Timer;
     FName SettingId;
-    FString Bank;
+    FString Bank, CarrierKey;
     const Ship* HostIdentity = nullptr;
     Sim* Source = nullptr;
     TArray<FString> Pending;

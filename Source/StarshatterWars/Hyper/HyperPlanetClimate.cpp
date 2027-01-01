@@ -1,4 +1,5 @@
 #include "HyperPlanetClimate.h"
+#include "SolarHeating.h"
 #include "HyperBiomes.h"
 #include "WSClimateTable.h"
 
@@ -86,11 +87,30 @@ namespace
                         const int64 Id=StaticEnum<EPlanetSurveyClass>()->GetValueByNameString(Code);
                         if (Id!=INDEX_NONE) Climate.Survey.Classification=static_cast<EPlanetSurveyClass>(Id);
                     }
+                    const TSharedPtr<FJsonObject>* Atmosphere=nullptr;
+                    if(Row->TryGetObjectField(TEXT("atmosphere"),Atmosphere) && Atmosphere && Atmosphere->IsValid())
+                    {
+                        auto& Survey=Climate.Survey;
+                        (*Atmosphere)->TryGetBoolField(TEXT("requiresSealedHabitat"),Survey.bRequiresSealedHabitat);
+                        FString Type;
+                        if((*Atmosphere)->TryGetStringField(TEXT("type"),Type))
+                        {
+                            const int64 Id=StaticEnum<EAtmosphereType>()->GetValueByNameString(Type);
+                            if(Id!=INDEX_NONE) Survey.AtmosphereType=static_cast<EAtmosphereType>(Id);
+                        }
+                        (*Atmosphere)->TryGetNumberField(TEXT("datumHpa"),Survey.DatumHpa);
+                        (*Atmosphere)->TryGetNumberField(TEXT("gravityMps2"),Survey.GravityMps2);
+                        (*Atmosphere)->TryGetNumberField(TEXT("radiusMetres"),Survey.RadiusMetres);
+                        (*Atmosphere)->TryGetNumberField(TEXT("specificGasConstant"),Survey.SpecificGasConstant);
+                        (*Atmosphere)->TryGetNumberField(TEXT("meanSolarHourSeconds"),Survey.SolarHourSeconds);
+                    }
                     Climate.Survey.MeanCelsius=Climate.Temperature;
                     Climate.Survey.MeanHumidity=Climate.Humidity;
                     Row->TryGetNumberField(TEXT("relativeFlux"),Climate.Survey.RelativeFlux);
                     Row->TryGetNumberField(TEXT("equilibriumK"),Climate.EquilibriumK);
                     Row->TryGetNumberField(TEXT("thermalResponse"),Climate.Response);
+                    Climate.Survey.Response=Climate.Response;
+                    Climate.Survey.EquilibriumK=Climate.EquilibriumK;
                     for (const auto& Biome : *Allowed)
                     {
                         const FName Name(*Biome->AsString());
@@ -315,12 +335,12 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
 
     // Hyper's biome controllers keep climate, seasons, and active weather
     // distinct. The simulation weather remains authoritative for visibility.
-    const double Season = FMath::Sin(Year.Declination);
+    const double Season = SolarHeating::Seasonal(LatitudeRadians,Year.Declination,Profile->Response,Profile->EquilibriumK);
     const double Day = FMath::Cos((Result.LocalHour - 14.) / 24. * UE_TWO_PI);
     // Damped radiative response affects local weather, never static biome placement.
     const double OrbitalDelta=Profile->Response * Profile->EquilibriumK *
         (FMath::Sqrt(FMath::Sqrt(Year.FluxRatio))-1.);
-    Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11 + OrbitalDelta;
+    Result.TemperatureCelsius = LongTermTemp + Day * 4.*CosLat*CosDec + Season + OrbitalDelta;
     Result.Humidity = LongTermHumidity;
     const auto Family=HyperBiomes::Match(Result.Biome);
     if (!Family.HasSurfaceWeather())

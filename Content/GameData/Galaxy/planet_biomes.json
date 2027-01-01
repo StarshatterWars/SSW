@@ -26,7 +26,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3004.619193,
+        "gravityMps2": 7.20092639,
+        "radiusMetres": 5720000,
+        "datumHpa": 223.205845,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 10302.556,
+        "densityKgM3": 0.30086537
+      },
+      "weatherSeed": 4132540804
     },
     {
       "system": "Athenar",
@@ -50,7 +64,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 12506.155343,
+        "gravityMps2": 0.625938056,
+        "radiusMetres": 720000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1019445232
     },
     {
       "system": "Athenar",
@@ -76,7 +104,21 @@
           "Alpine",
           "Forest"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4821.699905,
+        "gravityMps2": 2.910383887,
+        "radiusMetres": 3350000,
+        "datumHpa": 240.567082,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 18285.62,
+        "densityKgM3": 0.45203934
+      },
+      "weatherSeed": 4141873326
     },
     {
       "system": "Black",
@@ -100,7 +142,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2448.459154,
+        "gravityMps2": 0.002012921,
+        "radiusMetres": 3000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1832893564
     },
     {
       "system": "Borova",
@@ -124,7 +180,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4893.951077,
+        "gravityMps2": 3.802184975,
+        "radiusMetres": 4000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2571632702
     },
     {
       "system": "Borova",
@@ -148,7 +218,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4248.154501,
+        "gravityMps2": 2.599076255,
+        "radiusMetres": 1770000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4062424558
     },
     {
       "system": "Borova",
@@ -180,7 +264,21 @@
           "Aquatic",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Thin",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4360.652823,
+        "gravityMps2": 8.397998851,
+        "radiusMetres": 5900000,
+        "datumHpa": 867.704296,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 9888.724,
+        "densityKgM3": 1.04485421
+      },
+      "weatherSeed": 3232665823
     },
     {
       "system": "Borova",
@@ -204,7 +302,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2461.318214,
+        "gravityMps2": 5.904709393,
+        "radiusMetres": 5300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 932235824
     },
     {
       "system": "Borova",
@@ -228,7 +340,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4263.954624,
+        "gravityMps2": 7.333184699,
+        "radiusMetres": 6100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1656163465
     },
     {
       "system": "Borova",
@@ -252,7 +378,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4699.803948,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 45211.005,
+        "densityKgM3": 0.13105197
+      },
+      "weatherSeed": 678323390
     },
     {
       "system": "Borova",
@@ -276,7 +416,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.258239,
+        "gravityMps2": 7.212968555,
+        "radiusMetres": 6000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 623571875
     },
     {
       "system": "Borova",
@@ -300,7 +454,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 14599.680856,
+        "gravityMps2": 0.674034298,
+        "radiusMetres": 770000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1889469986
     },
     {
       "system": "Borova",
@@ -324,7 +492,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.341656,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 663452609
     },
     {
       "system": "Borova",
@@ -348,7 +530,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5306.709026,
+        "gravityMps2": 4.212457508,
+        "radiusMetres": 3500000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 234677221
     },
     {
       "system": "Borova",
@@ -372,7 +568,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15415.111024,
+        "gravityMps2": 2.436389809,
+        "radiusMetres": 2300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1765591326
     },
     {
       "system": "Borova",
@@ -396,7 +606,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15037.239715,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1265645519
     },
     {
       "system": "Borova",
@@ -420,7 +644,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 6937.937991,
+        "gravityMps2": 18.58916194,
+        "radiusMetres": 41557125,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 37420.929,
+        "densityKgM3": 0.14375588
+      },
+      "weatherSeed": 135505352
     },
     {
       "system": "Garrison",
@@ -444,7 +682,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3263.949729,
+        "gravityMps2": 9.455258333,
+        "radiusMetres": 6000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 842792807
     },
     {
       "system": "Garrison",
@@ -468,7 +720,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 3258.981363,
+        "gravityMps2": 10.288265226,
+        "radiusMetres": 23000000,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 66507.987,
+        "densityKgM3": 0.14614503
+      },
+      "weatherSeed": 1882237729
     },
     {
       "system": "Garrison",
@@ -492,7 +758,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2581.079579,
+        "gravityMps2": 5.054669436,
+        "radiusMetres": 4000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 375445296
     },
     {
       "system": "Garrison",
@@ -516,7 +796,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4942.116516,
+        "gravityMps2": 3.581965776,
+        "radiusMetres": 3100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1618697267
     },
     {
       "system": "Haiche",
@@ -540,7 +834,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4266.096965,
+        "gravityMps2": 2.174039046,
+        "radiusMetres": 2100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 304486032
     },
     {
       "system": "Haiche",
@@ -564,7 +872,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3963.012205,
+        "gravityMps2": 2.436389809,
+        "radiusMetres": 2300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3005441948
     },
     {
       "system": "Haiche",
@@ -588,7 +910,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2462.031899,
+        "gravityMps2": 1.220808907,
+        "radiusMetres": 1300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2363644267
     },
     {
       "system": "Haiche",
@@ -612,7 +948,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4702.406776,
+        "gravityMps2": 15.14267341,
+        "radiusMetres": 33852306,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 36931.002,
+        "densityKgM3": 0.17881599
+      },
+      "weatherSeed": 2121078545
     },
     {
       "system": "Haiche",
@@ -636,7 +986,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 17058.774732,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1550912776
     },
     {
       "system": "Haiche",
@@ -662,7 +1026,21 @@
           "Desert",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2603.960202,
+        "gravityMps2": 6.527233312,
+        "radiusMetres": 4800000,
+        "datumHpa": 438.367582,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 13099.096,
+        "densityKgM3": 0.51270547
+      },
+      "weatherSeed": 2776769772
     },
     {
       "system": "Haiche",
@@ -686,7 +1064,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.462892,
+        "gravityMps2": 3.281145847,
+        "radiusMetres": 2900000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4053027741
     },
     {
       "system": "Haiche",
@@ -710,7 +1102,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4699.234739,
+        "gravityMps2": 18.295276994,
+        "radiusMetres": 38200000,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 25291.148,
+        "densityKgM3": 0.21611876
+      },
+      "weatherSeed": 1152399667
     },
     {
       "system": "Isham",
@@ -737,7 +1143,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2461.378137,
+        "gravityMps2": 5.904709393,
+        "radiusMetres": 5300000,
+        "datumHpa": 488.072628,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 10222.032,
+        "densityKgM3": 0.80862784
+      },
+      "weatherSeed": 1039312484
     },
     {
       "system": "Isham",
@@ -770,7 +1190,21 @@
           "Alpine"
         ],
         "retainsAtmosphere": true
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3954.013291,
+        "gravityMps2": 2.657854578,
+        "radiusMetres": 3750000,
+        "datumHpa": 274.616832,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 32709.79,
+        "densityKgM3": 0.31587712
+      },
+      "weatherSeed": 122082313
     },
     {
       "system": "Isham",
@@ -797,7 +1231,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2762.466425,
+        "gravityMps2": 4.097972602,
+        "radiusMetres": 4200000,
+        "datumHpa": 338.731023,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 16280.283,
+        "densityKgM3": 0.50771966
+      },
+      "weatherSeed": 1545364500
     },
     {
       "system": "Isham",
@@ -824,7 +1272,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.734882,
+        "gravityMps2": 2.595690176,
+        "radiusMetres": 3100000,
+        "datumHpa": 214.555068,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 23253.21,
+        "densityKgM3": 0.35547005
+      },
+      "weatherSeed": 4058434028
     },
     {
       "system": "Isham",
@@ -848,7 +1310,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4700.022435,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 35569.278,
+        "densityKgM3": 0.16657609
+      },
+      "weatherSeed": 3262751273
     },
     {
       "system": "Isham",
@@ -874,7 +1350,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2145.751535,
+        "gravityMps2": 3.094157722,
+        "radiusMetres": 3150000,
+        "datumHpa": 95.909061,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 15662.102,
+        "densityKgM3": 0.19790973
+      },
+      "weatherSeed": 4088869679
     },
     {
       "system": "Isham",
@@ -898,7 +1388,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 9222.432101,
+        "gravityMps2": 19.244105848,
+        "radiusMetres": 27544643,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 35096.417,
+        "densityKgM3": 0.14806059
+      },
+      "weatherSeed": 4230414677
     },
     {
       "system": "Isham",
@@ -925,7 +1429,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2461.959196,
+        "gravityMps2": 1.69434868,
+        "radiusMetres": 2300000,
+        "datumHpa": 140.051806,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 39375.693,
+        "densityKgM3": 0.20992188
+      },
+      "weatherSeed": 3731706636
     },
     {
       "system": "Isham",
@@ -949,7 +1467,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5767.561248,
+        "gravityMps2": 7.333184699,
+        "radiusMetres": 6100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1418160707
     },
     {
       "system": "Janus",
@@ -973,7 +1505,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 2446.744447,
+        "gravityMps2": 19.55573452,
+        "radiusMetres": 43717952,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 32216.076,
+        "densityKgM3": 0.15872788
+      },
+      "weatherSeed": 3959101662
     },
     {
       "system": "Janus",
@@ -1000,7 +1546,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Thin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2762.223095,
+        "gravityMps2": 11.086753889,
+        "radiusMetres": 6000000,
+        "datumHpa": 916.411078,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 5670.912,
+        "densityKgM3": 1.45758214
+      },
+      "weatherSeed": 3787458400
     },
     {
       "system": "Janus",
@@ -1026,7 +1586,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryDense",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1203.298095,
+        "gravityMps2": 10.31751997,
+        "radiusMetres": 5200000,
+        "datumHpa": 2132.068976,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 10467.477,
+        "densityKgM3": 1.97416718
+      },
+      "weatherSeed": 955571569
     },
     {
       "system": "Janus",
@@ -1050,7 +1624,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15065.89865,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2039134762
     },
     {
       "system": "Janus",
@@ -1074,7 +1662,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1869.249509,
+        "gravityMps2": 0.533944,
+        "radiusMetres": 500000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1939627600
     },
     {
       "system": "Janus",
@@ -1098,7 +1700,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1658.645749,
+        "gravityMps2": 4.212457508,
+        "radiusMetres": 3500000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4219432539
     },
     {
       "system": "Janus",
@@ -1130,7 +1746,21 @@
           "Aquatic",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3007.600756,
+        "gravityMps2": 9.567412209,
+        "radiusMetres": 5400000,
+        "datumHpa": 988.531295,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8657.67,
+        "densityKgM3": 1.19342432
+      },
+      "weatherSeed": 1908592784
     },
     {
       "system": "Janus",
@@ -1154,7 +1784,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4275.169936,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4052496125
     },
     {
       "system": "Janus",
@@ -1178,7 +1822,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2852.370506,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3491316089
     },
     {
       "system": "Jarnell",
@@ -1202,7 +1860,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 2941.78151,
+        "gravityMps2": 14.102124625,
+        "radiusMetres": 31526099,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 84270.187,
+        "densityKgM3": 0.08414755
+      },
+      "weatherSeed": 780847146
     },
     {
       "system": "Jarnell",
@@ -1226,7 +1898,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2865.92961,
+        "gravityMps2": 1.112474592,
+        "radiusMetres": 1200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 312637475
     },
     {
       "system": "Jarnell",
@@ -1253,7 +1939,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4811.308823,
+        "gravityMps2": 3.516461957,
+        "radiusMetres": 3800000,
+        "datumHpa": 108.999151,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 20722.19,
+        "densityKgM3": 0.14958276
+      },
+      "weatherSeed": 3708728970
     },
     {
       "system": "Jarnell",
@@ -1277,7 +1977,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4097.626309,
+        "gravityMps2": 18.955482891,
+        "radiusMetres": 42376055,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 27028.779,
+        "densityKgM3": 0.19518153
+      },
+      "weatherSeed": 762099244
     },
     {
       "system": "Jarnell",
@@ -1313,7 +2027,21 @@
           "Desert",
           "Tundra"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3600.0,
+        "gravityMps2": 9.820302293,
+        "radiusMetres": 6371000,
+        "datumHpa": 1013.25,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8422.7,
+        "densityKgM3": 1.22501227
+      },
+      "weatherSeed": 208254258
     },
     {
       "system": "Jarnell",
@@ -1337,7 +2065,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.271871,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3003502372
     },
     {
       "system": "Jarnell",
@@ -1361,7 +2103,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15035.299044,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 44531760
     },
     {
       "system": "Jarnell",
@@ -1385,7 +2141,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3575.219549,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3508711524
     },
     {
       "system": "Jarnell",
@@ -1409,7 +2179,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 6651.634588,
+        "gravityMps2": 0.625938056,
+        "radiusMetres": 720000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1832070245
     },
     {
       "system": "Jarnell",
@@ -1433,7 +2217,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2865.92961,
+        "gravityMps2": 3.735982225,
+        "radiusMetres": 3200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1405920467
     },
     {
       "system": "Jarnell",
@@ -1460,7 +2258,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4112.645591,
+        "gravityMps2": 7.212968555,
+        "radiusMetres": 6000000,
+        "datumHpa": 596.21097,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 7334.949,
+        "densityKgM3": 1.12690889
+      },
+      "weatherSeed": 1788583532
     },
     {
       "system": "Jarnell",
@@ -1484,7 +2296,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4539.842636,
+        "gravityMps2": 2.304012266,
+        "radiusMetres": 2200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4001840148
     },
     {
       "system": "Jarnell",
@@ -1511,7 +2337,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 25919.727849,
+        "gravityMps2": 3.802184975,
+        "radiusMetres": 4000000,
+        "datumHpa": 314.281752,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 13914.83,
+        "densityKgM3": 0.59402949
+      },
+      "weatherSeed": 4184383285
     },
     {
       "system": "Kolchev",
@@ -1535,7 +2375,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4400.326682,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 36566.291,
+        "densityKgM3": 0.16203424
+      },
+      "weatherSeed": 1716614503
     },
     {
       "system": "Kolchev",
@@ -1559,7 +2413,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15043.366579,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1045897598
     },
     {
       "system": "Kolchev",
@@ -1586,7 +2454,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.464763,
+        "gravityMps2": 7.212968555,
+        "radiusMetres": 6000000,
+        "datumHpa": 596.21097,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 7741.813,
+        "densityKgM3": 1.06768529
+      },
+      "weatherSeed": 669347055
     },
     {
       "system": "Kolchev",
@@ -1610,7 +2492,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2854.168499,
+        "gravityMps2": 0.752238534,
+        "radiusMetres": 850000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2698889498
     },
     {
       "system": "Kolchev",
@@ -1634,7 +2530,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2906.231298,
+        "gravityMps2": 4.376091248,
+        "radiusMetres": 3600000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2709463214
     },
     {
       "system": "Kolchev",
@@ -1664,7 +2574,21 @@
           "Forest",
           "Grassland"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3501.270875,
+        "gravityMps2": 6.527233312,
+        "radiusMetres": 4800000,
+        "datumHpa": 674.411665,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 12390.214,
+        "densityKgM3": 0.83390607
+      },
+      "weatherSeed": 2005606438
     },
     {
       "system": "Kolchev",
@@ -1688,7 +2612,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1380.976609,
+        "gravityMps2": 1.331547544,
+        "radiusMetres": 1400000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3493469897
     },
     {
       "system": "Kolchev",
@@ -1712,7 +2650,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.561876,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1362273190
     },
     {
       "system": "Kolchev",
@@ -1736,7 +2688,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 2926.645185,
+        "gravityMps2": 19.343923036,
+        "radiusMetres": 43244435,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 28277.367,
+        "densityKgM3": 0.18281696
+      },
+      "weatherSeed": 223746976
     },
     {
       "system": "Korius",
@@ -1762,7 +2728,21 @@
           "Desert",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2674.878956,
+        "gravityMps2": 4.542129312,
+        "radiusMetres": 3700000,
+        "datumHpa": 305.048425,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 16180.139,
+        "densityKgM3": 0.41507545
+      },
+      "weatherSeed": 2062020399
     },
     {
       "system": "Korius",
@@ -1786,7 +2766,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1501.538648,
+        "gravityMps2": 0.284835696,
+        "radiusMetres": 2110000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3388990616
     },
     {
       "system": "Korius",
@@ -1810,7 +2804,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2861.913815,
+        "gravityMps2": 1.0065446,
+        "radiusMetres": 1100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1452878090
     },
     {
       "system": "Korius",
@@ -1840,7 +2848,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3654.09891,
+        "gravityMps2": 5.054669436,
+        "radiusMetres": 4000000,
+        "datumHpa": 522.262323,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 15894.322,
+        "densityKgM3": 0.65006074
+      },
+      "weatherSeed": 2372443556
     },
     {
       "system": "Korius",
@@ -1864,7 +2886,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2277.048347,
+        "gravityMps2": 4.376091248,
+        "radiusMetres": 3600000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1340141737
     },
     {
       "system": "Korius",
@@ -1888,7 +2924,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4710.106989,
+        "gravityMps2": 18.295276994,
+        "radiusMetres": 38200000,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 45709.629,
+        "densityKgM3": 0.11957856
+      },
+      "weatherSeed": 627306765
     },
     {
       "system": "Loris",
@@ -1912,7 +2962,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4537.076787,
+        "gravityMps2": 2.571171675,
+        "radiusMetres": 2400000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 934691496
     },
     {
       "system": "Loris",
@@ -1936,7 +3000,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 5452.758139,
+        "gravityMps2": 18.295276994,
+        "radiusMetres": 38200000,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 32630.62,
+        "densityKgM3": 0.16750805
+      },
+      "weatherSeed": 2944392271
     },
     {
       "system": "Loris",
@@ -1960,7 +3038,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4505.297603,
+        "gravityMps2": 2.304012266,
+        "radiusMetres": 2200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 938144393
     },
     {
       "system": "Loris",
@@ -1984,7 +3076,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 5499.378211,
+        "gravityMps2": 11.22762857,
+        "radiusMetres": 25100000,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 101107.429,
+        "densityKgM3": 0.08809046
+      },
+      "weatherSeed": 2226405822
     },
     {
       "system": "Loris",
@@ -2008,7 +3114,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2864.827117,
+        "gravityMps2": 3.581965776,
+        "radiusMetres": 3100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2091382483
     },
     {
       "system": "Loris",
@@ -2035,7 +3155,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3955.810108,
+        "gravityMps2": 9.956279892,
+        "radiusMetres": 5100000,
+        "datumHpa": 668.661611,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 7279.695,
+        "densityKgM3": 0.92256314
+      },
+      "weatherSeed": 3959409533
     },
     {
       "system": "Loris",
@@ -2059,7 +3193,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1381.320447,
+        "gravityMps2": 0.332355698,
+        "radiusMetres": 400000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 952613050
     },
     {
       "system": "Loris",
@@ -2083,7 +3231,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2855.637616,
+        "gravityMps2": 0.203214206,
+        "radiusMetres": 250000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3529715946
     },
     {
       "system": "Loris",
@@ -2107,7 +3269,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2852.124011,
+        "gravityMps2": 3.735982225,
+        "radiusMetres": 3200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1791818999
     },
     {
       "system": "Marak",
@@ -2131,7 +3307,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3801.744247,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3297837697
     },
     {
       "system": "Marak",
@@ -2165,7 +3355,21 @@
           "Alpine",
           "Tundra"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3570.352148,
+        "gravityMps2": 9.506527815,
+        "radiusMetres": 6100000,
+        "datumHpa": 982.240552,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 9163.334,
+        "densityKgM3": 1.12756713
+      },
+      "weatherSeed": 412399540
     },
     {
       "system": "Museum",
@@ -2189,7 +3393,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2448.459154,
+        "gravityMps2": 0.000201292,
+        "radiusMetres": 300,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 391288593
     },
     {
       "system": "Nephrys",
@@ -2213,7 +3431,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 24139.328297,
+        "gravityMps2": 15.096910934,
+        "radiusMetres": 9000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2286241165
     },
     {
       "system": "Ostara",
@@ -2239,7 +3471,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2254.78879,
+        "gravityMps2": 9.744217285,
+        "radiusMetres": 6400000,
+        "datumHpa": 302.039784,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 4418.157,
+        "densityKgM3": 0.70157819
+      },
+      "weatherSeed": 1881990131
     },
     {
       "system": "Ostara",
@@ -2263,7 +3509,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 10359.078046,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3586647410
     },
     {
       "system": "Paragon",
@@ -2287,7 +3547,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4502.688762,
+        "gravityMps2": 2.304012266,
+        "radiusMetres": 2200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2621595800
     },
     {
       "system": "Paragon",
@@ -2311,7 +3585,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 8373.473546,
+        "gravityMps2": 0.752238534,
+        "radiusMetres": 850000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3696664223
     },
     {
       "system": "Paragon",
@@ -2335,7 +3623,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5804.95756,
+        "gravityMps2": 0.42145543,
+        "radiusMetres": 500000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1306812669
     },
     {
       "system": "Paragon",
@@ -2359,7 +3661,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 3185.846276,
+        "gravityMps2": 14.102124625,
+        "radiusMetres": 31526099,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 34436.83,
+        "densityKgM3": 0.20591704
+      },
+      "weatherSeed": 4103027004
     },
     {
       "system": "Paragon",
@@ -2383,7 +3699,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.078256,
+        "gravityMps2": 3.735982225,
+        "radiusMetres": 3200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3557674903
     },
     {
       "system": "Paragon",
@@ -2407,7 +3737,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5259.351878,
+        "gravityMps2": 3.892402997,
+        "radiusMetres": 3300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 41104203
     },
     {
       "system": "Paragon",
@@ -2433,7 +3777,21 @@
           "Alpine",
           "Forest"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4503.859915,
+        "gravityMps2": 4.881418405,
+        "radiusMetres": 3900000,
+        "datumHpa": 1008.723101,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 23720.342,
+        "densityKgM3": 0.87117416
+      },
+      "weatherSeed": 3091103569
     },
     {
       "system": "Paragon",
@@ -2457,7 +3815,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.078256,
+        "gravityMps2": 11.080380859,
+        "radiusMetres": 3200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3164440818
     },
     {
       "system": "Paragon",
@@ -2487,7 +3859,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4063.864675,
+        "gravityMps2": 9.880503567,
+        "radiusMetres": 5800000,
+        "datumHpa": 1020.880753,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8642.543,
+        "densityKgM3": 1.1955133
+      },
+      "weatherSeed": 3824052534
     },
     {
       "system": "Paragon",
@@ -2511,7 +3897,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3169.226822,
+        "gravityMps2": 1.0065446,
+        "radiusMetres": 1100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3444044899
     },
     {
       "system": "Paragon",
@@ -2535,7 +3935,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4502.688762,
+        "gravityMps2": 0.262007645,
+        "radiusMetres": 2200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1414256695
     },
     {
       "system": "Radix",
@@ -2559,7 +3973,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 48694.443097,
+        "gravityMps2": 4.110924376,
+        "radiusMetres": 2900000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2571463422
     },
     {
       "system": "Radix",
@@ -2583,7 +4011,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 6570.114056,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 39646.016,
+        "densityKgM3": 0.14944733
+      },
+      "weatherSeed": 27701932
     },
     {
       "system": "Radix",
@@ -2607,7 +4049,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2473.070345,
+        "gravityMps2": 7.54486087,
+        "radiusMetres": 2300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1490042943
     },
     {
       "system": "Radix",
@@ -2634,7 +4090,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3965.510992,
+        "gravityMps2": 1.69434868,
+        "radiusMetres": 2300000,
+        "datumHpa": 140.051806,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 39062.434,
+        "densityKgM3": 0.21160534
+      },
+      "weatherSeed": 3524418949
     },
     {
       "system": "Radix",
@@ -2661,7 +4131,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2450.640931,
+        "gravityMps2": 7.119116093,
+        "radiusMetres": 5100000,
+        "datumHpa": 478.118302,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 11431.339,
+        "densityKgM3": 0.58750582
+      },
+      "weatherSeed": 3075297527
     },
     {
       "system": "Radix",
@@ -2687,7 +4171,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Dense",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3673.76899,
+        "gravityMps2": 5.956989439,
+        "radiusMetres": 4500000,
+        "datumHpa": 1230.985005,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 17799.378,
+        "densityKgM3": 1.16097032
+      },
+      "weatherSeed": 3422084699
     },
     {
       "system": "Radix",
@@ -2714,7 +4212,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5771.667,
+        "gravityMps2": 3.948820712,
+        "radiusMetres": 4100000,
+        "datumHpa": 326.402397,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 16760.797,
+        "densityKgM3": 0.49316387
+      },
+      "weatherSeed": 1225229131
     },
     {
       "system": "Radix",
@@ -2738,7 +4250,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2473.070338,
+        "gravityMps2": 2.436389809,
+        "radiusMetres": 2300000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 717406408
     },
     {
       "system": "Renser",
@@ -2762,7 +4288,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15044.756299,
+        "gravityMps2": 4.279256539,
+        "radiusMetres": 3541000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 16436801
     },
     {
       "system": "Renser",
@@ -2789,7 +4329,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1815.653563,
+        "gravityMps2": 3.387028885,
+        "radiusMetres": 3707000,
+        "datumHpa": 279.965698,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 17185.581,
+        "densityKgM3": 0.48097411
+      },
+      "weatherSeed": 4161199644
     },
     {
       "system": "Renser",
@@ -2813,7 +4367,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1990.114714,
+        "gravityMps2": 5.621587328,
+        "radiusMetres": 4318000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4069501404
     },
     {
       "system": "Renser",
@@ -2839,7 +4407,21 @@
           "Alpine",
           "Forest"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4201.828848,
+        "gravityMps2": 3.545989963,
+        "radiusMetres": 3821000,
+        "datumHpa": 293.105134,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 13756.289,
+        "densityKgM3": 0.60087567
+      },
+      "weatherSeed": 2268387813
     },
     {
       "system": "Renser",
@@ -2863,7 +4445,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.611807,
+        "gravityMps2": 7.343597102,
+        "radiusMetres": 5211000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1901458714
     },
     {
       "system": "Renser",
@@ -2887,7 +4483,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 5886.864978,
+        "gravityMps2": 17.781653628,
+        "radiusMetres": 39751895,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 32333.277,
+        "densityKgM3": 0.17393145
+      },
+      "weatherSeed": 4292711264
     },
     {
       "system": "Renser",
@@ -2917,7 +4527,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2554.231647,
+        "gravityMps2": 9.632519334,
+        "radiusMetres": 6437000,
+        "datumHpa": 995.258342,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8526.591,
+        "densityKgM3": 1.2117709
+      },
+      "weatherSeed": 2513091794
     },
     {
       "system": "Renser",
@@ -2941,7 +4565,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4395.710602,
+        "gravityMps2": 10.044864394,
+        "radiusMetres": 5735000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3659575311
     },
     {
       "system": "Silessia",
@@ -2965,7 +4603,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 32940.565709,
+        "gravityMps2": 2.90445779,
+        "radiusMetres": 2640000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3811636342
     },
     {
       "system": "Silessia",
@@ -2989,7 +4641,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 9228.277224,
+        "gravityMps2": 18.231258213,
+        "radiusMetres": 26094925,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 34593.697,
+        "densityKgM3": 0.15855735
+      },
+      "weatherSeed": 2609082222
     },
     {
       "system": "Silessia",
@@ -3016,7 +4682,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2462.37555,
+        "gravityMps2": 1.69434868,
+        "radiusMetres": 2300000,
+        "datumHpa": 140.051806,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 37140.755,
+        "densityKgM3": 0.2225539
+      },
+      "weatherSeed": 2905434257
     },
     {
       "system": "Silessia",
@@ -3043,7 +4723,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2762.990634,
+        "gravityMps2": 4.097972602,
+        "radiusMetres": 4200000,
+        "datumHpa": 338.731023,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 15356.225,
+        "densityKgM3": 0.5382716
+      },
+      "weatherSeed": 204296520
     },
     {
       "system": "Silessia",
@@ -3075,7 +4769,21 @@
           "Aquatic",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Thin",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2858.41405,
+        "gravityMps2": 7.736328532,
+        "radiusMetres": 5400000,
+        "datumHpa": 799.338702,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 10729.446,
+        "densityKgM3": 0.962983
+      },
+      "weatherSeed": 3422658234
     },
     {
       "system": "Silessia",
@@ -3099,7 +4807,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 16381.521796,
+        "gravityMps2": 0.903018931,
+        "radiusMetres": 1000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2719781400
     },
     {
       "system": "Silessia",
@@ -3123,7 +4845,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4698.894355,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 28594.036,
+        "densityKgM3": 0.20721074
+      },
+      "weatherSeed": 2137780866
     },
     {
       "system": "Silessia",
@@ -3150,7 +4886,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2461.068718,
+        "gravityMps2": 5.904709393,
+        "radiusMetres": 5300000,
+        "datumHpa": 488.072628,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8533.49,
+        "densityKgM3": 0.96863298
+      },
+      "weatherSeed": 2164689752
     },
     {
       "system": "Silessia",
@@ -3177,7 +4927,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.345346,
+        "gravityMps2": 2.595690176,
+        "radiusMetres": 3100000,
+        "datumHpa": 214.555068,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 19412.092,
+        "densityKgM3": 0.42580776
+      },
+      "weatherSeed": 3898871735
     },
     {
       "system": "Silessia",
@@ -3201,7 +4965,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5765.86261,
+        "gravityMps2": 7.333184699,
+        "radiusMetres": 6100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3823189340
     },
     {
       "system": "Solus",
@@ -3225,7 +5003,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 9968.525081,
+        "gravityMps2": 0.42145543,
+        "radiusMetres": 500000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 660361344
     },
     {
       "system": "Solus",
@@ -3249,7 +5041,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.611853,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2087794692
     },
     {
       "system": "Solus",
@@ -3276,7 +5082,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.511632,
+        "gravityMps2": 7.212968555,
+        "radiusMetres": 6000000,
+        "datumHpa": 596.21097,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 8063.843,
+        "densityKgM3": 1.02504717
+      },
+      "weatherSeed": 3476011719
     },
     {
       "system": "Solus",
@@ -3300,7 +5120,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4400.497257,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 38399.75,
+        "densityKgM3": 0.15429765
+      },
+      "weatherSeed": 3130315087
     },
     {
       "system": "Solus",
@@ -3324,7 +5158,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1201.253158,
+        "gravityMps2": 1.61830201,
+        "radiusMetres": 1830000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4010977255
     },
     {
       "system": "Solus",
@@ -3350,7 +5198,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Thin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2316.195989,
+        "gravityMps2": 4.212457508,
+        "radiusMetres": 3500000,
+        "datumHpa": 870.485348,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 27713.125,
+        "densityKgM3": 0.7456593
+      },
+      "weatherSeed": 156909505
     },
     {
       "system": "Solus",
@@ -3374,7 +5236,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 15044.757574,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 1197912128
     },
     {
       "system": "Solus",
@@ -3403,7 +5279,21 @@
           "Aquatic",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3203.898971,
+        "gravityMps2": 9.567412209,
+        "radiusMetres": 5400000,
+        "datumHpa": 642.545341,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 9328.356,
+        "densityKgM3": 0.71995308
+      },
+      "weatherSeed": 4253388410
     },
     {
       "system": "Solus",
@@ -3427,7 +5317,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 2926.697829,
+        "gravityMps2": 19.343923036,
+        "radiusMetres": 43244435,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 29695.208,
+        "densityKgM3": 0.1740881
+      },
+      "weatherSeed": 877429354
     },
     {
       "system": "Tarsus",
@@ -3456,7 +5360,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3200.239725,
+        "gravityMps2": 3.446603798,
+        "radiusMetres": 3750000,
+        "datumHpa": 356.112566,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 22155.16,
+        "densityKgM3": 0.46635973
+      },
+      "weatherSeed": 1243597840
     },
     {
       "system": "Tarsus",
@@ -3482,7 +5400,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3200.239725,
+        "gravityMps2": 3.446603798,
+        "radiusMetres": 3750000,
+        "datumHpa": 106.83377,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 20104.116,
+        "densityKgM3": 0.15418148
+      },
+      "weatherSeed": 3985481466
     },
     {
       "system": "Tarsus",
@@ -3506,7 +5438,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1665.564185,
+        "gravityMps2": 2.238725116,
+        "radiusMetres": 2150000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 2308494161
     },
     {
       "system": "Tarsus",
@@ -3530,7 +5476,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1665.564185,
+        "gravityMps2": 2.238725116,
+        "radiusMetres": 2150000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 378272441
     },
     {
       "system": "Thralis",
@@ -3557,7 +5517,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2761.267238,
+        "gravityMps2": 7.212968555,
+        "radiusMetres": 6000000,
+        "datumHpa": 596.21097,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 7673.991,
+        "densityKgM3": 1.07712132
+      },
+      "weatherSeed": 3773666553
     },
     {
       "system": "Thralis",
@@ -3581,7 +5555,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 8382.239527,
+        "gravityMps2": 0.629763636,
+        "radiusMetres": 724000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3103731891
     },
     {
       "system": "Thralis",
@@ -3605,7 +5593,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 4400.326762,
+        "gravityMps2": 17.767563441,
+        "radiusMetres": 39720396,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 36114.404,
+        "densityKgM3": 0.15584457
+      },
+      "weatherSeed": 1253550229
     },
     {
       "system": "Thralis",
@@ -3629,7 +5631,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 9013.488887,
+        "gravityMps2": 3.43035365,
+        "radiusMetres": 3000000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4286899775
     },
     {
       "system": "Thralis",
@@ -3653,7 +5669,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 2851.351252,
+        "gravityMps2": 7.321218997,
+        "radiusMetres": 5200000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 4264918347
     },
     {
       "system": "Thralis",
@@ -3679,7 +5709,21 @@
           "Grassland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Standard",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 4883.345498,
+        "gravityMps2": 4.626049964,
+        "radiusMetres": 3750000,
+        "datumHpa": 955.952364,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 25817.519,
+        "densityKgM3": 0.800408
+      },
+      "weatherSeed": 2345182769
     },
     {
       "system": "Thralis",
@@ -3707,7 +5751,21 @@
           "Alpine",
           "Forest"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Thin",
+        "requiresSealedHabitat": false,
+        "datum": "surface",
+        "meanSolarHourSeconds": 1970.317393,
+        "gravityMps2": 8.622740797,
+        "radiusMetres": 5980000,
+        "datumHpa": 890.925251,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 9245.863,
+        "densityKgM3": 1.11750249
+      },
+      "weatherSeed": 2584212068
     },
     {
       "system": "Thralis",
@@ -3731,7 +5789,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 3376.8951,
+        "gravityMps2": 19.343923036,
+        "radiusMetres": 43244435,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 27978.761,
+        "densityKgM3": 0.18476809
+      },
+      "weatherSeed": 3689227621
     },
     {
       "system": "Trocanther",
@@ -3758,7 +5830,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 5771.667,
+        "gravityMps2": 3.948820712,
+        "radiusMetres": 4100000,
+        "datumHpa": 326.402397,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 17302.457,
+        "densityKgM3": 0.47772521
+      },
+      "weatherSeed": 68396087
     },
     {
       "system": "Trocanther",
@@ -3785,7 +5871,21 @@
           "Wetland",
           "Alpine"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryThin",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3965.510992,
+        "gravityMps2": 1.69434868,
+        "radiusMetres": 2300000,
+        "datumHpa": 140.051806,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 40324.816,
+        "densityKgM3": 0.20498096
+      },
+      "weatherSeed": 3535100330
     },
     {
       "system": "Trocanther",
@@ -3809,7 +5909,21 @@
         "potential": [
           "GasGiant"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "GasGiant",
+        "requiresSealedHabitat": false,
+        "datum": "cloud",
+        "meanSolarHourSeconds": 6570.114056,
+        "gravityMps2": 16.877661942,
+        "radiusMetres": 37730970,
+        "datumHpa": 1000.0,
+        "specificGasConstant": 3600.0,
+        "scaleHeightMetres": 41142.398,
+        "densityKgM3": 0.14401181
+      },
+      "weatherSeed": 2610347141
     },
     {
       "system": "Trocanther",
@@ -3833,7 +5947,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "Airless",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 7764.103349,
+        "gravityMps2": 5.230324792,
+        "radiusMetres": 4100000,
+        "datumHpa": 0.0,
+        "specificGasConstant": 0.0,
+        "scaleHeightMetres": 0.0,
+        "densityKgM3": 0.0
+      },
+      "weatherSeed": 3264595453
     },
     {
       "system": "Trocanther",
@@ -3857,7 +5985,21 @@
         "potential": [
           "Barren"
         ]
-      }
+      },
+      "atmosphere": {
+        "model": "SSW-1",
+        "type": "VeryDense",
+        "requiresSealedHabitat": true,
+        "datum": "surface",
+        "meanSolarHourSeconds": 3263.949729,
+        "gravityMps2": 9.455258333,
+        "radiusMetres": 6000000,
+        "datumHpa": 1953.886497,
+        "specificGasConstant": 287.05,
+        "scaleHeightMetres": 22641.366,
+        "densityKgM3": 0.91269004
+      },
+      "weatherSeed": 3805410656
     }
   ],
   "sites": [

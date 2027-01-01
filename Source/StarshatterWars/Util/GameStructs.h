@@ -28,6 +28,21 @@
 #include "GameStructs_traffic.h"
 #include "SSWElementDoctrine.h"
 #include "GameStructs.generated.h"
+
+UENUM(BlueprintType)
+enum class EAtmosphereType : uint8
+{
+    Unknown = 0,
+    Airless = 1,
+    VeryThin = 2,
+    Thin = 3,
+    Standard = 4,
+    Dense = 5,
+    VeryDense = 6,
+    ExtremelyDense = 7,
+    GasGiant = 8
+};
+
 UENUM(BlueprintType)
 enum class ECargoType : uint8
 {

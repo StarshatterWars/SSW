@@ -1,4 +1,5 @@
 #include "OrionCommandRoster.h"
+#include "../Display/FleetRegister.h"
 #include "SSWGameInstance.h"
 #include "CampaignSave.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -109,7 +110,7 @@ TSharedRef<SWidget> MakeOrionCommandRoster(UGameInstance* Instance)
     auto Scroll = SNew(SScrollBox);
     Scroll->AddSlot().Padding(8, 4)
         [SNew(STextBlock).Font(MissionUIStyle::GetHeaderFont(21))
-            .Text(FText::Format(INVTEXT("CV-6 ORION  ·  {0} OFFICERS"), Officers->Num()))];
+            .Text(FText::Format(INVTEXT("{1}  /  {0} OFFICERS"), Officers->Num(),FText::FromString(FleetRegister::CarrierPanel().Label)))];
 
     TArray<FString> Names;
     for (const auto& Member : *Officers)

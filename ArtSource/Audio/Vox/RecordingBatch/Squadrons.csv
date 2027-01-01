@@ -1,0 +1,200 @@
+﻿Navy,Type,Number,Name,Key
+Alliance,INTERCEPT_SQUADRON,17,Tigers,tigers
+Alliance,FIGHTER_SQUADRON,301,Nighthawks,nighthawks
+Alliance,FIGHTER_SQUADRON,28,Pirates,pirates
+Alliance,ATTACK_SQUADRON,91,Starknights,starknights
+Alliance,LCA_SQUADRON,88,Rhinos,rhinos
+Alliance,DESTROYER_SQUADRON,50,Spectre,spectre
+Alliance,DESTROYER_SQUADRON,302,Morlock,morlock
+Alliance,DESTROYER_SQUADRON,68,Robinson,robinson
+Alliance,INTERCEPT_SQUADRON,303,Bearcats,bearcats
+Alliance,FIGHTER_SQUADRON,30,Mustangs,mustangs
+Alliance,FIGHTER_SQUADRON,304,Vipers,vipers
+Alliance,ATTACK_SQUADRON,47,Lancers,lancers
+Alliance,LCA_SQUADRON,120,Taurus,taurus
+Alliance,DESTROYER_SQUADRON,40,Wraith,wraith
+Alliance,DESTROYER_SQUADRON,41,Demon,demon
+Alliance,DESTROYER_SQUADRON,59,Clarke,clarke
+Alliance,INTERCEPT_SQUADRON,37,Avengers,avengers
+Alliance,FIGHTER_SQUADRON,36,Stallions,stallions
+Alliance,FIGHTER_SQUADRON,39,Diamondbacks,diamondbacks
+Alliance,ATTACK_SQUADRON,112,Warbirds,warbirds
+Alliance,LCA_SQUADRON,305,Starlifters,starlifters
+Alliance,DESTROYER_SQUADRON,43,Shadow,shadow
+Alliance,DESTROYER_SQUADRON,44,Hydra,hydra
+Alliance,DESTROYER_SQUADRON,60,Gerrond,gerrond
+Alliance,INTERCEPT_SQUADRON,93,Windriders,windriders
+Alliance,FIGHTER_SQUADRON,33,Chargers,chargers
+Alliance,FIGHTER_SQUADRON,306,Wolfhounds,wolfhounds
+Alliance,ATTACK_SQUADRON,45,Razorbacks,razorbacks
+Alliance,LCA_SQUADRON,103,Artemis,artemis
+Alliance,INTERCEPT_SQUADRON,133,Crosswinds,crosswinds
+Alliance,FIGHTER_SQUADRON,53,Javelins,javelins
+Alliance,ATTACK_SQUADRON,75,Iron Tusks,iron_tusks
+Alliance,LCA_SQUADRON,113,Moon Arrows,moon_arrows
+Alliance,DESTROYER_SQUADRON,307,Warlock,warlock
+Alliance,DESTROYER_SQUADRON,46,Typhon,typhon
+Alliance,DESTROYER_SQUADRON,61,Gamma,gamma
+Alliance,INTERCEPT_SQUADRON,95,Wizards,wizards
+Alliance,FIGHTER_SQUADRON,38,Hunters,hunters
+Alliance,ATTACK_SQUADRON,308,Rangers,rangers
+Alliance,LCA_SQUADRON,109,Capricorn,capricorn
+Alliance,DESTROYER_SQUADRON,309,Phantom,phantom
+Alliance,DESTROYER_SQUADRON,48,Enigma,enigma
+Alliance,INTERCEPT_SQUADRON,310,Altair,altair
+Alliance,ATTACK_SQUADRON,311,Bristol,bristol
+Alliance,INTERCEPT_SQUADRON,94,Warriors,warriors
+Alliance,FIGHTER_SQUADRON,35,Broncos,broncos
+Alliance,FIGHTER_SQUADRON,55,Black Angels,black_angels
+Alliance,ATTACK_SQUADRON,101,Sabres,sabres
+Alliance,LCA_SQUADRON,104,Selene,selene
+Alliance,DESTROYER_SQUADRON,49,Nightmare,nightmare
+Alliance,DESTROYER_SQUADRON,51,Orknies,orknies
+Alliance,DESTROYER_SQUADRON,62,Bear,bear
+Alliance,INTERCEPT_SQUADRON,99,Aces,aces
+Alliance,FIGHTER_SQUADRON,312,Trailblazers,trailblazers
+Alliance,FIGHTER_SQUADRON,54,Gunfighters,gunfighters
+Alliance,ATTACK_SQUADRON,313,Kings,kings
+Alliance,LCA_SQUADRON,114,Perseus,perseus
+Alliance,DESTROYER_SQUADRON,52,Mysterious,mysterious
+Alliance,DESTROYER_SQUADRON,314,Ogre,ogre
+Alliance,DESTROYER_SQUADRON,69,Drayton,drayton
+Alliance,DESTROYER_SQUADRON,3601,Orion EW Escort,orion_ew_escort
+Alliance,DESTROYER_SQUADRON,3602,Antares EW Escort,antares_ew_escort
+Alliance,DESTROYER_SQUADRON,3603,Archon EW Escort,archon_ew_escort
+Alliance,DESTROYER_SQUADRON,3604,Titan EW Escort,titan_ew_escort
+Alliance,DESTROYER_SQUADRON,3605,Hyperion EW Escort,hyperion_ew_escort
+Alliance,DESTROYER_SQUADRON,3606,Atlas EW Escort,atlas_ew_escort
+Alliance,DESTROYER_SQUADRON,3607,Heracles EW Escort,heracles_ew_escort
+Alliance,FIGHTER_SQUADRON,901,Kestrels,kestrels
+Alliance,FIGHTER_SQUADRON,903,Nightjars,nightjars
+Alliance,INTERCEPT_SQUADRON,281,Black Kites,black_kites
+Alliance,FIGHTER_SQUADRON,291,Star Owls,star_owls
+Dantari,INTERCEPT_SQUADRON,14,Blood Hawks,blood_hawks
+Dantari,FIGHTER_SQUADRON,16,Red Claws,red_claws
+Dantari,DESTROYER_SQUADRON,5,Wolf,wolf
+Dantari,DESTROYER_SQUADRON,6,Kitts,kitts
+Dantari,DESTROYER_SQUADRON,7,Kendra,kendra
+Dantari,INTERCEPT_SQUADRON,501,Jade Drakes,jade_drakes
+Dantari,FIGHTER_SQUADRON,502,Lions,lions
+Dantari,DESTROYER_SQUADRON,9,Tarkis,tarkis
+Dantari,DESTROYER_SQUADRON,10,Salver,salver
+Dantari,INTERCEPT_SQUADRON,503,Rapiers,rapiers
+Dantari,FIGHTER_SQUADRON,504,Sabers,sabers
+Dantari,ATTACK_SQUADRON,505,Long Lance,long_lance
+Dantari,INTERCEPT_SQUADRON,3,Adanis,adanis
+Dantari,ATTACK_SQUADRON,4,Cobra Fangs,cobra_fangs
+Dantari,INTERCEPT_SQUADRON,506,Istari,istari
+Dantari,ATTACK_SQUADRON,507,Sandstorm,sandstorm
+Hegemony,INTERCEPT_SQUADRON,90,Scorpions,scorpions
+Hegemony,FIGHTER_SQUADRON,401,Raptors,raptors
+Hegemony,ATTACK_SQUADRON,402,Vengeful Suns,vengeful_suns
+Hegemony,LCA_SQUADRON,100,Ares,ares
+Hegemony,DESTROYER_SQUADRON,403,Hal Rifa,hal_rifa
+Hegemony,DESTROYER_SQUADRON,404,Broadsword,broadsword
+Hegemony,DESTROYER_SQUADRON,405,Warsign,warsign
+Hegemony,INTERCEPT_SQUADRON,406,Dragons,dragons
+Hegemony,FIGHTER_SQUADRON,407,Vultures,vultures
+Hegemony,ATTACK_SQUADRON,408,Vampires,vampires
+Hegemony,LCA_SQUADRON,409,Deimos,deimos
+Hegemony,DESTROYER_SQUADRON,15,Starknight,starknight
+Hegemony,DESTROYER_SQUADRON,410,Warhammer,warhammer
+Hegemony,DESTROYER_SQUADRON,411,Joran Kas,joran_kas
+Hegemony,INTERCEPT_SQUADRON,97,Assassins,assassins
+Hegemony,FIGHTER_SQUADRON,29,Midnight,midnight
+Hegemony,ATTACK_SQUADRON,412,Rogue,rogue
+Hegemony,LCA_SQUADRON,102,Callas,callas
+Hegemony,DESTROYER_SQUADRON,58,Velan,velan
+Hegemony,DESTROYER_SQUADRON,56,Attack,attack
+Hegemony,INTERCEPT_SQUADRON,92,Hornets,hornets
+Hegemony,FIGHTER_SQUADRON,413,Cougars,cougars
+Hegemony,ATTACK_SQUADRON,414,Sunclaws,sunclaws
+Hegemony,LCA_SQUADRON,415,Hades,hades
+Hegemony,DESTROYER_SQUADRON,18,Battleaxe,battleaxe
+Hegemony,DESTROYER_SQUADRON,19,Longbow,longbow
+Hegemony,DESTROYER_SQUADRON,416,Galinas,galinas
+Hegemony,INTERCEPT_SQUADRON,417,Sharks,sharks
+Hegemony,FIGHTER_SQUADRON,418,Vandals,vandals
+Hegemony,ATTACK_SQUADRON,419,Demons,demons
+Hegemony,LCA_SQUADRON,420,Wasp,wasp
+Hegemony,DESTROYER_SQUADRON,25,Claymore,claymore
+Hegemony,DESTROYER_SQUADRON,26,Ironhelm,ironhelm
+Hegemony,INTERCEPT_SQUADRON,421,Night Fiends,night_fiends
+Hegemony,FIGHTER_SQUADRON,422,Vigilantes,vigilantes
+Hegemony,ATTACK_SQUADRON,42,Ravens,ravens
+Hegemony,LCA_SQUADRON,105,Ariadne,ariadne
+Hegemony,DESTROYER_SQUADRON,32,Scimitar,scimitar
+Hegemony,DESTROYER_SQUADRON,423,Boneclaw,boneclaw
+Hegemony,DESTROYER_SQUADRON,424,Galen Teras,galen_teras
+Hegemony,INTERCEPT_SQUADRON,425,Asps,asps
+Hegemony,FIGHTER_SQUADRON,426,Wolfpack,wolfpack
+Hegemony,ATTACK_SQUADRON,427,Bounty Hunters,bounty_hunters
+Hegemony,LCA_SQUADRON,106,Arachne,arachne
+Hegemony,DESTROYER_SQUADRON,428,Sabre,sabre
+Hegemony,DESTROYER_SQUADRON,429,Shield,shield
+Hegemony,DESTROYER_SQUADRON,430,Elos,elos
+Hegemony,INTERCEPT_SQUADRON,96,Black Widows,black_widows
+Hegemony,FIGHTER_SQUADRON,31,Black Diamonds,black_diamonds
+Hegemony,ATTACK_SQUADRON,431,Panthers,panthers
+Hegemony,LCA_SQUADRON,107,Apollo,apollo
+Hegemony,DESTROYER_SQUADRON,24,Morningstar,morningstar
+Hegemony,DESTROYER_SQUADRON,27,Longsword,longsword
+Hegemony,DESTROYER_SQUADRON,63,Commander Sumas,commander_sumas
+Hegemony,INTERCEPT_SQUADRON,211,Piranhas,piranhas
+Hegemony,FIGHTER_SQUADRON,175,Werewolves,werewolves
+Hegemony,ATTACK_SQUADRON,187,Kodiaks,kodiaks
+Hegemony,DESTROYER_SQUADRON,65,Eranes,eranes
+Hegemony,INTERCEPT_SQUADRON,432,Kurgans,kurgans
+Hegemony,ATTACK_SQUADRON,433,Korbas,korbas
+Hegemony,INTERCEPT_SQUADRON,13,Osprey,osprey
+Hegemony,ATTACK_SQUADRON,434,Heron,heron
+Hegemony,FIGHTER_SQUADRON,215,Warthogs,warthogs
+Hegemony,ATTACK_SQUADRON,67,Iron Horns,iron_horns
+Hegemony,INTERCEPT_SQUADRON,435,Rattlers,rattlers
+Hegemony,ATTACK_SQUADRON,436,Ember Wyrms,ember_wyrms
+Hegemony,DESTROYER_SQUADRON,3701,Dragon EW Escort,dragon_ew_escort
+Hegemony,DESTROYER_SQUADRON,3702,Serpent EW Escort,serpent_ew_escort
+Hegemony,DESTROYER_SQUADRON,3709,Black EW Escort,black_ew_escort
+Hegemony,DESTROYER_SQUADRON,3710,Ghost EW Escort,ghost_ew_escort
+Hegemony,DESTROYER_SQUADRON,3703,Gryphon EW Escort,gryphon_ew_escort
+Hegemony,DESTROYER_SQUADRON,3704,Manticore EW Escort,manticore_ew_escort
+Hegemony,DESTROYER_SQUADRON,3705,Baldread EW Escort,baldread_ew_escort
+Hegemony,DESTROYER_SQUADRON,3706,Cyclops EW Escort,cyclops_ew_escort
+Hegemony,DESTROYER_SQUADRON,3707,Argus EW Escort,argus_ew_escort
+Hegemony,FIGHTER_SQUADRON,902,Ash Talons,ash_talons
+Hegemony,FIGHTER_SQUADRON,904,Ember Drakes,ember_drakes
+Hegemony,INTERCEPT_SQUADRON,282,Moonlances,moonlances
+Hegemony,FIGHTER_SQUADRON,292,Night Arrows,night_arrows
+Pirates,DESTROYER_SQUADRON,601,Marauders,marauders
+Pirates,DESTROYER_SQUADRON,602,Raiders,raiders
+Pirates,DESTROYER_SQUADRON,603,Vengeance,vengeance
+Pirates,FIGHTER_SQUADRON,8,Storm Bringers,storm_bringers
+Pirates,FIGHTER_SQUADRON,604,Flaming Arrows,flaming_arrows
+Pirates,DESTROYER_SQUADRON,605,Royals,royals
+Pirates,DESTROYER_SQUADRON,606,Crossbones,crossbones
+Pirates,DESTROYER_SQUADRON,607,Terror,terror
+Pirates,FIGHTER_SQUADRON,608,Hellforge,hellforge
+Pirates,FIGHTER_SQUADRON,609,Daggers,daggers
+Pirates,DESTROYER_SQUADRON,610,Reavers,reavers
+Pirates,DESTROYER_SQUADRON,611,Hook,hook
+Pirates,DESTROYER_SQUADRON,612,Thunder,thunder
+Pirates,FIGHTER_SQUADRON,613,Spawn,spawn
+Pirates,FIGHTER_SQUADRON,614,Blades,blades
+Solus,INTERCEPT_SQUADRON,2110,Trellis Guest 1,trellis_guest_1
+Solus,FIGHTER_SQUADRON,2111,Trellis Guest 2,trellis_guest_2
+Solus,LCA_SQUADRON,2112,Trellis Guest 3,trellis_guest_3
+Solus,INTERCEPT_SQUADRON,2120,Harmony Guest 1,harmony_guest_1
+Solus,FIGHTER_SQUADRON,2121,Harmony Guest 2,harmony_guest_2
+Solus,LCA_SQUADRON,2122,Harmony Guest 3,harmony_guest_3
+Solus,INTERCEPT_SQUADRON,2223,Telmera Guest 1,telmera_guest_1
+Solus,FIGHTER_SQUADRON,2224,Telmera Guest 2,telmera_guest_2
+Solus,LCA_SQUADRON,2225,Telmera Guest 3,telmera_guest_3
+Zolons,DESTROYER_SQUADRON,1,First Chorus,first_chorus
+Zolons,FIGHTER_SQUADRON,701,Krill,krill
+Zolons,FIGHTER_SQUADRON,702,Sculpin,sculpin
+Zolons,DESTROYER_SQUADRON,2,Second Chorus,second_chorus
+Zolons,FIGHTER_SQUADRON,703,Moray,moray
+Zolons,FIGHTER_SQUADRON,704,Lamprey,lamprey
+Zolons,DESTROYER_SQUADRON,705,Third Chorus,third_chorus
+Zolons,FIGHTER_SQUADRON,12,Crab,crab
+Zolons,FIGHTER_SQUADRON,706,Steelhead,steelhead

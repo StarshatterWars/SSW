@@ -28,6 +28,7 @@
 =============================================================================*/
 
 #include "TacRefDlg.h"
+#include "AtmosphereDisplay.h"
 #include "FleetRegister.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
@@ -1154,11 +1155,21 @@ FString UTacRefDlg::BuildGazetteerDetails(const FString& Entry, const UGameInsta
         if (const FS_Galaxy* System = Env ? Env->FindGalaxyByName(SystemName) : nullptr)
         {
             TArray<FString> Planets;
+            TArray<FString> Surveys;
             TArray<FString> Cities;
             TArray<FString> Production;
             int64 Population = 0;
             const auto AddBody = [&](const auto& Body)
             {
+                const auto Survey=UHyperClimateLibrary::GetPlanetSurvey(SystemName,Body.Name);
+                if(Survey.AtmosphereType!=EAtmosphereType::Unknown)
+                {
+                    const FString Code=StaticEnum<EPlanetSurveyClass>()->GetNameStringByValue(static_cast<int64>(Survey.Classification));
+                    Surveys.Add(FString::Printf(TEXT("%s  /  Class %s  /  %.1f C\n%s  /  %s\n%s%s"),
+                        *Body.Name,*Code,Survey.MeanCelsius,*AtmosphereDisplay::Pressure(Survey),
+                        *AtmosphereDisplay::Climate(Survey),*AtmosphereDisplay::Day(Survey),
+                        Survey.bRequiresSealedHabitat?TEXT("  /  Sealed habitat required"):TEXT("")));
+                }
                 Population += Body.Population;
                 if (!Body.Production.IsEmpty()) Production.AddUnique(Body.Production);
                 for (const auto& Site : Body.Locations)
@@ -1179,6 +1190,7 @@ FString UTacRefDlg::BuildGazetteerDetails(const FString& Entry, const UGameInsta
             AddFact(TEXT("TYPICAL ASTEROIDS"), System->AsteroidType);
             AddFact(TEXT("PRIMARY STAR"), System->Star);
             AddFact(TEXT("PLANETS"), FString::Join(Planets, TEXT(", ")));
+            AddFact(TEXT("PLANET AND MOON SURVEYS"), FString::Join(Surveys, TEXT("\n\n")));
             AddFact(TEXT("SYSTEM LINKS"), FString::Join(System->Link, TEXT(", ")));
             for (StarSystem* RuntimeSystem : Env->GetRuntimeStarSystems())
             {

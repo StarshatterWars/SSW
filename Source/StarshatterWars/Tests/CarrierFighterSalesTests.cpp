@@ -2,6 +2,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "CarrierFighterSalesAI.h"
+#include "TrainingCarrier.h"
 #include "ShipCommerceAI.h"
 #include "EconomyAI.h"
 #include "ShipyardAI.h"
@@ -29,6 +30,9 @@ bool FCarrierFighterSalesTest::RunTest(const FString&)
     FShipSquadron Assigned;Assigned.Name=TEXT("Mission Assigned");Assigned.DesignName=TEXT("Stormhawk");Assigned.Count=Assigned.Avail=2;Carrier.Squadron.Add(Assigned);
     ShipDesignRegistry::RegisterDesign(FName(TEXT("Orion")),Carrier);
     Ship Base("Archon","",ShipDesignRegistry::FindLegacy(FName(TEXT("Orion"))),1,0,nullptr,false);
+    TestTrue(TEXT("Archon accepts the Campaign 2 posting"),TrainingCarrier::IsArchon(Base));
+    Ship Sister("Orion","",ShipDesignRegistry::FindLegacy(FName(TEXT("Orion"))),1,0,nullptr,false);
+    TestFalse(TEXT("A sister ship cannot accept Archon's orders"),TrainingCarrier::IsArchon(Sister));
     Base.InitializeRuntimeHangarFromDesign();if(!TestNotNull(TEXT("Carrier hangar available"),Base.GetHangar()))return false;
     Ship Observer("Fighter pilot","",ShipDesignRegistry::FindLegacy(FName(TEXT("Stormhawk"))),1,0,nullptr,false);
     TestFalse(TEXT("A fighter pilot cannot command its carrier"),FlightOpsAccessRules::CanCommand(&Observer,&Base));
@@ -39,13 +43,22 @@ bool FCarrierFighterSalesTest::RunTest(const FString&)
     auto Found=CarrierFighterSalesAI::Offer(TestPilot,Base,TEXT("Stormhawk"));if(!TestTrue(TEXT("Authored Stormhawk offer"),Found.IsSet()))return false;
     const auto* Offer=&Found.GetValue();
     TestEqual(TEXT("All five OOB aircraft designs are offered"),CarrierFighterSalesAI::Offers(TestPilot,Base).Num(),5);
-    TestEqual(TEXT("Stormhawk stock sums both OOB squadrons"),Offer->Quantity,48);
+    TestEqual(TEXT("Archon's 36th Stallions provide 24 Stormhawks"),Offer->Quantity,24);
     TestEqual(TEXT("Training price is affordable at 425000 credits"),Offer->Price,400000LL);
 
     FText Why;const FName System(TEXT("Janus")),Key=CarrierFighterSalesAI::Inventory(System,TEXT("Archon"),TEXT("Stormhawk"));
     TestFalse(TEXT("Failed initial stock save rolls back"),CarrierFighterSalesAI::Prepare(TestPilot,Base,System,[](){return false;},Why));
     TestFalse(TEXT("Failed initial save cannot leave sellable economic stock"),TestPilot.Economy.Inventories.Contains(Key));
     TestTrue(TEXT("Prepare finite reserve"),CarrierFighterSalesAI::Prepare(TestPilot,Base,System,[](){return true;},Why));
+    const int32 PreparedCount=Base.GetHangar()->NumSquadrons();
+    for(const auto& Stock:CarrierFighterSalesAI::Offers(TestPilot,Base))
+        for(const auto& Squadron:Stock.Squadrons)
+        {
+            int32 Matches=0;
+            for(int32 Index=0;Index<PreparedCount;++Index)
+                if(Squadron.Key.Equals(UTF8_TO_TCHAR(Base.GetHangar()->SquadronName(Index).data()),ESearchCase::IgnoreCase)) ++Matches;
+            TestEqual(*FString::Printf(TEXT("Exactly one reserve for %s"),*Squadron.Key),Matches,1);
+        }
     int32 Squad=INDEX_NONE,Slot=INDEX_NONE;TestTrue(TEXT("Unassigned reserve found"),CarrierFighterSalesAI::FindReserve(*Base.GetHangar(),*Offer,Squad,Slot));
     TestEqual(TEXT("Mission squadron kept intact"),Base.GetHangar()->NumShipsReady(0),2);
     FlightDeck Deck;Deck.SetCarrier(&Base);Deck.SetLaunchDeck();Deck.AddSlot(FVector::ZeroVector,uint32(CLASSIFICATION::FIGHTER));
@@ -94,7 +107,7 @@ bool FCarrierFighterSalesTest::RunTest(const FString&)
     auto Normal=CarrierFighterSalesAI::Offer(TestPilot,Base,TEXT("Stormhawk"));
     TestTrue(TEXT("Carrier retains OOB stock after graduation"),Normal.IsSet());
     if(Normal.IsSet())TestEqual(TEXT("Graduated pilots pay the normal catalog price"),Normal.GetValue().Price,574000LL);
-    TestEqual(TEXT("Only authored OOB squadrons plus the original assignment"),Base.GetHangar()->NumSquadrons(),8);
+    TestEqual(TEXT("Purchase and graduation add no phantom squadrons"),Base.GetHangar()->NumSquadrons(),PreparedCount);
     auto& RentalPilot=Reload->PlayerInfo;RentalPilot.Economy.Wallets[FEconomyLedger::Pilot()]=1000000;
     FShipCommerceDock Dock;Dock.bAuthorized=true;Dock.Location=TEXT("Carrier / Archon");Dock.Inventory=Key;Dock.System=TEXT("Meridian");Dock.Dealer=EconomyAI::NPCAccount(Key);FShipCommerceRules Rules;
     const auto RentalOffers=CarrierFighterSalesAI::HullOffers(RentalPilot.Economy,Key,*Reopened.GetHangar(),*Offer);

@@ -14,6 +14,7 @@ import urllib.request
 exe, data, fixture = sys.argv[1:]
 catalog = json.loads((Path(data)/"Galaxy/galaxy.json").read_text(encoding="utf-8-sig"))
 route = "/v1/universe"
+climates={(r["system"],r["body"]):r for r in json.loads((Path(data)/"Galaxy/planet_biomes.json").read_bytes())["bodies"]}
 
 
 def call(path, key="", body=None, expected=200):
@@ -123,6 +124,14 @@ with tempfile.TemporaryDirectory() as temp:
                     originals = {b["name"]:b for star in profile["stellar"] for b in authored_bodies(star)}
                     for body in frame["system"]["bodies"]:
                         src = originals[body["name"]]
+                        if body["parent"]<0:
+                            assert "weather" not in body
+                        else:
+                            climate=climates[name,body["name"]]
+                            assert frame["system"]["weatherVersion"].startswith("atmos1-")
+                            assert body["atmosphere"]==climate["atmosphere"]
+                            assert body["weather"]["surfaceEnabled"]==(body["atmosphere"]["type"] not in ("Airless","GasGiant"))
+                            assert all(v==climate[k] for k,v in body["weather"].items() if k!="surfaceEnabled")
                         assert math.isclose(body["inclinationRad"],math.radians(src.get("inclination",0)))
                         assert body["tiltRad"] == src.get("tilt",0)
                         assert body["regions"], (name, body.get("name"), "missing orbital region")

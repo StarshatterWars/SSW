@@ -238,9 +238,56 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
         for(auto& region:body.at("regions"))
             region["inclinationRad"]=std::clamp(region.at("inclinationRad").get<double>(),-tau/2,tau/2);
     }
+    // Weather is versioned separately. Never change persistent world identity for a climate rebake.
+    std::ifstream climateFile(file.parent_path()/"planet_biomes.json",std::ios::binary);
+    if(!climateFile) throw std::runtime_error("Missing planetary climate catalog");
+    const json climates=json::parse(climateFile);
+    std::map<std::pair<std::string,std::string>,const json*> byBody;
+    for(const auto& profile:climates.at("bodies")) {
+        auto key=std::make_pair(profile.at("system").get<std::string>(),profile.at("body").get<std::string>());
+        if(!byBody.emplace(key,&profile).second) throw std::runtime_error("Duplicate climate profile");
+    }
+    for(auto& [system,data]:systems_) {
+        std::uint64_t revision=14695981039346656037ULL;
+        for(auto& body:data.at("bodies")) {
+            if(body.at("parent").get<int>()<0) continue;
+            const auto name=body.at("name").get<std::string>();
+            const auto it=byBody.find({system,name});
+            if(it==byBody.end()) throw std::runtime_error("Missing climate for "+system+"/"+name);
+            const auto& profile=*it->second;
+            const auto& air=profile.at("atmosphere");
+            const double pressure=air.at("datumHpa"), hour=air.at("meanSolarHourSeconds");
+            const bool vacuum=air.at("type")=="Airless";
+            if(pressure<0 || (pressure==0)!=vacuum || hour<=0 || air.at("radiusMetres")!=body.at("radiusM") ||
+                air.at("gravityMps2").get<double>()<=0 || (!vacuum && air.at("specificGasConstant").get<double>()<=0))
+                throw std::runtime_error("Invalid atmosphere for "+system+"/"+name);
+            body["atmosphere"]=air;
+            auto& weather=body["weather"];
+            weather["surfaceEnabled"]=!vacuum && air.at("type")!="GasGiant";
+            for(const auto* k:{"weatherSeed","planetClass","temperatureCelsius","humidity","equilibriumK","thermalResponse","relativeFlux"})
+                weather[k]=profile.at(k);
+            for(unsigned char byte:profile.dump()) revision=(revision^byte)*1099511628211ULL;
+        }
+        data["weatherVersion"]="atmos1-"+std::to_string(revision);
+    }
     regions_=std::move(owners);
     register_sites(file.parent_path().parent_path(),catalog,economy);
     register_fleets(file.parent_path().parent_path());
+    auto& planets=directory_["Planets"]=json::array();
+    for(const auto& [system,data]:systems_) {
+        const auto& bodies=data.at("bodies");
+        for(const auto& body:bodies) {
+            const int parent=body.at("parent");
+            if(parent<0) continue;
+            const auto& primary=bodies.at(static_cast<std::size_t>(parent));
+            const auto& air=body.at("atmosphere");
+            const auto& weather=body.at("weather");
+            planets.push_back({body.at("name"),system,primary.at("parent")==-1?"Planet":"Moon",
+                primary.at("name"),weather.at("planetClass"),air.at("type"),air.at("datumHpa"),
+                weather.at("temperatureCelsius"),air,weather,body.at("tiltRad"),body.at("rotationSeconds"),
+                body.at("periodSeconds"),data.at("weatherVersion")});
+        }
+    }
 }
 json Universe::clock(std::int64_t utc) const {
     return {{"protocol",1},{"siteVersion",site_version_},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},

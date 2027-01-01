@@ -33,6 +33,7 @@
 
 #include "SystemMapPanel.h"
 #include "HyperClimateData.h"
+#include "AtmosphereDisplay.h"
 
 #include "MissionUIStyle.h"
 #include "OfflineCutsceneExport.h"
@@ -2035,8 +2036,8 @@ int32 USystemMapPanel::NativePaint(
         }
         const float Width = FMath::Max(1.0f, FMath::Min(260.0f,
             static_cast<float>(PanelSize.X) * 0.5f - 24.0f));
-        const float BodyHeight = FocusedMoon ? 98.0f
-            : 124.0f + FMath::Max(1, BodyNames.Num()) * 20.0f;
+        const float BodyHeight = (FocusedMoon ? 98.0f
+            : 124.0f + FMath::Max(1, BodyNames.Num()) * 20.0f) + (DisplayBody ? 80.f : 0.f);
         const float RegionHeight = RegionLines.IsEmpty() ? 0.0f
             : 54.0f + RegionLines.Num() * 24.0f;
         const float Height = FMath::Max(BodyHeight, RegionHeight);
@@ -2072,7 +2073,16 @@ int32 USystemMapPanel::NativePaint(
                     static_cast<int64>(Survey.Classification));
                 DrawInfoLine(FString::Printf(TEXT("CLASS %s   /   %.0f C"),*Code,Survey.MeanCelsius),
                     60.f,11,FLinearColor(.72f,.87f,1.f));
-                ListTop+=20.f;
+                const FLinearColor Ink(.72f,.87f,1.f);
+                DrawInfoLine(AtmosphereDisplay::Pressure(Survey),80.f,10,Ink);
+                DrawInfoLine(AtmosphereDisplay::Climate(Survey),100.f,10,Ink);
+                DrawInfoLine(AtmosphereDisplay::Day(Survey),120.f,10,Ink);
+                ListTop+=80.f;
+                if(Survey.bRequiresSealedHabitat)
+                {
+                    DrawInfoLine(TEXT("Sealed habitat required"),140.f,10,FLinearColor(1.f,.8f,.45f));
+                    ListTop+=20.f;
+                }
             }
         }
         else

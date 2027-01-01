@@ -2514,11 +2514,12 @@
 		"Unit": []
 	},
 	{
-		"Row": "110th Non-Com [Unknown]",
+		"Row": "110th Non-Com [Sereth Anchorage]",
+		"PersistentRow": "110th Non-Com [Unknown]",
 		"Type": "NON_COM",
 		"Id": 110,
-		"Name": "Unknown",
-		"DisplayName": "110th Non-Com [Unknown]",
+		"Name": "Sereth Anchorage",
+		"DisplayName": "110th Non-Com [Sereth Anchorage]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -2535,7 +2536,7 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Vhal Sereth",
 				"UnitRegnum": "7A9",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
@@ -2553,7 +2554,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Kor Nareth",
 				"UnitRegnum": "4D51",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2571,7 +2572,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Ish Velan",
 				"UnitRegnum": "4D53",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2591,12 +2592,12 @@
 		]
 	},
 	{
-		"Row": "114th Non-Com [Marak Unknown]",
+		"Row": "114th Non-Com [Volesh Drift]",
 		"Type": "NON_COM",
 		"Id": 114,
 		"PersistentRow": "114th Non-Com [Unknown]",
-		"Name": "Marak Unknown",
-		"DisplayName": "114th Non-Com [Marak Unknown]",
+		"Name": "Volesh Drift",
+		"DisplayName": "114th Non-Com [Volesh Drift]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -2613,7 +2614,7 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Tir Volesh",
 				"UnitRegnum": "5D53",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
@@ -2631,7 +2632,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Mar Dovan",
 				"UnitRegnum": "5D52",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
@@ -2649,7 +2650,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Kesh Vara",
 				"UnitRegnum": "3C56",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2669,12 +2670,12 @@
 		]
 	},
 	{
-		"Row": "115th Non-Com [Xanthe Unknown]",
+		"Row": "115th Non-Com [Kareth Reach]",
 		"Type": "NON_COM",
 		"Id": 115,
 		"PersistentRow": "115th Non-Com [Unknown]",
-		"Name": "Xanthe Unknown",
-		"DisplayName": "115th Non-Com [Xanthe Unknown]",
+		"Name": "Kareth Reach",
+		"DisplayName": "115th Non-Com [Kareth Reach]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -2691,7 +2692,7 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Ven Kareth",
 				"UnitRegnum": "5D45",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
@@ -2709,7 +2710,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Tal Neros",
 				"UnitRegnum": "5D56",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
@@ -2727,7 +2728,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Sar Kivan",
 				"UnitRegnum": "4D59",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2747,12 +2748,12 @@
 		]
 	},
 	{
-		"Row": "158th Non-Com [Marak Unknown 158]",
+		"Row": "158th Non-Com [Veth Shoal]",
 		"Type": "NON_COM",
 		"Id": 158,
 		"PersistentRow": "158th Non-Com [Unknown]",
-		"Name": "Marak Unknown 158",
-		"DisplayName": "158th Non-Com [Marak Unknown 158]",
+		"Name": "Veth Shoal",
+		"DisplayName": "158th Non-Com [Veth Shoal]",
 		"Intel": "SECRET",
 		"Iff": 2,
 		"EmpireId": "Marakan",
@@ -2769,7 +2770,7 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Dor Veth",
 				"UnitRegnum": "4D63",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2787,7 +2788,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Rhal Meran",
 				"UnitRegnum": "4D67",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
@@ -2805,7 +2806,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Vak Toren",
 				"UnitRegnum": "XF227",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
@@ -2823,7 +2824,7 @@
 				"UnitHeading": 0
 			},
 			{
-				"UnitName": "Unknown",
+				"UnitName": "Nal Voris",
 				"UnitRegnum": "XF237",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",

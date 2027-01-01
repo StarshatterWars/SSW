@@ -1,4 +1,5 @@
 #include "OrionBedActor.h"
+#include "../Display/FleetRegister.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -195,7 +196,7 @@ void AOrionBedActor::DrawTemperature(UCanvas* Canvas, int32, int32)
 
 void AOrionBedActor::DrawOverhead(UCanvas* Canvas, int32, int32)
 {
-    DrawBedLabel(*Canvas, TEXT("ORION   /   BERTH"), FVector2D(18, 18), 1.5f);
+    DrawBedLabel(*Canvas, FleetRegister::CarrierPanel().Label+TEXT(" / BERTH"), FVector2D(18, 18), 1.5f);
     DrawBedLabel(*Canvas, TEXT("CLIMATE SETPOINT"), FVector2D(18, 72), 1.1f);
     DrawBedLabel(*Canvas, FString::Printf(TEXT("%d C"), TemperatureSetpoint), FVector2D(18, 108), 2.f);
     DrawBedLabel(*Canvas, TEXT("READING LIGHT"), FVector2D(278, 72), 1.1f);

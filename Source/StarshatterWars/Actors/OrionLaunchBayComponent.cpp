@@ -11,6 +11,7 @@
 #include "OrionMovingWalkway.h"
 #include "OrionHatchActor.h"
 #include "OrionDoorIdentificationPanel.h"
+#include "StationPA.h"
 #include "AwardInfoRegistry.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "OrionBedActor.h"
@@ -3426,7 +3427,7 @@ void UOrionLaunchBayComponent::PlayAmbientAnnouncement()
 
     const bool bIsArchon = FCStringAnsi::Stricmp(Carrier->GetObserverName(), "Archon") == 0;
     // Mission playback owns the other station banks. Keep Archon on its dedicated voice.
-    if (!bIsArchon) return;
+    if (!bIsArchon || FStationPA::HasSharedCalls()) return;
     if (!ArchonAnnouncementBank)
         ArchonAnnouncementBank = LoadObject<UArchonAnnouncementBank>(nullptr,
             TEXT("/Game/Audio/Announcements/Archon/DA_ArchonAnnouncements.DA_ArchonAnnouncements"), nullptr, LOAD_NoWarn);

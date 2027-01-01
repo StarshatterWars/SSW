@@ -1,4 +1,5 @@
 #include "OrionWatch.h"
+#include "../Display/FleetRegister.h"
 #include "OrionDuty.h"
 #include "OrionLaunchBayComponent.h"
 #include "OrionShipActor.h"
@@ -170,7 +171,9 @@ TSharedRef<SWidget> UOrionWatch::RebuildWidget()
     [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
      [SNew(SVerticalBox)
       + SVerticalBox::Slot().AutoHeight().Padding(8)
-        [SNew(STextBlock).Text(StationId==2 ? INVTEXT("TCS ORION    /    FLEET COORDINATION    /    FLIGHT DECKS") : StationId ? INVTEXT("TCS ORION    /    BRIDGE WATCH     •     ALL DECKS") : INVTEXT("TCS ORION    /    GROPOS     •     SECURITY"))]
+        [SNew(STextBlock).Text(FText::FromString(FleetRegister::CarrierPanel().Label +
+            (StationId==2 ? TEXT("  /  FLEET COORDINATION  /  FLIGHT DECKS") :
+             StationId ? TEXT("  /  BRIDGE WATCH  /  ALL DECKS") : TEXT("  /  GROPOS  /  SECURITY"))))]
       + SVerticalBox::Slot().AutoHeight()[Grid]
       + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(STextBlock).Text(INVTEXT("AUTO SCAN      [PgUp / PgDn] Cycle cameras      [Arrows] Aim feed 01      [Esc] Exit"))]]];

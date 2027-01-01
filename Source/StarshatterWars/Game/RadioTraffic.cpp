@@ -21,6 +21,7 @@
 #include "RadioMessage.h"
 #include "RadioView.h"
 #include "RadioVox.h"
+#include "RadioBanks.h"
 #include "Instruction.h"
 #include "Ship.h"
 #include "FlightDeck.h"
@@ -195,25 +196,16 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 	if (msg->GetSender()) {
 		const Ship* sender = msg->GetSender();
 
-		// orders to self?
-		if (dst_elem && dst_elem->GetNumShips() == 1 && dst_elem->GetShip(1) == sender) {
-			if (msg->GetRadioAction() >= RadioMessageAction::CALL_ENGAGING) {
-				sprintf_s(src_buf, "%s", sender->GetName());
+        const bool Capital = sender->IsStarship();
+        vox_channel = SSWRadioBanks::Select(sender->GetIdentity(), Capital,
+            Capital ? 0 : sender->GetElementIndex());
 
-				if (sender->IsStarship())
-					vox_channel = (sender->GetIdentity() % 3) + 5;
-			}
-		}
-
-		// orders to other ships:
-		else {
-			if (sender->IsStarship()) {
-				vox_channel = (sender->GetIdentity() % 3) + 5;
-			}
-			else {
-				vox_channel = sender->GetElementIndex();
-			}
-
+        // orders to self?
+        if (dst_elem && dst_elem->GetNumShips() == 1 && dst_elem->GetShip(1) == sender) {
+            if (msg->GetRadioAction() >= RadioMessageAction::CALL_ENGAGING)
+                sprintf_s(src_buf, "%s", sender->GetName());
+        }
+        else {
 			if (msg->GetRadioAction() >= RadioMessageAction::CALL_ENGAGING) {
 				sprintf_s(src_buf, "%s", sender->GetName());
 			}
@@ -353,8 +345,10 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 	UE_LOG(LogRadioTraffic, Verbose, TEXT("RADIO: %hs"), DisplayText.c_str());
 
 	// vox:
-    vox_channel = FMath::Clamp(vox_channel, 0, 7);
-	const char* path[8] = { "1", "1", "2", "3", "4", "5", "6", "7" };
+    if constexpr (SSWRadioBanks::Imported != 0u)
+        vox_channel = SSWRadioBanks::VoiceFor(msg->GetSender(),vox_channel);
+    const char* path[] = { "1", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+        "11", "12", "13", "14", "15", "16" };
 
 	RadioVox* vox = new RadioVox(vox_channel, path[vox_channel], DisplayText.c_str());
     Sim* CurrentSim = Sim::GetSim();

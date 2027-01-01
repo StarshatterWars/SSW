@@ -1,4 +1,6 @@
 #include "FleetRegister.h"
+#include "Ship.h"
+#include "Sim.h"
 #include "CombatGroup.h"
 #include "CombatUnit.h"
 #include "Engine/GameInstance.h"
@@ -90,6 +92,33 @@ FName Squadron(EEMPIRE_NAME Empire, int32 Id, const FString& Name, bool Allied)
             return FName(*(FString(TEXT("T_")) + (Badge.Material + 3)));
     }
     return NAME_None;
+}
+
+FCarrierPanel CarrierPanel(const Ship* Host)
+{
+    if (!Host)
+    {
+        Sim* World = Sim::GetSim();
+        const Ship* Pilot = World ? World->GetPlayerShip() : nullptr;
+        Host = Pilot ? Pilot->GetCarrier() : nullptr;
+    }
+    if (Host && Host->GetClassification()==CLASSIFICATION::CARRIER)
+    {
+        const FString Hull = FString(UTF8_TO_TCHAR(Host->GetObserverName())).TrimStartAndEnd();
+        for (const auto& Entry : Ships)
+        {
+            if (!Hull.Equals(Entry.Name,ESearchCase::IgnoreCase)) continue;
+            const FString Registry(Entry.Registry);
+            if (!(Registry.StartsWith(TEXT("CV-")) || Registry.StartsWith(TEXT("CVL-")) ||
+                Registry.StartsWith(TEXT("FC-")) || Registry.StartsWith(TEXT("FCL-")))) continue;
+            const TCHAR* Logo = Entry.Empire==EEMPIRE_NAME::Terellian
+                ? TEXT("/Game/OrionWardrobe/Insignia/T_Terellian_Alliance_Patch.T_Terellian_Alliance_Patch")
+                : Entry.Empire==EEMPIRE_NAME::Marakan ? TEXT("/Game/UI/Factions/T_MarakanLogo.T_MarakanLogo")
+                : TEXT("/Game/UI/Factions/T_DantariLogo.T_DantariLogo");
+            return {Registry+TEXT("  ")+Hull.ToUpper(),FName(Entry.Asset),FName(Logo)};
+        }
+    }
+    return {TEXT("SHIPBOARD"),NAME_None,NAME_None};
 }
 
 UTexture2D* LoadCrest(FName Key)

@@ -1,4 +1,5 @@
 #include "OrionDeckGuide.h"
+#include "../Display/FleetRegister.h"
 #include "OrionLaunchBayComponent.h"
 #include "OrionShipActor.h"
 #include "OrionMovingWalkway.h"
@@ -202,7 +203,7 @@ public:
             FSlateDrawElement::MakeText(Out,L+4,At(X,Y,900,40),S,FCoreStyle::GetDefaultFontStyle("Bold",Points),ESlateDrawEffect::None,C);
         };
         Box(0,0,1340,720,FLinearColor(.009f,.021f,.046f,.98f));
-        Text(30,18,TEXT("TCS CV6 ORION     /     DECK DIRECTORY"),20,Ink);
+        Text(30,18,FleetRegister::CarrierPanel().Label+TEXT("     /     DECK DIRECTORY"),20,Ink);
         for (int32 I=1;I<=14;++I)
         {
             Box(30+(I-1)*90,72,86,46,I==Deck?FLinearColor(.05f,.28f,.45f):FLinearColor(.025f,.069f,.12f));

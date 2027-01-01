@@ -22,6 +22,7 @@ Skills/skillbooks.json
 Skills/advanced_skillbooks.json
 Skills/training.json
 Galaxy/terrain_regions.json
+Galaxy/planet_biomes.json
 Cargo/cargo.json
 Cargo/recipes.json
 Cargo/background_mining.json

@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 import math
+import zlib
 from ListOrbitalDays import DATA, ROOT, rows
 
 CATALOG = DATA / "planet_biomes.json"
@@ -99,6 +100,40 @@ def stellar_data(source):
     return list(results.values())
 
 
+def atmosphere(body, planet, star, live, code, model, celsius):
+    """Bake a reference column once. Gas inventory and composition are SSW estimates."""
+    from ListOrbitalDays import period
+    spin = body["rot" if live else "rotation"] * 3600
+    locked = body is not planet and math.isclose(period(body, planet), spin, rel_tol=1e-7)
+    rate = (-1 if locked and body.get("retro") else 1)/spin - (-1 if planet.get("retro") else 1)/period(planet,star)
+    gravity = 6.67430e-11 * body["mass"] / body["radius"]**2
+    # M and L are wet, H arid, K marginal, P glaciated, N hot. D has no
+    # usable air. A J world's datum is a conventional one-bar cloud level.
+    column = {"D":0., "P":.8, "K":.3, "M":1., "L":1., "H":.65, "N":2., "J":0.}[code]
+    if model["surface"] == "ice":
+        column = 0.
+    pressure = 1000. if code == "J" else column * 1013.25 * gravity / 9.80665
+    if body["name"] == "Jarnell" and live:
+        pressure = 1013.25
+    gas = 3600. if code == "J" else 287.05
+    kelvin = celsius + 273.15
+    # Galactic Guide pp. 15-16, with SSW continuous edges between the printed bands.
+    ratio = pressure / 1013.25
+    kind = ("GasGiant" if code == "J" else "Airless" if not pressure else
+            "VeryThin" if ratio < .7 else "Thin" if ratio < .91 else
+            "Standard" if ratio <= 1.10 else "Dense" if ratio <= 1.30 else
+            "VeryDense" if ratio <= 4.0 else "ExtremelyDense")
+    # Habitat planning only. Physical pressure does not establish oxygen content.
+    sealed = code not in ("J", "M", "L") or not .7 <= ratio <= 1.3
+    return dict(model="SSW-1", type=kind, requiresSealedHabitat=sealed,
+                datum="cloud" if code == "J" else "surface",
+                meanSolarHourSeconds=round(1/abs(rate)/24,6) if rate else 0.,
+                gravityMps2=round(gravity,9), radiusMetres=body["radius"],
+                datumHpa=round(pressure,6), specificGasConstant=gas if pressure else 0.,
+                scaleHeightMetres=round(gas*kelvin/gravity,3) if pressure else 0.,
+                densityKgM3=round(100*pressure/(gas*kelvin),8))
+
+
 def bake():
     source = {(s,b["name"]):(star,p,b,live) for s,star,p,b,live in rows()}
     data = json.loads(CATALOG.read_text())
@@ -127,7 +162,9 @@ def bake():
         code, moisture, palette = classify(model["surface"], c, model["moisture"], model["potential"], escape, model.get("retainsAtmosphere",False))
         row.update(temperatureCelsius=round(c,2), humidity=moisture, biomes=palette,
                    planetClass=code, relativeFlux=round(relative,9), equilibriumK=round(eq,4),
-                   thermalResponse=model["thermalResponse"], climateInputs=model)
+                   thermalResponse=model["thermalResponse"], climateInputs=model,
+                   atmosphere=atmosphere(body,planet,star,live,code,model,c),
+                   weatherSeed=zlib.crc32("/".join(key).encode("utf-32le")))
         assert row["relativeFlux"]>0 and c > -273.15
         if key == HOME:
             assert code == "M" and row["temperatureCelsius"] == 15

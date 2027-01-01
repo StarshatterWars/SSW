@@ -1,6 +1,8 @@
 
 #include "ContactsDlg.h"
 #include "ContactImages.h"
+#include "../Actors/ContactRoleBadge.h"
+#include "Widgets/SOverlay.h"
 #include "FighterHUDDetails.h"
 #include "RecordDetails.h"
 #include "FlightPanelStyle.h"
@@ -104,8 +106,16 @@ public:
                                 [SNew(SHorizontalBox)
                                     +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)
                                     [SNew(SBox).WidthOverride(64).HeightOverride(64)
-                                        [SNew(SImage).ColorAndOpacity_Lambda([Row](){return FSlateColor(Row->Color);})
-                                        .Image_Lambda([Row](){return Row->Brush.IsValid()?Row->Brush.Get():FCoreStyle::Get().GetBrush("NoBrush");})]]
+                                        [SNew(SOverlay) +SOverlay::Slot()[SNew(SImage).ColorAndOpacity_Lambda([Row](){return FSlateColor(Row->Color);})
+                                        .Image_Lambda([Row](){return Row->Brush.IsValid()?Row->Brush.Get():FCoreStyle::Get().GetBrush("NoBrush");})]
+                                        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
+                                        [SNew(SBox).WidthOverride(18).HeightOverride(18)
+                                         .Visibility_Lambda([Row](){return ContactRoleBadge::Find(Row->IconKey) ? EVisibility::HitTestInvisible : EVisibility::Collapsed;})
+                                         [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(0)
+                                          .BorderBackgroundColor_Lambda([Row](){return FSlateColor(ContactRoleBadge::Shade(Row->IconKey));})
+                                          .HAlign(HAlign_Center).VAlign(VAlign_Center)
+                                          [SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",10)).ColorAndOpacity(FLinearColor::White)
+                                           .Text_Lambda([Row](){return ContactRoleBadge::Label(Row->IconKey);})]]]]]
                                     +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
                                     [SNew(STextBlock).Font(MissionUIStyle::GetInfoValueFont(16)).ColorAndOpacity_Lambda([Row](){return Row->Color;}).AutoWrapText(true)
                                     .Text_Lambda([this,Row](){return FText::FromString(FString::Printf(TEXT("%s%s\n%s  |  %s"),

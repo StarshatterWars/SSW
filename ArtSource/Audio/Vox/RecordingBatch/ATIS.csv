@@ -1,0 +1,155 @@
+﻿Clip,Shared voice,Audiate text,Unreal package
+alpha,Florence,Alpha,/Game/Audio/ATIS/alpha
+bravo,Florence,Bravo,/Game/Audio/ATIS/bravo
+charlie,Florence,Charlie,/Game/Audio/ATIS/charlie
+delta,Florence,Delta,/Game/Audio/ATIS/delta
+echo,Florence,Echo,/Game/Audio/ATIS/echo
+foxtrot,Florence,Foxtrot,/Game/Audio/ATIS/foxtrot
+golf,Florence,Golf,/Game/Audio/ATIS/golf
+hotel,Florence,Hotel,/Game/Audio/ATIS/hotel
+india,Florence,India,/Game/Audio/ATIS/india
+juliett,Florence,Juliett,/Game/Audio/ATIS/juliett
+kilo,Florence,Kilo,/Game/Audio/ATIS/kilo
+lima,Florence,Lima,/Game/Audio/ATIS/lima
+mike,Florence,Mike,/Game/Audio/ATIS/mike
+november,Florence,November,/Game/Audio/ATIS/november
+oscar,Florence,Oscar,/Game/Audio/ATIS/oscar
+papa,Florence,Papa,/Game/Audio/ATIS/papa
+quebec,Florence,Quebec,/Game/Audio/ATIS/quebec
+romeo,Florence,Romeo,/Game/Audio/ATIS/romeo
+sierra,Florence,Sierra,/Game/Audio/ATIS/sierra
+tango,Florence,Tango,/Game/Audio/ATIS/tango
+uniform,Florence,Uniform,/Game/Audio/ATIS/uniform
+victor,Florence,Victor,/Game/Audio/ATIS/victor
+whiskey,Florence,Whiskey,/Game/Audio/ATIS/whiskey
+xray,Florence,X-ray,/Game/Audio/ATIS/xray
+yankee,Florence,Yankee,/Game/Audio/ATIS/yankee
+zulu,Florence,Zulu,/Game/Audio/ATIS/zulu
+digit_0,Florence,zero,/Game/Audio/ATIS/digit_0
+digit_1,Florence,one,/Game/Audio/ATIS/digit_1
+digit_2,Florence,two,/Game/Audio/ATIS/digit_2
+digit_3,Florence,tree,/Game/Audio/ATIS/digit_3
+digit_4,Florence,four,/Game/Audio/ATIS/digit_4
+digit_5,Florence,fife,/Game/Audio/ATIS/digit_5
+digit_6,Florence,six,/Game/Audio/ATIS/digit_6
+digit_7,Florence,seven,/Game/Audio/ATIS/digit_7
+digit_8,Florence,eight,/Game/Audio/ATIS/digit_8
+digit_9,Florence,niner,/Game/Audio/ATIS/digit_9
+wind,Florence,wind,/Game/Audio/ATIS/wind
+calm,Florence,calm,/Game/Audio/ATIS/calm
+at,Florence,at,/Game/Audio/ATIS/at
+knots,Florence,knots,/Game/Audio/ATIS/knots
+visibility,Florence,visibility,/Game/Audio/ATIS/visibility
+mile,Florence,mile,/Game/Audio/ATIS/mile
+miles,Florence,miles,/Game/Audio/ATIS/miles
+thunderstorm,Florence,thunderstorm,/Game/Audio/ATIS/thunderstorm
+fog,Florence,fog,/Game/Audio/ATIS/fog
+snow,Florence,snow,/Game/Audio/ATIS/snow
+dust,Florence,dust,/Game/Audio/ATIS/dust
+rain,Florence,rain,/Game/Audio/ATIS/rain
+ceiling,Florence,ceiling,/Game/Audio/ATIS/ceiling
+thousand,Florence,thousand,/Game/Audio/ATIS/thousand
+hundred,Florence,hundred,/Game/Audio/ATIS/hundred
+few,Florence,few,/Game/Audio/ATIS/few
+scattered,Florence,scattered,/Game/Audio/ATIS/scattered
+broken,Florence,broken,/Game/Audio/ATIS/broken
+overcast,Florence,overcast,/Game/Audio/ATIS/overcast
+temperature,Florence,temperature,/Game/Audio/ATIS/temperature
+minus,Florence,minus,/Game/Audio/ATIS/minus
+unavailable,Florence,unavailable,/Game/Audio/ATIS/unavailable
+altimeter,Florence,altimeter,/Game/Audio/ATIS/altimeter
+hectopascals,Florence,hectopascals,/Game/Audio/ATIS/hectopascals
+runway,Florence,runway,/Game/Audio/ATIS/runway
+left,Florence,left,/Game/Audio/ATIS/left
+right,Florence,right,/Game/Audio/ATIS/right
+airfield_information,Florence,Information,/Game/Audio/ATIS/airfield_information
+zulu_time,Florence,Zulu,/Game/Audio/ATIS/zulu_time
+heavy_rain,Florence,Heavy rain,/Game/Audio/ATIS/heavy_rain
+sky_clear,Florence,Sky clear,/Game/Audio/ATIS/sky_clear
+dew_point,Florence,Dew point,/Game/Audio/ATIS/dew_point
+altimeter_unavailable,Florence,Altimeter unavailable,/Game/Audio/ATIS/altimeter_unavailable
+in_use,Florence,In use,/Game/Audio/ATIS/in_use
+advise,Florence,Advise on initial contact you have information,/Game/Audio/ATIS/advise
+site_adantar_mining_site,Florence,Adantar Mining Site,/Game/Audio/ATIS/site_adantar_mining_site
+site_aenia_mining_site,Florence,Aenia Mining Site,/Game/Audio/ATIS/site_aenia_mining_site
+site_aklan_mining_site,Florence,Aklan Mining Site,/Game/Audio/ATIS/site_aklan_mining_site
+site_alin_mining_site,Florence,Alin Mining Site,/Game/Audio/ATIS/site_alin_mining_site
+site_amina_mining_site,Florence,Amina Mining Site,/Game/Audio/ATIS/site_amina_mining_site
+site_amnia_mining_site,Florence,Amnia Mining Site,/Game/Audio/ATIS/site_amnia_mining_site
+site_ansel_mining_site,Florence,Ansel Mining Site,/Game/Audio/ATIS/site_ansel_mining_site
+site_anya_mining_site,Florence,Anya Mining Site,/Game/Audio/ATIS/site_anya_mining_site
+site_aquilae_mining_site,Florence,Aquilae Mining Site,/Game/Audio/ATIS/site_aquilae_mining_site
+site_archimedes_mining_site,Florence,Archimedes Mining Site,/Game/Audio/ATIS/site_archimedes_mining_site
+site_ariadne_mining_site,Florence,Ariadne Mining Site,/Game/Audio/ATIS/site_ariadne_mining_site
+site_asur_mining_site,Florence,Asur Mining Site,/Game/Audio/ATIS/site_asur_mining_site
+site_azlan_mining_site,Florence,Azlan Mining Site,/Game/Audio/ATIS/site_azlan_mining_site
+site_benares_mining_site,Florence,Benares Mining Site,/Game/Audio/ATIS/site_benares_mining_site
+site_bolus_mining_site,Florence,Bolus Mining Site,/Game/Audio/ATIS/site_bolus_mining_site
+site_corvus_mining_site,Florence,Corvus Mining Site,/Game/Audio/ATIS/site_corvus_mining_site
+site_covana_mining_site,Florence,Covana Mining Site,/Game/Audio/ATIS/site_covana_mining_site
+site_dana_i_mining_site,Florence,Dana I Mining Site,/Game/Audio/ATIS/site_dana_i_mining_site
+site_dana_ii_mining_site,Florence,Dana II Mining Site,/Game/Audio/ATIS/site_dana_ii_mining_site
+site_demeter_mining_site,Florence,Demeter Mining Site,/Game/Audio/ATIS/site_demeter_mining_site
+site_dmitri_mining_site,Florence,Dmitri Mining Site,/Game/Audio/ATIS/site_dmitri_mining_site
+site_echo_mining_site,Florence,Echo Mining Site,/Game/Audio/ATIS/site_echo_mining_site
+site_eiller_mining_site,Florence,Eiller Mining Site,/Game/Audio/ATIS/site_eiller_mining_site
+site_fenris_mining_site,Florence,Fenris Mining Site,/Game/Audio/ATIS/site_fenris_mining_site
+site_flor_mining_site,Florence,Flor Mining Site,/Game/Audio/ATIS/site_flor_mining_site
+site_florina_mining_site,Florence,Florina Mining Site,/Game/Audio/ATIS/site_florina_mining_site
+site_folla_mining_site,Florence,Folla Mining Site,/Game/Audio/ATIS/site_folla_mining_site
+site_foothill,Florence,Foothill,/Game/Audio/ATIS/site_foothill
+site_hell_s_kitchen,Florence,Hell's Kitchen,/Game/Audio/ATIS/site_hell_s_kitchen
+site_hermes_mining_site,Florence,Hermes Mining Site,/Game/Audio/ATIS/site_hermes_mining_site
+site_janek,Florence,Janek,/Game/Audio/ATIS/site_janek
+site_janek_station,Florence,Janek Station,/Game/Audio/ATIS/site_janek_station
+site_kaius_mining_site,Florence,Kaius Mining Site,/Game/Audio/ATIS/site_kaius_mining_site
+site_kala_mining_site,Florence,Kala Mining Site,/Game/Audio/ATIS/site_kala_mining_site
+site_kalon_mining_site,Florence,Kalon Mining Site,/Game/Audio/ATIS/site_kalon_mining_site
+site_kara_mining_site,Florence,Kara Mining Site,/Game/Audio/ATIS/site_kara_mining_site
+site_kash_mining_site,Florence,Kash Mining Site,/Game/Audio/ATIS/site_kash_mining_site
+site_korius_mining_site,Florence,Korius Mining Site,/Game/Audio/ATIS/site_korius_mining_site
+site_lanora_mining_site,Florence,Lanora Mining Site,/Game/Audio/ATIS/site_lanora_mining_site
+site_lanos_mining_site,Florence,Lanos Mining Site,/Game/Audio/ATIS/site_lanos_mining_site
+site_liriope_mining_site,Florence,Liriope Mining Site,/Game/Audio/ATIS/site_liriope_mining_site
+site_lovo,Florence,Lovo,/Game/Audio/ATIS/site_lovo
+site_lovo_control,Florence,Lovo Control,/Game/Audio/ATIS/site_lovo_control
+site_maia_mining_site,Florence,Maia Mining Site,/Game/Audio/ATIS/site_maia_mining_site
+site_malinus_mining_site,Florence,Malinus Mining Site,/Game/Audio/ATIS/site_malinus_mining_site
+site_manarkan_mining_site,Florence,Manarkan Mining Site,/Game/Audio/ATIS/site_manarkan_mining_site
+site_mara_mining_site,Florence,Mara Mining Site,/Game/Audio/ATIS/site_mara_mining_site
+site_navara_mining_site,Florence,Navara Mining Site,/Game/Audio/ATIS/site_navara_mining_site
+site_oberon_mining_site,Florence,Oberon Mining Site,/Game/Audio/ATIS/site_oberon_mining_site
+site_odin_mining_site,Florence,Odin Mining Site,/Game/Audio/ATIS/site_odin_mining_site
+site_olan_mining_site,Florence,Olan Mining Site,/Game/Audio/ATIS/site_olan_mining_site
+site_orpheus_mining_site,Florence,Orpheus Mining Site,/Game/Audio/ATIS/site_orpheus_mining_site
+site_ovid_mining_site,Florence,Ovid Mining Site,/Game/Audio/ATIS/site_ovid_mining_site
+site_penelope_mining_site,Florence,Penelope Mining Site,/Game/Audio/ATIS/site_penelope_mining_site
+site_persephone_mining_site,Florence,Persephone Mining Site,/Game/Audio/ATIS/site_persephone_mining_site
+site_porthos_mining_site,Florence,Porthos Mining Site,/Game/Audio/ATIS/site_porthos_mining_site
+site_proson_i_mining_site,Florence,Proson I Mining Site,/Game/Audio/ATIS/site_proson_i_mining_site
+site_proson_ii_mining_site,Florence,Proson II Mining Site,/Game/Audio/ATIS/site_proson_ii_mining_site
+site_radix,Florence,Radix,/Game/Audio/ATIS/site_radix
+site_radix_station,Florence,Radix Station,/Game/Audio/ATIS/site_radix_station
+site_shadow_canyon,Florence,Shadow Canyon,/Game/Audio/ATIS/site_shadow_canyon
+site_soma_mining_site,Florence,Soma Mining Site,/Game/Audio/ATIS/site_soma_mining_site
+site_synad_mining_site,Florence,Synad Mining Site,/Game/Audio/ATIS/site_synad_mining_site
+site_tanis,Florence,Tanis,/Game/Audio/ATIS/site_tanis
+site_tannis_mining_site,Florence,Tannis Mining Site,/Game/Audio/ATIS/site_tannis_mining_site
+site_tantalus,Florence,Tantalus,/Game/Audio/ATIS/site_tantalus
+site_tarawa_mining_site,Florence,Tarawa Mining Site,/Game/Audio/ATIS/site_tarawa_mining_site
+site_tarina_mining_site,Florence,Tarina Mining Site,/Game/Audio/ATIS/site_tarina_mining_site
+site_telmera,Florence,Telmera,/Game/Audio/ATIS/site_telmera
+site_telmera_starport,Florence,Telmera Starport,/Game/Audio/ATIS/site_telmera_starport
+site_tenebrus_mining_site,Florence,Tenebrus Mining Site,/Game/Audio/ATIS/site_tenebrus_mining_site
+site_thoraine_mining_site,Florence,Thoraine Mining Site,/Game/Audio/ATIS/site_thoraine_mining_site
+site_tiger,Florence,Tiger,/Game/Audio/ATIS/site_tiger
+site_tiger_bay,Florence,Tiger Bay,/Game/Audio/ATIS/site_tiger_bay
+site_titania_mining_site,Florence,Titania Mining Site,/Game/Audio/ATIS/site_titania_mining_site
+site_trump_mining_site,Florence,Trump Mining Site,/Game/Audio/ATIS/site_trump_mining_site
+site_ur_mining_site,Florence,Ur Mining Site,/Game/Audio/ATIS/site_ur_mining_site
+site_vanna_mining_site,Florence,Vanna Mining Site,/Game/Audio/ATIS/site_vanna_mining_site
+site_vesta_i_mining_site,Florence,Vesta I Mining Site,/Game/Audio/ATIS/site_vesta_i_mining_site
+site_vesta_ii_mining_site,Florence,Vesta II Mining Site,/Game/Audio/ATIS/site_vesta_ii_mining_site
+site_vesta_iii_mining_site,Florence,Vesta III Mining Site,/Game/Audio/ATIS/site_vesta_iii_mining_site
+site_vestapol,Florence,Vestapol,/Game/Audio/ATIS/site_vestapol
+site_vlad_mining_site,Florence,Vlad Mining Site,/Game/Audio/ATIS/site_vlad_mining_site

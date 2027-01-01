@@ -1,4 +1,5 @@
 #include "OrionEquipmentPanel.h"
+#include "../Display/FleetRegister.h"
 #include "OrionSlotDrag.h"
 #include "../StarshatterWarsCharacter.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -163,7 +164,7 @@ namespace OrionEquipment
         Action(INVTEXT("Close"),Close);
         return SNew(SBox).WidthOverride(760).HeightOverride(560)
         [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
-            +SVerticalBox::Slot().AutoHeight().Padding(6,8)[SNew(STextBlock).Text(INVTEXT("CV6 ORION   /   PERSONAL EQUIPMENT")).Font(MissionUIStyle::GetHeaderFont(20))]
+            +SVerticalBox::Slot().AutoHeight().Padding(6,8)[SNew(STextBlock).Text(FText::FromString(FleetRegister::CarrierPanel().Label+TEXT("   /   PERSONAL EQUIPMENT"))).Font(MissionUIStyle::GetHeaderFont(20))]
             +SVerticalBox::Slot().AutoHeight()[Slots]
             +SVerticalBox::Slot().AutoHeight().Padding(6,10)[SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetCaptionFont(14))
                 .Text(INVTEXT("Click or drag equipment to a matching slot. Click a fitted module to remove it. The work light turns on when the service tool is in hand."))]

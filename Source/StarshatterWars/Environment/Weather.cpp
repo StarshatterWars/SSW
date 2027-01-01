@@ -18,6 +18,7 @@
 
 #include "Weather.h"
 #include "PlanetFront.h"
+#include "FieldPressure.h"
 #include "StarSystem.h"
 #include "Game.h"
 
@@ -124,9 +125,30 @@ PlanetFront::FSample Weather::ForecastAt(const FForcing& Input, FVector Point,
 {
     if (Point.ContainsNaN() || !Point.Normalize() || !FMath::IsFinite(Input.Radius) ||
         Input.Radius<=0. || !FMath::IsFinite(Input.Time) || !FMath::IsFinite(Elevation)) return {};
+    if (!(Input.DatumHpa>0.)) return {};
     auto Front=PlanetFront::Evaluate(Input.Seed,Point,Input.Radius,Input.Time,
         Input.Humidity,Input.Celsius,Input.Declination,
         FMath::Clamp(FVector::DotProduct(Point,Input.Sun),0.,1.),Elevation,Input.bDust,Input.Rate,Prepared);
+    const auto Field=FieldPressure::Calculate(Input.Gravity,Input.Radius,Elevation,Input.Celsius,
+        Input.DatumHpa,Input.GasConstant,Front.PressureDelta);
+    if(!Input.bDust && Field.StationHpa>0.)
+    {
+        const auto Air=FieldPressure::Lift(Front.Humidity,Input.SourceCelsius,Input.DatumHpa,
+                                            Input.Celsius,Field.StationHpa);
+        Front.Humidity=Air.Relative;
+        Front.Condensate=Air.CondensedKgPerKg;
+        const double Lift=FMath::SmoothStep(0.,.0015,Front.Condensate);
+        const double Vapour=FMath::SmoothStep(0.,.001,Air.VapourKgPerKg+Front.Condensate);
+        Front.Cloud=FMath::Lerp(Front.Cloud,1.,Lift)*Vapour;
+        Front.Cirrus*=Vapour;
+        Front.Strength=FMath::Clamp(Front.Strength+.15*Lift,0.,1.)*Vapour;
+        if(Front.Strength>=.62) Front.State=STORM;
+        else if(Front.Humidity>.95 && Front.Strength<.18 && Front.WindMps.SizeSquared()<25.) Front.State=FOG;
+        else if(Front.Cloud>=.60) Front.State=OVERCAST;
+        else if(Front.Cloud>=.40) Front.State=MODERATE_CLOUDS;
+        else if(Front.Cloud>=.24) Front.State=HIGH_CLOUDS;
+        else Front.State=CLEAR;
+    }
     if (Input.bDust) Front.Cirrus=0.;
     if (Front.State==CLEAR && Front.Cirrus>.27) Front.State=HIGH_CLOUDS;
     return Front;
@@ -140,6 +162,7 @@ FVector Weather::WindAtHeight(double Height) const
 void Weather::ApplyForecast(const PlanetFront::FSample& Sample, bool bDust)
 {
     ApplyState(Sample.State);
+    PressureDelta=Sample.PressureDelta;
     Strength=Sample.Strength;
     Cover=Sample.Cloud;
     Cirrus=Sample.Cirrus;
@@ -157,6 +180,7 @@ void Weather::ApplyForecast(const PlanetFront::FSample& Sample, bool bDust)
 void Weather::ApplyState(STATE NewState)
 {
     // A scripted transition must not inherit an earlier storm.
+    PressureDelta=0.;
     Strength=-1.;
     Cover=Cirrus=Moisture=0.;
     GroundWind=UpperWind=FVector::ZeroVector;

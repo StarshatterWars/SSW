@@ -1,5 +1,6 @@
 #pragma once
 #include "PlanetFront.h"
+#include "SolarHeating.h"
 #include "ForecastClouds.h"
 #include "Engine/Texture2D.h"
 
@@ -8,7 +9,7 @@ namespace OrbitalWeather
     constexpr int32 Width = 512, Height = 256;
     using FInput = Weather::FForcing;
 
-    inline TArray<uint8> Raster(const FInput& Input)
+    inline TArray<uint8> Raster(const FInput& Input,double Response=.18,double EquilibriumK=255.)
     {
         const PlanetFront::FSystems Systems(Input.Seed,Input.Time,Input.Rate);
         TArray<uint8> Pixels;
@@ -17,11 +18,17 @@ namespace OrbitalWeather
         {
             const double Angle = (Y+.5)*UE_DOUBLE_PI/Height;
             const double Ring = FMath::Sin(Angle), Z = FMath::Cos(Angle);
+            auto Local=Input;
+            const double Latitude=UE_DOUBLE_PI*.5-Angle;
+            const double Mean=Input.Celsius-FMath::Abs(FMath::RadiansToDegrees(Latitude))*.12+
+                SolarHeating::Seasonal(Latitude,Input.Declination,Response,EquilibriumK);
+            const FVector Afternoon=FQuat(FVector::UpVector,-UE_DOUBLE_PI/6.).RotateVector(Input.Sun);
             for (int32 X=0; X<Width; ++X)
             {
                 const double L = ((X+.5)/Width-.5)*UE_DOUBLE_TWO_PI;
                 const FVector P(Ring*FMath::Cos(L), Ring*FMath::Sin(L), Z);
-                const auto Sample = Weather::ForecastAt(Input,P,0.,&Systems);
+                Local.Celsius=Mean+4.*(P.X*Afternoon.X+P.Y*Afternoon.Y);
+                const auto Sample = Weather::ForecastAt(Local,P,0.,&Systems);
                 const auto Texture=[](const FVector& Parcel)
                 {
                     return .32*FMath::PerlinNoise3D(Parcel*13.) + .22*FMath::PerlinNoise3D(Parcel*30.) +

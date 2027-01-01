@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "GameStructs.h"
 #include "HyperClimateData.generated.h"
 
 UENUM(BlueprintType)
@@ -44,8 +45,22 @@ struct FPlanetSurvey
     double MeanHumidity=0.;
     UPROPERTY(BlueprintReadOnly, Category="Climate")
     double RelativeFlux=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EAtmosphereType AtmosphereType=EAtmosphereType::Unknown;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    bool bRequiresSealedHabitat=false;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double DatumHpa=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double GravityMps2=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double RadiusMetres=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double SpecificGasConstant=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double SolarHourSeconds=0.;
+    double Response=.18, EquilibriumK=255.;
 };
-
 // Persist names, never Blueprint ordinals. The upper three bits are SSW extensions.
 UENUM(BlueprintType, meta=(Bitflags, UseEnumValuesAsMaskValuesInEditor="true"))
 enum class EHyperBiome : uint8

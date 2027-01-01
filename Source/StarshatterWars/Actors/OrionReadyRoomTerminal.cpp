@@ -1,4 +1,5 @@
 #include "OrionReadyRoomTerminal.h"
+#include "../Display/FleetRegister.h"
 #include "OrionDeckGuide.h"
 #include "../StarshatterWarsCharacter.h"
 
@@ -32,6 +33,8 @@
 #include "OpsTerminalDialogs.h"
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "ShipActor.h"
+#include "Engine/Texture2D.h"
+#include "UObject/StrongObjectPtr.h"
 #include "SimRegion.h"
 #include "Sim.h"
 #include "TimerManager.h"
@@ -46,6 +49,7 @@
 #include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Styling/CoreStyle.h"
 #include "MissionBriefingDlg.h"
@@ -206,14 +210,42 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Co
 TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget> Content)
 {
     const TWeakObjectPtr<UTextRenderComponent> Title = FrameTitle;
+    const AShipActor* HullActor = Cast<AShipActor>(GetOwner());
+    const auto Identity = FleetRegister::CarrierPanel(HullActor ? HullActor->GetRuntimeShip() : nullptr);
+    auto Badge = [](UTexture2D* Texture) -> TSharedRef<SWidget>
+    {
+        if (!Texture) return SNullWidget::NullWidget;
+        // The widget owns the resource reference even when its terminal is refreshed.
+        const auto Keep = MakeShared<TStrongObjectPtr<UTexture2D>>(Texture);
+        const auto Image = MakeShared<FSlateBrush>();
+        Image->DrawAs = ESlateBrushDrawType::Image;
+        Image->SetResourceObject(Texture);
+        return SNew(SBox).WidthOverride(64.f).HeightOverride(64.f)
+            [SNew(SImage).Image_Lambda([Keep,Image]() -> const FSlateBrush*
+            { return Keep->IsValid() ? &Image.Get() : nullptr; })];
+    };
+    UTexture2D* Logo = Identity.Insignia.IsNone() ? nullptr :
+        LoadObject<UTexture2D>(nullptr,*Identity.Insignia.ToString());
     const TSharedRef<SWidget> Frame = FrameDisplay(
         SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(10.f, 0.f, 10.f, 12.f)
         [
-            SNew(STextBlock)
-                .Text_Lambda([Title]() { return Title.IsValid() ? Title->Text : FText::GetEmpty(); })
-                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 38))
-                .ColorAndOpacity(FLinearColor(.55f, .85f, .94f))
+            SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Badge(FleetRegister::LoadCrest(Identity.Crest))]
+            +SHorizontalBox::Slot().FillWidth(1.f).Padding(12.f,0.f).VAlign(VAlign_Center)
+            [
+                SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+                [
+                    SNew(STextBlock)
+                    .Text_Lambda([Title,Identity]() {
+                        const FString Caption=Title.IsValid() ? Title->Text.ToString() : FString();
+                        return FText::FromString(Identity.Crest.IsNone() ? Caption : Identity.Label+TEXT("  /  ")+Caption);
+                    })
+                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"),38))
+                    .ColorAndOpacity(FLinearColor(.55f,.85f,.94f))
+                ]
+            ]
+            +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Badge(Logo)]
         ]
         + SVerticalBox::Slot().FillHeight(1.f)
         [Content]);
@@ -661,7 +693,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         return;
     case EOrionReadyRoomScreen::Agents:
     {
-        Heading = TEXT("ORION MISSIONS");
+        Heading = TEXT("MISSIONS");
         TArray<int32> MissionIds;
         auto* Instance = GetGameInstance();
         auto* Catalog = Instance ? Instance->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
@@ -693,7 +725,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         Data.ParseIntoArrayLines(Rows);
         if (Rows.IsEmpty())
             Rows.Add(TEXT("No Orion missions available"));
-        UpdateWallRows(INVTEXT("ORION MISSIONS"), Rows);
+        UpdateWallRows(INVTEXT("MISSIONS"), Rows);
         return;
     }
     case EOrionReadyRoomScreen::System:
@@ -763,7 +795,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
                 Rows.Add(FString::Printf(TEXT("TRACKING  %s"), UTF8_TO_TCHAR(Fighter->GetName())));
                 Rows.Add(DescribeFlightOpsLocation(*CarrierShip, *Fighter));
                 if (Fighter->GetRegion() && Fighter->GetRegion() == CarrierShip->GetRegion())
-                    Rows.Add(FString::Printf(TEXT("RANGE FROM ORION  %.1f km"),
+                    Rows.Add(FString::Printf(TEXT("RANGE FROM %s  %.1f km"), *FleetRegister::CarrierPanel(CarrierShip).Label,
                         FVector::Distance(Fighter->GetLocation(), CarrierShip->GetLocation()) / 1000.0));
             }
             else
