@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "Balanced",
+    "BaseGrade": 3,
+    "Grades": {}
+  },
+  {
+    "Name": "Max Defense",
+    "BaseGrade": 3,
+    "Grades": {
+      "Grav Shield": 5,
+      "Thruster": 4,
+      "Communications": 4,
+      "Fusion Reactor": 5,
+      "Auxilliary Reactor": 5,
+      "Battery": 5
+    }
+  },
+  {
+    "Name": "Max Damage",
+    "BaseGrade": 3,
+    "Grades": {
+      "Beam Weapon": 5,
+      "Bolt Weapon": 5,
+      "Plasma Weapon": 5,
+      "Missile Weapon": 5,
+      "Sensor": 4,
+      "Tactical": 5,
+      "Fusion Reactor": 5,
+      "Auxilliary Reactor": 5,
+      "Battery": 5
+    }
+  }
+]

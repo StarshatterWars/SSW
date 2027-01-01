@@ -38,7 +38,44 @@ def collect(root, port=17881):
             row.append(names.get(row[1], ""))
     packet["snapshot"]["roster"] = {key: roster[key] for key in
         ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production","Pilots","Missions","Aircrew")}
+    definitions = Request(base+"/v1/universe/definitions", headers=request.headers)
+    with http.open(definitions, timeout=5) as response:
+        tables = json.load(response)
+    if "worldId" in roster and tables["worldId"] != roster["worldId"]:
+        raise ValueError("Different universe")
+    packet["snapshot"]["roster"].update(catalog_rows(tables))
     return packet
+
+
+def catalog_rows(data):
+    """Allowlisted public fields only. Never publish raw session definitions."""
+    navies = (("Alliance","Awards/awards"), ("Marakan","Awards/marakan"))
+    equipment = data["components"]["Systems/sys"]
+    prices = data["commerce"]
+    mine = data["mining"]
+    stores = data["weapons"]["Ships/missile_stores"]
+    return {
+        "Ship fits": [[f["Name"], f["BaseGrade"], [f"{k} {v}" for k,v in f["Grades"].items()] or ["Standard"]]
+                      for f in data["shipFits"]["Ships/default_fits"]],
+        "Ranks": [[r["name"], navy, r["abrv"], r["rankId"], r["totalPoints"]]
+                  for navy,key in navies for r in data["awards"][key]["ranks"]],
+        "Awards": [[r["name"], navy, r["medalId"], r["minRank"], r["totalPoints"]]
+                   for navy,key in navies for r in data["awards"][key]["medals"]],
+        "Components": [[p["Name"], system["Name"], p["BaseCost"], p["RepairTime"], p["ReplaceTime"]]
+                       for system in equipment["Systems"] for p in system["Components"]],
+        "Grades": [[g["Level"], g["PerformanceMultiplier"], g["PowerDemandMultiplier"], g["PriceMultiplier"]]
+                   for g in equipment["ComponentGrades"]],
+        "Weapons": [[r["Name"], r["Row"], r["Group"], r["Kind"], r["Type"]] for r in data["weapons"]["Weapons/wep"]],
+        "Magazines": [["Carrier",stores["CarrierRoundsPerType"]],["Station",stores["StationRoundsPerType"]],
+                      *[list(pair) for pair in stores["DesignOverrides"].items()]],
+        "Mining": [[r["DisplayName"],"Crystal", r["Id"], r["YieldMultiplier"]] for r in mine["Cargo/mining_crystals"]]
+                  + [[r["ShipDesign"],"Drone bay","Bays",r["BayCount"]] for r in mine["Cargo/mining_drones"]]
+                  + [[r["ShipDesign"],"Fitting","Service life (t)",r["ServiceLifeTonnes"]] for r in mine["Cargo/mining_fittings"]],
+        "Services": [[r["name"],r["services"]] for r in data["services"]["Production/station_services"]["profiles"]],
+        "Repairs": [[k,v] for k,v in data["services"]["Production/fleet_repairs"].items() if isinstance(v,(int,float)) and k!="schemaVersion"],
+        "Guilds": [[r["DisplayName"],r["Kind"],r["Empire"],r["MinimumRank"]] for r in data["guilds"]["Guilds/guilds"]],
+        "Shop": [[r["Name"],r["Group"],r["Id"],r["PriceCredits"]] for k in ("Ships/store_clothing","Ships/store_equipment") for r in prices[k]["Items"]]
+    }
 
 
 def report(root, s):

@@ -202,7 +202,25 @@ class MatchPool(Pool):
         production = data.get("production",{})
         if set(production)!=set(files) or not all(production.values()):
             raise ValueError("incomplete production catalog")
+        domains={'shipFits': ['Ships/default_fits'], 'awards': ['Awards/awards', 'Awards/marakan'], 'components': ['Systems/sys'], 'weapons': ['Weapons/wep', 'Ships/missile_stores'], 'mining': ['Cargo/mining_crystals', 'Cargo/mining_drones', 'Cargo/mining_fittings'], 'services': ['Production/fleet_repairs', 'Production/station_services'], 'guilds': ['Guilds/guilds'], 'commerce': ['Cargo/credit_pricing', 'Ships/store_clothing', 'Ships/store_equipment']}
+        reference={}
+        for domain,names in domains.items():
+            tables=data[domain]
+            if set(tables)!=set(names) or not all(tables.values()):
+                raise ValueError("incomplete "+domain+" catalog")
+            reference.update(tables)
+        for name in ("Awards/awards","Awards/marakan","Systems/sys"):
+            table=reference.get(name,{})
+            if name=="Systems/sys":
+                if len(table.get("ComponentGrades",[]))!=5 or not table.get("Systems") or not table.get("Subcomponents"):
+                    raise ValueError("incomplete components")
+            elif not table.get("ranks") or not table.get("medals"):
+                raise ValueError("incomplete rank and medal catalog")
         self.catalog = root/"catalog"
+        for name in reference:
+            target=self.catalog/(name+".json")
+            target.parent.mkdir(parents=True,exist_ok=True)
+            publish(target,reference[name])
         for file in files:
             target = self.catalog/(file+".json")
             target.parent.mkdir(parents=True,exist_ok=True)

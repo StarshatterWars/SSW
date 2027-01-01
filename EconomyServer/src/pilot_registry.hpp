@@ -69,6 +69,40 @@ class PilotRegistry {
         sync(path.parent_path());
 #endif
     }
+    // Mirror exactly the latest acknowledged revision, not an earlier wallet.
+    // A verified replica is authoritative during an interrupted two-file write.
+    static json checked(const std::filesystem::path& path){
+        auto mirror=path;
+        mirror+=".verified";
+        if(!std::filesystem::exists(mirror)) return read(path); // legacy
+        const auto envelope=read(mirror);
+        const auto& value=envelope.at("record");
+        check(envelope.at("file")==path.filename().string() && envelope.at("checksum")==checksum(value));
+        bool exact=false;
+        try{exact=read(path)==value;}catch(const std::exception&){}
+        if(!exact) publish(path,value);
+        return value;
+    }
+    static std::uint64_t checksum(const json& record){
+        std::uint64_t value=14695981039346656037ull;
+        for(unsigned char ch:record.dump()){value^=ch;value*=1099511628211ull;}
+        return value;
+    }
+    static void commit(const std::filesystem::path& path,const json& value){
+        auto mirror=path;
+        mirror+=".verified";
+        publish(mirror,{{"record",value},{"file",path.filename().string()},{"checksum",checksum(value)}});
+        publish(path,value);
+    }
+    // A durable intent makes a crash during deletion recoverable. The remaining
+    // marker prevents silently restoring the old career from a legacy save.
+    void finish_delete(const std::string& key) {
+        check(hex(key,32));
+        for(const char* suffix:{".current.verified.pending",".json.verified.pending",".current.verified",".json.verified",".current.pending",".json.pending",".current",".json"})
+            std::filesystem::remove(root/(key+suffix));
+        publish(root/(key+".deleted"),true);
+        std::filesystem::remove(root/(key+".deleting"));
+    }
 public:
     PilotRegistry(std::filesystem::path path,MissionDesk& missions):root(std::move(path)),desk(missions) {}
     json roster(const std::string& world) {
@@ -76,17 +110,30 @@ public:
         if(!indexed){
             summaries.clear();
             if(std::filesystem::exists(root)){
+                std::vector<std::string> interrupted;
+                for(const auto& entry:std::filesystem::directory_iterator(root))
+                    if(entry.path().extension()==".deleting" && read(entry.path())==world)
+                        interrupted.push_back(entry.path().stem().string());
+                for(const auto& key:interrupted) finish_delete(key);
+                std::vector<std::filesystem::path> mirrors;
+                for(const auto& entry:std::filesystem::directory_iterator(root))
+                    if(entry.path().extension()==".verified") mirrors.push_back(entry.path().parent_path()/entry.path().stem());
+                for(const auto& path:mirrors) checked(path);
                 for(const auto& entry:std::filesystem::directory_iterator(root)){
                     if(entry.path().extension()!=".json")continue;
-                    const auto record=read(entry.path());
+                    const auto record=checked(entry.path());
                     if(record.at("worldId")!=world) continue;
                     const auto principal=record.at("principal").get<std::string>();
+                    check(entry.path().stem().string()==principal.substr(4));
+                    if(!std::filesystem::exists(entry.path().string()+".verified")) commit(entry.path(),record);
                     summaries.emplace(principal,summary(record));
                     desk.index(record,json::object());
                     auto save=entry.path();
                     save.replace_extension(".current");
                     if(std::filesystem::exists(save)){
-                        auto live=read(save);
+                        auto live=checked(save);
+                        check(live.at("worldId")==world && live.at("principal")==principal && live.at("reference")==record.at("reference"));
+                        if(!std::filesystem::exists(save.string()+".verified")) commit(save,live);
                         desk.index(record,live.value("desk",json::object()));
                         if(live.value("generation","")==record.value("generation","") && live.at("principal")==principal)
                             sessions[principal]={live.value("logoutHandle",""),live.value("expires",std::int64_t{})};
@@ -108,7 +155,8 @@ public:
     json moderate(const json& request,const std::string& world,const std::string& generation) {
         const auto ref=request.at("reference").get<std::string>();
         const bool logout=request.contains("logout");
-        const bool target=!logout && request.at("banned").get<bool>();
+        const bool deleting=request.contains("delete");
+        const bool target=!deleting && !logout && request.at("banned").get<bool>();
         check(hex(ref,16) && request.size()==2);
         std::lock_guard lock(writer);
         // A browser can address only an already projected, unambiguous reference.
@@ -119,15 +167,40 @@ public:
         }
         check(indexed && account.starts_with("EOS:") && hex(account.substr(4),32));
         auto path=root/(account.substr(4)+".json");
-        auto record=read(path);
+        auto record=checked(path);
         check(record.at("worldId")==world && record.at("reference")==ref && record.at("principal")==account);
+        if(deleting){
+            const auto key=account.substr(4);
+            const auto name=record.value("career",json::object()).value("name","");
+            const auto confirmation=name.empty()?summaries.at(account).at(0).get<std::string>():name;
+            check(!confirmation.empty() && request.at("delete")==confirmation);
+            const auto current=root/(key+".current");
+            if(std::filesystem::exists(current) || std::filesystem::exists(current.string()+".verified")){
+                const auto live=checked(current);
+                check(live.at("principal")==account && live.at("reference")==ref && live.at("worldId")==world);
+                const auto wall=std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::system_clock::now().time_since_epoch()).count();
+                const auto remaining=live.value("expires",std::int64_t{})-monotonic();
+                if(live.value("generation","")==record.value("generation","") && remaining>0 &&
+                   (remaining<=25 || live.value("wallExpires",std::int64_t{})>wall))
+                    return {{"ok",false},{"error","Pilot is online"}};
+            }
+            if(record.value("banned",false) || desk.flying(desk.identity(account)))
+                return {{"ok",false},{"error","Pilot banned or assigned to a sortie"}};
+            publish(root/(key+".deleting"),world);
+            finish_delete(key);
+            desk.forget(ref);
+            summaries.erase(account);
+            sessions.erase(account);
+            return {{"ok",true},{"reference",ref},{"deleted",true}};
+        }
         if(logout){
             const auto handle=request.at("logout").get<std::string>();
             const auto it=sessions.find(account);
             check(hex(handle,16) && it!=sessions.end() && it->second.first==handle &&
                   it->second.second>monotonic() && !record.value("banned",false));
             record["generation"]=generation;
-            publish(path,record);
+            commit(path,record);
             sessions.erase(account);
             return {{"ok",true},{"reference",ref},{"logout",handle}};
         }
@@ -136,7 +209,7 @@ public:
             // Rotate the ownership generation even on an immediate unban. An
             // old worker must never be able to resume writing that career.
             record["generation"]=generation;
-            publish(path,record);
+            commit(path,record);
             sessions.erase(account);
             summaries[account]=summary(record);
         }
@@ -148,12 +221,15 @@ public:
         check(request.at("worldId")==world && !world.empty() && !request.contains("banned"));
         const auto path=root/(principal.substr(4)+".json");
         std::lock_guard lock(writer);
-        const bool exists=std::filesystem::exists(path);
+        if(std::filesystem::exists(root/(principal.substr(4)+".deleting")) ||
+           (request.at("action")=="migrate" && std::filesystem::exists(root/(principal.substr(4)+".deleted"))))
+            return {{"ok",false},{"error","Fresh registration required"}};
+        const bool exists=std::filesystem::exists(path) || std::filesystem::exists(path.string()+".verified");
         const auto action=request.at("action").get<std::string>();
         json result={{"principal",principal},{"worldId",world},{"authorityId",owner},{"ok",true}};
         json prior;
         if(exists) {
-            prior=read(path);
+            prior=checked(path);
             check(prior.at("schema")==1 && prior.at("worldId")==world && prior.at("principal")==principal);
             if(!prior.contains("banned")) prior["banned"]=false;
         }
@@ -170,8 +246,8 @@ public:
                 return result;
             }
             const auto save=root/(principal.substr(4)+".current");
-            const bool saved=std::filesystem::exists(save);
-            json live=saved?read(save):json{{"schema",1},{"principal",principal},{"worldId",world},
+            const bool saved=std::filesystem::exists(save) || std::filesystem::exists(save.string()+".verified");
+            json live=saved?checked(save):json{{"schema",1},{"principal",principal},{"worldId",world},
                 {"reference",prior.at("reference")},{"version","0"}};
             check(live.at("worldId")==world && live.at("principal")==principal && live.at("schema")==1 &&
                   live.at("reference")==prior.at("reference"));
@@ -216,7 +292,7 @@ public:
                 if(journal.contains("active")) result["activeMission"]=journal.at("active");
                 if(journal.contains("unpaid")) result["unpaid"]=journal.at("unpaid");
             }
-            publish(save,live);
+            commit(save,live);
             if(action=="sync" && request.contains("mission"))desk.index(prior,live.at("desk"));
             if(action=="release") sessions.erase(principal);
             else sessions[principal]={live.value("logoutHandle",""),now+25};
@@ -287,7 +363,7 @@ public:
                 }
             }
             auto row=summary(record);
-            publish(path,record);
+            commit(path,record);
             desk.index(record,json::object());
             if(indexed) summaries[principal]=std::move(row);
         }

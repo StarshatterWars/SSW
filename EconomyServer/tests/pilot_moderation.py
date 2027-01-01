@@ -12,7 +12,7 @@ from pilot_registry import running,pkg,route
 
 def change(call,ref,flag,status=200,authorized=True):
     assert call.endpoint.startswith("http://127.0.0.1:")
-    body=dict(reference=ref,**({"logout":flag} if isinstance(flag,str) else {"banned":flag}))
+    body=dict(reference=ref,**(flag if isinstance(flag,dict) else {"logout":flag} if isinstance(flag,str) else {"banned":flag}))
     request=urllib.request.Request(call.endpoint+"/v1/ops/moderate",
         json.dumps(body).encode(),
         {"X-SSW-Moderation":os.environ["SSW_MODERATION_KEY"] if authorized else "denied",
@@ -24,7 +24,7 @@ def change(call,ref,flag,status=200,authorized=True):
     with result:
         assert result.status==status,(result.status,status)
         if status==200:
-            assert json.load(result)==dict(ok=True,**body)
+            assert json.load(result)==(dict(ok=True,reference=ref,deleted=True) if "delete" in body else dict(ok=True,**body))
 
 
 if __name__=="__main__":
@@ -70,3 +70,20 @@ if __name__=="__main__":
             call(route,fresh,regional=True)
             print("PASS force logout, immediate login and stale logout rejected")
             print("PASS moderation authorization, ban, restart, unban, old session revoked")
+
+            delete={"delete":"Cadet"}
+            change(call,ref,delete,403,False)
+            change(call,ref,delete,409)
+            call(route,dict(fresh,action="release",version="0",payload="R1ZBUwAA"*4),regional=True)
+            change(call,ref,{"delete":"Wrong pilot"},400)
+            change(call,ref,delete)
+            assert not call("/v1/ops/roster",regional=True)["Pilots"]
+            call(route,dict(pilot,action="migrate"),409,regional=True)
+            call(route,dict(fresh,action="sync",version="0",payload="R1ZBUwAA"*4),400,regional=True)
+        with running(exe,pkg.DATA,state) as call:
+            assert call(route,fresh,regional=True)["missing"]
+            assert call(route,dict(pilot,action="register"),regional=True)["created"]
+            assert "payload" not in call(route,fresh,regional=True)
+            assert call("/v1/ops/roster",regional=True)["Pilots"][0][1]!=ref
+            change(call,ref,delete,400)
+            print("PASS offline deletion, confirmation, stale writes, restart, new account and old reference rejection")

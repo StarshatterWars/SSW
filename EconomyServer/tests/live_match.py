@@ -45,7 +45,7 @@ def main(service, out, crash=True):
                 size = int.from_bytes(p.stdout.read(4),"big")
                 assert 0<size<=8388608
                 data = json.loads(p.stdout.read(size))
-                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills","production"}
+                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills","production","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
                 files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
                 assert data["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
                 assert data["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}

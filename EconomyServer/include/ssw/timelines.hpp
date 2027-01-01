@@ -16,6 +16,7 @@ public:
     json request(const std::string& operation, const json& input, const std::string& session, const std::string& graduate);
     std::function<bool(const std::string&)> unavailable;
     std::vector<std::string> occupied_pilots(const std::string& except);
+    std::function<json(const std::string&,const std::string&)> mission_reward;
     void mission_roster(json& roster);
     void flush(bool closing);
 private:

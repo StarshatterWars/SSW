@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp:
         call("/v1/universe/definitions",expected=403)
         definitions = call("/v1/universe/definitions",regional=True)
         assert definitions["worldId"]==world
-        assert set(definitions)=={"worldId","agents","oob","skills","production"}
+        assert set(definitions)=={"worldId","agents","oob","skills","production","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
         files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
         assert definitions["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
         assert definitions["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
@@ -56,6 +56,8 @@ with tempfile.TemporaryDirectory() as tmp:
         tables = snapshot["roster"]
         counts = {k:len(v) for k,v in tables.items()}
         assert "EOS:" not in raw and "c"*32 not in raw
+        assert counts["Ship fits"]==3 and counts["Grades"]==5
+        assert all(len(r)==8 and r[7]>0 for r in tables["Missions"])
         assert counts["Pilots"]==2 and len({r[1] for r in tables["Pilots"]})==2
         assert counts["Missions"]==2 and counts["Aircrew"]==6
         assert sorted(r[2:6] for r in tables["Missions"])==[[1,1,1,0],[2,1,0,0]]

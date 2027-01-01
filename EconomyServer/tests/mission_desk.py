@@ -1,5 +1,6 @@
 """Disposable local universe. No external login, live saves or renderer."""
 from pathlib import Path
+import json
 import sys
 import tempfile
 from pilot_registry import pkg, route, running
@@ -31,6 +32,7 @@ def check(exe):
             assert not sync("offer", agent="JanekTraffic", context=dict(context, graduate=False))["mission"]["accepted"]
             offer = sync("offer", **local)["mission"]
             assert offer["accepted"], offer
+            assert set(offer["offer"]["reward"])=={"TimeBonusSeconds","TimeBonusCredits","RecoveryBonusCredits"}
             job = offer["offer"]["id"]
             assert sync("accept", id=job, **local)["mission"]["accepted"]
             assert not sync("accept", id="wrong", **local)["mission"]["accepted"]
@@ -51,7 +53,8 @@ def check(exe):
             assert final["unpaid"][job] > 0
             assert sync("complete", id=job)["unpaid"] == final["unpaid"]
             host = call(campaign+"join", dict(worldId=run, pilotId=key), graduate=key)["session"]
-            call(campaign+"sortie", sortie, session=host)
+            flight=call(campaign+"sortie", sortie, session=host)["campaign"]["sortie"]
+            assert flight["reward"]==json.loads((pkg.DATA/"Agents/mission_rewards.json").read_bytes())["Default"]
             other = sync("offer", **local)["mission"]["offer"]["id"]
             assert not sync("accept", id=other, **local)["mission"]["accepted"]
             print("PASS Freeverse and campaign exclusion both ways, worker change, reload, receipt replay")

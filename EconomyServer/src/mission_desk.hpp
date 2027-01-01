@@ -7,6 +7,7 @@ namespace ssw {
 // Called only under the admission lock. The pilot registry validates the worker
 // lease before dispatch. Its atomic checkpoint contains the mission journal.
 class MissionDesk {
+    json rewards=json::object();
     json agents=json::object(),rules=json::object(),ships=json::object(),titles;
     std::map<std::string,json> active;
     std::map<std::string,std::string> aliases;
@@ -54,6 +55,41 @@ public:
         for(auto& r:policies.at("Jobs")) rules[r.at("Id").get<std::string>()]=r;
         for(auto& h:load(data/"Ships/ships.json")) ships[h.at("Row").get<std::string>()]=h;
         titles=load(data/"Agents/mission_titles.json");
+        const auto terms=load(data/"Agents/mission_rewards.json");
+        auto validate=[](const json& row){
+            for(auto key:{"BaseCredits","RecoveryBonus","SecondaryObjectiveBonus","TimeBonus","TimeLimitSeconds","CompletionPoints"})
+                if(!row.at(key).is_number_integer() || row.at(key)<0 || row.at(key)>1000000000)
+                    throw std::runtime_error("Invalid mission reward");
+            if(row.at("BaseCredits")==0 || row.at("CompletionPoints")<1 || row.at("CompletionPoints")>100000 ||
+               (row.at("TimeBonus")>0 && row.at("TimeLimitSeconds")==0)) throw std::runtime_error("Invalid mission terms");
+        };
+        validate(terms.at("Default"));
+        rewards["Default"]=terms.at("Default");
+        for(const auto& row:terms.at("Missions")){
+            validate(row);
+            auto& slot=rewards[row.at("CampaignId").dump()][row.at("MissionId").dump()];
+            if(!slot.is_null()) throw std::runtime_error("Duplicate mission terms");
+            slot=row;
+        }
+    }
+    json reward_for(const std::string& campaign,const std::string& mission) const {
+        std::string key=campaign.size()==2 && campaign.front()=='0'?campaign.substr(1):campaign;
+        for(const auto& [id,name]:titles.at("campaigns").items()) if(name==campaign) key=id;
+        if(rewards.contains(key)){
+            const auto& table=rewards.at(key);
+            if(table.contains(mission)) return table.at(mission);
+            if(titles.at("missions").contains(key)){
+                const auto& labels=titles.at("missions").at(key);
+                const auto title=labels.value(mission,mission);
+                for(const auto& [id,name]:labels.items())
+                    if(name==title && table.contains(id)) return table.at(id);
+            }
+        }
+        return rewards.at("Default");
+    }
+    void forget(const std::string& ref){
+        active.erase(ref);
+        std::erase_if(aliases,[&](const auto& a){return a.second==ref;});
     }
     void index(const json& record,const json& state){
         const auto ref=record.at("reference").get<std::string>();
@@ -128,6 +164,8 @@ public:
                 {"title",title},{"created",time},{"expires",time+r.at("OfferExpirySeconds").get<int>()},
                 {"region",a.at("Region")},{"system",a.at("System")},{"station",a.at("Station")},
                 {"seed",1+rng()%2147483646},{"credits",credits},{"score",r.at("CompletionScore")}};
+            for(auto field:{"TimeBonusSeconds","TimeBonusCredits","RecoveryBonusCredits"})
+                offers[agent]["reward"][field]=r.at(field);
             return {{"accepted",true},{"offer",offers.at(agent)}};
         }
         if(op=="accept"){
@@ -162,7 +200,7 @@ public:
             }
             if(op=="failed") job["outcome"]="failed";
             else if(op=="complete"){
-                auto& r=rules.at(job.at("rule").get<std::string>());
+                const auto& r=job.contains("reward")?job.at("reward"):rules.at(job.at("rule").get<std::string>());
                 const int fraction=cmd.at("deliveredPermille");
                 if(fraction<=0 || fraction>1000) return fail("Invalid delivery");
                 const auto elapsed=time-job.at("start").get<std::int64_t>();
@@ -199,7 +237,7 @@ public:
             if(job.at("deadline")<=now())continue;
             const bool online=p[11]!="";
             const auto key=ref+"/"+job.at("id").get<std::string>();
-            flights.push_back({job.at("title"),"Freeverse",online?1:0,0,0,online?0:1,key});
+            flights.push_back({job.at("title"),"Freeverse",online?1:0,0,0,online?0:1,key,job.at("credits")});
             seats.push_back({job.at("title"),p[0],online?"Active":"Offline",job.at("hull"),key});
         }
     }

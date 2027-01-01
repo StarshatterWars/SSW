@@ -10,6 +10,22 @@ stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 install -m755 "$binary" "$stage/FractalEconomy"
 files=(
+    Awards/awards.json
+    Awards/marakan.json
+    Systems/sys.json
+    Weapons/wep.json
+    Ships/default_fits.json
+    Ships/missile_stores.json
+    Cargo/mining_crystals.json
+    Cargo/mining_drones.json
+    Cargo/mining_fittings.json
+    Production/fleet_repairs.json
+    Production/station_services.json
+    Guilds/guilds.json
+    Cargo/credit_pricing.json
+    Ships/store_clothing.json
+    Ships/store_equipment.json
+    Agents/mission_rewards.json
     Agents/agents.json
     Agents/dynamic_jobs.json
     Agents/mission_titles.json

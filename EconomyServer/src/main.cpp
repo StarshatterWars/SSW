@@ -199,6 +199,7 @@ int run(int argc,char** argv){
         });
         std::mutex admission;
         ssw::MissionDesk desk(data);
+        campaigns.mission_reward=[&desk](const std::string& c,const std::string& id){return desk.reward_for(c,id);};
         ssw::PilotRegistry pilots(state_directory/"pilots",desk);
         pilots.roster(world.state().at("worldId").get<std::string>());
         std::set<std::string> occupied;
@@ -375,6 +376,47 @@ int run(int argc,char** argv){
                 }
             }
         }
+        for(const auto& [domain,file]:std::initializer_list<std::pair<std::string,std::string>>{
+            {"awards","Awards/awards"},
+            {"awards","Awards/marakan"},
+            {"components","Systems/sys"},
+            {"shipFits","Ships/default_fits"},
+            {"weapons","Weapons/wep"},
+            {"weapons","Ships/missile_stores"},
+            {"mining","Cargo/mining_crystals"},
+            {"mining","Cargo/mining_drones"},
+            {"mining","Cargo/mining_fittings"},
+            {"services","Production/fleet_repairs"},
+            {"services","Production/station_services"},
+            {"guilds","Guilds/guilds"},
+            {"commerce","Cargo/credit_pricing"},
+            {"commerce","Ships/store_clothing"},
+            {"commerce","Ships/store_equipment"}}){
+            std::ifstream source(data/(std::string(file)+".json"));
+            if(!source) throw std::runtime_error(std::string("Missing pilot catalog ")+file);
+            auto table=ssw::json::parse(source);
+            if(std::string_view(file)=="Systems/sys"){
+                if(table.at("ComponentGrades").size()!=5 || table.at("Systems").empty() || table.at("Subcomponents").empty())
+                    throw std::runtime_error("Invalid component catalog");
+            }else if(domain=="awards" && (table.at("ranks").empty() || table.at("medals").empty()))
+                throw std::runtime_error("Invalid award catalog");
+            if(table.empty() || (!table.is_array() && !table.is_object()))
+                throw std::runtime_error("Empty universe table "+file);
+            definitions[domain][file]=std::move(table);
+        }
+        const auto& fits=definitions.at("shipFits").at("Ships/default_fits");
+        std::set<std::string> names{"Balanced","Max Defense","Max Damage"},systems;
+        for(const auto& sys:definitions.at("components").at("Systems/sys").at("Systems"))
+            systems.insert(sys.at("Name").get<std::string>());
+        for(const auto& fit:fits){
+            if(!names.erase(fit.at("Name").get<std::string>()) || !fit.at("Grades").is_object() ||
+               !fit.at("BaseGrade").is_number_integer() || fit.at("BaseGrade")<1 || fit.at("BaseGrade")>5)
+                throw std::runtime_error("Invalid default ship fit");
+            for(const auto& [system,grade]:fit.at("Grades").items())
+                if(!systems.contains(system) || !grade.is_number_integer() || grade<1 || grade>5)
+                    throw std::runtime_error("Invalid fit grade for "+system);
+        }
+        if(!names.empty()) throw std::runtime_error("Incomplete ship fits");
         const auto sessionCatalog=definitions.dump();
         // The private viewer gets a fixed projection. Never include learned
         // levels, pilot IDs, training queues or the raw definitions payload.
@@ -415,8 +457,11 @@ int run(int argc,char** argv){
             if(req.body.size()>256){respond(res,{{"error","Too large"}},413);return;}
             try{
                 if(stopping.load()){respond(res,{{"error","Service draining"}},503);return;}
-                auto result=pilots.moderate(ssw::json::parse(req.body),definitions.at("worldId").get<std::string>(),token());
-                respond(res,result);
+                const auto command=ssw::json::parse(req.body);
+                std::lock_guard guard(admission);
+                if(command.contains("delete")) snapshot_flights("");
+                auto result=pilots.moderate(command,definitions.at("worldId").get<std::string>(),token());
+                respond(res,result,result.at("ok").get<bool>()?200:409);
             }catch(const ssw::json::exception&){respond(res,{{"error","Invalid status request"}},400);}
              catch(const std::invalid_argument&){respond(res,{{"error","Unknown pilot or invalid request"}},400);}
              catch(const std::exception&){respond(res,{{"error","Status change failed"}},503);}

@@ -169,7 +169,8 @@ void TimelineRegistry::mission_roster(json& roster) {
         };
         for(const auto& slot:flight.at("slots")) add(slot,false);
         if(flight.contains("support")) for(const auto& slot:flight.at("support")) add(slot,true);
-        missions.push_back({flight.at("missionId"),meta.at("campaignId"),active,ai,lost,offline,ref});
+        missions.push_back({flight.at("missionId"),meta.at("campaignId"),active,ai,lost,offline,ref,
+            flight.contains("reward")?flight.at("reward").at("BaseCredits"):json(nullptr)});
     }
 }
 
@@ -416,6 +417,7 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         meta["waiting"]=order;
         meta["sortie"]={{"missionId",mission},{"attemptId",attempt},{"slots",slots},
                         {"aircraft",aircraft},{"inventory",ready},{"ready",ready}};
+        if(mission_reward) meta["sortie"]["reward"]=mission_reward(meta.at("campaignId").get<std::string>(),mission);
     } else if (op=="grant" || op=="revoke") {
         if (meta.at("mode")!="coop") throw Error{403,"Solo campaign"};
         const auto target=label(input,"memberId");
