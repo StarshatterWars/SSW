@@ -9,6 +9,7 @@
 #include <deque>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <mutex>
 #include <set>
 #include <memory>
@@ -401,6 +402,8 @@ int run(int argc,char** argv){
             {"awards","Awards/awards"},
             {"awards","Awards/marakan"},
             {"components","Systems/sys"},
+            {"ships","Ships/ships"},
+            {"galaxy","Galaxy/galaxy"},
             {"shipFits","Ships/default_fits"},
             {"weapons","Weapons/wep"},
             {"weapons","Ships/missile_stores"},
@@ -425,6 +428,16 @@ int run(int argc,char** argv){
                 throw std::runtime_error("Empty universe table "+file);
             definitions[domain][file]=std::move(table);
         }
+        const auto& hulls=definitions.at("ships").at("Ships/ships");
+        const auto& galaxy=definitions.at("galaxy").at("Galaxy/galaxy");
+        if(!hulls.is_array() || !galaxy.at("systems").is_array() || galaxy.at("systems").empty())
+            throw std::runtime_error("Invalid managed universe definitions");
+        std::set<std::string> hullRows;
+        for(const auto& hull:hulls){
+            const auto row=hull.at("Row").get<std::string>();
+            if(row.empty() || !hullRows.insert(row).second)
+                throw std::runtime_error("Missing or duplicate hull row: "+row);
+        }
         const auto& fits=definitions.at("shipFits").at("Ships/default_fits");
         std::set<std::string> names{"Balanced","Max Defense","Max Damage"},systems;
         for(const auto& sys:definitions.at("components").at("Systems/sys").at("Systems"))
@@ -439,6 +452,40 @@ int run(int argc,char** argv){
         }
         if(!names.empty()) throw std::runtime_error("Incomplete ship fits");
         const auto sessionCatalog=definitions.dump();
+        // Same checksum as the checkpoint reader. Transport authentication remains mandatory.
+        const auto launchCatalog=ssw::json{{"schema",1},{"worldId",definitions.at("worldId")},
+            {"checksum",ssw::digest(sessionCatalog)},{"payload",sessionCatalog}}.dump();
+        if(launchCatalog.size()>8388608)throw std::runtime_error("Launcher catalog exceeds the session limit");
+        // Immutable per-table manifest. The request path only accepts keys in this snapshot.
+        ssw::json parts=ssw::json::object(), index=ssw::json::object();
+        for(const auto& [domain,group]:definitions.items()){
+            if(domain=="worldId") continue;
+            if(group.is_array()) parts[domain]=group;
+            else for(const auto& [name,rows]:group.items()) parts[domain+":"+name]=rows;
+        }
+        for(const auto& [name,rows]:parts.items()) index[name]=ssw::digest(rows.dump());
+        const auto manifest=ssw::json{{"schema",1},{"worldId",definitions.at("worldId")},
+            {"checksum",ssw::digest(sessionCatalog)},{"tables",index}}.dump();
+        http.Get("/v1/universe/catalog/index",[&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            res.set_content(manifest,"application/json");
+        });
+        http.Get(R"(/v1/universe/catalog/([0-9a-f]{16}(,[0-9a-f]{16}){0,11}))",
+            [&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            std::set<std::string> requested;
+            std::istringstream query(req.matches[1].str());
+            for(std::string part;std::getline(query,part,',');) requested.insert(part);
+            auto delta=ssw::json::object();
+            for(const auto& [name,hash]:index.items())
+                if(requested.erase(hash.get<std::string>())) delta[hash.get<std::string>()]=parts.at(name);
+            if(!requested.empty()){respond(res,{{"error","Refresh the catalog index"}},409);return;}
+            respond(res,{{"worldId",definitions.at("worldId")},{"tables",delta}});
+        });
+        http.Get("/v1/universe/catalog",[&](const httplib::Request& req,httplib::Response& res){
+            if(!authorized(req,res))return;
+            res.set_content(launchCatalog,"application/json");
+        });
         // The private viewer gets a fixed projection. Never include learned
         // levels, pilot IDs, training queues or the raw definitions payload.
         auto skillRows=ssw::json::array(),trainingRows=ssw::json::array();

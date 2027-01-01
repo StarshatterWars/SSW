@@ -17,8 +17,24 @@ with tempfile.TemporaryDirectory() as tmp:
         call("/v1/ops/roster",expected=403)
         call("/v1/universe/definitions",expected=403)
         definitions = call("/v1/universe/definitions",regional=True)
+        call("/v1/universe/catalog",expected=403,authority=False)
+        launch = call("/v1/universe/catalog")
+        assert launch["worldId"]==world and launch["schema"]==1
+        assert json.loads(launch["payload"])==definitions
+        assert len(launch["checksum"])==16
+        index=call("/v1/universe/catalog/index")
+        assert index["worldId"]==world and index["checksum"]==launch["checksum"]
+        key=index["tables"]["ships:Ships/ships"]
+        single=call("/v1/universe/catalog/"+key)
+        assert single["tables"]=={key:definitions["ships"]["Ships/ships"]}
+        call("/v1/universe/catalog/"+"0"*16,expected=409)
+        print("Manifest and isolated ship design fetch verified",len(single["tables"][key]))
         assert definitions["worldId"]==world
-        assert set(definitions)=={"worldId","agents","oob","skills","production","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
+        assert set(definitions)=={"worldId","agents","oob","skills","production","ships","galaxy","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
+        assert len(json.dumps(definitions,separators=(",",":")).encode()) <= 8388608
+        for category,name in (("ships","Ships/ships"),("galaxy","Galaxy/galaxy")):
+            assert definitions[category][name]==json.loads((pkg.DATA/(name+".json")).read_bytes())
+        print("Managed galaxy and ship design parity passed")
         files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
         assert definitions["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
         assert definitions["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}

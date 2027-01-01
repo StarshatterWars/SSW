@@ -1,6 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "GalaxyJsonCatalog.h"
+#include "SessionCatalog.h"
+#include "StarshatterShipDesignSubsystem.h"
+#include "StarshatterWeaponDesignSubsystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "SSWGameInstance.h"
 #include "Engine/DataTable.h"
@@ -12,7 +15,22 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGalaxyJsonParityTest,"Starshatter.Data.Galaxy.
 bool FGalaxyJsonParityTest::RunTest(const FString&)
 {
     auto* Context=NewObject<USSWGameInstance>();auto* Source=NewObject<UStarshatterEnvironmentSubsystem>(Context);
-    Source->GetSSWInstance();Source->LoadGalaxyMap();
+    Source->GetSSWInstance();
+    if (!TestTrue(TEXT("Galaxy load succeeds"),Source->LoadGalaxyMap())) return false;
+    if (SSWSessionCatalog::IsManaged())
+    {
+        auto* Weapons = NewObject<UStarshatterWeaponDesignSubsystem>(Context);
+        Weapons->LoadAll(false);
+        if(!TestFalse(TEXT("Weapon registry initialized before hulls"),Weapons->GetDesignsByName().IsEmpty()))return false;
+        auto* Hulls = NewObject<UStarshatterShipDesignSubsystem>(Context);
+        Hulls->LoadAll(false);
+        // The legacy "Blockade Mine" row is merged into BlockadeMine on import.
+        TestEqual(TEXT("Unique managed hulls after mine normalization"),Hulls->GetDesignsByName().Num(),136);
+        TestNotNull(TEXT("Canonical blockade mine"),Hulls->FindDesign(TEXT("BlockadeMine")));
+        TestFalse(TEXT("No duplicate mine"),Hulls->GetDesignsByName().Contains(FName(TEXT("Blockade Mine"))));
+        TestNotNull(TEXT("Managed Orion design"),Hulls->FindDesign(TEXT("Orion")));
+        TestNotNull(TEXT("Managed Falcon design"),Hulls->FindDesign(TEXT("Falcon")));
+    }
     TestEqual(TEXT("All 21 systems loaded from JSON"),Source->GalaxyDataArray.Num(),21);
     TArray<FRegion> Regions;
     if(!TestNotNull(TEXT("Parsed region index"),Source->GetRegionsTable()))return false;

@@ -26,7 +26,7 @@ MAX_REPLY = 128 << 20
 
 
 def universe_read(path):
-    return bool(re.fullmatch(r"/v1/universe(?:[?]catalogVersion=fv1-[0-9]{1,20}|/systems/[A-Za-z0-9_-]{1,96})?", path))
+    return bool(re.fullmatch(r"/v1/universe(?:[?]catalogVersion=fv1-[0-9]{1,20}|/catalog(?:/index|/[0-9a-f]{16}(?:,[0-9a-f]{16}){0,11})?|/systems/[A-Za-z0-9_-]{1,96})?", path))
 
 
 

@@ -8,6 +8,12 @@
 // No global overrides for campaign, editor or standalone processes.
 namespace SSWSessionCatalog
 {
+    inline bool IsManaged()
+    {
+        FString Path;
+        return FParse::Value(FCommandLine::Get(),TEXT("SSWFreeverseCatalog="),Path) && !Path.IsEmpty();
+    }
+
     inline FString Root()
     {
         FString Path;

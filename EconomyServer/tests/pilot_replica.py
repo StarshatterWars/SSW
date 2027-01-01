@@ -12,7 +12,7 @@ def check(exe):
             world=pkg.bootstrap(call,state)
             defs=call("/v1/universe/definitions",regional=True)
             assert defs["worldId"]==world
-            for group,names in {'shipFits': ['Ships/default_fits'], 'awards': ['Awards/awards', 'Awards/marakan'], 'components': ['Systems/sys'], 'weapons': ['Weapons/wep', 'Ships/missile_stores'], 'mining': ['Cargo/mining_crystals', 'Cargo/mining_drones', 'Cargo/mining_fittings'], 'services': ['Production/fleet_repairs', 'Production/station_services'], 'guilds': ['Guilds/guilds'], 'commerce': ['Cargo/credit_pricing', 'Ships/store_clothing', 'Ships/store_equipment']}.items():
+            for group,names in {'ships': ['Ships/ships'], 'galaxy': ['Galaxy/galaxy'], 'shipFits': ['Ships/default_fits'], 'awards': ['Awards/awards', 'Awards/marakan'], 'components': ['Systems/sys'], 'weapons': ['Weapons/wep', 'Ships/missile_stores'], 'mining': ['Cargo/mining_crystals', 'Cargo/mining_drones', 'Cargo/mining_fittings'], 'services': ['Production/fleet_repairs', 'Production/station_services'], 'guilds': ['Guilds/guilds'], 'commerce': ['Cargo/credit_pricing', 'Ships/store_clothing', 'Ships/store_equipment']}.items():
                 for key in names:
                     assert defs[group][key]==json.loads((pkg.DATA/(key+".json")).read_bytes())
             print("PASS faction ranks, medals, awards and component catalog parity")

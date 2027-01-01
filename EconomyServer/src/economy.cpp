@@ -146,7 +146,18 @@ Catalog Catalog::load(const std::filesystem::path& root){
     return result;
 }
 std::vector<std::string> Catalog::route(const std::string& from,const std::string& to) const {
-    if(!links.contains(from)||!links.contains(to))return {};
+    // Imported inventory system names may differ from catalog keys only by case.
+    if(!links.contains(from)||!links.contains(to)){
+        const auto resolve=[this](const std::string& name)->std::string{
+            if(links.contains(name))return name;
+            for(const auto& [candidate,_]:links)
+                if(candidate.size()==name.size() && std::equal(candidate.begin(),candidate.end(),name.begin(),
+                    [](unsigned char a,unsigned char b){return std::tolower(a)==std::tolower(b);}))return candidate;
+            return {};
+        };
+        const auto a=resolve(from), b=resolve(to);
+        return a.empty()||b.empty()?std::vector<std::string>{}:route(a,b);
+    }
     std::queue<std::string> pending;std::map<std::string,std::string> parent;pending.push(from);parent[from]="";
     while(!pending.empty()){
         auto node=pending.front();pending.pop();if(node==to){std::vector<std::string> path;for(auto current=to;!current.empty();current=parent.at(current))path.push_back(current);std::reverse(path.begin(),path.end());return path;}
@@ -436,6 +447,30 @@ void refund_unclaimed_guild_project(json& state,const std::string& shipment){
 }
 }
 
+namespace {
+double freight_seconds(const json& trip){
+    const auto nodes=trip.at("route").size();
+    const auto legs=nodes>1 ? nodes-1 : std::size_t{1};
+    return trip.value("travelSeconds",90.0*legs+trip.at("quantity").get<double>());
+}
+
+void repair_local_transit(json& state,const Catalog& catalog){
+    const double now=state.at("clock");
+    const auto& bins=state.at("inventories");
+    for(auto& trip:state.at("journeys")){
+        if(trip.at("status")!="Transit" || trip.contains("playerHauler") || trip.contains("travelSeconds") ||
+           !trip.at("route").empty() || trip.at("due").get<double>()-now < 1.e20)continue;
+        const auto& src=bins.at(trip.at("source").get<std::string>());
+        const auto& dst=bins.at(trip.at("destination").get<std::string>());
+        auto path=catalog.route(src.at("system"),dst.at("system"));
+        if(path.size()!=1)continue;
+        // Keep cargo, reservations and escrow intact. Normal unloading settles exactly once.
+        trip["route"]=path;
+        trip["due"]=now+freight_seconds(trip);
+    }
+}
+}
+
 void World::freight(double now){
     for(auto& t:state_["journeys"]){
         if(t.contains("playerHauler"))continue;
@@ -449,7 +484,7 @@ void World::freight(double now){
             refund_unclaimed_guild_project(state_,t.at("id"));
             src["reservedPickup"][item]=std::max(0.0,src["reservedPickup"].value(item,0.0)-n);
             if(!src["active"].get<bool>()||!take(source,item,n)){dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Cancelled";t["finishedAt"]=now;continue;}
-            deposit(hold,item,n);t["status"]="Transit";t["arrived"]=false;t["due"]=now+t.value("travelSeconds",90.0*std::max<std::size_t>(1,t["route"].size()-1)+n);continue;
+            deposit(hold,item,n);t["status"]="Transit";t["arrived"]=false;t["due"]=now+freight_seconds(t);continue;
         }
         if(!dst["active"].get<bool>()){
             if(src["active"].get<bool>()&&used(source)+mass<=src["capacity"].get<double>()+epsilon&&take(hold,item,n)){
@@ -559,9 +594,11 @@ void World::freight(double now){
                 const double incoming=fleet?inbound[{destination,item}]:dst["reservedOutput"].get<double>()/good.tonnes;
                 const double maxMass=fleet_supply_depot(destination)&&item=="water"?240.0:48.0;
                 double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-incoming),maxMass/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
+                const auto& path=routeFor(sourceSystem,dst["system"].get_ref<const std::string&>());
+                if(path.empty())continue; // No debit or reservation before a valid route exists.
                 const auto ask=credits(double(good.credits)*factor(available(source,item),1)),bid=credits(double(good.credits)*factor(quantity(destination,item),desired));if(!fleet&&ask>bid)continue;const auto total=fleet?0:credits(n*double(ask));const std::string buyer=dst["owner"],seller=src["owner"];if(state_["wallets"][buyer].get<std::int64_t>()<total)continue;
                 state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()-total;state_["inventories"][source]["reservedPickup"][item]=state_["inventories"][source]["reservedPickup"].value(item,0.0)+n;dst["reservedOutput"]=dst["reservedOutput"].get<double>()+n*good.tonnes;
-                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",routeFor(sourceSystem,dst["system"].get_ref<const std::string&>())},{"due",now+(fleet?120.0:n*good.tonnes)}});inbound[{destination,item}]+=n;done=true;(void)hops;break;
+                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",path},{"due",now+(fleet?120.0:n*good.tonnes)}});inbound[{destination,item}]+=n;done=true;(void)hops;break;
             }if(done)break;
         }
     }state_["dispatchCursor"]=(cursor+budget)%sources.size();
@@ -1109,7 +1146,7 @@ void World::checkpoint(const std::filesystem::path& path) {
 bool World::load_checkpoint(const std::filesystem::path& path, bool allow_backup){
     auto backup=path;backup+=".bak";auto live=path;live+=".live";
     if(!std::filesystem::exists(path)&&!std::filesystem::exists(backup)){require(!std::filesystem::exists(live),"Live checkpoints are missing; refusing to reset persistent stock");return false;}
-    for(const auto& candidate:{path,backup})try{if(candidate==backup&&(!allow_backup||std::filesystem::exists(live)))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");compact_holds(payload);restore(std::move(payload));return true;}catch(const std::exception&){}
+    for(const auto& candidate:{path,backup})try{if(candidate==backup&&(!allow_backup||std::filesystem::exists(live)))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");compact_holds(payload);repair_local_transit(payload,catalog_);restore(std::move(payload));return true;}catch(const std::exception&){}
     throw std::runtime_error("No valid economy checkpoint; refusing to reset persistent stock");
 }
 }

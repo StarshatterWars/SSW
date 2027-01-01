@@ -14,6 +14,7 @@
 =============================================================================*/
 
 #include "StarshatterEnvironmentSubsystem.h"
+#include "SessionCatalog.h"
 #include "GalaxyJsonCatalog.h"
 #include "Engine/DataTable.h"
 #include "StarshatterAssetRegistrySubsystem.h"
@@ -525,7 +526,7 @@ bool UStarshatterEnvironmentSubsystem::LoadGalaxyMap()
     TArray<FS_Galaxy> Systems;
     TArray<FRegion> Regions;
     FString Error;
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Galaxy/galaxy.json");
+    const FString Path = SSWSessionCatalog::Root() / TEXT("Galaxy/galaxy.json");
     if (!GalaxyJsonCatalog::Load(Path, Systems, Regions, Error))
     {
         UE_LOG(LogStarshatterEnvironment, Error, TEXT("[Galaxy] %s"), *Error);

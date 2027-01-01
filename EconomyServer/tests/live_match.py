@@ -44,8 +44,15 @@ def main(service, out, crash=True):
                 assert select.select([p.stdout],[],[],190)[0] and p.stdout.read(2)==b"FV"
                 size = int.from_bytes(p.stdout.read(4),"big")
                 assert 0<size<=8388608
-                data = json.loads(p.stdout.read(size))
-                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills","production","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
+                envelope = json.loads(p.stdout.read(size))
+                assert envelope["worldId"]==world and envelope["schema"]==1
+                data = json.loads(envelope["payload"])
+                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills","production","ships","galaxy","shipFits","awards","components","weapons","mining","services","guilds","commerce"}
+                for domain,name in (("ships","Ships/ships"),("galaxy","Galaxy/galaxy")):
+                    rows=data[domain][name]
+                    assert rows==json.loads((pkg.DATA/(name+".json")).read_bytes())
+                    assert rows==json.loads((root/"catalog"/(name+".json")).read_bytes())
+                print("Bridge delivered",size,"bytes including ship designs and galaxy")
                 files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
                 assert data["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
                 assert data["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
@@ -85,9 +92,10 @@ def main(service, out, crash=True):
                 args = Path(f"/proc/{pid}/cmdline").read_bytes()
                 assert route["instance"].encode() in args and bytes(root) in args
                 startup = status.parent.parent.joinpath("server.log").read_text(errors="replace")
-                assert "Imported 100 agents from "+str(root/"catalog/Agents/agents.json") in startup
+                current=json.loads((root/"catalog/definitions.json").read_bytes())
+                assert f"Imported {len(current['agents'])} agents from "+str(root/"catalog/Agents/agents.json") in startup
                 assert "[Skills] Loaded 155 skill books" in startup
-                assert "[OOBJson] Loaded 745 groups" in startup
+                assert f"[OOBJson] Loaded {sum(map(len,current['oob'].values()))} groups" in startup
                 assert "[Blueprints] Loaded 223 NPC blueprint offers" in startup
                 assert "Loaded 307 cargo definitions" in startup
                 assert "[ProductionCatalog] JSON-only facilities=54 recipes=258" in startup

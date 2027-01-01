@@ -124,9 +124,10 @@ def test(exe, data, fixture, state):
         print("Both OOB schools, T2 rosters, parked launch and landing positions passed.")
         seed = dict(pilotId="host", mode="coop", campaignId="2", graduate=True)
         call(route+"create", seed, 403)
+        call(route+"create", dict(seed, mode="solo", public=True), 403, graduate="host")
         private, public, solo = [call(route+"create", dict(seed, mode=m, public=p),
                                      graduate="host")["worldId"]
-                                 for m, p in [("coop", False), ("coop", True), ("solo", True)]]
+                                 for m, p in [("coop", False), ("coop", True), ("solo", False)]]
         assert set(browse("host")) == {private, public, solo}
         assert set(browse("other")) == {public}
         assert browse("host")[solo]["capacity"] == 1

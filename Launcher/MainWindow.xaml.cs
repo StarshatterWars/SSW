@@ -39,7 +39,7 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
 #if SSW_LOCAL_FLIGHT
-        JoinFlight.Content="Join practice flight · Epic";
+        JoinFlight.Content="Join practice flight Â· Epic";
         JoinFlight.ToolTip="Local development client and a separate WSL pilot copy. Keep the launcher open.";
 #endif
         LoadRoadmap();
@@ -755,11 +755,46 @@ public partial class MainWindow : Window
             flightLink=await WslFlightLink.OpenAsync(port,closing.Token,flightSettings);
             GameClient.AddFlightArguments(start,flightLink);
             if (flightLink.CatalogPath is {} catalog)
-                start.ArgumentList.Add("-SSWFreeverseCatalog="+catalog);
+            {
+                var session=await UniverseTables.PublishAsync(catalog,Path.Combine(directory,"StarshatterWars","Content"),closing.Token);
+                start.ArgumentList.Add("-SSWFreeverseCatalog="+session);
+            }
 #if SSW_LOCAL_FLIGHT
             start.ArgumentList.Add("-UserDir="+Path.Combine(AppContext.BaseDirectory,"PracticeUser"));
             start.ArgumentList.Add("-SSWLogging");
 #endif
+        }
+        string? referencePath=null;
+        if (!flightPort.HasValue)
+        {
+            LaunchStatus.Text="Checking universe reference data...";
+            TransferBar.Visibility=Visibility.Visible;
+            TransferBar.IsIndeterminate=true;
+            try
+            {
+                referencePath=await WslFlightLink.TryCatalogAsync(economy,closing.Token,(name,done,total)=>
+                {
+                    TransferBar.IsIndeterminate=false;
+                    TransferBar.Value=100.0*done/total;
+                    LaunchStatus.Text=$"{name}  /  {done} of {total}";
+                });
+            }
+            finally { TransferBar.Visibility=Visibility.Collapsed; }
+            if(referencePath!=null)
+            {
+                try
+                {
+                    var session=await UniverseTables.PublishAsync(referencePath,Path.Combine(directory,"StarshatterWars","Content"),closing.Token);
+                    start.ArgumentList.Add("-SSWFreeverseCatalog="+session);
+                }
+                catch(Exception e) when(e is IOException or UnauthorizedAccessException)
+                {
+                    Trace.WriteLine("GameData staging unavailable: "+e.GetType().Name);
+                    LaunchStatus.Text="Using installed reference data.";
+                }
+                finally {WslFlightLink.CleanupCatalog(referencePath);}
+            }
+            else LaunchStatus.Text="Using installed reference data.";
         }
         start.ArgumentList.Add($"-ini:Engine:[OnlineSubsystem]:DefaultPlatformService={provider}");
         if (provider == "NULL")

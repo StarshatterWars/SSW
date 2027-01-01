@@ -184,7 +184,15 @@ class MatchPool(Pool):
         if options.pop("verify_eos",False) is True:
             self.pilot_options += ("-SSWVerifyEOS",)
         super().__init__(binary, adapter, root, service.world, **options)
-        data = service.read("/v1/universe/definitions")
+        envelope = service.read("/v1/universe/catalog")
+        payload = envelope["payload"].encode("utf-8")
+        checksum = 14695981039346656037
+        for byte in payload:
+            checksum = ((checksum ^ byte) * 1099511628211) & 0xffffffffffffffff
+        if (envelope.get("schema") != 1 or envelope.get("worldId") != self.world or
+                envelope.get("checksum") != f"{checksum:016x}"):
+            raise ValueError("invalid launcher catalog checksum or world")
+        data = json.loads(payload)
         if (data.get("worldId") != self.world or not data.get("agents") or not data.get("oob")
                 or not all(re.fullmatch("[A-Za-z0-9_-]{1,64}", name) for name in data["oob"])):
             raise ValueError("incomplete Freeverse catalog")
@@ -202,7 +210,7 @@ class MatchPool(Pool):
         production = data.get("production",{})
         if set(production)!=set(files) or not all(production.values()):
             raise ValueError("incomplete production catalog")
-        domains={'shipFits': ['Ships/default_fits'], 'awards': ['Awards/awards', 'Awards/marakan'], 'components': ['Systems/sys'], 'weapons': ['Weapons/wep', 'Ships/missile_stores'], 'mining': ['Cargo/mining_crystals', 'Cargo/mining_drones', 'Cargo/mining_fittings'], 'services': ['Production/fleet_repairs', 'Production/station_services'], 'guilds': ['Guilds/guilds'], 'commerce': ['Cargo/credit_pricing', 'Ships/store_clothing', 'Ships/store_equipment']}
+        domains={'ships': ['Ships/ships'], 'galaxy': ['Galaxy/galaxy'], 'shipFits': ['Ships/default_fits'], 'awards': ['Awards/awards', 'Awards/marakan'], 'components': ['Systems/sys'], 'weapons': ['Weapons/wep', 'Ships/missile_stores'], 'mining': ['Cargo/mining_crystals', 'Cargo/mining_drones', 'Cargo/mining_fittings'], 'services': ['Production/fleet_repairs', 'Production/station_services'], 'guilds': ['Guilds/guilds'], 'commerce': ['Cargo/credit_pricing', 'Ships/store_clothing', 'Ships/store_equipment']}
         reference={}
         for domain,names in domains.items():
             tables=data[domain]
@@ -238,6 +246,7 @@ class MatchPool(Pool):
                 old.unlink()
         publish(self.catalog/"Agents/agents.json",data["agents"])
         publish(self.catalog/"definitions.json",data)
+        publish(self.catalog/"verified.json",envelope)
         self.capacity = len(self.ports)
         self.service, self.policies = service, policies
         self.battles = {}

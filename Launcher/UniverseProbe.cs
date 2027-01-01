@@ -9,6 +9,7 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
+        if (args.Length==4 && args[1]=="catalog") return CatalogProbe.Run(args[2],args[3]).GetAwaiter().GetResult();
         if (args.Length != 4 || args[1] is not ("pair" or "ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk" or "agent-restart" or "survey-viewer")) return 2;
         bool restart=args[1]=="agent-restart";
         var phase=Environment.GetEnvironmentVariable("SSW_AGENT_RESTART");
@@ -136,6 +137,18 @@ internal static class UniverseProbe
             foreach(var arg in new[]{"-windowed","-ResX=1280","-ResY=720","-unattended","-NoVSync",
                 "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 24,r.VolumetricCloud 1","-SSWJanekCloudQA"})
                 start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="orion-salvo" && Environment.GetEnvironmentVariable("SSW_GRID_REVIEW") is "Marak" or "Jarnell")
+        {
+            var id=Environment.GetEnvironmentVariable("SSW_GRID_REVIEW")=="Marak" ? "64" : "65";
+            foreach (var option in new[]{"-windowed","-ResX=1920","-ResY=1080","-ForceRes","-unattended",
+                "-RenderOffscreen","-NoVSync","-d3d12","-sm6","-preferNvidia","-ddc=InstalledNoZenLocalFallback",
+                "-NoSteam","-NoEOS","-NoAnalytics","-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,r.ScreenPercentage 100,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0",
+                "-SSWPerfCapture","-SSWPerfMission="+id,"-SSWPerfScenario=Endgame"+id,
+                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=4","-SSWPerfSeconds=32","-SSWGridReview","-SSWGridOutput="+folder})
+                start.ArgumentList.Add(option);
         }
         else if (args[1]=="orion-salvo" && Environment.GetEnvironmentVariable("SSW_CVL_REVIEW") is "Orison" or "TirVaren")
         {

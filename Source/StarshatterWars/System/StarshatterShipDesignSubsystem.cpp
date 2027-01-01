@@ -54,6 +54,7 @@
 =============================================================================*/
 
 #include "StarshatterShipDesignSubsystem.h"
+#include "SessionCatalog.h"
 #include "../Mission/GroundAirfield.h"
 #include "DesignTableJson.h"
 #include "FreightManifest.h"
@@ -347,7 +348,7 @@ void UStarshatterShipDesignSubsystem::LoadAll(bool bFull)
 {
 	UE_LOG(LogTemp, Log, TEXT("[SHIPDESIGN] LoadAll()"));
 
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json");
+    const FString Path = SSWSessionCatalog::Root() / TEXT("Ships/ships.json");
     auto* Imported = NewObject<UDataTable>(this);
     if (ImportJsonCatalog(*Imported, Path))
     {
@@ -360,6 +361,12 @@ void UStarshatterShipDesignSubsystem::LoadAll(bool bFull)
         return;
     }
 
+    if (SSWSessionCatalog::IsManaged())
+    {
+        DesignsByName.Reset();
+        UE_LOG(LogTemp, Error, TEXT("[SHIPDESIGN] Failed to load managed designs from %s"), *Path);
+        return;
+    }
     UE_LOG(LogTemp, Warning, TEXT("[SHIPDESIGN] Using the existing data table because %s could not be loaded"), *Path);
     LoadShipDesignTable(); // Recovery must not re-enter DEF price or skin loading.
 }
@@ -4248,7 +4255,7 @@ bool UStarshatterShipDesignSubsystem::ReimportFighterEnginePorts()
 {
 #if WITH_EDITOR
     auto* Canonical = NewObject<UDataTable>();
-    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+    if (!ImportJsonCatalog(*Canonical, SSWSessionCatalog::Root() / TEXT("Ships/ships.json")))
         return false;
     UDataTable* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if(!Table || Table->GetRowStruct()!=FShipDesign::StaticStruct())return false;
@@ -4306,7 +4313,7 @@ bool UStarshatterShipDesignSubsystem::ReimportFalconFlightSystems()
 {
 #if WITH_EDITOR
     auto* Canonical = NewObject<UDataTable>();
-    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+    if (!ImportJsonCatalog(*Canonical, SSWSessionCatalog::Root() / TEXT("Ships/ships.json")))
         return false;
     auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     const auto* Existing=Table?Table->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Falcon systems")):nullptr;
@@ -4335,7 +4342,7 @@ bool UStarshatterShipDesignSubsystem::ReimportMarakanFlightEffects()
 {
 #if WITH_EDITOR
     auto* Canonical = NewObject<UDataTable>();
-    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+    if (!ImportJsonCatalog(*Canonical, SSWSessionCatalog::Root() / TEXT("Ships/ships.json")))
         return false;
     UDataTable* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if (!Table || Table->GetRowStruct()!=FShipDesign::StaticStruct()) return false;

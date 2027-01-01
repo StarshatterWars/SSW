@@ -14,6 +14,8 @@ with Listener(("127.0.0.1", 0), Local) as server:
     worker.start()
     try:
         for path, code in [("", 200), ("?catalogVersion=fv1-45", 200),
+                           ("/catalog/index", 200), ("/catalog/0123456789abcdef", 200),
+                           ("/catalog/../../status", 404), ("/definitions",404),
                            ("/systems/Janus", 200), ("/systems/../snapshot", 404),
                            ("/systems/%2F", 404), ("?other=x", 404), ("/snapshot", 404)]:
             for auth in (False, True):
@@ -24,8 +26,8 @@ with Listener(("127.0.0.1", 0), Local) as server:
                 assert response.status == (403 if code == 200 and not auth else code), path
                 response.read()
                 client.close()
-        assert server.link.request.call_count == 3
+        assert server.link.request.call_count == 5
     finally:
         server.shutdown()
         worker.join()
-print("14 local universe gateway checks passed")
+print("22 local universe gateway checks passed")

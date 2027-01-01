@@ -16,6 +16,7 @@
 */
 
 #include "SSWBootSubsystem.h"
+#include "SessionCatalog.h"
 #include "FractalVerseSubsystem.h"
 
 #include "Engine/GameInstance.h"
@@ -212,7 +213,7 @@ void USSWBootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         // Later these get split into DEF parse vs table fill.
         const bool bTryEditorTables = GetDefault<USSWDiagnosticsSettings>()->bUseEditorGeneratedDesignTables ||
             FParse::Param(FCommandLine::Get(), TEXT("SSWEditorDesignTables"));
-        if (!bTryEditorTables || !BootEditorGeneratedDesignTables(Ctx))
+        if (SSWSessionCatalog::IsManaged() || !bTryEditorTables || !BootEditorGeneratedDesignTables(Ctx))
         {
             BootSystemDesignLoader(Ctx);
             BootWeaponDesignLoader(Ctx);
