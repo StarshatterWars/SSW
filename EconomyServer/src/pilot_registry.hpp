@@ -6,12 +6,14 @@
 #include <mutex>
 #include <map>
 
+#include "mission_desk.hpp"
 namespace ssw {
 // Private, immutable Freeverse registration receipts. Never projected into the
 // NPC snapshot. Only a trusted worker may submit a validated UE career.
 class PilotRegistry {
     std::filesystem::path root;
     std::mutex writer;
+    MissionDesk& desk;
     std::map<std::string,json> summaries;
     // Public logout handles are independent of worker credentials and save versions.
     std::map<std::string,std::pair<std::string,std::int64_t>> sessions;
@@ -68,7 +70,7 @@ class PilotRegistry {
 #endif
     }
 public:
-    explicit PilotRegistry(std::filesystem::path path):root(std::move(path)) {}
+    PilotRegistry(std::filesystem::path path,MissionDesk& missions):root(std::move(path)),desk(missions) {}
     json roster(const std::string& world) {
         std::lock_guard lock(writer);
         if(!indexed){
@@ -80,10 +82,12 @@ public:
                     if(record.at("worldId")!=world) continue;
                     const auto principal=record.at("principal").get<std::string>();
                     summaries.emplace(principal,summary(record));
+                    desk.index(record,json::object());
                     auto save=entry.path();
                     save.replace_extension(".current");
                     if(std::filesystem::exists(save)){
                         auto live=read(save);
+                        desk.index(record,live.value("desk",json::object()));
                         if(live.value("generation","")==record.value("generation","") && live.at("principal")==principal)
                             sessions[principal]={live.value("logoutHandle",""),live.value("expires",std::int64_t{})};
                     }
@@ -193,13 +197,27 @@ public:
                 const auto& data=request.at("payload").get_ref<const std::string&>();
                 check(data.starts_with("R1ZBU") && data.size()>=24 && data.size()%4==0 &&
                       data.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")==std::string::npos);
+                if(request.contains("settled")){
+                    for(const auto& id:request.at("settled"))
+                        if(live.contains("desk") && live["desk"].contains("unpaid"))live["desk"]["unpaid"].erase(id.get<std::string>());
+                }
+                if(request.contains("mission") && action=="sync"){
+                    try{result["mission"]=desk.handle(live["desk"],prior,request.at("mission"),reference);}
+                    catch(const json::exception&){return conflict();}
+                }
                 live["payload"]=data;
                 live["version"]=reference;
             }
             live["wallExpires"]=action=="release"?0:wall+25;
             live["expires"]=action=="release"?0:now+25;
             result["version"]=live.at("version");
+            if(live.contains("desk")){
+                auto& journal=live.at("desk");
+                if(journal.contains("active")) result["activeMission"]=journal.at("active");
+                if(journal.contains("unpaid")) result["unpaid"]=journal.at("unpaid");
+            }
             publish(save,live);
+            if(action=="sync" && request.contains("mission"))desk.index(prior,live.at("desk"));
             if(action=="release") sessions.erase(principal);
             else sessions[principal]={live.value("logoutHandle",""),now+25};
             return result;
@@ -270,6 +288,7 @@ public:
             }
             auto row=summary(record);
             publish(path,record);
+            desk.index(record,json::object());
             if(indexed) summaries[principal]=std::move(row);
         }
         result["created"]=!exists;

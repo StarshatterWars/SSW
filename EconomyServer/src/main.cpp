@@ -197,6 +197,20 @@ int run(int argc,char** argv){
             }
             return httplib::Server::HandlerResponse::Unhandled;
         });
+        std::mutex admission;
+        ssw::MissionDesk desk(data);
+        ssw::PilotRegistry pilots(state_directory/"pilots",desk);
+        pilots.roster(world.state().at("worldId").get<std::string>());
+        std::set<std::string> occupied;
+        auto snapshot_flights=[&](const std::string& except){
+            occupied.clear();
+            for(const auto& id:campaigns.occupied_pilots(except))
+                occupied.insert(desk.identity(id));
+        };
+        desk.flying=[&](const std::string& key){return occupied.contains(key);};
+        campaigns.unavailable=[&](const std::string& pilot){
+            return desk.busy(pilot) || !occupied.insert(desk.identity(pilot)).second;
+        };
         http.Post(R"(/v2/campaigns/([a-z]+))",[&](const httplib::Request& req,httplib::Response& res){
             if (!authorized(req,res)) return;
             if (stopping.load()) {respond(res,{{"error","Service draining"}},503);return;}
@@ -204,7 +218,13 @@ int run(int argc,char** argv){
             if(regional && req.get_header_value("X-SSW-Regional")!=regional_key){respond(res,{{"error","Regional authority required"}},403);return;}
             if (req.body.size()>(regional?262144u:16384u)) {respond(res,{{"error","Campaign request too large"}},413);return;}
             try {
-                respond(res,campaigns.request(req.matches[1].str(),ssw::json::parse(req.body),
+                const auto body=ssw::json::parse(req.body);
+                std::unique_lock guard(admission,std::defer_lock);
+                if(req.matches[1].str()=="sortie"){
+                    guard.lock();
+                    snapshot_flights(body.at("worldId").get<std::string>());
+                }
+                respond(res,campaigns.request(req.matches[1].str(),body,
                                                req.get_header_value("X-SSW-Session"), req.get_header_value("X-SSW-Graduate")));
             } catch (const ssw::TimelineRegistry::Error& e) {
                 respond(res,{{"error",e.message}},e.status);
@@ -382,7 +402,7 @@ int run(int argc,char** argv){
             for(const auto& seconds:books.at("training").at("LevelSeconds"))
                 trainingRows.push_back({++level,seconds});
         }
-        ssw::PilotRegistry pilots(state_directory/"pilots");
+
         const char* moderation=std::getenv("SSW_MODERATION_KEY");
         const std::string moderation_key=moderation?moderation:"";
         http.Post("/v1/ops/moderate",[&](const httplib::Request& req,httplib::Response& res){
@@ -415,6 +435,11 @@ int run(int argc,char** argv){
                         respond(res,{{"error","Pilot registration unavailable"}},503);return;
                     }
                     identity=world.state().at("worldId");
+                }
+                std::unique_lock guard(admission,std::defer_lock);
+                if(input.contains("mission") || input.at("action")=="register" || input.at("action")=="migrate"){
+                    guard.lock();
+                    if(input.contains("mission") && input.at("mission").value("op","")=="accept") snapshot_flights("");
                 }
                 auto reply=pilots.run(input,identity,token().substr(0,16));
                 respond(res,reply,reply.at("ok").get<bool>()?200:409);
@@ -454,7 +479,11 @@ int run(int argc,char** argv){
             roster["Blueprints"]=prints;
             roster["Skills"]=skillRows;
             roster["Training"]=trainingRows;
-            campaigns.mission_roster(roster);
+            {
+                std::lock_guard guard(admission);
+                campaigns.mission_roster(roster);
+                desk.project(roster,roster.at("Pilots"));
+            }
             respond(res,roster);
         });
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});

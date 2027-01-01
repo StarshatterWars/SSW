@@ -118,6 +118,24 @@ std::shared_ptr<TimelineRegistry::Run> TimelineRegistry::resolve(const std::stri
 }
 
 // Only live timelines can have connected crew. Never wake an idle world for Ops.
+// Never enforce admission using redacted names or truncated Ops references.
+std::vector<std::string> TimelineRegistry::occupied_pilots(const std::string& except) {
+    std::vector<std::shared_ptr<Run>> current;
+    {
+        std::lock_guard guard(registry_);
+        for(const auto& [id,run]:runs_) if(id!=except) current.push_back(run);
+    }
+    std::vector<std::string> ids;
+    for(const auto& run:current){
+        std::lock_guard lock(run->mutex);
+        const auto& meta=run->world.state().at("campaign");
+        if(!meta.contains("sortie")) continue;
+        for(const auto& slot:meta.at("sortie").at("slots"))
+            if(slot.at("control")=="pilot") ids.push_back(slot.at("pilotId").get<std::string>());
+    }
+    return ids;
+}
+
 void TimelineRegistry::mission_roster(json& roster) {
     std::vector<std::pair<std::string,std::shared_ptr<Run>>> current;
     {
@@ -387,6 +405,8 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         for (const auto& hull:aircraft) {
             json slot={{"aircraft",hull},{"control","ai"}};
             if (!order.empty()) {
+                if(unavailable && unavailable(order.front().get<std::string>()))
+                    throw Error{409,"Pilot already has an active mission"};
                 slot["control"]="pilot";
                 slot["pilotId"]=order.front();
                 order.erase(order.begin());
