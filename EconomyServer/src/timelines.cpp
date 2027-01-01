@@ -1,5 +1,6 @@
 #include "ssw/timelines.hpp"
 #include <algorithm>
+#include "campaign_sets.hpp"
 #include <iostream>
 
 namespace ssw {
@@ -255,10 +256,26 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             for(auto it=announcements_.begin();it!=announcements_.end();){
                 const auto start=it->second.at("startsAtUtc").get<Seconds>();
                 if(now-start>=86400){it=announcements_.erase(it);continue;}
-                if(start<=now)rows.push_back(it->second);
+                if(start<=now || input.value("includeUpcoming",false))rows.push_back(it->second);
                 ++it;
             }
             newsLock.unlock();
+            if(input.value("includeUpcoming",false)){
+                std::erase_if(rows.get_ref<json::array_t&>(),[](const json& item){
+                    const auto id=item.at("campaignId").get<std::string>();
+                    return id!="2" && id!="3" && id!="4" && id!="5";
+                });
+                std::sort(rows.begin(),rows.end(),[now](const json& a,const json& b){
+                    auto x=a.at("startsAtUtc").get<Seconds>(), y=b.at("startsAtUtc").get<Seconds>();
+                    if(x==y)return a.at("campaignId")<b.at("campaignId");
+                    if((x>now)!=(y>now))return x>now;
+                    return x>now ? x<y : x>y;
+                });
+                auto& list=rows.get_ref<json::array_t&>();
+                list.erase(std::unique(list.begin(),list.end()),list.end());
+                if(list.size()>32)list.resize(32);
+                return {{"starts",rows},{"nowUtc",now}};
+            }
             std::sort(rows.begin(),rows.end(),[](const json& a,const json& b){
                 return a.at("startsAtUtc")==b.at("startsAtUtc") ? a.at("campaignId")<b.at("campaignId") :
                     a.at("startsAtUtc")>b.at("startsAtUtc");
@@ -350,6 +367,13 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
     if(mission_schedule && run->plan.is_null())
         run->plan=mission_schedule(meta.at("campaignId").get<std::string>());
     const auto& plan=run->plan;
+    // Only regional debriefs attest objective results. Flight names are not evidence.
+    if(input.contains("operationResult") && op!="complete")throw Error{400,"Expected a debrief"};
+    const bool highland=plan.is_object() && plan.at("ids").contains("2204");
+    const auto objectiveNames=json::array({"Minefield A","Minefield B","Minefield C","Minefield D","Minefield E","Udel 805"});
+    const auto& cleared=meta.contains("trellisResults") ? meta.at("trellisResults") : json::array();
+    if(input.contains("trellisResults") && (!highland || op!="complete"))
+        throw Error{400,"Unexpected Trellis results"};
     const auto storyTime=campaign_seconds(meta,utc);
     const auto instant=meta.at("epoch").get<std::int64_t>()+static_cast<std::int64_t>(state.at("clock").get<double>());
     auto frame=universe_.clock(instant);
@@ -404,6 +428,13 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
                     const Seconds start=plan.at("times").at(id).get<Seconds>();
                     frame["nextStory"]={{"missionId",id},{"title",title},{"startSeconds",start},
                         {"timeReached",storyTime>=start},{"inFlight",meta.contains("sortie")}};
+                    frame["nextStory"].update(sets::gate(id,meta));
+                    if(highland && id=="2204"){
+                        frame["nextStory"]["operation"]="Break the Blockade";
+                        frame["nextStory"]["objectives"]=objectiveNames;
+                        frame["nextStory"]["completedObjectives"]=cleared;
+                        frame["nextStory"]["blocked"]=cleared.size()!=objectiveNames.size();
+                    }
                     break;
                 }
                 if(done.at(id)==true && std::find(personal.begin(),personal.end(),id)==personal.end())recap.push_back(title);
@@ -496,6 +527,11 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         }
         if(done.contains(canonical) && done.at(canonical)==false)
             throw Error{409,"Mission outside the selected branch"};
+        if(!done.contains(canonical) && sets::gate(canonical,meta).value("blocked",false))
+            throw Error{409,"Finish the current campaign operation first"};
+        if(highland && canonical=="2204" && !done.contains(canonical) &&
+           cleared.size()!=objectiveNames.size())
+            throw Error{409,"Clear all five Trellis minefields and destroy Udel first"};
         const auto& branches=plan.at("branches");
         if(branches.contains(canonical) && done.contains(canonical)){
             for(const auto& row:meta.at("missions"))
@@ -606,6 +642,19 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
         if (input.at("expectedStep")!=log.size()) throw Error{409,"Stale campaign step"};
         if (meta.contains("sortieHistory")) for (const auto& row:meta.at("sortieHistory"))
             if (row.at("attemptId")==attempt) throw Error{409,"Sortie closed"};
+        json operations;
+        if(input.contains("operationResult"))operations=sets::report(meta,plan,mission,input.at("operationResult"));
+        auto results=cleared;
+        if(input.contains("trellisResults")){
+            const auto& facts=input.at("trellisResults");
+            if(!meta.contains("sortie") || !facts.is_array() || facts.empty() || facts.size()>objectiveNames.size())
+                throw Error{409,"Expected results for a live Trellis sortie"};
+            for(const auto& fact:facts){
+                if(std::find(objectiveNames.begin(),objectiveNames.end(),fact)==objectiveNames.end())
+                    throw Error{400,"Unknown Trellis objective"};
+                if(std::find(results.begin(),results.end(),fact)==results.end())results.push_back(fact);
+            }
+        }
         json crew=json::array();
         if (meta.contains("sortie")) {
             auto& flight=meta.at("sortie");
@@ -627,6 +676,14 @@ json TimelineRegistry::request(const std::string& op,const json& input,const std
             else if(!times.empty()){meta.erase("holdAtSeconds");meta.erase("clockAnchorUtc");}
         }
         log.push_back({{"crew",crew},{"campaignSeconds",storyTime},{"attemptId",attempt},{"missionId",mission},{"leader",pilot},{"at",instant}});
+        if(input.contains("trellisResults")){
+            meta["trellisResults"]=std::move(results);
+            log.back()["trellisResults"]=input.at("trellisResults");
+        }
+        if(!operations.is_null()){
+            meta["operations"]=std::move(operations);
+            log.back()["operationResult"]=input.at("operationResult");
+        }
         if(!outcome.empty()){
             log.back()["outcome"]=outcome;
             log.back()["bypassed"]=bypassed;

@@ -79,6 +79,9 @@ FString UCampaignSave::MakeSlotNameFromRowName(FName RowName)
 bool UCampaignSave::HasPlayedScene(const FString& SceneName) const
 {
     const FString Name = SceneName.TrimStartAndEnd();
+    // The survivor dispatch replaces the destruction film but unlocks the same withdrawal.
+    if(CampaignIndex==3 && Name.Equals(TEXT("03-Titan-Destroyed"),ESearchCase::IgnoreCase) &&
+        Fleet.OperationResults.Contains(TEXT("TitanSurvived")))return true;
     return !Name.IsEmpty() && PlayedSceneNames.ContainsByPredicate(
         [&Name](const FString& Existing) { return Existing.Equals(Name, ESearchCase::IgnoreCase); });
 }

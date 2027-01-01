@@ -221,7 +221,7 @@ int run(int argc,char** argv){
             if (req.body.size()>(regional?262144u:16384u)) {respond(res,{{"error","Campaign request too large"}},413);return;}
             try {
                 const auto body=ssw::json::parse(req.body);
-                if(body.contains("outcome") && req.get_header_value("X-SSW-Regional")!=regional_key){
+                if((body.contains("outcome") || body.contains("trellisResults") || body.contains("operationResult")) && req.get_header_value("X-SSW-Regional")!=regional_key){
                     respond(res,{{"error","Regional result required"}},403);return;
                 }
                 std::unique_lock guard(admission,std::defer_lock);
@@ -251,6 +251,11 @@ int run(int argc,char** argv){
             const bool checkpoint_ready=status.at("checkpointReady");
             const bool ready=active && checkpoint_ready && status.at("online").get<bool>();
             respond(response,{{"ready",ready},{"checkpointReady",checkpoint_ready},{"active",active}},ready?200:503);
+        });
+        http.Get("/campaign-starts",[&](const httplib::Request&,httplib::Response& res){
+            try {
+                respond(res,campaigns.request("news",{{"pilotId","launcher"},{"includeUpcoming",true}},"",""));
+            } catch(const std::exception&) {respond(res,{{"error","Schedule unavailable"}},503);}
         });
         http.Get("/status",[&](const httplib::Request&,httplib::Response& response){
             auto status=read_status();

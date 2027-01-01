@@ -1,14 +1,17 @@
 #include "CampaignFleet.h"
 #include "YardReserve.h"
+#include "Misc/Paths.h"
 #include "../Mission/AirfieldOperations.h"
 #include "Game.h"
 #include "Campaign.h"
 #include "Combatant.h"
+#include "CombatEvent.h"
 #include "CombatGroup.h"
 #include "CombatUnit.h"
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "Sim.h"
+#include "SimElement.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
 #include "OwnedHullCondition.h"
@@ -298,9 +301,48 @@ void FCampaignFleet::CommitObjectives(Campaign& Story,Mission& Assignment)
 {
  if(!Assignment.IsComplete() || !Assignment.GetPlayer())return;
  auto& Objectives=Assignment.GetPlayer()->GetObjectives();
- for(int32 I=0;I<Objectives.size();++I)
+ // The simulation owns copies of the template instructions.
+ auto* WorldSim=Sim::GetSim();
+ auto* Live=WorldSim && WorldSim->GetMission()==&Assignment ? WorldSim->GetPlayerElement() : nullptr;
+ const int32 Count=Live ? Live->NumObjectives() : Objectives.size();
+ auto ReadGoal=[&](int32 Index)->Instruction* {return Live ? Live->GetObjective(Index) : Objectives[Index];};
+ bool bPrimary=false,bWon=true;
+ for(int32 I=0;I<Count;++I)
  {
-  const auto* Objective=Objectives[I];if(!Objective || Objective->GetStatus()!=INSTRUCTION_STATUS::COMPLETE || Objective->GetPriority()!=Instruction::PRIMARY)continue;
+  const auto* Goal=ReadGoal(I);
+  if(!Goal || Goal->GetPriority()!=Instruction::PRIMARY)continue;
+  bPrimary=true;
+  bWon &= Goal->GetStatus()==INSTRUCTION_STATUS::COMPLETE;
+ }
+ const FString Script=FPaths::GetBaseFilename(UTF8_TO_TCHAR(Assignment.FileName()));
+ auto& Fleet=Story.GetPersistentFleet();
+ auto Record=[&](FName Result){ Fleet.OperationResults.Add(Result); Fleet.bDirty=true; };
+ if(Story.GetCampaignId()==3 && (Script==TEXT("IS_Defend_Titan") || Script==TEXT("FS_Defend_Titan")))
+ {
+  Record(TEXT("BorovaFlown"));
+  if(bPrimary && bWon)Record(TEXT("TitanDefended"));
+ }
+ if(bPrimary && bWon)
+ {
+  auto Report=[&](FName Key,const char* Region,const char* Title,const char* Bulletin)
+  {
+   if(Fleet.OperationResults.Contains(Key))return;
+   Record(Key);
+   auto* Event=new CombatEvent(&Story,ECombatEventType::DEFEND,int32(Story.GetTime()),1,ECombatEventSource::TACNET,Region);
+   Event->SetTitle(Title);
+   Event->SetInformation(Bulletin);
+   Story.GetEvents().append(Event);
+  };
+  if(Story.GetCampaignId()==3 && (Script==TEXT("IS_Patrol_Iron") || Script==TEXT("FS_Patrol_Iron")))
+   Report(TEXT("VestaSecured"),"Vesta","Brotherhood of Iron","Vesta patrol complete. The patrol flight has secured the approach.");
+  if(Story.GetCampaignId()==4 && (Script==TEXT("Zolon_IS_Patrol") || Script==TEXT("Zolon_FS_Patrol") ||
+      Script==TEXT("Zolon_AS_Patrol") || Script==TEXT("Zolon_Asher_Patrol") ||
+      Script==TEXT("Zolon_BG_Patrol") || Script==TEXT("Zolon_CVBG_Patrol")))
+   Report(TEXT("TarsusPatrolled"),"Tarsus","Tarsus screen established","Zolon patrol complete. The fleet can proceed with the Tarsus screen in place.");
+ }
+ for(int32 I=0;I<Count;++I)
+ {
+  const auto* Objective=ReadGoal(I);if(!Objective || Objective->GetStatus()!=INSTRUCTION_STATUS::COMPLETE || Objective->GetPriority()!=Instruction::PRIMARY)continue;
   const auto Action=Objective->GetAction();if(Action!=EInstruction::Strike && Action!=EInstruction::Assault && Action!=EInstruction::Sweep)continue;
   for(int32 E=0;E<Assignment.GetElements().size();++E)if(auto* Target=Assignment.GetElements()[E];Target && Target->GetName()==Objective->GetTargetName())
       ClearMinefield(Story.GetPersistentFleet(),MinefieldKey(*Target),true,true);

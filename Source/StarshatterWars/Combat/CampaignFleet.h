@@ -60,6 +60,7 @@ struct FCampaignFleetState
  UPROPERTY(SaveGame) TMap<FString,FCampaignFleetUnitSlots> Units;
  UPROPERTY(SaveGame) TMap<FString,FCampaignAirfield> Airfields;
  UPROPERTY(SaveGame) TSet<FString> ClearedMinefields;
+ UPROPERTY(SaveGame) TSet<FName> OperationResults;
  UPROPERTY(SaveGame) TMap<FString,int32> LastAppliedUnavailable;
 };
 class Campaign;

@@ -67,7 +67,10 @@ with tempfile.TemporaryDirectory() as tmp:
             args=dict(missionId=mission,attemptId="flight"+mission,expectedStep=n)
             request("sortie",aircraft=["Falcon","Falcon2","Falcon3"],**args)
             if n==0:call(base+"join",dict(worldId=world,pilotId="late"),409,graduate="late")
-            request("complete",**args)
+            if n==1:
+                # Simulate the worker reporting six confirmed world-state changes.
+                call(base+"complete",dict(worldId=world,**args,trellisResults=["Udel 805"]+["Minefield "+c for c in "ACEDB"]),session=session,regional=True)
+            else:request("complete",**args)
             request("complete",**args)
         assert len(request()["campaign"]["missions"])==len(legs)
         assert request()["flown"]==legs
@@ -104,16 +107,31 @@ with tempfile.TemporaryDirectory() as tmp:
         result("lost")
         result("rescued",409)
         assert request()["nextStory"]["missionId"]=="2204"
+        def combat(step,facts):
+            flight=dict(missionId="dynamic"+str(step),attemptId="combat"+str(step),expectedStep=step)
+            request("sortie",aircraft=["Falcon"],**flight)
+            request("complete",403,trellisResults=facts,**flight)
+            call(base+"complete",dict(worldId=world,**flight,trellisResults=["wrong ship"]),400,session=session,regional=True)
+            payload=dict(worldId=world,**flight,trellisResults=facts)
+            for _ in range(2):call(base+"complete",payload,session=session,regional=True)
+        combat(1,["Udel 805"])
+        combat(2,["Minefield D","Minefield A","Minefield E","Minefield B","Minefield A"])
         request("leave")
     with running(exe,data,state) as call:
         time.sleep(4.1)
         session=login()
         reply=request()
         assert reply["campaignSeconds"]==4 and reply["campaignPaused"]
-        assert reply["nextStory"]["missionId"]=="2204" and reply["flown"]==["2203"]
+        assert reply["nextStory"]["missionId"]=="2204" and reply["flown"]==["2203","dynamic1","dynamic2"]
         late=call(base+"join",dict(worldId=world,pilotId="late"),graduate="late")["session"]
         briefing=call(base+"state",dict(worldId=world),session=late)
         assert briefing["catchUp"]==[titles["missions"]["2"]["2203"]]
         assert briefing["nextStory"]==reply["nextStory"]
-        request("sortie",409,missionId="2252",attemptId="excluded",expectedStep=1,aircraft=["Falcon"])
+        request("sortie",409,missionId="2252",attemptId="excluded",expectedStep=3,aircraft=["Falcon"])
+        assert reply["nextStory"]["blocked"] and len(reply["nextStory"]["completedObjectives"])==5
+        request("sortie",409,missionId="2204",attemptId="premature",expectedStep=3,aircraft=["Falcon"])
+        combat(3,["Minefield C"])
+        assert not request()["nextStory"]["blocked"]
+        request("sortie",missionId="2204",attemptId="relief",expectedStep=4,aircraft=["Falcon"])
+        print("All five fields plus Udel required. Out-of-order combat, retry and restart passed.")
         print("Shared branch, protected outcome, restart, clock, skipped leg and late arrival passed.")

@@ -30,7 +30,7 @@ class SOperations final : public SCompoundWidget
     TWeakObjectPtr<UGameInstance> Game;
     TFunction<void(int32)> Close;
     TSharedPtr<SVerticalBox> Body;
-    TSharedPtr<SEditableTextBox> Invite;
+    TSharedPtr<SEditableTextBox> Invite, StartUtc;
     TArray<FObject> Rows;
     FString Pilot, World, Token, Status;
     FObject Lobby;
@@ -115,14 +115,24 @@ class SOperations final : public SCompoundWidget
         }
         Connected=true;
         Status.Empty();
-        if (Op==TEXT("create")) {World=Result->GetStringField(TEXT("worldId"));Post(TEXT("join"));return;}
+        if (Op==TEXT("create"))
+        {
+            const auto Meta=Result->GetObjectField(TEXT("campaign"));
+            double Start=0;
+            if (Meta->TryGetNumberField(TEXT("startsAtUtc"),Start) && Start>FDateTime::UtcNow().ToUnixTimestamp())
+            { Disconnect(); Show(EPage::Mine); return; }
+            World=Result->GetStringField(TEXT("worldId"));Post(TEXT("join"));return;
+        }
         if (Op==TEXT("join")) {Token=Result->GetStringField(TEXT("session"));Post(TEXT("state"));return;}
         if (Op==TEXT("leave")) {Disconnect();Page=EPage::Mine;Draw();Post(TEXT("browse"));return;}
         if (Op==TEXT("grant") || Op==TEXT("revoke")) {Post(TEXT("state"));return;}
         if (Op==TEXT("state"))
         {
             // A heartbeat must not steal focus from a commander typing an invitation.
-            if (Lobby && Lobby->GetIntegerField(TEXT("online"))==Result->GetIntegerField(TEXT("online")) &&
+            bool WasPaused=false, IsPaused=false;
+            if (Lobby) Lobby->TryGetBoolField(TEXT("campaignPaused"),WasPaused);
+            Result->TryGetBoolField(TEXT("campaignPaused"),IsPaused);
+            if (Lobby && WasPaused==IsPaused && Lobby->GetIntegerField(TEXT("online"))==Result->GetIntegerField(TEXT("online")) &&
                 Lobby->GetObjectField(TEXT("campaign"))->GetNumberField(TEXT("revision"))==
                 Result->GetObjectField(TEXT("campaign"))->GetNumberField(TEXT("revision"))) return;
             Lobby=Result;
@@ -162,6 +172,32 @@ class SOperations final : public SCompoundWidget
             Add(Label(Title(Meta->GetStringField(TEXT("campaignId")))+TEXT("   /   ")+World.Left(8),24));
             Add(Label(FString::Printf(TEXT("Commander  %s     |     %d / %d pilots     |     %d online     |     %d missions completed"),
                 *Leader,Meta->GetArrayField(TEXT("members")).Num(),Coop?8:1,Lobby->GetIntegerField(TEXT("online")),Meta->GetArrayField(TEXT("missions")).Num())));
+            const FObject* Next=nullptr;
+            if (Lobby->TryGetObjectField(TEXT("nextStory"),Next) && Next && Next->IsValid())
+            {
+                const FString Name=(*Next)->GetStringField(TEXT("title"));
+                const int64 Start=int64((*Next)->GetNumberField(TEXT("startSeconds")));
+                bool bBlocked=false;
+                (*Next)->TryGetBoolField(TEXT("blocked"),bBlocked);
+                if(bBlocked)
+                {
+                    Add(Label((*Next)->GetStringField(TEXT("operation"))));
+                    TArray<FString> Goals,Complete;
+                    (*Next)->TryGetStringArrayField(TEXT("objectives"),Goals);
+                    (*Next)->TryGetStringArrayField(TEXT("completedObjectives"),Complete);
+                    for(const auto& Goal:Goals)if(!Complete.Contains(Goal))Add(Label(TEXT("    ")+Goal));
+                }
+                const TCHAR* State=bBlocked ? TEXT("Operation pending") : (*Next)->GetBoolField(TEXT("inFlight")) ? TEXT("Flight in progress") :
+                    (*Next)->GetBoolField(TEXT("timeReached")) ? TEXT("Start time reached") : TEXT("Scheduled");
+                Add(Label(FString::Printf(TEXT("Next story    %s    |    Day %lld  %02lld:%02lld    |    %s"),
+                    *Name,Start/86400+1,(Start/3600)%24,(Start/60)%60,State)));
+            }
+            const TArray<TSharedPtr<FJsonValue>>* Recap=nullptr;
+            if (Lobby->TryGetArrayField(TEXT("catchUp"),Recap) && Recap && Recap->Num())
+            {
+                Add(Label(TEXT("Previously flown by this group")));
+                for (const auto& Leg:*Recap) Add(Label(TEXT("    ")+Leg->AsString()));
+            }
             for (const auto& Member:Meta->GetArrayField(TEXT("members"))) Add(Label(Member->AsString()));
             if (Leader==Pilot && Coop)
             {
@@ -189,6 +225,8 @@ class SOperations final : public SCompoundWidget
         {
             const auto* Players=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
             if (!Players) return;
+            Add(Label(TEXT("Campaign start (UTC). Leave blank to start now. Time pauses while empty.")));
+            Add(SAssignNew(StartUtc,SEditableTextBox).HintText(INVTEXT("YYYY-MM-DD HH:MM")));
             for (int32 Index=2;Index<=5;++Index)
             {
                 const FString Id=FString::FromInt(Index);
@@ -212,13 +250,17 @@ class SOperations final : public SCompoundWidget
             const FString Id=Row->GetStringField(TEXT("worldId"));
             const int32 Seats=Row->GetIntegerField(TEXT("pilots")), Max=Row->GetIntegerField(TEXT("capacity"));
             const bool Full=!Member && Seats>=Max;
-            const FString Details=FString::Printf(TEXT("%s   /   %s   /   %s   /   %s\n%d of %d pilots     %d online     %d missions completed"),
+            bool Scheduled=false;
+            Row->TryGetBoolField(TEXT("scheduled"),Scheduled);
+            FString Details=FString::Printf(TEXT("%s   /   %s   /   %s   /   %s\n%d of %d pilots     %d online     %d missions completed"),
                 *Title(Row->GetStringField(TEXT("campaignId"))),*Id.Left(8),*Row->GetStringField(TEXT("leader")),
                 Max==1?TEXT("Solo"):Public?TEXT("Public"):TEXT("Invite only"),Seats,Max,
                 Row->GetIntegerField(TEXT("online")),Row->GetIntegerField(TEXT("completed")));
+            if (Scheduled)
+                Details+=TEXT("   Starts ")+FDateTime::FromUnixTimestamp(int64(Row->GetNumberField(TEXT("startsAtUtc")))).ToString(TEXT("%Y-%m-%d %H:%M UTC"));
             Add(SNew(SHorizontalBox)+SHorizontalBox::Slot()[Label(Details)]
-                +SHorizontalBox::Slot().AutoWidth()[Action(Member?TEXT("Continue"):Full?TEXT("Full"):TEXT("Join"),
-                    [this,Id]{World=Id;Post(TEXT("join"));},Graduate && !Full)]);
+                +SHorizontalBox::Slot().AutoWidth()[Action(Scheduled?TEXT("Scheduled"):Member?TEXT("Continue"):Full?TEXT("Full"):TEXT("Join"),
+                    [this,Id]{World=Id;Post(TEXT("join"));},Graduate && !Full && !Scheduled)]);
         }
         if (!Count) Add(Label(Page==EPage::Mine?TEXT("No saved campaigns."):Page==EPage::Browser?TEXT("No public campaigns."):TEXT("No pending invitations.")));
     }
@@ -234,6 +276,15 @@ class SOperations final : public SCompoundWidget
     void CreateRun(const FString& Id,bool Coop,bool Public)
     {
         auto Data=MakeShared<FJsonObject>();
+        const FString Input=StartUtc.IsValid()?StartUtc->GetText().ToString().TrimStartAndEnd():FString();
+        if (!Input.IsEmpty())
+        {
+            FDateTime Start;
+            if (Input.Len()!=16 || !FDateTime::ParseIso8601(*(Input.Replace(TEXT(" "),TEXT("T"))+TEXT(":00Z")),Start) ||
+                Start.ToString(TEXT("%Y-%m-%d %H:%M"))!=Input || Start<=FDateTime::UtcNow())
+            {Status=TEXT("Enter a future UTC start as YYYY-MM-DD HH:MM.");Draw();return;}
+            Data->SetNumberField(TEXT("startsAtUtc"),double(Start.ToUnixTimestamp()));
+        }
         Data->SetStringField(TEXT("campaignId"),Id);
         Data->SetStringField(TEXT("mode"),Coop?TEXT("coop"):TEXT("solo"));
         Data->SetBoolField(TEXT("public"),Public);

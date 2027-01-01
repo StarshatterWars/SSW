@@ -25,12 +25,14 @@
 #include "Campaign.h"
 #include "Combatant.h"
 #include "CombatAction.h"
+#include "HighlandBlockade.h"
 #include "CombatAssignment.h"
 #include "CombatEvent.h"
 #include "CombatGroup.h"
 #include "CombatUnit.h"
 #include "CombatZone.h"
 #include "Mission.h"
+#include "Sim.h"
 #include "Random.h"
 #include "Ship.h"
 #include "ShipDesign.h"
@@ -93,7 +95,21 @@ CampaignPlanEvent::ExecScriptedEvents()
             CombatAction* action = iter.value();
 
             if (action->IsAvailable()) {
+                if (campaign->GetCampaignId()==2 && action->Identity()==200 &&
+                    !HighlandBlockade::Read(*campaign).Complete())
+                    continue;
 
+                auto& Fleet=campaign->GetPersistentFleet();
+                const bool bBorova=campaign->GetCampaignId()==3 && action->Identity()==250;
+                if(bBorova)
+                {
+                    if(auto* WorldSim=Sim::GetSim())
+                        if(auto* Flight=WorldSim->GetMission(); Flight && !Flight->IsComplete())
+                        {
+                            const FString File=FPaths::GetBaseFilename(UTF8_TO_TCHAR(Flight->FileName()));
+                            if(File==TEXT("IS_Defend_Titan") || File==TEXT("FS_Defend_Titan"))continue;
+                        }
+                }
                 switch (action->Type()) {
                 case ECombatActionType::COMBAT_EVENT:
                 {
@@ -108,8 +124,32 @@ CampaignPlanEvent::ExecScriptedEvents()
                     if (!event)
                         return false;
 
+                    if(bBorova && Fleet.OperationResults.Contains(TEXT("BorovaFlown")))
+                    {
+                        auto* Group=campaign->FindGroup(action->GetIFF(),action->AssetType(),action->AssetId());
+                        auto* Titan=Group ? Group->FindUnit("Titan") : nullptr;
+                        bool bAlive=Titan && Titan->GetCount()>Titan->DeadCount();
+                        for(const auto& Pair:Fleet.Hulls)
+                            if(Pair.Value.Name==TEXT("Titan") && Pair.Value.bDestroyed)bAlive=false;
+                        if(bAlive)
+                        {
+                            const bool bSaved=Fleet.OperationResults.Contains(TEXT("TitanDefended"));
+                            Fleet.OperationResults.Add(TEXT("TitanSurvived"));
+                            Fleet.bDirty=true;
+                            event->SetTitle(bSaved ? "Titan defended at Borova" : "Titan withdraws from Borova");
+                            event->SetInformation(bSaved ?
+                                "BOROVA - The defence flight broke up the attack on Titan. The carrier remains in service. Cover the withdrawal of her escorts." :
+                                "BOROVA - Titan withdrew under fire. Escort the remaining ships out of Borova orbit.");
+                            campaign->GetEvents().append(event);
+                            action->FireAction();
+                            scripted_event=true;
+                            break;
+                        }
+                    }
                     event->SetTitle(action->GetTitle());
                     event->SetInformation(action->GetText());
+                    if (const char* Cue = action->GetSoundFile(); Cue && *Cue)
+                        event->SetAudioFile(Cue);
 
                     if (*action->Filename() != 0)
                         event->SetFilename(action->Filename());
@@ -122,7 +162,9 @@ CampaignPlanEvent::ExecScriptedEvents()
 
                     event->Load();
 
-                    ProsecuteKills(action);
+                    // A played defence already accounted for all casualties.
+                    if(!bBorova || !Fleet.OperationResults.Contains(TEXT("BorovaFlown")))
+                        ProsecuteKills(action);
                     campaign->GetEvents().append(event);
 
                     action->FireAction();
@@ -164,7 +206,9 @@ CampaignPlanEvent::ExecScriptedEvents()
 
                 case ECombatActionType::CAMPAIGN_SITUATION:
                 {
-                    campaign->SetSituation(action->GetText());
+                    if(campaign->GetCampaignId()==3 && action->Identity()==310 && Fleet.OperationResults.Contains(TEXT("TitanSurvived")))
+                        campaign->SetSituation("Titan survived the Borova attack. Cover the withdrawing escorts.");
+                    else campaign->SetSituation(action->GetText());
                     action->FireAction();
                     scripted_event = true;
                 }
