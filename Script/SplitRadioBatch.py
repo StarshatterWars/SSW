@@ -1,14 +1,14 @@
 """Split an audited Audiate recording by reviewed pause numbers. No overwrites."""
 import csv
 import json
-import sys
+import argparse
 import wave
 from pathlib import Path
 
 import numpy as np
 
 
-def inspect(source):
+def inspect(source, pause_blocks=15):
     with wave.open(str(source)) as f:
         if (f.getnchannels(), f.getsampwidth(), f.getframerate()) != (1, 2, 44100):
             raise ValueError("Expected 44.1 kHz 16-bit mono")
@@ -18,12 +18,12 @@ def inspect(source):
         raise ValueError("Check clipping before cutting")
     blocks = abs(signal[:len(signal)//441*441].reshape(-1, 441))
     voiced = np.flatnonzero(blocks.max(axis=1) > 160)
-    gaps = np.flatnonzero(np.diff(voiced) > 15)
+    gaps = np.flatnonzero(np.diff(voiced) > pause_blocks)
     return raw, voiced, gaps
 
 
-def cut(source, joins):
-    raw, voiced, gaps = inspect(source)
+def cut(source, joins, pause_blocks=15):
+    raw, voiced, gaps = inspect(source, pause_blocks)
     with (source.parent/"Session/Takes.csv").open(encoding="utf-8-sig", newline="") as file:
         rows = [r for r in csv.DictReader(file) if r["Script"] == source.stem+".txt"]
     if joins is None:
@@ -51,4 +51,11 @@ def cut(source, joins):
 
 
 if __name__ == "__main__":
-    cut(Path(sys.argv[1]),set(map(int,sys.argv[2:])) if len(sys.argv)>2 else None)
+    parser=argparse.ArgumentParser()
+    parser.add_argument("source",type=Path)
+    parser.add_argument("joins",type=int,nargs="*")
+    parser.add_argument("--pause",type=int,default=15,help="Minimum pause in 10 ms blocks")
+    args=parser.parse_args()
+    if args.pause < 1:
+        parser.error('--pause must be positive')
+    cut(args.source, set(args.joins) if args.joins else None, args.pause)
