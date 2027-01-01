@@ -368,7 +368,13 @@
     "DantariBounty": "Outstanding warrant â€” Dantari",
     "CommsSatelliteRepair": "Communications Satellite Repair â€” Terellian",
     "MarakanCommsSatelliteRepair": "Communications Satellite Repair â€” Marakan",
-    "DantariCommsSatelliteRepair": "Communications Satellite Repair â€” Dantari"
+    "DantariCommsSatelliteRepair": "Communications Satellite Repair â€” Dantari",
+    "PolicePatrol": "Four Corners",
+    "PoliceIntercept": "Distress on the Approach",
+    "PoliceWarrant": "The Gate Collector",
+    "CustomsTrace": "False Manifest",
+    "CustomsEscort": "Chain of Custody",
+    "CustomsRecovery": "Silent Witness"
   },
   "missionStartSeconds": {
     "1": {},

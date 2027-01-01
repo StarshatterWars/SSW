@@ -2714,5 +2714,593 @@
     "MissionTypes": [],
     "DynamicPools": [],
     "IntroductionId": "None"
+  },
+  {
+    "Name": "DawnPoliceDispatch",
+    "DisplayName": "Dawn Police Dispatch",
+    "Division": "Police",
+    "System": "Jarnell",
+    "Planet": "Dawn",
+    "Region": "Dawn",
+    "Station": "Dawn Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "DawnCustomsDispatch",
+    "DisplayName": "Dawn Customs Dispatch",
+    "Division": "Customs",
+    "System": "Jarnell",
+    "Planet": "Dawn",
+    "Region": "Dawn",
+    "Station": "Dawn Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "NavaraPoliceDispatch",
+    "DisplayName": "Navara Police Dispatch",
+    "Division": "Police",
+    "System": "Janus",
+    "Planet": "Navara",
+    "Region": "Navara",
+    "Station": "Navara Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "NavaraCustomsDispatch",
+    "DisplayName": "Navara Customs Dispatch",
+    "Division": "Customs",
+    "System": "Janus",
+    "Planet": "Navara",
+    "Region": "Navara",
+    "Station": "Navara Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "TulkasPoliceDispatch",
+    "DisplayName": "Tulkas Police Dispatch",
+    "Division": "Police",
+    "System": "Borova",
+    "Planet": "Tulkas",
+    "Region": "Tulkas",
+    "Station": "Tulkas Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "TulkasCustomsDispatch",
+    "DisplayName": "Tulkas Customs Dispatch",
+    "Division": "Customs",
+    "System": "Borova",
+    "Planet": "Tulkas",
+    "Region": "Tulkas",
+    "Station": "Tulkas Police and Customs",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "KalaPoliceDispatch",
+    "DisplayName": "Kala Police Dispatch",
+    "Division": "Police",
+    "System": "Haiche",
+    "Planet": "Kala",
+    "Region": "Kala",
+    "Station": "Kala Police and Customs",
+    "Class": "Security",
+    "Empire": "Haiche",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "KalaCustomsDispatch",
+    "DisplayName": "Kala Customs Dispatch",
+    "Division": "Customs",
+    "System": "Haiche",
+    "Planet": "Kala",
+    "Region": "Kala",
+    "Station": "Kala Police and Customs",
+    "Class": "Security",
+    "Empire": "Haiche",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "CasallePoliceDispatch",
+    "DisplayName": "Casalle Police Dispatch",
+    "Division": "Police",
+    "System": "Loris",
+    "Planet": "Casalle",
+    "Region": "Casalle",
+    "Station": "Casalle Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "CasalleCustomsDispatch",
+    "DisplayName": "Casalle Customs Dispatch",
+    "Division": "Customs",
+    "System": "Loris",
+    "Planet": "Casalle",
+    "Region": "Casalle",
+    "Station": "Casalle Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "CavendaPoliceDispatch",
+    "DisplayName": "Cavenda Police Dispatch",
+    "Division": "Police",
+    "System": "Radix",
+    "Planet": "Cavenda",
+    "Region": "Cavenda",
+    "Station": "Cavenda Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "CavendaCustomsDispatch",
+    "DisplayName": "Cavenda Customs Dispatch",
+    "Division": "Customs",
+    "System": "Radix",
+    "Planet": "Cavenda",
+    "Region": "Cavenda",
+    "Station": "Cavenda Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "LornasPoliceDispatch",
+    "DisplayName": "Lornas Police Dispatch",
+    "Division": "Police",
+    "System": "Renser",
+    "Planet": "Lornas",
+    "Region": "Lornas",
+    "Station": "Lornas Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "LornasCustomsDispatch",
+    "DisplayName": "Lornas Customs Dispatch",
+    "Division": "Customs",
+    "System": "Renser",
+    "Planet": "Lornas",
+    "Region": "Lornas",
+    "Station": "Lornas Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "RelayPoliceDispatch",
+    "DisplayName": "Relay Police Dispatch",
+    "Division": "Police",
+    "System": "Isham",
+    "Planet": "Relay",
+    "Region": "Relay",
+    "Station": "Relay Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "RelayCustomsDispatch",
+    "DisplayName": "Relay Customs Dispatch",
+    "Division": "Customs",
+    "System": "Isham",
+    "Planet": "Relay",
+    "Region": "Relay",
+    "Station": "Relay Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "SolnasPoliceDispatch",
+    "DisplayName": "Solnas Police Dispatch",
+    "Division": "Police",
+    "System": "Korius",
+    "Planet": "Solnas",
+    "Region": "Solnas",
+    "Station": "Solnas Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "SolnasCustomsDispatch",
+    "DisplayName": "Solnas Customs Dispatch",
+    "Division": "Customs",
+    "System": "Korius",
+    "Planet": "Solnas",
+    "Region": "Solnas",
+    "Station": "Solnas Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "VolovaPoliceDispatch",
+    "DisplayName": "Volova Police Dispatch",
+    "Division": "Police",
+    "System": "Kolchev",
+    "Planet": "Volova",
+    "Region": "Volova",
+    "Station": "Volova Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "VolovaCustomsDispatch",
+    "DisplayName": "Volova Customs Dispatch",
+    "Division": "Customs",
+    "System": "Kolchev",
+    "Planet": "Volova",
+    "Region": "Volova",
+    "Station": "Volova Police and Customs",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "NeroPoliceDispatch",
+    "DisplayName": "Nero Police Dispatch",
+    "Division": "Police",
+    "System": "Silessia",
+    "Planet": "Nero",
+    "Region": "Nero",
+    "Station": "Nero Police and Customs",
+    "Class": "Security",
+    "Empire": "Silessian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "NeroCustomsDispatch",
+    "DisplayName": "Nero Customs Dispatch",
+    "Division": "Customs",
+    "System": "Silessia",
+    "Planet": "Nero",
+    "Region": "Nero",
+    "Station": "Nero Police and Customs",
+    "Class": "Security",
+    "Empire": "Silessian",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "TrellisPoliceDispatch",
+    "DisplayName": "Trellis Police Dispatch",
+    "Division": "Police",
+    "System": "Solus",
+    "Planet": "Trellis",
+    "Region": "Trellis",
+    "Station": "Trellis Police and Customs",
+    "Class": "Security",
+    "Empire": "Solus",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Patrol the Farcaster approach, intercept raiders and serve warrants against identified outlaws.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "PATROL",
+      "INTERCEPT"
+    ],
+    "DynamicPools": [
+      "FarcasterPolice"
+    ],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "TrellisCustomsDispatch",
+    "DisplayName": "Trellis Customs Dispatch",
+    "Division": "Customs",
+    "System": "Solus",
+    "Planet": "Trellis",
+    "Region": "Trellis",
+    "Station": "Trellis Police and Customs",
+    "Class": "Security",
+    "Empire": "Solus",
+    "MinimumRank": 1,
+    "Level": 1,
+    "Description": "Trace smuggling transmitters, escort customs traffic and recover flight recorders for investigators.",
+    "MissionIds": [],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT_FREIGHT",
+      "TRANSPORT"
+    ],
+    "DynamicPools": [
+      "FarcasterCustoms"
+    ],
+    "IntroductionId": "None"
   }
 ]
