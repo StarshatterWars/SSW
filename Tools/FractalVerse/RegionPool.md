@@ -106,3 +106,14 @@ level durations exist. Any inconsistency prevents a new managed session.
 This transport does not migrate pilot skill ownership, queues or journals.
 Run live_match.py with --clean-return to exercise the normal release path.
 Omit that switch to exercise lease expiry after a forced worker loss.
+
+### Manufacturing
+
+Managed sessions also require Cargo/cargo.json, Cargo/recipes.json and
+Production/{facilities,factories,blueprints,blueprint_services}.json from
+the same server build. The broker and launcher write only those known
+relative paths. The service still validates and processes its supported
+manufacturing jobs. Publishing definitions does not transfer ownership of
+individual originals or copies, move research progress or change job state.
+Use the matching launcher, worker and server together. An incomplete set
+of definitions prevents admission rather than mixing catalog revisions.

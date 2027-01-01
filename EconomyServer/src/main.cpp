@@ -10,6 +10,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <set>
 #include <memory>
 #include <random>
 #include <thread>
@@ -304,6 +305,55 @@ int run(int argc,char** argv){
             }
         }
         definitions["worldId"]=world.state().at("worldId");
+        // Only authored manufacturing data crosses the session boundary.
+        auto items=ssw::json::array(),recipes=ssw::json::array(),prints=ssw::json::array();
+        if(std::filesystem::exists(data/"Production/blueprints.json")){
+            auto& production=definitions["production"];
+            for(const std::string file:{"Cargo/cargo","Cargo/recipes","Production/facilities",
+                                        "Production/factories","Production/blueprints","Production/blueprint_services"}){
+                std::ifstream source(data/(file+".json"));
+                if(!source)throw std::runtime_error("Missing production catalog "+file);
+                production[file]=ssw::json::parse(source);
+            }
+            const auto& catalog=world.catalog();
+            for(const auto& row:production.at("Cargo/cargo"))
+                items.push_back({row.at("DisplayName"),row.at("Name"),row.at("Type"),row.at("Unit"),
+                    row.at("Size"),row.at("Value"),row.at("Rarity"),row.at("bIllicit")?"Yes":"No"});
+            for(const auto& row:production.at("Cargo/recipes")){
+                const auto id=row.at("Name").get<std::string>();
+                if(!catalog.recipes.contains(id) || !catalog.goods.contains(row.at("CargoItem").get<std::string>()))
+                    throw std::runtime_error("Invalid production recipe "+id);
+                std::vector<std::string> inputs;
+                for(const auto& input:row.at("Inputs"))
+                    inputs.push_back(input.at("Quantity").dump()+" "+input.at("Item").get<std::string>());
+                recipes.push_back({id,row.at("CargoItem"),row.at("Activity"),row.at("SecondsPerBatch"),
+                    row.at("OutputQuantity"),row.at("OutputUnit"),inputs,row.at("Minerals")});
+            }
+            std::set<std::string> offered;
+            for(const auto& row:production.at("Production/blueprints")){
+                const auto id=row.at("Recipe").get<std::string>();
+                if(!catalog.recipes.contains(id) || !offered.emplace(id).second ||
+                   row.at("CopyPrice")<=0 || row.at("CopyPrice")>=row.at("OriginalPrice") || row.at("CopyRuns")<=0)
+                    throw std::runtime_error("Invalid blueprint offer "+id);
+                prints.push_back({row.at("DisplayName"),id,row.at("OriginalPrice"),row.at("CopyPrice"),row.at("CopyRuns")});
+            }
+        }
+        auto productionRows=ssw::json::array();
+        if(definitions.contains("production")){
+            for(const auto& group:{"Production/facilities","Production/factories"}){
+                for(const auto& site:definitions.at("production").at(group)){
+                    std::set<std::string> available;
+                    available.insert(site.at("Recipe").get<std::string>());
+                    for(const auto& key:{"AdditionalRecipes","AutomatedRecipes"})
+                        for(const auto& id:site.at(key))available.insert(id.get<std::string>());
+                    available.erase("");
+                    available.erase("None");
+                    productionRows.push_back({site.at("Facility"),site.contains("System")?"Facility":"Profile",
+                        site.value("System",""),site.value("Region",""),site.at("FacilityType"),site.at("ProductionLanes"),
+                        0,0,0,0,site.at("bPlayerManufacturing")?"Yes":"No",available,site.at("Name")});
+                }
+            }
+        }
         const auto sessionCatalog=definitions.dump();
         // The private viewer gets a fixed projection. Never include learned
         // levels, pilot IDs, training queues or the raw definitions payload.
@@ -345,7 +395,20 @@ int run(int argc,char** argv){
             }
             std::unique_lock lock(mutex);
             auto roster=universe.roster(world.state(),utc());
+            // Project per-facility counts only. Job IDs, ownership and escrow stay private.
+            std::map<std::string,std::map<std::string,int>> counts;
+            for(const auto& job:world.state().at("jobs"))
+                ++counts[job.at("facility").get<std::string>()][job.at("status").get<std::string>()];
             lock.unlock();
+            auto& industry=roster["Production"]=productionRows;
+            for(auto& site:industry)if(site.at(1)=="Facility"){
+                auto& jobs=counts[site.at(12).get<std::string>()];
+                int col=6;
+                for(const auto* status:{"Running","Queued","Blocked","Paused"})site[col++]=jobs[status];
+            }
+            roster["Items"]=items;
+            roster["Recipes"]=recipes;
+            roster["Blueprints"]=prints;
             roster["Skills"]=skillRows;
             roster["Training"]=trainingRows;
             respond(res,roster);

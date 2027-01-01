@@ -1,4 +1,5 @@
 #include "ProductionCatalog.h"
+#include "SessionCatalog.h"
 #include "JsonRecordCatalog.h"
 #include "ManufacturingAI.h"
 #include "ReprocessingAI.h"
@@ -16,7 +17,7 @@ void EnsureProductionCatalog(){if(!bProductionCatalogLoaded){FString Error;if(!S
 bool SSWProductionCatalog::Reload(FString& Error)
 {
     TMap<FName,FSSWProductionFacility> NewSites;TMap<FName,FSSWProductionRecipe> NewBatches;
-    if(!SSWJsonRecords::Load(FPaths::ProjectContentDir()/TEXT("GameData/Production/facilities.json"),NewSites,Error) || !SSWJsonRecords::Load(FPaths::ProjectContentDir()/TEXT("GameData/Cargo/recipes.json"),NewBatches,Error))return false;
+    if(!SSWJsonRecords::Load(SSWSessionCatalog::Root()/TEXT("Production/facilities.json"),NewSites,Error) || !SSWJsonRecords::Load(SSWSessionCatalog::Root()/TEXT("Cargo/recipes.json"),NewBatches,Error))return false;
     for(auto& Pair:NewBatches)
     {
         auto& Recipe=Pair.Value;
@@ -37,7 +38,7 @@ bool SSWProductionCatalog::Reload(FString& Error)
     for(const auto& P:NewSites)if(P.Value.Facility.IsEmpty() || P.Value.System.IsEmpty() || P.Value.Region.IsEmpty() || !FMath::IsFinite(P.Value.CapacityTonnes) || P.Value.CapacityTonnes<=0 || !NewBatches.Contains(P.Value.Recipe))
     {Error=TEXT("Invalid facility or missing recipe: ")+P.Key.ToString();return false;}
     TMap<FName,FSSWProductionFacility> NewProfiles;
-    if(!SSWJsonRecords::Load(FPaths::ProjectContentDir()/TEXT("GameData/Production/factories.json"),NewProfiles,Error))return false;
+    if(!SSWJsonRecords::Load(SSWSessionCatalog::Root()/TEXT("Production/factories.json"),NewProfiles,Error))return false;
     for(const auto& Pair:NewProfiles)
         if(!Pair.Value.Recipe.IsNone() && (!NewBatches.Contains(Pair.Value.Recipe) || !FMath::IsFinite(Pair.Value.CapacityTonnes) || Pair.Value.CapacityTonnes<=0))
         {Error=TEXT("Invalid ground building production profile: ")+Pair.Key.ToString();return false;}

@@ -1,4 +1,5 @@
 #include "CargoCatalogSubsystem.h"
+#include "SessionCatalog.h"
 #include "JsonRecordCatalog.h"
 
 #include "GameStructs.h"
@@ -12,7 +13,7 @@ void UCargoCatalogSubsystem::LoadCatalog()
 {
     TMap<FName, FS_CargoCatalogRow> Candidate;
     FString Error;
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Cargo/cargo.json");
+    const FString Path = SSWSessionCatalog::Root()/TEXT("Cargo/cargo.json");
     if (!SSWJsonRecords::Load(Path, Candidate, Error))
     {
         UE_LOG(LogTemp, Error, TEXT("%s"), *Error);
@@ -34,7 +35,7 @@ void UCargoCatalogSubsystem::LoadCatalog()
 
 bool UCargoCatalogSubsystem::ImportDefinitions(UDataTable& Table)
 {
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Cargo/cargo.json");
+    const FString Path = SSWSessionCatalog::Root()/TEXT("Cargo/cargo.json");
     FString Json;
     if (!FFileHelper::LoadFileToString(Json, *Path)) return false;
 

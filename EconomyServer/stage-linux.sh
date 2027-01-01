@@ -22,6 +22,9 @@ files=(
     Cargo/economy.json
     Cargo/transaction_fees.json
     Production/facilities.json
+    Production/factories.json
+    Production/blueprints.json
+    Production/blueprint_services.json
     Production/carrier_fighter_sales.json
     Galaxy/galaxy.json
     Galaxy/farcasters.json

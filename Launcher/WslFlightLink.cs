@@ -79,6 +79,17 @@ while True:
         var dir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Campaigns","OOB")).FullName;
         var agentDir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Agents")).FullName;
         await File.WriteAllTextAsync(Path.Combine(agentDir,"agents.json"),agents.GetRawText(),token);
+        var production=root.GetProperty("production");
+        foreach(var file in new[]{"Cargo/cargo","Cargo/recipes","Production/facilities","Production/factories",
+                                "Production/blueprints","Production/blueprint_services"})
+        {
+            var part=production.GetProperty(file);
+            if(file=="Production/blueprint_services" ? part.GetProperty("MaximumCopyRuns").GetInt32()<1 : part.GetArrayLength()==0)
+                throw new IOException("Incomplete production catalog.");
+            var target=Path.Combine(CatalogPath,file+".json");
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            await File.WriteAllTextAsync(target,part.GetRawText(),token);
+        }
         var skills=root.GetProperty("skills");
         var skillDir=Directory.CreateDirectory(Path.Combine(CatalogPath,"Skills")).FullName;
         foreach(var file in new[]{"skills","skillbooks","advanced_skillbooks","training"})

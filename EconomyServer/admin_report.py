@@ -21,7 +21,7 @@ def collect(root, port=17881):
     with http.open(request, timeout=4) as response:
         roster = json.load(response)
     packet["snapshot"]["roster"] = {key: roster[key] for key in
-        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training")}
+        ("Systems","Regions","Groups","Ships","Sites","Agents","Fields","Rocks","Farcasters","Skills","Training","Items","Recipes","Blueprints","Production")}
     return packet
 
 

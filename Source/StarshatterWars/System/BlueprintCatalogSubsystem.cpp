@@ -1,4 +1,5 @@
 #include "BlueprintCatalogSubsystem.h"
+#include "SessionCatalog.h"
 #include "EconomyServiceSubsystem.h"
 #include "CargoCatalogSubsystem.h"
 #include "LedgerCommandAI.h"
@@ -35,10 +36,10 @@ void UBlueprintCatalogSubsystem::Initialize(FSubsystemCollectionBase& Collection
 bool UBlueprintCatalogSubsystem::LoadCatalog()
 {
     FString Json; TArray<TSharedPtr<FJsonValue>> Rows;
-    if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() / TEXT("GameData/Production/blueprints.json"))) ||
+    if (!FFileHelper::LoadFileToString(Json, *(SSWSessionCatalog::Root()/TEXT("Production/blueprints.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Rows)) return false;
     FString ServiceJson;FBlueprintServiceTerms NewTerms;
-    if(!FFileHelper::LoadFileToString(ServiceJson,*(FPaths::ProjectContentDir()/TEXT("GameData/Production/blueprint_services.json"))) || !FJsonObjectConverter::JsonObjectStringToUStruct(ServiceJson,&NewTerms,0,0) ||
+    if(!FFileHelper::LoadFileToString(ServiceJson,*(SSWSessionCatalog::Root()/TEXT("Production/blueprint_services.json"))) || !FJsonObjectConverter::JsonObjectStringToUStruct(ServiceJson,&NewTerms,0,0) ||
         !FMath::IsFinite(NewTerms.ResearchMaterialSeconds) || NewTerms.ResearchMaterialSeconds<=0 || NewTerms.ResearchMaterialSeconds>31536000 ||
         !FMath::IsFinite(NewTerms.ResearchTimeSeconds) || NewTerms.ResearchTimeSeconds<=0 || NewTerms.ResearchTimeSeconds>31536000 ||
         !FMath::IsFinite(NewTerms.CopySecondsPerRun) || NewTerms.CopySecondsPerRun<=0 || NewTerms.CopySecondsPerRun>31536 ||

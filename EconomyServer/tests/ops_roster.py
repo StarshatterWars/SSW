@@ -18,7 +18,9 @@ with tempfile.TemporaryDirectory() as tmp:
         call("/v1/universe/definitions",expected=403)
         definitions = call("/v1/universe/definitions",regional=True)
         assert definitions["worldId"]==world
-        assert set(definitions)=={"worldId","agents","oob","skills"}
+        assert set(definitions)=={"worldId","agents","oob","skills","production"}
+        files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
+        assert definitions["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
         assert definitions["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
         assert definitions["agents"]==json.loads((pkg.DATA/"Agents/agents.json").read_bytes())
         assert definitions["oob"]=={p.stem:json.loads(p.read_bytes()) for p in (pkg.DATA/"Campaigns/OOB").glob("*.json")}
@@ -41,6 +43,20 @@ with tempfile.TemporaryDirectory() as tmp:
         tables = snapshot["roster"]
         counts = {k:len(v) for k,v in tables.items()}
         print(counts)
+        production=definitions["production"]
+        assert counts["Items"]==len(production["Cargo/cargo"])
+        assert counts["Recipes"]==len(production["Cargo/recipes"])
+        assert counts["Blueprints"]==len(production["Production/blueprints"])
+        products={r[1] for r in tables["Items"]}
+        recipes={r[0]:r[1] for r in tables["Recipes"]}
+        assert all(product in products for product in recipes.values())
+        assert counts["Production"]==len(production["Production/facilities"])+len(production["Production/factories"])
+        assert all(set(r[11])<=recipes.keys() for r in tables["Production"])
+        assert sum(r[6] for r in tables["Production"])==call("/status")["activeJobs"]
+        offers={r["Recipe"]:r for r in production["Production/blueprints"]}
+        for _,key,price,copy,runs in tables["Blueprints"]:
+            offer=offers[key]
+            assert key in recipes and (price,copy,runs)==(offer["OriginalPrice"],offer["CopyPrice"],offer["CopyRuns"])
         books=definitions["skills"]
         basic={r["SkillTypeID"]:r for r in books["skillbooks"]}
         advanced={r["SkillTypeID"]:r for r in books["advanced_skillbooks"]}

@@ -45,7 +45,9 @@ def main(service, out, crash=True):
                 size = int.from_bytes(p.stdout.read(4),"big")
                 assert 0<size<=8388608
                 data = json.loads(p.stdout.read(size))
-                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills"}
+                assert data["worldId"]==world and set(data)=={"worldId","oob","agents","skills","production"}
+                files = ('Cargo/cargo', 'Cargo/recipes', 'Production/facilities', 'Production/factories', 'Production/blueprints', 'Production/blueprint_services')
+                assert data["production"]=={f:json.loads((pkg.DATA/(f+".json")).read_bytes()) for f in files}
                 assert data["skills"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Skills").glob("*.json")}
                 assert data["agents"]==json.loads((pkg.DATA/"Agents/agents.json").read_bytes())
                 assert data["oob"]=={f.stem:json.loads(f.read_bytes()) for f in (pkg.DATA/"Campaigns/OOB").glob("*.json")}
@@ -86,6 +88,11 @@ def main(service, out, crash=True):
                 assert "Imported 100 agents from "+str(root/"catalog/Agents/agents.json") in startup
                 assert "[Skills] Loaded 155 skill books" in startup
                 assert "[OOBJson] Loaded 745 groups" in startup
+                assert "[Blueprints] Loaded 223 NPC blueprint offers" in startup
+                assert "Loaded 307 cargo definitions" in startup
+                assert "[ProductionCatalog] JSON-only facilities=54 recipes=258" in startup
+                for f,rows in json.loads((root/"catalog/definitions.json").read_bytes())["production"].items():
+                    assert json.loads((root/"catalog"/(f+".json")).read_bytes())==rows
                 print("Managed catalogs loaded")
                 if crash:
                     os.kill(pid,9)

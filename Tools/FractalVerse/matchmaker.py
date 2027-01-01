@@ -150,7 +150,16 @@ class MatchPool(Pool):
         for section in skill_files[:3]:
             if len(skills[section])!=len(ids) or {r["SkillTypeID"] for r in skills[section]}!=ids:
                 raise ValueError("inconsistent skill book catalog")
+        files = ("Cargo/cargo","Cargo/recipes","Production/facilities","Production/factories",
+                 "Production/blueprints","Production/blueprint_services")
+        production = data.get("production",{})
+        if set(production)!=set(files) or not all(production.values()):
+            raise ValueError("incomplete production catalog")
         self.catalog = root/"catalog"
+        for file in files:
+            target = self.catalog/(file+".json")
+            target.parent.mkdir(parents=True,exist_ok=True)
+            publish(target,production[file])
         (self.catalog/"Skills").mkdir(parents=True,exist_ok=True)
         for name in skill_files:
             publish(self.catalog/"Skills"/(name+".json"),skills[name])
