@@ -43,6 +43,31 @@ internal static class Program
     private static void Main()
     {
         var args=Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if(args is ["--check-news"])
+        {
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            T ReadBundle<T>(string file) => JsonSerializer.Deserialize<T>(
+                File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)), options)!;
+            var phases = MainWindow.RoadmapOrder(ReadBundle<MainWindow.RoadmapDocument>("roadmap.json").Phases).ToArray();
+            if (!phases.Take(14).Select(p=>p.Title.Split(' ')[2]).SequenceEqual(
+                    Enumerable.Range(1,14).Reverse().Select(i=>i.ToString())) ||
+                !phases.Single(p=>p.Status.StartsWith("CURRENT")).Title.StartsWith("Alpha Phase 9 -"))
+                throw new Exception("Unexpected roadmap order or current phase");
+            var bundled = ReadBundle<MainWindow.Feed>("feed.json");
+            var stale = new MainWindow.FeedEntry("Development update","Alpha 5","2026-11-27","old");
+            var latest = new MainWindow.FeedEntry("Latest install build","Test build","2027-01-02","<example>");
+            var entries = MainWindow.MergeUpdates(new MainWindow.Feed([stale,latest]),bundled);
+            var html = MainWindow.RenderFeed(entries,"Test");
+            if (entries[0]!=latest || entries.Contains(stale) || !html.Contains("&lt;example&gt;") ||
+                !html.Contains("font:13px") || !html.Contains("font-size:16px"))
+                throw new Exception("Feed selection, escaping or update size failed");
+            var local = MainWindow.MergeUpdates(null,bundled);
+            if (local.Take(local.Length-1).Any(e=>e.Category!="Stage 9 - In development") ||
+                !Enumerable.Range(1,8).All(i=>local.Last().Body!.Contains($"Stage {i} - Complete - ")))
+                throw new Exception("Missing stage history");
+            Console.WriteLine("PASS offline news, stale feed, new release, text size and reverse roadmap");
+            return;
+        }
         if(args is ["--verify-universe-report",var reportFileName])
         {
             using var document=JsonDocument.Parse(File.ReadAllText(reportFileName));
@@ -387,9 +412,9 @@ internal static class Program
         Check(roadmapPhases.GetArrayLength()>0 && cards.Children.Count==roadmapPhases.GetArrayLength(),
             "Bundled roadmap loads offline with all planned phases");
         var currentPhase=roadmapPhases.EnumerateArray().Single(p=>p.GetProperty("status").GetString()=="CURRENT - IN DEVELOPMENT");
-        Check(currentPhase.GetProperty("title").GetString()==ReleasePresentation.Stage+" - Ground base build-out","Current roadmap milestone matches the game and launcher");
-        Check(roadmapJson.Contains("Alpha Phase 11 - Player-owned stations and organizations"),"Ownership and organizations appear in roadmap");
-        Check(roadmapJson.Contains("Alpha Phase 8 - Ground base build-out") && roadmapJson.Contains("Alpha Phase 9 - Manticore full fit-out"),"Ground bases and Manticore follow Orion");
+        Check(currentPhase.GetProperty("title").GetString()==ReleasePresentation.Stage+" - Persistent fleets","Current roadmap milestone matches the game and launcher");
+        Check(roadmapJson.Contains("Alpha Phase 13 - Player-owned stations and organizations"),"Ownership and organizations appear in roadmap");
+        Check(roadmapJson.Contains("Alpha Phase 8 - Ground operations") && roadmapJson.Contains("Alpha Phase 11 - Manticore full fit-out"),"Ground bases and Manticore follow Orion");
         Check(roadmapJson.Contains("Walkable station spaces") && roadmapJson.Contains("Walkable hangars"),"Walkable spaces remain in the roadmap");
         page.Measure(new Size(1000,720));page.Arrange(new Rect(0,0,1000,720));page.UpdateLayout();
         var roadmapImage=new RenderTargetBitmap(1000,720,96,96,PixelFormats.Pbgra32);roadmapImage.Render(page);

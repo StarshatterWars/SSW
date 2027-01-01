@@ -79,7 +79,7 @@
         <Border x:Name="AboutPatch" Grid.Row="2" Background="#122131" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
             <StackPanel>
                 <TextBlock Text="About this update" FontWeight="SemiBold"/>
-                <TextBlock x:Name="PatchNotes" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock x:Name="PatchNotes" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
         </Border>
         <Grid x:Name="NewsPanel" Grid.Row="3" Background="#122131">
@@ -138,7 +138,7 @@
                         </Grid>
                     </Border>
             </Grid>
-            <TextBlock Grid.Row="1" x:Name="FeedStatus" Margin="20" TextWrapping="Wrap" Text="Loading news and patch notes..."/>
+            <TextBlock Grid.Row="1" x:Name="FeedStatus" FontSize="13" Margin="20" TextWrapping="Wrap" Text="Loading news and patch notes..."/>
             <wv:WebView2 Grid.Row="1" x:Name="NewsView" Visibility="Hidden" DefaultBackgroundColor="#122131"/>
         </Grid>
         <Border x:Name="StorePanel" Grid.Row="3" Background="#122131" Padding="22" Visibility="Collapsed">

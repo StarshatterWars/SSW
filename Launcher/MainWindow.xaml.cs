@@ -203,8 +203,14 @@ public partial class MainWindow : Window
     private void NewsTab_Click(object sender, RoutedEventArgs e) => SelectContentTab("news");
     private void ServerTab_Click(object sender, RoutedEventArgs e) => SelectContentTab("server");
     private void RoadmapTab_Click(object sender, RoutedEventArgs e) => SelectContentTab("roadmap");
-    private sealed record RoadmapPhase(string Title,string Status,string Description);
-    private sealed record RoadmapDocument(string Updated,string Notice,RoadmapPhase[] Phases);
+    internal static IEnumerable<RoadmapPhase> RoadmapOrder(RoadmapPhase[] phases)
+    {
+        var numbered = phases.Where(p => p.Title.StartsWith("Alpha Phase ", StringComparison.Ordinal));
+        return numbered.Reverse().Concat(phases.Except(numbered));
+    }
+
+    internal sealed record RoadmapPhase(string Title,string Status,string Description);
+    internal sealed record RoadmapDocument(string Updated,string Notice,RoadmapPhase[] Phases);
     private void LoadRoadmap()
     {
         try
@@ -212,13 +218,14 @@ public partial class MainWindow : Window
             var document=JsonSerializer.Deserialize<RoadmapDocument>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"roadmap.json")),JsonOptions);
             if(document?.Phases is not {Length:>0})throw new InvalidDataException("Empty roadmap");
             RoadmapNotice.Text=$"Updated {document.Updated} - {document.Notice}";
-            foreach(var phase in document.Phases)
+            foreach(var phase in RoadmapOrder(document.Phases))
             {
+                bool current = phase.Status.StartsWith("CURRENT", StringComparison.OrdinalIgnoreCase);
                 var body=new System.Windows.Controls.StackPanel();
-                body.Children.Add(new System.Windows.Controls.TextBlock{Text=phase.Status,FontSize=11,Foreground=System.Windows.Media.Brushes.LightSkyBlue});
+                body.Children.Add(new System.Windows.Controls.TextBlock{Text=phase.Status,FontSize=11,Foreground=current ? System.Windows.Media.Brushes.Gold : System.Windows.Media.Brushes.LightSkyBlue});
                 body.Children.Add(new System.Windows.Controls.TextBlock{Text=phase.Title,FontSize=18,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,5,0,6)});
                 body.Children.Add(new System.Windows.Controls.TextBlock{Text=phase.Description,FontSize=13,TextWrapping=TextWrapping.Wrap});
-                RoadmapItems.Children.Add(new System.Windows.Controls.Border{Child=body,Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(26,48,65)),CornerRadius=new CornerRadius(5),Padding=new Thickness(16),Margin=new Thickness(0,0,0,12)});
+                RoadmapItems.Children.Add(new System.Windows.Controls.Border{Child=body,BorderBrush=System.Windows.Media.Brushes.Gold,BorderThickness=new Thickness(current ? 2 : 0),Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(26,48,65)),CornerRadius=new CornerRadius(5),Padding=new Thickness(16),Margin=new Thickness(0,0,0,12)});
             }
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException)
@@ -818,6 +825,11 @@ public partial class MainWindow : Window
             var config = JsonSerializer.Deserialize<LauncherSettings>(settings, JsonOptions);
             await EnsureLocalFeedServerAsync(config, closing.Token);
             string? feedUrl = config?.FeedUrl;
+            // The publisher writes feed.json beside the patch manifest.
+            if (string.IsNullOrWhiteSpace(feedUrl) &&
+                Uri.TryCreate(config?.PatchManifestUrl, UriKind.Absolute, out var manifestUrl) &&
+                GamePatcher.IsDownloadUrl(manifestUrl))
+                feedUrl = new Uri(manifestUrl, "feed.json").AbsoluteUri;
             if (!string.IsNullOrWhiteSpace(feedUrl))
             {
                 if (!Uri.TryCreate(feedUrl, UriKind.Absolute, out Uri? uri) || !GamePatcher.IsDownloadUrl(uri))
@@ -827,7 +839,7 @@ public partial class MainWindow : Window
                     { MaxResponseContentBufferSize = MaxFeedBytes, Timeout = TimeSpan.FromSeconds(6) };
                 feed = JsonSerializer.Deserialize<Feed>(await http.GetByteArrayAsync(uri, closing.Token), JsonOptions);
                 if (feed?.Entries is not { Length: > 0 }) throw new InvalidDataException("The feed contains no entries.");
-                source = "Web feed";
+                source = "Development updates";
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or HttpRequestException or JsonException
@@ -839,14 +851,11 @@ public partial class MainWindow : Window
 
         try
         {
-            feed ??= JsonSerializer.Deserialize<Feed>(
+            var bundled = JsonSerializer.Deserialize<Feed>(
                 await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "feed.json"), closing.Token), JsonOptions);
             // Keep readable details underneath the optional browser. News must
             // never block installation or leave an empty panel if WebView stalls.
-            var entries = (feed?.Entries ?? []).OfType<FeedEntry>().Take(20)
-                .Select(entry => new FeedEntry(ReleasePresentation.AsciiText(entry.Category),
-                    ReleasePresentation.AsciiText(entry.Title), ReleasePresentation.AsciiText(entry.Date),
-                    ReleasePresentation.AsciiText(entry.Body))).ToArray();
+            var entries = MergeUpdates(feed, bundled);
             FeedStatus.Text = string.Join("\n\n", entries
                 .Select(entry => $"{entry.Title}\n{entry.Category} - {entry.Date}\n{entry.Body}"));
             string html = RenderFeed(entries, source);
@@ -892,14 +901,30 @@ public partial class MainWindow : Window
         }
     }
 
-    private static string RenderFeed(IEnumerable<FeedEntry> entries, string source)
+    internal static FeedEntry[] MergeUpdates(Feed? feed, Feed? bundled)
+    {
+        var updates = (bundled?.Entries ?? []).OfType<FeedEntry>().ToArray();
+        var cutoff = updates.FirstOrDefault()?.Date;
+        var activeCategory = updates.FirstOrDefault()?.Category;
+        return (feed?.Entries ?? []).OfType<FeedEntry>()
+            .Where(e => (e.Category == activeCategory || e.Category == "Latest install build" ||
+                          e.Category == "Development update") && string.CompareOrdinal(e.Date, cutoff) >= 0)
+            .OrderByDescending(e => e.Date, StringComparer.Ordinal)
+            .DistinctBy(e => e.Title).Take(Math.Max(0, 20 - updates.Length))
+            .Concat(updates).DistinctBy(e => e.Title).Take(20)
+            .Select(entry => new FeedEntry(ReleasePresentation.AsciiText(entry.Category),
+                ReleasePresentation.AsciiText(entry.Title), ReleasePresentation.AsciiText(entry.Date),
+                ReleasePresentation.AsciiText(entry.Body))).ToArray();
+    }
+
+    internal static string RenderFeed(IEnumerable<FeedEntry> entries, string source)
     {
         var html = new StringBuilder("""
             <!doctype html><html lang="en"><meta charset="utf-8">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
             <style>
-            html{color-scheme:dark}body{margin:18px 24px;background:#122131;color:#eaf4ff;font:15px 'Segoe UI',sans-serif}
-            article{padding:12px 0 16px;border-bottom:1px solid #2b4257}h2{font-size:19px;margin:6px 0}
+            html{color-scheme:dark}body{margin:18px 24px;background:#122131;color:#eaf4ff;font:13px 'Segoe UI',sans-serif}
+            article{padding:8px 0 10px;border-bottom:1px solid #2b4257}h2{font-size:16px;margin:6px 0}
             small{color:#93cbe4}p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
             </style>
             """);
@@ -915,6 +940,6 @@ public partial class MainWindow : Window
     }
 
     private sealed record LauncherSettings(string? FeedUrl, uint SteamAppId, string? PatchManifestUrl, string? PatchPublicKeyPem, string? GameArchiveUrl, bool UseEasyAntiCheatBootstrapper, LocalFeedServerSettings? LocalFeedServer = null, string? StoreUrl = null, UniverseServerSettings? UniverseServer = null);
-    private sealed record Feed(FeedEntry[]? Entries);
-    private sealed record FeedEntry(string? Category, string? Title, string? Date, string? Body);
+    internal sealed record Feed(FeedEntry[]? Entries);
+    internal sealed record FeedEntry(string? Category, string? Title, string? Date, string? Body);
 }
