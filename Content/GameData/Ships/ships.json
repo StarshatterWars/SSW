@@ -138114,8 +138114,8 @@
     "Agility": 200,
     "AirFactor": 0.10000000149011612,
     "RollRate": 0,
-    "PitchRate": 0,
-    "YawRate": 0,
+    "PitchRate": 3,
+    "YawRate": 3,
     "TurnBank": 0.39269909262657166,
     "CockpitScale": 1,
     "AutoRoll": 0,
@@ -138640,7 +138640,7 @@
           25000,
           50000,
           100000,
-          150000
+          250000
         ],
         "Location": {
           "X": -184,

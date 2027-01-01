@@ -213,3 +213,23 @@ Use pilot_runs.py with 64 --combat --single for the flat 4.5 km edge case. Add -
 - [ ] Reserve one active mission per pilot across campaign and Freeverse admissions. Bind campaign seats to verified pilot identities first. Keep campaign membership separate from occupying a seat.
 - [ ] Persist acceptance, mission seed, objectives, deadline, progress and settlement. Only accept events from the owning worker. Recover the existing assignment after a transfer. Preserve campaign loss rules on disconnect.
 - [ ] Make completion and rewards idempotent. Test simultaneous accepts, reconnect, worker crash, timeout, abandonment and repeated debrief requests. Include active independent missions in private Ops once the server owns them.
+
+## 1 January 2027 - Phase 9 verification
+
+- [x] RegionWX-0101. Two clients and the Linux worker matched 14 regional weather samples in offline WSL. Calendar tests cover orbital boundaries.
+- [x] Moving Orion screen, 64 pilots. At 4.97% loss the worker averaged 30.00 Hz. 74 interceptions and 66 carrier impacts across four carrier spawns. This is a load check, not a carrier survival pass.
+- [x] Two mining requests competed for one rock. A stale write was rejected. Both holds and depletion survived restart.
+- [x] Twelve carrier checks and two GOD grid and armament checks passed without rendering.
+- [ ] Verify carrier and GOD visuals, shield effects, missile departures and damage in a rendered session.
+
+### Campaign 6 opening arcs (private development, no public schedule)
+
+- [x] One GOD against twelve scripted Falcons. Eight pulse shots, six impacts and no torpedoes in 25 seconds.
+- [ ] Investigate reduced anti-fighter fire versus the earlier scripted baseline of 37 shots. The squadron harness assigns initial targets and does not sample lock counts.
+- [x] Validate both Endgame agent chains, the 94-scenario import, faction isolation and heading conversion.
+- [x] Verify 250 km scan setting, independent mount assignments, and rate-limited pitch and yaw toward an elevated broadside track without translation.
+- [x] Run 32 seconds against each 24-platform grid and two attacking carriers. Marak logged 14 releases and 10 impacts, Jarnell 6 and 4. Each had two simultaneous weapon locks on one platform.
+- [ ] Replay a failed step in both new chains.
+- [ ] Alliance playthrough with Orion and Antares. Ghost Bearings, Iron Tide, then Endgame at Marak.
+- [ ] Marakan playthrough with Dragon and Serpent. Silent Crown, Crimson Wake, then Endgame at Jarnell.
+- [ ] Check persistence after relaunch and ensure neither arc advances a numbered story campaign.

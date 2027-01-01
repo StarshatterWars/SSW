@@ -228,9 +228,9 @@ TArray<int32> UAgentCatalogSubsystem::GetEligibleMissions(FName AgentId) const
         for (const auto& Scenario : Data->GetSingleMissionScenarios())
         {
             if (Scenario.Id <= 0 || Scenario.Id >= 1000000 - Mission::RegionalAgentMissionOffset || Scenario.StoryCampaignId > 0 ||
+                !AgentMissionRules::LocalSystem(Agent->System, Scenario.MissionSystem) ||
                 !(Agent->MissionIds.Contains(Scenario.Id) || (Agent->MissionTypes.Contains(Scenario.MissionType) && LocalPool(Scenario.Id))) ||
                 !AgentMissionRules::FactionAllows(Pilot->GetEmpire(),Scenario) ||
-                !AgentMissionRules::LocalSystem(Agent->System, Scenario.MissionSystem) ||
                 !MissionRankRules::Unlocked(MissionRankRules::Required(Scenario))) continue;
 
             const int32 Id = Mission::RegionalAgentMissionOffset + Scenario.Id;

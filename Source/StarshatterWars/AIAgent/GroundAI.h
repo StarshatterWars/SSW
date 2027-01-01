@@ -48,6 +48,11 @@ public:
 protected:
     virtual void      SelectTarget();
 
+    void UpdatePlatformAttitude(double Seconds, bool Refresh);
+    FVector PlatformBearing = FVector::ZeroVector;
+    double PitchSpeed = 0.;
+    double YawSpeed = 0.;
+
     Ship* ship = nullptr;
     SimObject* target = nullptr;
     SimSystem* subtarget = nullptr;

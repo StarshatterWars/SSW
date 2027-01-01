@@ -537,6 +537,9 @@ void USingleMissionDlg::RefreshMissionRoster()
     {
         const FS_CampaignMission* Scenario = DataTable->FindRow<FS_CampaignMission>(RowName, TEXT("SingleMissionRoster"), false);
         if (!Scenario || Scenario->Id <= 0) continue;
+        // Endgame belongs to the strike officers. Standalone play bypasses
+        // the agent journal and cannot grant the next stage of either arc.
+        if (!bStoryView && Scenario->Id >= 64 && Scenario->Id <= 69) continue;
         if (bStoryView && (!ActiveStoryCampaign || Scenario->StoryCampaignId != ActiveStoryCampaign->GetCampaignId()))
             continue;
         SortedRows.Add(Scenario);

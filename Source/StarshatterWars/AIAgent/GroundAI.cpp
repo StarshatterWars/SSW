@@ -22,6 +22,7 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "Shield.h"
+#include "Sensor.h"
 #include "Sim.h"
 #include "PlayerCharacter.h"
 #include "CarrierAI.h"
@@ -179,17 +180,81 @@ GroundAI::GetType() const
 
 // +--------------------------------------------------------------------+
 
+// The hull tracks the best confirmed approach. Mounts retain independent targets.
+void GroundAI::UpdatePlatformAttitude(double Seconds, bool Refresh)
+{
+    const ShipDesign* Design = ship->Design();
+    if (!Design || (Design->pitch_rate <= 0 && Design->yaw_rate <= 0) ||
+        ship->IsDead() || ship->IsDying() || Seconds <= 0.) return;
+
+    if (Refresh)
+    {
+        PlatformBearing = FVector::ZeroVector;
+        double Best = 0.;
+        Ship* Selected = nullptr;
+        const Sensor* Radar = ship->GetSensor();
+        if (Radar && Radar->IsPowerOn())
+        {
+            const double Reach = Radar->GetBeamRange();
+            for (ListIter<SimContact> Track = ship->GetContactList(); ++Track;)
+            {
+                Ship* Candidate = Track->GetShip();
+                if (!Candidate || !Track->HasFix() || Candidate->GetRegion() != ship->GetRegion() ||
+                    !ship->IsHostileTo(Candidate) || Candidate->IsDead() || Candidate->IsDying() ||
+                    Candidate->InTransition()) continue;
+                const FVector Offset = Track->Location() - ship->GetLocation();
+                const double Range = Offset.Size();
+                if (Range < 1. || Range > Reach) continue;
+                // Keep the main battery on capital threats while pulse guns cover fighters.
+                const double Score = (Candidate->IsStarship() ? 4. : 1.) +
+                    (1. - Range / Reach) + (Candidate == target ? .15 : 0.);
+                if (Score > Best)
+                {
+                    Best = Score;
+                    Selected = Candidate;
+                    PlatformBearing = Offset / Range;
+                }
+            }
+        }
+        SetTarget(Selected);
+    }
+
+    const Camera& Frame = ship->GetCam();
+    const double X = FVector::DotProduct(PlatformBearing, Frame.vrt());
+    const double Y = FVector::DotProduct(PlatformBearing, Frame.vup());
+    const double Z = FVector::DotProduct(PlatformBearing, Frame.vpn());
+    const double Horizontal = FMath::Sqrt(X*X + Z*Z);
+    const double YawError = target && Horizontal > 1.e-6 ? FMath::Atan2(X,Z) : 0.;
+    const double PitchError = target ? -FMath::Atan2(Y,Horizontal) : 0.;
+    const auto Slew = [Seconds](double Error, double LimitDegrees, double& Speed)
+    {
+        const double Limit = FMath::DegreesToRadians(FMath::Max(0., LimitDegrees));
+        const double Desired = FMath::Clamp(Error * 1.5, -Limit, Limit);
+        Speed += FMath::Clamp(Desired - Speed, -Limit * Seconds, Limit * Seconds);
+        return Speed * Seconds;
+    };
+    const double PitchStep = Slew(PitchError, Design->pitch_rate, PitchSpeed);
+    const double YawStep = Slew(YawError, Design->yaw_rate, YawSpeed);
+    if (PitchStep != 0. || YawStep != 0.)
+        ship->SetHeading(0., PitchStep, YawStep);
+}
+
 void
 GroundAI::ExecFrame(double secs)
 {
-    const double exec_period_ms = 1000.0;
+    if (!ship) return;
+    const bool Satellite=ship->GetClassification()==CLASSIFICATION::DEFSAT;
+    const double exec_period_ms=Satellite ? 250. : 1000.;
 
-    // Game::GameTime() is assumed to be milliseconds (legacy Starshatter behavior).
-    if ((double)Game::GetGameTime() - exec_time > exec_period_ms) {
-        exec_time = (double)Game::GetGameTime();
-        SelectTarget();
+    // Advance with simulation time even in worlds without a viewport clock.
+    exec_time += FMath::Max(0., secs) * 1000.;
+    const bool Refresh=exec_time>=exec_period_ms;
+    if (Refresh) {
+        exec_time = FMath::Fmod(exec_time, exec_period_ms);
+        if(!Satellite) SelectTarget();
     }
 
+    if (Satellite) UpdatePlatformAttitude(secs, Refresh);
     if (ship) {
         Shield* shield = ship->GetShield();
 
@@ -199,6 +264,27 @@ GroundAI::ExecFrame(double secs)
         ListIter<WeaponGroup> iter = ship->GetWeapons();
         while (++iter) {
             WeaponGroup* group = (WeaponGroup*)iter.value();
+
+            if (Satellite)
+            {
+                // A close fighter must not take the beam or torpedo banks off
+                // a capital ship. Each mount uses its own arc and current fix.
+                if(Refresh)
+                {
+                    for(ListIter<Weapon> Gun=group->GetWeapons();++Gun;)
+                    {
+                        if(!Gun->Design())continue;
+                        if(Gun->Design()->name=="Phalanx Cannon")
+                        {
+                            Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+                            continue;
+                        }
+                        Gun->SetFiringOrders(WeaponsOrders::AUTO);
+                        Gun->SelectTarget();
+                    }
+                }
+                continue;
+            }
 
             if (group->NumWeapons() > 1 && group->CanTarget((int)CLASSIFICATION::DROPSHIPS))
                 group->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);

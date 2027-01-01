@@ -96,7 +96,7 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
 {
  TArray<FS_CampaignMissionList> Lists;TArray<FS_CampaignMission> Rows;FString Error;
  if(!TestTrue(TEXT("All standalone missions load directly from JSON"),StandaloneMissionCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Missions"),Lists,Rows,Error))){AddError(Error);return false;}
- TestEqual(TEXT("Standalone catalog including both light carriers"),Rows.Num(),88);
+ TestEqual(TEXT("Standalone catalog including both Endgame arcs"),Rows.Num(),94);
  const auto* Passage = Rows.FindByPredicate([](const auto& Row){ return Row.Id == 61; });
  if (!TestNotNull(TEXT("Open Passage loads"), Passage)) return false;
  TestTrue(TEXT("Selectable escort"), Passage->DisplayType == EMissionDisplayType::PlayerMission &&
@@ -157,6 +157,35 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
  int32 Factions=0,Dantari=0;TSet<int32> MarakanCampaigns;
  for(const auto& Row:Rows)
  {
+  if (Row.Id>=64 && Row.Id<=69)
+  {
+   const bool Alliance=Row.Id%2==0;
+   TestTrue(TEXT("Endgame mini-campaign"),Row.StoryCampaignId==0 && Row.NarrativeCampaignId==0 &&
+       Row.RequiredEmpire==(Alliance?EEMPIRE_NAME::Terellian:EEMPIRE_NAME::Marakan) &&
+       Row.MissionSystem==(Alliance?TEXT("Marak"):TEXT("Jarnell")) && Row.MissionRegion==Row.MissionSystem);
+   Mission Sortie(Mission::RegionalAgentMissionOffset+Row.Id);
+   if(!TestTrue(TEXT("Endgame provisions"),Sortie.LoadFromCampaignMissionData(Row)))return false;
+   TestNotNull(TEXT("Playable strike flight"),Sortie.GetPlayer());
+   int32 Grid=0,Carriers=0,Raiders=0;
+   for(const auto& E:Row.Element)
+   {
+    TestNotNull(*E.Design,ShipDesignRegistry::Find(FName(*E.Design)));
+    if(E.Design==TEXT("GOD"))++Grid;
+    if(E.Design==(Alliance?TEXT("Orion"):TEXT("Dragon")))++Carriers;
+    const bool Raider=E.Name.StartsWith(TEXT("Dagger ")) || E.Name.StartsWith(TEXT("Sabre "));
+    if(Raider)
+    {
+     ++Raiders;
+     TestTrue(TEXT("Opposing strike craft"),E.Design==(Alliance?TEXT("Avenger"):TEXT("Thunderbolt")));
+    }
+    const bool Enemy=Raider || E.Design==TEXT("GOD");
+    TestEqual(*FString::Printf(TEXT("Mission %d IFF for %s"),Row.Id,*E.Name),int32(E.IFFCode),Enemy?(Alliance?2:1):(Alliance?1:2));
+   }
+   TestEqual(TEXT("Escort raiders"),Raiders,Row.Id>=68?8:0);
+   TestEqual(TEXT("Full grid"),Grid,24);
+   TestEqual(TEXT("Carrier deployment"),Carriers,Row.Id==66 || Row.Id==67 ? 1 : 2);
+   continue;
+  }
   if (Row.Id==62 || Row.Id==63)
   {
    const bool Alliance=Row.Id==62;

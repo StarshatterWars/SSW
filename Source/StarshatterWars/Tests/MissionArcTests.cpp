@@ -12,7 +12,18 @@ bool FShortMissionArcTest::RunTest(const FString&)
     FString Json; FMissionArcCatalog Catalog; FText Error;
     if(!TestTrue(TEXT("Authored arc JSON is staged"),FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Agents/mission_arcs.json"))))) return false;
     if(!TestTrue(TEXT("Authored arcs validate"),Catalog.LoadJson(Json,Error)))return false;
-    TestEqual(TEXT("Six original arcs plus six faction story arcs"),Catalog.GetArcs().Num(),12);
+    TestEqual(TEXT("Regional, faction and Endgame arcs"),Catalog.GetArcs().Num(),14);
+    for(int32 Id : {910064,910065})
+    {
+        const auto None=[](int32){return false;};
+        const auto Recon=[Id](int32 M){return M==Id+2;};
+        const auto Both=[Id](int32 M){return M==Id+2 || M==Id+4;};
+        TestTrue(TEXT("Reconnaissance opens first"),Catalog.Requirement(Id+2,None).IsEmpty());
+        TestFalse(TEXT("Escort waits for reconnaissance"),Catalog.Requirement(Id+4,None).IsEmpty());
+        TestTrue(TEXT("Reconnaissance unlocks escort"),Catalog.Requirement(Id+4,Recon).IsEmpty());
+        TestFalse(TEXT("Strike waits for escort"),Catalog.Requirement(Id,Recon).IsEmpty());
+        TestTrue(TEXT("Both victories unlock Endgame"),Catalog.Requirement(Id,Both).IsEmpty());
+    }
     constexpr int32 First=910017, Second=910015, Third=910016;
     const FName Pilot(TEXT("Arc Test Pilot")); AgentAI Agent;
     TestTrue(TEXT("T1 retains its own progression"),Agent.ArcRequirement(Pilot,101).IsEmpty());

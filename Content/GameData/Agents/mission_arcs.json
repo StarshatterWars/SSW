@@ -824,5 +824,95 @@
         "NextMissionIds": []
       }
     ]
+  },
+  {
+    "Id": "EndgameMarak",
+    "Title": "Endgame: Marak",
+    "Empire": "Terellian",
+    "Description": "Survey the orbital guns, escort the carrier groups and open a corridor through the Marak grid.",
+    "Steps": [
+      {
+        "MissionId": 910066,
+        "Title": "Ghost Bearings",
+        "AgentId": "EndgameOrion",
+        "Issuer": "Cmdr. Mara Ellery",
+        "System": "Marak",
+        "Region": "Marak",
+        "Brief": "Approach within 30 km of Marak Vigil 23, then dock aboard Orion.",
+        "Chapter": "Chapter 1",
+        "NextMissionIds": [
+          910068
+        ]
+      },
+      {
+        "MissionId": 910068,
+        "Title": "Iron Tide",
+        "AgentId": "EndgameOrion",
+        "Issuer": "Cmdr. Mara Ellery",
+        "System": "Marak",
+        "Region": "Marak",
+        "Brief": "Destroy both raider flights before either Orion or Antares is lost.",
+        "Chapter": "Chapter 2",
+        "NextMissionIds": [
+          910064
+        ]
+      },
+      {
+        "MissionId": 910064,
+        "Title": "Endgame: The Marak Breach",
+        "AgentId": "EndgameOrion",
+        "Issuer": "Cmdr. Mara Ellery",
+        "System": "Marak",
+        "Region": "Marak",
+        "Brief": "Destroy Marak Vigil 23 and Marak Vigil 24. Keep Orion and Antares alive.",
+        "Chapter": "Chapter 3",
+        "NextMissionIds": []
+      }
+    ]
+  },
+  {
+    "Id": "EndgameJarnell",
+    "Title": "Endgame: Jarnell",
+    "Empire": "Marakan",
+    "Description": "Survey the orbital guns, escort the carrier groups and open a corridor through the Jarnell grid.",
+    "Steps": [
+      {
+        "MissionId": 910067,
+        "Title": "Silent Crown",
+        "AgentId": "EndgameDragon",
+        "Issuer": "Prefect Varo Tal",
+        "System": "Jarnell",
+        "Region": "Jarnell",
+        "Brief": "Approach within 30 km of Jarnell Sentinel 23, then dock aboard Dragon.",
+        "Chapter": "Chapter 1",
+        "NextMissionIds": [
+          910069
+        ]
+      },
+      {
+        "MissionId": 910069,
+        "Title": "Crimson Wake",
+        "AgentId": "EndgameDragon",
+        "Issuer": "Prefect Varo Tal",
+        "System": "Jarnell",
+        "Region": "Jarnell",
+        "Brief": "Destroy both raider flights before either Dragon or Serpent is lost.",
+        "Chapter": "Chapter 2",
+        "NextMissionIds": [
+          910065
+        ]
+      },
+      {
+        "MissionId": 910065,
+        "Title": "Endgame: The Fall of Jarnell",
+        "AgentId": "EndgameDragon",
+        "Issuer": "Prefect Varo Tal",
+        "System": "Jarnell",
+        "Region": "Jarnell",
+        "Brief": "Destroy Jarnell Sentinel 23 and Jarnell Sentinel 24. Keep Dragon and Serpent alive.",
+        "Chapter": "Chapter 3",
+        "NextMissionIds": []
+      }
+    ]
   }
 ]

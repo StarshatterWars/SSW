@@ -360,7 +360,7 @@ Ship::Ship(
 	// flight director when that level is zero.
 	if (bCreateAI && GetIFF() < 100)
 	{
-		const ESteerAIType RequestedAIType = IsStatic() ? ESteerAIType::GROUND
+		const ESteerAIType RequestedAIType = (IsStatic() || GetClassification()==CLASSIFICATION::DEFSAT) ? ESteerAIType::GROUND
 			: IsStarship() && !IsAirborne() ? ESteerAIType::STARSHIP : ESteerAIType::FIGHTER;
 
 		SimDirector* Director = SteerAI::Create(this, RequestedAIType);
@@ -7534,7 +7534,7 @@ Ship::SetControls(MotionController* m)
 		director_info = "Auto FLCS";
 	}
 	else if (GetIFF() < 100) {
-		if (IsStatic())
+		if (IsStatic() || GetClassification()==CLASSIFICATION::DEFSAT)
 			dir = SteerAI::Create(this, ESteerAIType::GROUND);
 
 		else if (IsStarship() && !IsAirborne())

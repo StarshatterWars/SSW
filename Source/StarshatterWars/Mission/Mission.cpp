@@ -366,7 +366,7 @@ bool Mission::LoadMissionCommon(
 			SrcElem.ZoneLock);
 
 		Elem->SetHeading(
-			SrcElem.Heading);
+			SrcElem.Heading * (degrees ? DEGREES : 1.0));
 
 		Elem->SetLocation(
 			SrcElem.Location);

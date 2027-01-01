@@ -3302,5 +3302,59 @@
       "FarcasterCustoms"
     ],
     "IntroductionId": "None"
+  },
+  {
+    "Name": "EndgameOrion",
+    "DisplayName": "Cmdr. Mara Ellery",
+    "Division": "Strike Operations",
+    "System": "Marak",
+    "Planet": "Marak",
+    "Region": "Marak",
+    "Station": "Orion",
+    "Class": "Security",
+    "Empire": "Terellian",
+    "MinimumRank": 0,
+    "Level": 1,
+    "Description": "Directs the Marak expedition from Orion.",
+    "MissionIds": [
+      66,
+      68,
+      64
+    ],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT",
+      "ASSAULT"
+    ],
+    "DynamicPools": [],
+    "IntroductionId": "None"
+  },
+  {
+    "Name": "EndgameDragon",
+    "DisplayName": "Prefect Varo Tal",
+    "Division": "Strike Operations",
+    "System": "Jarnell",
+    "Planet": "Jarnell",
+    "Region": "Jarnell",
+    "Station": "Dragon",
+    "Class": "Security",
+    "Empire": "Marakan",
+    "MinimumRank": 0,
+    "Level": 1,
+    "Description": "Directs the Jarnell expedition from Dragon.",
+    "MissionIds": [
+      67,
+      69,
+      65
+    ],
+    "CampaignIds": [],
+    "MissionTypes": [
+      "RECON",
+      "ESCORT",
+      "ASSAULT"
+    ],
+    "DynamicPools": [],
+    "IntroductionId": "None"
   }
 ]

@@ -322,14 +322,11 @@ Drive::GetThrust(double seconds)
 {
     if (!IsPowerOn())
     {
+        // Coasting with the drive off is normal. Trace the transition once.
+        if (energy != 0.0f || intensity != 0.0f)
+            UE_LOG(LogTemp, Verbose, TEXT("[Drive::Thrust] OFF Ship=%p Seconds=%.4f"), ship, seconds);
         energy = 0.0f;
         intensity = 0.0f;
-
-        UE_LOG(LogTemp, Warning,
-            TEXT("[Drive::Thrust] OFF Ship=%p Seconds=%.4f"),
-            ship,
-            seconds);
-
         return 0.0f;
     }
 

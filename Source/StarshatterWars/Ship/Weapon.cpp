@@ -408,8 +408,8 @@ void Weapon::ExecFrame(double seconds)
     }
 
     if (design->self_aiming) {
-        // Point defence advances with the authoritative simulation, even without a UI clock.
-        if (orders == WeaponsOrders::POINT_DEFENSE)
+        // Automatic mounts also slew in dedicated and headless worlds without a UI clock.
+        if (orders == WeaponsOrders::POINT_DEFENSE || orders == WeaponsOrders::AUTO)
             aim_time = Game::GetGameTime() - uint32(FMath::Clamp(seconds * 1000., 0., 1000.));
         Track(target, subtarget);
     }
@@ -681,10 +681,12 @@ void Weapon::SelectTarget()
         // Shared contacts can support another ship only under point-defence
         // orders. Do not broaden general AI threat or warning queries.
         const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
+        const bool GridAuto = orders==WeaponsOrders::AUTO && ship->GetClassification()==CLASSIFICATION::DEFSAT;
+        const bool Pulse = GridAuto && design->name=="GOD Pulse Cannon";
         const bool InterceptorOnly = Defense && design->name == "Mk7 Interceptor";
         const bool Assist = Defense && ship->IsStarship() && ship->GetIFF() > 0 &&
             ship->CanShareTracks();
-        if (design->target_type & (int)CLASSIFICATION::DRONE) {
+        if (!GridAuto && (design->target_type & (int)CLASSIFICATION::DRONE)) {
             while (++contact) {
                 SimShot* c_shot = contact->GetShot();
                 TraceGate(c_shot,1);
@@ -787,6 +789,7 @@ void Weapon::SelectTarget()
         const bool RankShips = !ship->IsPlayer() && !ship->HasNetworkPilot();
         Ship* Ward = ship->GetWard();
         double BestShipScore = 0.;
+        bool FoundFighter = false;
         while (!MissilePriority && ++contact) {
             Ship* c_ship = contact->GetShip();
             if (!c_ship) continue;
@@ -799,8 +802,10 @@ void Weapon::SelectTarget()
                 // distance from self to target:
                 double distance = FVector(c_ship->GetLocation() - muzzle_pts[0]).Length();
 
+                if (GridAuto && distance < design->min_range) continue;
                 if (distance < design->max_range && distance < dist) {
                     double Score = 0.;
+                    const bool Fighter = Pulse && (uint32(c_ship->GetClassification()) & uint32(CLASSIFICATION::DROPSHIPS)) != 0;
                     if (RankShips)
                     {
                         if (c_ship->IsDead() || c_ship->IsDying() || c_ship->InTransition() ||
@@ -808,7 +813,7 @@ void Weapon::SelectTarget()
                         Score = ShipTactics::Priority(distance, design->max_range,
                             Ward && c_ship->GetTarget()==Ward, c_ship->GetTarget()==ship,
                             c_ship==ship->GetTarget(), c_ship==target);
-                        if (Score <= BestShipScore) continue;
+                        if ((FoundFighter && !Fighter) || (Fighter == FoundFighter && Score <= BestShipScore)) continue;
                     }
                     FVector Aim = c_ship->GetLocation();
                     if (RankShips && !guided && !design->beam &&
@@ -825,7 +830,7 @@ void Weapon::SelectTarget()
                     select_locked = CanLockPoint(Aim, az, el);
                     if (select_locked) {
                         targ = c_ship;
-                        if (RankShips) BestShipScore = Score;
+                        if (RankShips) { BestShipScore = Score; FoundFighter=Fighter; }
                         else dist = distance;
                     }
                 }

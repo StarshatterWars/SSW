@@ -306,7 +306,7 @@ ResolveLegacyShipDesign(
 
 		if (Design)
 		{
-			UE_LOG(LogTemp, Warning,
+			UE_LOG(LogTemp, Verbose,
 				TEXT("[ResolveLegacyShipDesign] Resolved by ShipName='%s'"),
 				*DesignRow->ShipName);
 
@@ -326,7 +326,7 @@ ResolveLegacyShipDesign(
 
 		if (Design)
 		{
-			UE_LOG(LogTemp, Warning,
+			UE_LOG(LogTemp, Verbose,
 				TEXT("[ResolveLegacyShipDesign] Resolved by DisplayName='%s'"),
 				*DesignRow->DisplayName);
 
@@ -346,7 +346,7 @@ ResolveLegacyShipDesign(
 
 		if (Design)
 		{
-			UE_LOG(LogTemp, Warning,
+			UE_LOG(LogTemp, Verbose,
 				TEXT("[ResolveLegacyShipDesign] Resolved by Model='%s'"),
 				*DesignRow->Model);
 
@@ -767,7 +767,7 @@ Sim::ExecMission()
 		return;
 	}
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ExecMission] BEGIN Mission='%hs'"),
 		mission->GetName());
 
@@ -802,7 +802,7 @@ Sim::ExecMission()
 	star_system =
 		nullptr;
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ExecMission] UE mission path: skipping legacy StarSystem activation"));
 
 	//-------------------------------------------------------------
@@ -841,7 +841,7 @@ Sim::ExecMission()
 				ActivateRegion(
 					Region);
 
-				UE_LOG(LogTemp, Warning,
+				UE_LOG(LogTemp, Verbose,
 					TEXT("[Sim::ExecMission] Activated MissionRegion '%hs'"),
 					Region->GetName());
 			}
@@ -873,7 +873,7 @@ Sim::ExecMission()
 		return;
 	}
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ExecMission] ActiveRegion='%hs'"),
 		active_region->GetName());
 
@@ -998,7 +998,7 @@ Sim::ExecMission()
 		UE_LOG(LogTemp, Error, TEXT("[MissionPlayer][NO_AUTHORED_PLAYER]"));
 	}
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ExecMission] CreateElements complete"));
 
 	ResolveInstructionTargets();
@@ -1045,7 +1045,7 @@ Sim::ExecMission()
         if(State->RestoreWorld(*this) && GetPlayerShip() && GetPlayerShip()->GetFlightPhase()>EOPSMode::ALERT)
         {PendingLaunchPlayer=nullptr;DeferredLaunchPlayer=nullptr;bPlayerLaunchRequested=true;}
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ExecMission] COMPLETE Mission='%hs' Regions=%d Elements=%d"),
 		mission->GetName(),
 		regions.size(),
@@ -1480,7 +1480,7 @@ Sim::CreateElements(const char* SpawnName)
             const bool bRequiredPlayerDeckStart =
                 MissionElem->GetPlayerIndex() > 0 && WantsDeckStart;
             if (MissionElem->GetPlayerIndex() > 0)
-                UE_LOG(LogTemp, Warning, TEXT("[CarrierLaunch] PlayerFlight='%hs' Squadron='%hs' Carrier='%hs' FlyingStart=%d DeckStart=%d Hangar=%d Decks=%d"),
+                UE_LOG(LogTemp, Verbose, TEXT("[CarrierLaunch] PlayerFlight='%hs' Squadron='%hs' Carrier='%hs' FlyingStart=%d DeckStart=%d Hangar=%d Decks=%d"),
                     MissionElem->GetName().data(), MissionElem->GetSquadron().data(), Carrier ? Carrier->GetName() : "MISSING",
                     LaunchPlayer ? LaunchPlayer->FlyingStart() : 0, WantsDeckStart ? 1 : 0,
                     HangarPtr ? 1 : 0, Carrier ? Carrier->NumFlightDecks() : 0);
@@ -1499,7 +1499,7 @@ Sim::CreateElements(const char* SpawnName)
                         if (!Candidate || !Candidate->IsLaunchDeck()) continue;
                         const int32 Available = Candidate->SpaceLeft(ShipDesignPtr->type);
                         const int32 Queued = HangarPtr->PreflightQueue(Candidate);
-                        UE_LOG(LogTemp, Warning,
+                        UE_LOG(LogTemp, Verbose,
                             TEXT("[CarrierLaunch][DECK_CHECK] Flight='%hs' Deck='%hs' Available=%d Queue=%d Type=0x%08X"),
                             MissionElem->GetName().data(), Candidate->GetName(), Available, Queued,
                             static_cast<uint32>(ShipDesignPtr->type));
@@ -1529,10 +1529,10 @@ Sim::CreateElements(const char* SpawnName)
                             }
                     }
                 }
-                UE_LOG(LogTemp, Warning, TEXT("[CarrierLaunch] Flight='%hs' Deck='%hs' Inventory=%d Required=%d"),
+                UE_LOG(LogTemp, Verbose, TEXT("[CarrierLaunch] Flight='%hs' Deck='%hs' Inventory=%d Required=%d"),
                     MissionElem->GetName().data(), Deck ? Deck->GetName() : "MISSING",
                     LaunchInventory.Num(), MissionElem->Count());
-                UE_LOG(LogTemp, Warning,
+                UE_LOG(LogTemp, Verbose,
                     TEXT("[CarrierLaunch] Flight='%hs' Carrier='%hs' Squadron='%hs' MatchedSq=%d FreeDeckSlots=%d ShipDesign=%p"),
                     MissionElem->GetName().data(), Carrier ? Carrier->GetName() : "MISSING",
                     MissionElem->GetSquadron().data(), SquadronIndex, FreeDeckSlots, ShipDesignPtr);
@@ -1671,7 +1671,7 @@ Sim::CreateElements(const char* SpawnName)
 			}
 
             if (WantsDeckStart) {
-                UE_LOG(LogTemp, Warning, TEXT("[CarrierLaunch] Group='%hs' Carrier='%hs' Prepared=%d Count=%d"),
+                UE_LOG(LogTemp, Verbose, TEXT("[CarrierLaunch] Group='%hs' Carrier='%hs' Prepared=%d Count=%d"),
                     MissionElem->GetName().data(), Carrier ? Carrier->GetName() : "MISSING",
                     bAlertPrep ? 1 : 0, MissionElem->Count());
             }
@@ -4479,7 +4479,7 @@ const char* FormatGameTime()
 void
 Sim::ResolveInstructionTargets()
 {
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ResolveInstructionTargets] BEGIN"));
 
 	ListIter<SimElement> ElementIter =
@@ -4512,7 +4512,7 @@ Sim::ResolveInstructionTargets()
 
 			if (!Nav)
 			{
-				UE_LOG(LogTemp, Warning,
+				UE_LOG(LogTemp, Verbose,
 					TEXT("[Sim::ResolveInstructionTargets] Ship='%hs' no navpoint"),
 					RuntimeShip->GetName());
 
@@ -4524,7 +4524,7 @@ Sim::ResolveInstructionTargets()
 
 			if (!TargetName || !TargetName[0])
 			{
-				UE_LOG(LogTemp, Warning,
+				UE_LOG(LogTemp, Verbose,
 					TEXT("[Sim::ResolveInstructionTargets] Ship='%hs' nav has no target name"),
 					RuntimeShip->GetName());
 
@@ -4562,7 +4562,7 @@ Sim::ResolveInstructionTargets()
 				}
 			}
 
-			UE_LOG(LogTemp, Warning,
+			UE_LOG(LogTemp, Verbose,
 				TEXT("[Sim::ResolveInstructionTargets] Ship='%hs' Target='%hs' Nav=%p"),
 				RuntimeShip->GetName(),
 				TargetShip->GetName(),
@@ -4570,7 +4570,7 @@ Sim::ResolveInstructionTargets()
 		}
 	}
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, Verbose,
 		TEXT("[Sim::ResolveInstructionTargets] COMPLETE"));
 }
 
