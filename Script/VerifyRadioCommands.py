@@ -19,7 +19,10 @@ def read_pcm(path):
         return data
 
 
-def verify(root, banks, batch="001-Commands"):
+EXTRAS = {"NavalAviation":32, "PilotATIS":26, "PoliceCustoms":8, "ShipNamesExtra":61}
+
+
+def verify(root, banks, batch="001-Commands", supplemental=None):
     hashes = set()
     commands = None
     for bank in banks:
@@ -29,14 +32,19 @@ def verify(root, banks, batch="001-Commands"):
         if digest in hashes:
             raise ValueError(f"Duplicate master in {folder}")
         hashes.add(digest)
-        with (folder / "Session/Takes.csv").open(encoding="utf-8-sig", newline="") as stream:
-            rows = [r for r in csv.DictReader(stream) if r["Script"] == batch + ".txt"]
+        if batch in EXTRAS:
+            sheet = (supplemental or root.parent/"RecordingBatch") / (batch+".csv")
+            with sheet.open(encoding="utf-8-sig", newline="") as stream:
+                rows = [r for r in csv.DictReader(stream) if r["Bank"] == str(bank)]
+        else:
+            with (folder / "Session/Takes.csv").open(encoding="utf-8-sig", newline="") as stream:
+                rows = [r for r in csv.DictReader(stream) if r["Script"] == batch + ".txt"]
         out = folder / "Review" / batch
         cuts = json.loads((out / "cuts.json").read_text(encoding="utf-8"))
         names = [row["WAV"] for row in rows]
         if commands is None:
             commands = names
-        if (len(set(names)) != len(rows) or len(rows) != (28 if batch == "070-Radio" else 32) or names != commands or len(rows) != len(cuts)
+        if (len(set(names)) != len(rows) or len(rows) != EXTRAS.get(batch,28 if batch == "070-Radio" else 32) or names != commands or len(rows) != len(cuts)
                 or {p.name for p in out.glob("*.wav")} != set(names)):
             raise ValueError(f"Unexpected command list in {out}")
         offset = 0
@@ -65,6 +73,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("banks", type=int, nargs="*")
-    parser.add_argument("--batch", choices=["001-Commands", "002-Commands"] + [f"{i:03}-Radio" for i in range(3, 71)], default="001-Commands")
+    parser.add_argument("--batch", choices=list(EXTRAS)+["001-Commands", "002-Commands"] + [f"{i:03}-Radio" for i in range(3, 71)], default="001-Commands")
     args = parser.parse_args()
     verify(args.root, args.banks or range(1, 17), args.batch)

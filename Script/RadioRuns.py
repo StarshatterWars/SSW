@@ -9,13 +9,24 @@ from pathlib import Path
 
 import numpy as np
 
-from VerifyRadioCommands import verify
+from VerifyRadioCommands import EXTRAS, verify
 
 ROOT = Path(__file__).resolve().parents[1] / "ArtSource/Audio/Vox/Audiate"
 
 
 def plan(bank, first):
     folder = ROOT / str(bank)
+    if first == 71:
+        rows = []
+        for sheet, count in EXTRAS.items():
+            with (ROOT.parent/"RecordingBatch"/(sheet+".csv")).open(encoding="utf-8-sig", newline="") as stream:
+                subset = [dict(r,Script=sheet+".txt") for r in csv.DictReader(stream) if r["Bank"] == str(bank)]
+            if [int(r["Line"]) for r in subset] != list(range(1,count+1)):
+                raise ValueError(sheet)
+            rows.extend(subset)
+        if len(set(r["WAV"].lower() for r in rows)) != len(rows):
+            raise ValueError("Duplicate supplemental take")
+        return folder, "071-Supplemental", list(EXTRAS), rows
     last = min(first + 3, 70)
     sheets = [f"{i:03}-Radio" for i in range(first, last + 1)]
     with (folder / "Session/Takes.csv").open(encoding="utf-8-sig", newline="") as f:
@@ -31,7 +42,7 @@ def plan(bank, first):
 def prepare():
     out = ROOT / "RecordingRuns"
     out.mkdir(exist_ok=True)
-    for start in range(5, 71, 4):
+    for start in [*range(5, 71, 4),71]:
         folder, name, sheets, rows = plan(1, start)
         reference = [(r["Say"], r["WAV"]) for r in rows]
         for bank in range(2, 17):
@@ -105,7 +116,7 @@ def split(bank, first, pause, joins, preview):
                 report.append(dict(file=filename, spoken=r["Say"], start=a-origin,
                                    end=b-origin, asset=r["UE asset"]))
             (out/"cuts.json").write_text(json.dumps(report,indent=2), encoding="utf-8")
-            verify(tmp, [bank], s)
+            verify(tmp, [bank], s, ROOT.parent/"RecordingBatch")
         for s in sheets:
             (staging/(s+".wav")).rename(folder/(s+".wav"))
             (staging/"Review"/s).rename(review/s)
@@ -115,7 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--bank", type=int, choices=range(1,17))
-    parser.add_argument("--first", type=int, choices=range(5,71,4), default=5)
+    parser.add_argument("--first", type=int, choices=[*range(5,71,4),71], default=5)
     parser.add_argument("--pause", type=int, default=15)
     parser.add_argument("--join", type=int, nargs="+", default=[])
     parser.add_argument("--preview", action="store_true")
