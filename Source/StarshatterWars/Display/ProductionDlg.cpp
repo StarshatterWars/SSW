@@ -1,4 +1,8 @@
 #include "ProductionDlg.h"
+#include "OrbitalRegion.h"
+#include "SkillsSubsystem.h"
+#include "MiningReportRange.h"
+#include "FractalVerseGameMode.h"
 #include "JsonObjectConverter.h"
 #include "ManufacturingAI.h"
 #include "ChangeDrivenPanel.h"
@@ -416,6 +420,18 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
     const TWeakObjectPtr<UGameInstance> Game(Instance);
     const auto Rows = MakeShared<TArray<FFreightRow>>();
     const auto Range = MakeShared<int32>(0);
+    const auto MaxRange=[Game]()
+    {
+        const auto* Skills=Game.IsValid()?Game->GetSubsystem<USkillsSubsystem>():nullptr;
+        return Skills?MiningReportRange::Unlocked(Skills->GetLevel(TEXT("surveying"))):0;
+    };
+    const auto RangeLabel=[](int32 Index)
+    {
+        if (Index==0) return INVTEXT("CURRENT REGION");
+        if (Index==1) return INVTEXT("CURRENT SYSTEM");
+        if (Index==2) return INVTEXT("WITHIN 1 JUMP");
+        return FText::Format(INVTEXT("WITHIN {0} JUMPS"),FText::AsNumber(Index-1));
+    };
     auto Header = SNew(SHeaderRow);
     const TArray<FText> Columns = bMining
         ? TArray<FText>{INVTEXT("SYSTEM"), INVTEXT("MINING SITE"), INVTEXT("ORE"), INVTEXT("EXTRACTED"), INVTEXT("RESERVE"), INVTEXT("STATUS")}
@@ -427,7 +443,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         .HeaderRow(Header).OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
         { return SNew(SFreightRow, Owner).Cells(Row); });
     auto Status = SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12));
-    const auto Refresh = [Game, Rows, Range, bMining, WeakList = TWeakPtr<SListView<FFreightRow>>(List),
+    const auto Refresh = [Game, Rows, Range, bMining, MaxRange, RangeLabel, WeakList = TWeakPtr<SListView<FFreightRow>>(List),
         WeakStatus = TWeakPtr<STextBlock>(Status)]()
     {
         const auto View = WeakList.Pin();
@@ -452,17 +468,45 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         auto* Simulation = Sim::GetSim();
         auto* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
         const auto* System = Region ? Region->GetSystem() : nullptr;
+        FName LocalRegion=Region?FName(UTF8_TO_TCHAR(Region->GetName())):NAME_None;
+        const auto* Environment=UStarshatterEnvironmentSubsystem::Get();
+        // In managed flight the owning controller receives its position from the worker.
+        if (bMining)
+        {
+            *Range=FMath::Clamp(*Range,0,MaxRange());
+            if (const auto* Flight=Cast<AFractalVerseController>(GI->GetFirstLocalPlayerController()))
+            {
+                LocalRegion=FName(*Flight->FlightRegion());
+                System=nullptr;
+                if (Environment && !Flight->FlightSystem().IsEmpty())
+                    for (auto* Candidate:Environment->GetRuntimeStarSystems())
+                        if (Candidate && Flight->FlightSystem().Equals(UTF8_TO_TCHAR(Candidate->GetName()),ESearchCase::IgnoreCase))
+                        { System=Candidate; break; }
+            }
+            if (!System || (*Range==0 && LocalRegion.IsNone()))
+            {
+                Text->SetText(INVTEXT("WAITING FOR PILOT LOCATION"));
+                View->RequestListRefresh();
+                return;
+            }
+        }
         TSet<FName> VisibleSystems;
-        if (System && *Range != 0)
+        if (System && (bMining || *Range!=0))
         {
             VisibleSystems.Add(FName(UTF8_TO_TCHAR(System->GetName())));
-            if (*Range == 2)
-                if (const auto* Environment = UStarshatterEnvironmentSubsystem::Get())
-                    for (auto* Other : Environment->GetRuntimeStarSystems())
-                        if (Other && System->HasLinkTo(Other))
-                            VisibleSystems.Add(FName(UTF8_TO_TCHAR(Other->GetName())));
+            TArray<const StarSystem*> Frontier{System};
+            const int32 Limit=bMining ? MiningReportRange::Hops(*Range) : (*Range==2?1:0);
+            if (Environment)
+                MiningReportRange::Expand(MoveTemp(Frontier),Environment->GetRuntimeStarSystems(),Limit,
+                    [&VisibleSystems](const StarSystem* From,StarSystem* To)
+                    {
+                        const FName Name(UTF8_TO_TCHAR(To->GetName()));
+                        if (VisibleSystems.Contains(Name) || !From->HasLinkTo(To)) return false;
+                        VisibleSystems.Add(Name);
+                        return true;
+                    });
         }
-        const auto Matches = [&](FName Name) { return *Range == 0 || VisibleSystems.Contains(Name); };
+        const auto Matches = [&](FName Name) { return (!bMining && *Range==0) || VisibleSystems.Contains(Name); };
         const auto* Cargo = GI->GetSubsystem<UCargoCatalogSubsystem>();
         const auto CargoName = [Cargo](FName Item)
         {
@@ -474,12 +518,14 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         const auto Add = [&](std::initializer_list<FFreightCell> Cells) { Rows->Add(MakeShared<TArray<FFreightCell>>(Cells)); };
         if (bMining)
         {
+            TSet<FName> Reported;
             auto* Traffic = GI->GetSubsystem<UGalaxyTrafficSubsystem>();
             if (Traffic && Traffic->LoadEconomyCatalogs())
                 for (const auto& Mine : Traffic->GetBackgroundMines())
                 {
                     const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
-                    if (!Matches(Mine.System)) continue;
+                    if (!Matches(Mine.System) || (*Range==0 && LocalRegion!=Mine.Region && LocalRegion!=Mine.SurfaceRegion)) continue;
+                    Reported.Add(Mine.Region);
                     const double Reserve = Remaining ? *Remaining : Mine.Reserve;
                     bUsesInitialData |= !Remaining;
                     const FName Site = Mine.SurfaceRegion.IsNone() ? Mine.Region : Mine.SurfaceRegion;
@@ -502,6 +548,23 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                     }
                     Add({{FreightPlaceName(Mine.System.ToString())}, SiteCell,
                         {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(Reserve)}, {State}});
+                }
+            // Survey-only fields have no NPC mine and therefore no reported tonnage.
+            if (Environment)
+                for (auto* Candidate:Environment->GetRuntimeStarSystems())
+                {
+                    if (!Candidate) continue;
+                    const FName Star(UTF8_TO_TCHAR(Candidate->GetName()));
+                    if (!Matches(Star)) continue;
+                    for (ListIter<OrbitalRegion> It=Candidate->GetAllRegions(); ++It;)
+                    {
+                        const auto* Area=It.value();
+                        if (!Area || Area->GetAsteroids()<=0) continue;
+                        const FName Belt(UTF8_TO_TCHAR(Area->GetName()));
+                        if (Reported.Contains(Belt) || (*Range==0 && Belt!=LocalRegion)) continue;
+                        Add({{FreightPlaceName(Star.ToString())},{FreightPlaceName(Belt.ToString())},
+                            {},{},{},{INVTEXT("NO MINE REPORT")}});
+                    }
                 }
         }
         else
@@ -552,10 +615,34 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
             Text->SetText(INVTEXT("CACHED ECONOMY DATA"));
         if (bHasProjection && (!Service->IsReady() || !Service->Status().Error.IsEmpty()))
             Text->SetText(FText::Format(INVTEXT("{0} | LAST KNOWN DATA"), Text->GetText()));
+        if (bMining)
+        {
+            const FText Scope=*Range==0?FText::FromName(LocalRegion):*Range==1?
+                FText::FromString(UTF8_TO_TCHAR(System->GetName())):RangeLabel(*Range);
+            Text->SetText(FText::Format(INVTEXT("{0} | {1}"),Scope,Text->GetText()));
+        }
         View->RequestListRefresh();
     };
     auto Filters = SNew(SHorizontalBox);
-    const FText Labels[] = {INVTEXT("ALL SYSTEMS"), INVTEXT("CURRENT SYSTEM"), INVTEXT("WITHIN 1 JUMP")};
+    if (bMining)
+    {
+        for (int32 Index=0;Index<=MiningReportRange::MaxIndex;++Index)
+        {
+            const FText Hint=FText::Format(INVTEXT("{0} | Surveying level {1}"),RangeLabel(Index),FText::AsNumber(MiningReportRange::Required(Index)));
+            Filters->AddSlot().AutoWidth().Padding(2,0)
+                [SNew(SButton).ContentPadding(FMargin(7,4)).ToolTip(MissionUIStyle::MakeToolTip(Hint))
+                    .Text(Index==0?INVTEXT("REGION"):Index==1?INVTEXT("SYSTEM"):FText::Format(INVTEXT("{0}J"),FText::AsNumber(Index-1)))
+                    .ButtonColorAndOpacity_Lambda([Range,Index](){return *Range==Index?FLinearColor(.18f,.52f,.82f):FLinearColor::White;})
+                    .IsEnabled_Lambda([MaxRange,Index](){return Index<=MaxRange();})
+                    .OnClicked_Lambda([Range,MaxRange,Refresh,Index](){
+                        if(Index<=MaxRange()){ *Range=Index; Refresh(); }
+                        return FReply::Handled();
+                    })];
+        }
+    }
+    else
+    {
+    const FText Labels[] = {INVTEXT("ALL SYSTEMS"),INVTEXT("CURRENT SYSTEM"),INVTEXT("WITHIN 1 JUMP")};
     const EShipSystemIcon Icons[] = {EShipSystemIcon::Gazetteer, EShipSystemIcon::Navigation, EShipSystemIcon::Jump};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Labels); ++Index)
         Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
@@ -563,6 +650,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
             .IsEnabled_Lambda([Range, Index]() { return *Range != Index; })
             .OnClicked_Lambda([Range, Refresh, Index]() { *Range = Index; Refresh(); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(Icons[Index])]];
+    }
     auto Panel = SNew(SChangeDrivenPanel)
         .Domains(ESimDataDomain::Inventory | ESimDataDomain::Other)
         .OnChanged(FSimpleDelegate::CreateLambda(Refresh))

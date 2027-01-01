@@ -59,6 +59,7 @@ public:
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     void PublishRegion(FFractalVerseRegionFrame Frame);
     bool HasRegionAccess() const { return CanSendNetworkCommand(); }
+    const FString& FlightRegion() const { return LocalFrame.Region; }
     const FString& FlightSystem() const { return LocalFrame.System; }
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;
